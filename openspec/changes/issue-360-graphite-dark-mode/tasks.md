@@ -8,12 +8,12 @@
 - [x] 2.1 Ajustar exclusivamente tokens semânticos escuros e preservar tema claro, nomes e exports.
 - [x] 2.2 Aplicar override da sidebar na Demo, documentar personalização e atualizar CHANGELOG.
 - [x] 2.3 Atualizar testes de valores computados e adicionar verificação dos papéis Graphite e contraste.
-- [ ] 2.4 Revisar diff, cobertura de estados, compatibilidade e CSS gerado.
+- [x] 2.4 Revisar diff, cobertura de estados, compatibilidade e CSS gerado.
 
 ## 3. Validação
 
 - [x] 3.1 Executar geração, testes de tokens, build, lint e tipos; validar consumo Next.js e Storybook.
-- [ ] 3.2 Executar E2E, revisar capturas antes/depois nos dois temas e tamanhos e atualizar baselines intencionais via workflow Linux.
+- [x] 3.2 Executar E2E, revisar capturas antes/depois nos dois temas e tamanhos e atualizar baselines intencionais via workflow Linux.
 - [ ] 3.3 Formatar arquivos, executar `npm run format`, `npm run validate` e `openspec validate --all --strict`; confirmar CI no SHA atual. Para diagnóstico, usar `npm run test:e2e:verbose`.
 
 ## Evidências parciais
@@ -28,3 +28,10 @@
 - Vitest: 1610/1611 testes aprovados; a falha do `AdsLoadingText` assumia referências de cor e não aceitava literais. Corrigida a resolução e a mistura escura para 59%, preservando a razão base/pico de 4,22:1 exigida pela #228. O claro permanece em 77%.
 - Chromium 1/2: nove divergências de snapshots escuros, sem falha de snapshot claro relatada. Regeneração Linux pelo workflow oficial e revisão das imagens ainda pendentes; nenhuma tolerância foi alterada.
 - A nova CI deve revalidar o SHA final após as correções e baselines. A aprovação anterior não substitui essa confirmação.
+
+## Regeneração e revisão visual
+
+- [CI 46533948404](https://github.com/dvmarques/admin-design-system/actions/runs/46533948404), SHA `d54d2a6`: qualidade rápida (incluindo Vitest), distribuição, OpenSpec, Firefox, WebKit e Chromium 2/2 aprovados; Chromium 1/2 falhou nos baselines anteriores. Security Gate e build Pages também aprovados.
+- [Commit de baselines Linux](https://github.com/dvmarques/admin-design-system/commit/155d4e195b664949464818c744f9a15b64011c35): 11 PNGs escuros modificados, nenhum claro. O workflow oficial verifica Chromium sem atualização antes de efetuar o commit; o commit confirma a etapa de escrita, mas o log da execução manual não está acessível pelo conector.
+- Comparação visual dos 11 pares de imagens antes/depois: dashboard, clientes, formulário, catálogo, preferências, shell recolhido, móvel e rolado, alertas compact/callout e exibição de dados. Alterações cromáticas coerentes, sem regressão de geometria perceptível introduzida nos exemplos. Baseline claro do dashboard conferido por SHA idêntico. Aceite visual humano continua necessário.
+- CI do SHA `155d4e1` com `action_required`, sem jobs executados; a validação final continua pendente (3.3). Não arquivar nem integrar até confirmar os gates e a aprovação humana.

@@ -2083,8 +2083,7 @@ export function AlertDemo() {
 				dismissible
 				title="Atenção"
 			>
-				Confira os dados da operação antes de prosseguir. Uma descrição mais longa deve manter
-				o ícone e o botão fechar alinhados ao topo, inclusive quando ocupar várias linhas.
+				{'Confira os dados da operação antes de prosseguir. Uma descrição mais longa deve manter o ícone e o botão fechar alinhados ao topo, inclusive quando ocupar várias linhas.'}
 			</AdsAlert>
 		</div>
 	);

@@ -13,5 +13,5 @@
 
 - [ ] 3.1 Formatar arquivos alterados com Prettier e confirmar `npm run format`.
 - [ ] 3.2 Executar `npm run validate` (lint, build, tipos, qualidade, consumo e E2E), confirmar ausência de falhas em `npm run test:e2e`; para diagnóstico usar `npm run test:e2e:verbose`.
-- [ ] 3.3 Validar OpenSpec estritamente com `openspec.cmd validate --all --strict` ou equivalente Linux fixado na CI.
+- [x] 3.3 Validar OpenSpec estritamente com `openspec.cmd validate --all --strict` ou equivalente Linux fixado na CI.
 - [ ] 3.4 Revisar diff, acessibilidade e snapshots; se necessário, atualizar somente diferenças intencionais revisadas pelo workflow Linux de baselines.

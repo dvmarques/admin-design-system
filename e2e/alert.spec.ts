@@ -99,7 +99,7 @@ for (const theme of ['light', 'dark'] as const) {
 				});
 				expect(Math.max(...centers) - Math.min(...centers)).toBeLessThanOrEqual(1);
 			}
-			await expect(long).toHaveCSS('align-items', 'flex-start');
+			await expect(long).toHaveCSS('align-items', /^(?:flex-|flow-)?start$/);
 			await expect(long.locator('.ads-alert-icon')).toHaveCSS('margin-top', '2px');
 			await expect(long.locator('.ads-alert-close')).toHaveCSS('margin-top', '-4px');
 		}

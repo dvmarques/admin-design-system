@@ -4,7 +4,7 @@ html {
 }
 
 /* A Demo experimenta a sidebar Graphite sem alterar o fallback público do shell. */
-html[data-theme='dark'] {
+[data-theme='dark'] {
 	--ads-sidebar-background: #111214;
 }
 

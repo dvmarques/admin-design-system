@@ -59,12 +59,13 @@ export const DismissibleAlignment: Story = {
 	render: () => (
 		<div style={{ display: 'grid', gap: '1rem', maxWidth: '32rem' }}>
 			<AdsAlert dismissible>Operação concluída.</AdsAlert>
-			<AdsAlert dismissible>
-				Operação concluída. <a href="#detalhes">Ver detalhes</a>
+			<AdsAlert closeLabel="Dispensar mensagem com link" dismissible>
+				{'Operação concluída. '}
+				<a href="#detalhes">Ver detalhes</a>
 			</AdsAlert>
 			<AdsAlert appearance="callout" dismissible>Mensagem destacada sem título.</AdsAlert>
 			<AdsAlert dismissible title="Atenção">
-				{'Confira os dados da operação antes de prosseguir. Uma descrição mais longa deve manter o ícone e o botão fechar alinhados ao topo, inclusive quando ocupar várias linhas.'}
+				Confira os dados da operação antes de prosseguir e revise todas as informações.
 			</AdsAlert>
 		</div>
 	),

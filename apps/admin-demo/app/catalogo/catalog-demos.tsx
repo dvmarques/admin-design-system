@@ -2075,7 +2075,8 @@ export function AlertDemo() {
 				Operação concluída.
 			</AdsAlert>
 			<AdsAlert appearance={appearance} closeLabel="Dispensar mensagem com link" dismissible>
-				Operação concluída. <Link href="/componentes">Ver detalhes</Link>
+				{'Operação concluída. '}
+				<Link href="/componentes">Ver detalhes</Link>
 			</AdsAlert>
 			<AdsAlert
 				appearance={appearance}
@@ -2083,7 +2084,7 @@ export function AlertDemo() {
 				dismissible
 				title="Atenção"
 			>
-				{'Confira os dados da operação antes de prosseguir. Uma descrição mais longa deve manter o ícone e o botão fechar alinhados ao topo, inclusive quando ocupar várias linhas.'}
+				Confira os dados da operação antes de prosseguir e revise todas as informações.
 			</AdsAlert>
 		</div>
 	);

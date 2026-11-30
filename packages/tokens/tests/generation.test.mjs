@@ -119,11 +119,11 @@ test('emits body, heading and monospace font families', () => {
 	assert.match(module, /"typography\.fontFamilyMono"/);
 });
 
-test('emits the brand scale and keeps semantic roles pointing at it', () => {
+test('preserves the brand scale and light primary while applying Graphite in dark mode', () => {
 	const steps = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900];
 	for (const step of steps) assert.ok(tokenSource.color.reference[`brand${step}`]);
 	assert.equal(tokenSource.color.semantic.light.primary, '{color.reference.brand600}');
-	assert.equal(tokenSource.color.semantic.dark.primary, '{color.reference.brand400}');
+	assert.equal(tokenSource.color.semantic.dark.primary, '#7da2f8');
 });
 
 test('emits the chart colors as --ads-color-chart1 to --ads-color-chart8 in both themes', () => {
@@ -138,6 +138,21 @@ test('emits the chart colors as --ads-color-chart1 to --ads-color-chart8 in both
 test('emits distinct stripe colors in both themes', () => {
 	const { css, module } = createArtifacts(tokenSource);
 	assert.match(css, /--ads-color-table-stripe: #e8eef5;/);
-	assert.match(css, /--ads-color-table-stripe: #293548;/);
+	assert.match(css, /--ads-color-table-stripe: #27292d;/);
 	assert.match(module, /"color.tableStripe": "#e8eef5"/);
+});
+
+test('emits Graphite in explicit and system dark themes without changing light', () => {
+	const { css } = createArtifacts(tokenSource);
+	const light = css.match(/:root, \[data-theme="light"\] \{[\s\S]*?\n\}\n/)?.[0] ?? '';
+	const dark = css.match(/\[data-theme="dark"\] \{[\s\S]*?\n\}\n/)?.[0] ?? '';
+	const system = css.match(/:root:not\(\[data-theme\]\) \{[\s\S]*?\n\}\n/)?.[0] ?? '';
+	assert.match(light, /--ads-color-background: #f8fafc;/);
+	assert.match(light, /--ads-color-primary: #2563eb;/);
+	for (const block of [dark, system]) {
+		assert.match(block, /--ads-color-background: #18191c;/);
+		assert.match(block, /--ads-color-surface: #212327;/);
+		assert.match(block, /--ads-color-primary: #7da2f8;/);
+		assert.match(block, /--ads-color-text-muted: #a1a1aa;/);
+	}
 });

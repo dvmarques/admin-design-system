@@ -326,12 +326,12 @@
 	}
 
 	[data-theme='dark'] {
-		--ads-loading-text-muted-share: 42%;
+		--ads-loading-text-muted-share: 59%;
 	}
 
 	@media (prefers-color-scheme: dark) {
 		:root:not([data-theme]) {
-			--ads-loading-text-muted-share: 42%;
+			--ads-loading-text-muted-share: 59%;
 		}
 	}
 

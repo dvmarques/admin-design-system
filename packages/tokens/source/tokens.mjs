@@ -122,7 +122,7 @@ export const tokenSource = {
 				borderControl: '#858892',
 				primary: '#7da2f8',
 				primaryHover: '#a0baff',
-				dangerHover: '{color.reference.red600}',
+				dangerHover: '#fec0ca',
 				focus: '#a0baff',
 				focusRing: '#a0baff',
 				focusRingOffset: '#18191c',

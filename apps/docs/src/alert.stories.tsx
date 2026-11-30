@@ -56,17 +56,41 @@ export const Interactive: Story = {
 };
 
 export const DismissibleAlignment: Story = {
-	render: () => (
-		<div style={{ display: 'grid', gap: '1rem', maxWidth: '32rem' }}>
-			<AdsAlert dismissible>Operação concluída.</AdsAlert>
-			<AdsAlert closeLabel="Dispensar mensagem com link" dismissible>
+	args: {
+		dismissible: true,
+		children: 'Operação concluída.',
+	},
+};
+
+export const DismissibleCallout: Story = {
+	args: {
+		appearance: 'callout',
+		dismissible: true,
+		children: 'Operação concluída.',
+	},
+};
+
+export const DismissibleWithLink: Story = {
+	args: {
+		dismissible: true,
+		children: (
+			<>
 				{'Operação concluída. '}
 				<a href="#detalhes">Ver detalhes</a>
-			</AdsAlert>
-			<AdsAlert appearance="callout" dismissible>Mensagem destacada sem título.</AdsAlert>
-			<AdsAlert dismissible title="Atenção">
-				Confira os dados da operação antes de prosseguir e revise todas as informações.
-			</AdsAlert>
+			</>
+		),
+	},
+};
+
+export const DismissibleLongDescription: Story = {
+	args: {
+		dismissible: true,
+		title: 'Atenção',
+		children: 'Confira os dados da operação antes de prosseguir e revise todas as informações.',
+	},
+	render: (args) => (
+		<div style={{ maxWidth: '24rem' }}>
+			<AdsAlert {...args} />
 		</div>
 	),
 };

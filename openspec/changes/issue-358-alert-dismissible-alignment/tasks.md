@@ -1,13 +1,13 @@
 ## 1. Implementação
 
-- [ ] 1.1 Ajustar alinhamento do AdsAlert sem título/ações e dismissível, preservando API, classes públicas e layout estruturado.
+- [x] 1.1 Ajustar alinhamento do AdsAlert sem título/ações e dismissível, preservando API, classes públicas e layout estruturado.
 - [ ] 1.2 Adicionar regressões unitárias de alinhamento, composição e acessibilidade.
 
 ## 2. Demonstração e integração
 
-- [ ] 2.1 Adicionar exemplos no Storybook e Admin Demo: texto curto com e sem link e título com descrição longa.
+- [x] 2.1 Adicionar exemplos no Storybook e Admin Demo: texto curto com e sem link e título com descrição longa.
 - [ ] 2.2 Adicionar E2E de geometria, responsividade, temas e fechamento usando CSS compilado no Next.js.
-- [ ] 2.3 Registrar o impacto público no CHANGELOG e orientar remoção dos overrides.
+- [x] 2.3 Registrar o impacto público no CHANGELOG e orientar remoção dos overrides.
 
 ## 3. Validação
 

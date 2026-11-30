@@ -69,3 +69,49 @@ test('AdsAlert: o foco ao fechar ignora vizinhos ocultos e vai para o próximo v
 	await expect(alert).toHaveCount(0);
 	await expect(page.getByRole('button', { name: 'Próximo visível' })).toBeFocused();
 });
+
+for (const theme of ['light', 'dark'] as const) {
+	test(`AdsAlert: alinhamento dismissível no tema ${theme}`, async ({ page }) => {
+		await page.emulateMedia({ colorScheme: theme });
+		await page.setViewportSize({ width: 1280, height: 900 });
+		await page.goto('/catalogo/alert');
+		const preview = page.getByRole('region', { name: 'Demonstração interativa' });
+		const short = preview.locator('.ads-alert').filter({
+			has: preview.getByRole('button', { name: 'Fechar mensagem curta' }),
+		});
+		const linked = preview.locator('.ads-alert').filter({
+			has: preview.getByRole('button', { name: 'Fechar mensagem com link' }),
+		});
+		const long = preview.locator('.ads-alert').filter({
+			has: preview.getByRole('button', { name: 'Fechar mensagem longa' }),
+		});
+
+		for (const appearance of ['compact', 'callout'] as const) {
+			await preview.getByLabel('Apresentação').selectOption(appearance);
+			for (const alert of [short, linked]) {
+				await expect(alert).toHaveAttribute('data-appearance', appearance);
+				const centers = await alert.evaluate((element) =>
+					['.ads-alert-icon', '.ads-alert-description', '.ads-alert-close'].map(
+						(selector) => {
+							const rect = element.querySelector(selector)!.getBoundingClientRect();
+							return rect.top + rect.height / 2;
+						},
+					),
+				);
+				expect(Math.max(...centers) - Math.min(...centers)).toBeLessThanOrEqual(1);
+			}
+			await expect(long).toHaveCSS('align-items', 'flex-start');
+			await expect(long.locator('.ads-alert-icon')).toHaveCSS('margin-top', '2px');
+			await expect(long.locator('.ads-alert-close')).toHaveCSS('margin-top', '-4px');
+		}
+		await expect(linked.getByRole('link', { name: 'Ver detalhes' })).toBeVisible();
+		await page.setViewportSize({ width: 320, height: 900 });
+		const fits = await linked.evaluate((element) => element.scrollWidth <= element.clientWidth);
+		expect(fits).toBe(true);
+		await expectNoAxeViolations(page);
+		const close = linked.getByRole('button', { name: 'Fechar mensagem com link' });
+		await close.focus();
+		await page.keyboard.press('Enter');
+		await expect(linked).toHaveCount(0);
+	});
+}

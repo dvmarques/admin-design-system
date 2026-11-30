@@ -14,6 +14,10 @@ para distinguir mudanças públicas de manutenção interna.
 
 - `AdsPagination` aceita `density="compact"` para acompanhar tabelas densas sem CSS adicional, mantendo `comfortable` como padrão e preservando a tipografia e a navegação por links. (#352, OpenSpec `issue-352-pagination-density`)
 
+#### Fixed
+
+- `AdsAlert` dismissível sem título ou ações centraliza ícone, mensagem e fechar em compact e callout, dispensando overrides de margem. Classes públicas e layout com título permanecem estáveis. (#358, OpenSpec `issue-358-alert-dismissible-alignment`)
+
 ### [0.1.4] - 26-nov-2026
 
 #### Added

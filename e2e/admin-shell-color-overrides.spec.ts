@@ -13,8 +13,8 @@ const swatches = {
 		headerTextHex: '#0f172a',
 	},
 	dark: {
-		defaultSidebar: 'rgb(51, 65, 85)',
-		defaultHeader: 'rgb(30, 41, 59)',
+		defaultSidebar: 'rgb(17, 18, 20)',
+		defaultHeader: 'rgb(33, 35, 39)',
 		global: 'rgb(68, 68, 68)',
 		sidebar: 'rgb(34, 51, 68)',
 		sidebarHex: '#223344',
@@ -50,7 +50,7 @@ for (const theme of ['light', 'dark'] as const) {
 
 		// Without a component override, changing a global token still changes the sidebar.
 		await page.addStyleTag({
-			content: `[data-theme='${theme}'] { --ads-color-surface-raised: ${colors.global}; }`,
+			content: `[data-theme='${theme}'] { --ads-sidebar-background: initial; --ads-color-surface-raised: ${colors.global}; }`,
 		});
 		await expect(sidebar).toHaveCSS('background-color', colors.global);
 		await expect(sidebarHeader).toHaveCSS('background-color', colors.global);

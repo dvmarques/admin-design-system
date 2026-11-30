@@ -17,6 +17,8 @@ Os componentes já consomem os tokens semânticos. O tema escuro é aplicado por
 4. O shell mantém o fallback público para `surface-raised` (issue #306). Na Demo, usar `--ads-sidebar-background: #111214` no tema escuro para experimentar a barra lateral proposta. Isso evita quebrar consumidores que personalizam `surface-raised`. Documentar o override para consumidores.
 5. Alternativa rejeitada: alterar a escala de referência compartilhada, pois mudaria o tema claro. Um tema Graphite adicional exigiria ampliar o contrato de tema sem necessidade. Não adicionar dependências nem alterar APIs React, CSS compilado ou fronteiras SSR.
 
+6. Preservar o contrato de `AdsLoadingText` (#228): o novo contraste base/pico exige 59% de `text-muted` no escuro explícito e automático (4,22:1), mantendo 77% no claro. O teste resolve tanto cores literais quanto referências semânticas.
+
 ## Risks / Trade-offs
 
 - Contraste de texto secundário, foco, seleção, bordas funcionais e gráficos deve ser validado por testes de pares e navegador.

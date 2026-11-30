@@ -14,6 +14,10 @@ para distinguir mudanças públicas de manutenção interna.
 
 - `AdsPagination` aceita `density="compact"` para acompanhar tabelas densas sem CSS adicional, mantendo `comfortable` como padrão e preservando a tipografia e a navegação por links. (#352, OpenSpec `issue-352-pagination-density`)
 
+#### Changed
+
+- O tema escuro adota a paleta Graphite, com superfícies cinza neutras, ações em azul moderado e tokens semânticos personalizáveis. O tema claro e as APIs públicas permanecem inalterados. (#360, OpenSpec `issue-360-graphite-dark-mode`)
+
 #### Fixed
 
 - `AdsAlert` dismissível sem título ou ações centraliza ícone, mensagem e fechar em compact e callout, dispensando overrides de margem. Classes públicas e layout com título permanecem estáveis. (#358, OpenSpec `issue-358-alert-dismissible-alignment`)

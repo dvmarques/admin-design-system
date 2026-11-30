@@ -12,6 +12,8 @@ para distinguir mudanças públicas de manutenção interna.
 
 #### Added
 
+- `AdsDashboardGrid` aceita `columns` de 1 a 4 para limitar as colunas responsivas, incluindo três métricas a partir de 48rem do container. Spans respeitam o limite e, sem a prop, o layout anterior permanece. (#362, OpenSpec `issue-362-dashboard-grid-columns`)
+
 - `AdsPagination` aceita `density="compact"` para acompanhar tabelas densas sem CSS adicional, mantendo `comfortable` como padrão e preservando a tipografia e a navegação por links. (#352, OpenSpec `issue-352-pagination-density`)
 
 #### Fixed

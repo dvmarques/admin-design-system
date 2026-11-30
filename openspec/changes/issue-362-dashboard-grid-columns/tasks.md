@@ -1,12 +1,12 @@
 ## 1. Biblioteca
 
-- [ ] 1.1 Implementar a prop tipada e preservar markup e classes sem prop.
-- [ ] 1.2 Implementar container queries opt-in e limitar spans sem colunas implícitas.
+- [x] 1.1 Implementar a prop tipada e preservar markup e classes sem prop.
+- [x] 1.2 Implementar container queries opt-in e limitar spans sem colunas implícitas.
 
 ## 2. Testes e documentação
 
-- [ ] 2.1 Adicionar testes de contrato, SSR e hidratação.
-- [ ] 2.2 Adicionar exemplo Storybook e nota Added no CHANGELOG.
+- [x] 2.1 Adicionar testes de contrato, SSR e hidratação.
+- [x] 2.2 Adicionar exemplo Storybook e nota Added no CHANGELOG.
 - [ ] 2.3 Verificar CSS compilado em navegador, breakpoints, spans, ordem, acessibilidade e temas; preservar snapshots existentes ou revisar mudanças intencionais pelo workflow de baselines.
 
 ## 3. Validação

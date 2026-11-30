@@ -2071,6 +2071,29 @@ export function AlertDemo() {
 			<AdsAlert variant="success" title="Resposta de operação" appearance="callout">
 				Registro atualizado e disponível para consulta.
 			</AdsAlert>
+			<AdsAlert appearance={appearance} closeLabel="Dispensar mensagem curta" dismissible>
+				Operação concluída.
+			</AdsAlert>
+			<AdsAlert appearance={appearance} closeLabel="Dispensar mensagem com link" dismissible>
+				{'Operação concluída. '}
+				<Link href="/componentes">Ver detalhes</Link>
+			</AdsAlert>
+			<AdsAlert
+				appearance={appearance}
+				closeLabel="Dispensar mensagem sem título longa"
+				dismissible
+			>
+				Operação concluída com pendências: confira os registros sincronizados, revise os campos
+				destacados e reenvie os itens rejeitados antes do fechamento do lote.
+			</AdsAlert>
+			<AdsAlert
+				appearance={appearance}
+				closeLabel="Dispensar mensagem longa"
+				dismissible
+				title="Atenção"
+			>
+				Confira os dados da operação antes de prosseguir e revise todas as informações.
+			</AdsAlert>
 		</div>
 	);
 }

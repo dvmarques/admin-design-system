@@ -118,6 +118,7 @@ export function AdsAlert({
 
 	if (!visible) return null;
 	const variantStyle = variants[variant];
+	const centered = dismissible && title == null && actions == null;
 	const iconSize = appearance === 'callout' && title != null ? 'lg' : 'md';
 	const visual = icon === undefined ? <AdsIcon name={variantStyle.icon} size={iconSize} /> : icon;
 
@@ -139,7 +140,8 @@ export function AdsAlert({
 			{...props}
 			ref={rootRef}
 			className={classNames(
-				'ads-alert flex min-w-0 items-start gap-3 rounded-lg border font-sans text-text',
+				'ads-alert flex min-w-0 gap-3 rounded-lg border font-sans text-text',
+				centered ? 'items-center' : 'items-start',
 				appearance === 'callout' ? 'p-5 max-sm:p-4' : 'p-3',
 				variantStyle.box,
 				className,
@@ -150,7 +152,11 @@ export function AdsAlert({
 		>
 			{visual == null ? null : (
 				<span
-					className={classNames('ads-alert-icon mt-0.5 shrink-0', variantStyle.foreground)}
+					className={classNames(
+						'ads-alert-icon shrink-0',
+						!centered && 'mt-0.5',
+						variantStyle.foreground,
+					)}
 					aria-hidden="true"
 				>
 					{visual}
@@ -170,7 +176,10 @@ export function AdsAlert({
 			{dismissible ? (
 				<button
 					aria-label={closeLabel}
-					className="ads-alert-close -mr-1 -mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-transparent bg-transparent text-text-muted hover:bg-overlay-close-background-hover hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+					className={classNames(
+						'ads-alert-close -mr-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-transparent bg-transparent text-text-muted hover:bg-overlay-close-background-hover hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
+						!centered && '-mt-1',
+					)}
 					onBlur={(event) => {
 						// A real blur (button still mounted) means the user moved on: drop the pending target.
 						if (event.currentTarget.isConnected) pendingFocus.current = [];

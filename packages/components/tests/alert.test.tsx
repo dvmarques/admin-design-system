@@ -113,6 +113,7 @@ describe('AdsAlert', () => {
 					<AdsAlert variant="warning" title="Atenção" dismissible>
 						Ajuste os campos.
 					</AdsAlert>
+					<AdsAlert dismissible>Operação concluída.</AdsAlert>
 				</div>,
 			);
 			const result = await axe.run(container);

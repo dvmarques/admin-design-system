@@ -77,27 +77,26 @@ for (const theme of ['light', 'dark'] as const) {
 		await page.goto('/catalogo/alert');
 		const preview = page.getByRole('region', { name: 'Demonstração interativa' });
 		const short = preview.locator('.ads-alert').filter({
-			has: preview.getByRole('button', { name: 'Fechar mensagem curta' }),
+			has: page.getByRole('button', { name: 'Dispensar mensagem curta' }),
 		});
 		const linked = preview.locator('.ads-alert').filter({
-			has: preview.getByRole('button', { name: 'Fechar mensagem com link' }),
+			has: page.getByRole('button', { name: 'Dispensar mensagem com link' }),
 		});
 		const long = preview.locator('.ads-alert').filter({
-			has: preview.getByRole('button', { name: 'Fechar mensagem longa' }),
+			has: page.getByRole('button', { name: 'Dispensar mensagem longa' }),
 		});
 
 		for (const appearance of ['compact', 'callout'] as const) {
 			await preview.getByLabel('Apresentação').selectOption(appearance);
 			for (const alert of [short, linked]) {
 				await expect(alert).toHaveAttribute('data-appearance', appearance);
-				const centers = await alert.evaluate((element) =>
-					['.ads-alert-icon', '.ads-alert-description', '.ads-alert-close'].map(
-						(selector) => {
-							const rect = element.querySelector(selector)!.getBoundingClientRect();
-							return rect.top + rect.height / 2;
-						},
-					),
-				);
+				const centers = await alert.evaluate((element) => {
+					const selectors = ['.ads-alert-icon', '.ads-alert-description', '.ads-alert-close'];
+					return selectors.map((selector) => {
+						const rect = element.querySelector(selector)!.getBoundingClientRect();
+						return rect.top + rect.height / 2;
+					});
+				});
 				expect(Math.max(...centers) - Math.min(...centers)).toBeLessThanOrEqual(1);
 			}
 			await expect(long).toHaveCSS('align-items', 'flex-start');
@@ -109,7 +108,7 @@ for (const theme of ['light', 'dark'] as const) {
 		const fits = await linked.evaluate((element) => element.scrollWidth <= element.clientWidth);
 		expect(fits).toBe(true);
 		await expectNoAxeViolations(page);
-		const close = linked.getByRole('button', { name: 'Fechar mensagem com link' });
+		const close = linked.getByRole('button', { name: 'Dispensar mensagem com link' });
 		await close.focus();
 		await page.keyboard.press('Enter');
 		await expect(linked).toHaveCount(0);

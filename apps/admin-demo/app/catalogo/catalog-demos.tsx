@@ -2080,6 +2080,14 @@ export function AlertDemo() {
 			</AdsAlert>
 			<AdsAlert
 				appearance={appearance}
+				closeLabel="Dispensar mensagem sem título longa"
+				dismissible
+			>
+				Operação concluída com pendências: confira os registros sincronizados, revise os campos
+				destacados e reenvie os itens rejeitados antes do fechamento do lote.
+			</AdsAlert>
+			<AdsAlert
+				appearance={appearance}
 				closeLabel="Dispensar mensagem longa"
 				dismissible
 				title="Atenção"

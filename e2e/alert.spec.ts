@@ -99,7 +99,17 @@ for (const theme of ['light', 'dark'] as const) {
 				});
 				expect(Math.max(...centers) - Math.min(...centers)).toBeLessThanOrEqual(1);
 			}
-			await expect(long).toHaveCSS('align-items', /^(?:flex-|flow-)?start$/);
+			// O Chromium 159 serializa `flex-start` computado como `flow-start`; compara com a
+			// serialização do próprio navegador em vez de aceitar variantes por regex.
+			const alignment = await long.evaluate((element) => {
+				const reference = document.createElement('div');
+				reference.style.alignItems = 'flex-start';
+				element.parentElement!.append(reference);
+				const expected = getComputedStyle(reference).alignItems;
+				reference.remove();
+				return { actual: getComputedStyle(element).alignItems, expected };
+			});
+			expect(alignment.actual).toBe(alignment.expected);
 			await expect(long.locator('.ads-alert-icon')).toHaveCSS('margin-top', '2px');
 			await expect(long.locator('.ads-alert-close')).toHaveCSS('margin-top', '-4px');
 		}
@@ -114,3 +124,47 @@ for (const theme of ['light', 'dark'] as const) {
 		await expect(linked).toHaveCount(0);
 	});
 }
+
+test('AdsAlert: mensagem sem título em várias linhas mantém a apresentação nos temas', async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	for (const theme of ['light', 'dark'] as const) {
+		await page
+			.context()
+			.addCookies([{ name: 'ads-theme', value: theme, url: 'http://127.0.0.1:3000' }]);
+		await page.goto('/catalogo/alert');
+		await page.addStyleTag({ content: 'nextjs-portal { display: none !important; }' });
+		const preview = page.getByRole('region', { name: 'Demonstração interativa' });
+		const wrapped = preview.locator('.ads-alert').filter({
+			has: page.getByRole('button', { name: 'Dispensar mensagem sem título longa' }),
+		});
+
+		for (const appearance of ['compact', 'callout'] as const) {
+			await preview.getByLabel('Apresentação').selectOption(appearance);
+			await expect(wrapped).toHaveAttribute('data-appearance', appearance);
+			await expect(wrapped).toHaveCSS('align-items', 'center');
+			const geometry = await wrapped.evaluate((element) => {
+				const description = element.querySelector('.ads-alert-description')!;
+				const lineHeight = Number.parseFloat(getComputedStyle(description).lineHeight);
+				const centers = ['.ads-alert-icon', '.ads-alert-description', '.ads-alert-close'].map(
+					(selector) => {
+						const rect = element.querySelector(selector)!.getBoundingClientRect();
+						return rect.top + rect.height / 2;
+					},
+				);
+				return {
+					lines: Math.round(description.getBoundingClientRect().height / lineHeight),
+					spread: Math.max(...centers) - Math.min(...centers),
+					fits: element.scrollWidth <= element.clientWidth,
+				};
+			});
+			expect(geometry.lines).toBeGreaterThanOrEqual(3);
+			expect(geometry.spread).toBeLessThanOrEqual(1);
+			expect(geometry.fits).toBe(true);
+			await expect(wrapped).toHaveScreenshot(
+				`alert-sem-titulo-multilinha-${appearance}-${theme}.png`,
+			);
+		}
+	}
+});

@@ -4,9 +4,9 @@ import { classNames } from './class-names.js';
 const badgeVariants = {
 	neutral: 'border-border bg-surface-muted text-text',
 	primary: 'border-transparent bg-primary text-[var(--ads-color-on-primary)]',
-	success: 'border-success-border bg-success-background ads-badge-ok',
+	success: 'border-success-border bg-success-background ads-badge-s',
 	warning: 'border-warning-border bg-warning-background text-warning',
-	danger: 'border-danger-border bg-danger-background ads-badge-error',
+	danger: 'border-danger-border bg-danger-background ads-badge-e',
 } as const;
 
 const badgeSizes = {
@@ -23,7 +23,7 @@ export interface AdsBadgeProps extends HTMLAttributes<HTMLSpanElement> {
 	variant?: AdsBadgeVariant;
 }
 
-/** A compact textual status label. */
+/** Compact status label. */
 export function AdsBadge({ className, size = 'md', variant = 'neutral', ...props }: AdsBadgeProps) {
 	return (
 		<span

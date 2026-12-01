@@ -26,6 +26,8 @@
 
 ## Evidências parciais
 
+- Após integração de `develop`, cenário CSS comprimido: 16.144 bytes; orçamento ajustado para 16.200 bytes com autorização explícita.
+
 - Visual da paleta e da Demo aprovado; navegador confirmou cabeçalho e sidebar em `#2b2d31` e overrides independentes. Links gerais seguem na issue #365.
 - Tokens, distribuição e componentes afetados validados; gerador consolidou declarações iguais sem alterar limites de tamanho.
 

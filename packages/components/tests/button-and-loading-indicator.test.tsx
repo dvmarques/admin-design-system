@@ -13,7 +13,7 @@ describe('AdsButton', () => {
 		expect(button).toHaveAttribute('type', 'button');
 		expect(button).toHaveClass(
 			'ads-button',
-			'ads-btn-primary',
+			'ads-btn-p',
 			'active:translate-y-px',
 			'active:scale-[0.99]',
 		);

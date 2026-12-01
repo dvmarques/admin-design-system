@@ -10,14 +10,14 @@ Os valores estão em `packages/tokens/source/tokens.mjs` e a story
 `color.reference.brand50` a `brand900` (`#eff6ff` a `#1e3a8a`) formam a escala de
 marca. O tema claro usa a família azul do projeto (por exemplo `primary` é
 `brand600`). O tema escuro Graphite usa valores próprios de ação, foco e seleção,
-com `primary` em `#7da2f8`, sem alterar a escala compartilhada. A escala de
+com `primary` em `#b5c5ff` e ação primária em `#4b67ce`, sem alterar a escala compartilhada. A escala de
 referência é interna; os consumidores personalizam as variáveis semânticas públicas.
 
 Para usar outra cor de marca, troque os valores `brand*` em
 `packages/tokens/source/tokens.mjs` para o claro e os valores semânticos escuros
 para o Graphite; confirme os pares de contraste
 (`npm run test:node --workspace @dvmarques/admin-ds-tokens`), ou sobrescreva as variáveis
-semânticas (`--ads-color-primary` etc.) na aplicação. A escala de referência não é
+semânticas na aplicação. Para personalizar o botão primário, ajuste também `--ads-color-action-primary`, `--ads-color-action-primary-hover` e `--ads-color-on-action-primary`. A escala de referência não é
 emitida como variável CSS.
 
 ## Logotipo
@@ -121,11 +121,9 @@ ao menos 3:1, com e sem `prefers-contrast: more` (pares em
 `packages/tokens/tests/contrast-pairs.mjs`). Os valores de cada tema são definidos em `packages/tokens/source/tokens.mjs`.
 
 O Graphite usa texto principal `#e8e9ec`, texto secundário `#a1a1aa`,
-borda decorativa `#34363b` e borda de controle `#858892`. A Demo experimenta uma
-sidebar mais escura (`#111214`) por meio de `--ads-sidebar-background` no tema
-escuro; o shell reutilizável mantém seu fallback para `surface-raised`. Para
-reproduzir a sidebar da Demo em um consumidor, declare o override no escopo do
-tema escuro depois dos estilos do ADS.
+borda decorativa `#34363b` e borda de controle `#858892`. A Demo usa a sidebar
+padrão do shell, cujo fundo herda `surface-raised`. Consumidores podem personalizar
+a região com `--ads-sidebar-background` no escopo do tema.
 
 ## Espaçamento
 

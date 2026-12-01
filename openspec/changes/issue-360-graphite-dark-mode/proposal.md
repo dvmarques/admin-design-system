@@ -7,8 +7,8 @@ Perfil **Critical**: modifica tokens públicos e CSS distribuído, com impacto t
 ## What Changes
 
 - Aplicar Graphite aos papéis semânticos do tema escuro, incluindo superfícies, texto, ações e estados.
-- Preservar nomes, exports, seleção de tema, personalização e valores do tema claro.
-- Demonstrar a barra lateral mais escura na aplicação de referência usando o override público existente.
+- Preservar os tokens existentes, seleção de tema e personalização; adicionar papéis de botão com as cores anteriores no tema claro.
+- Usar na Demo o padrão de sidebar do ADS, sem override de cor.
 - Validar contraste, estados, consumo, responsividade e comparativos visuais.
 
 Fora do escopo: redesenho, novas dependências, alterações em aplicações externas ou publicação de release.
@@ -21,4 +21,4 @@ Fora do escopo: redesenho, novas dependências, alterações em aplicações ext
 
 ## Impact
 
-`@dvmarques/admin-ds-tokens` (CSS e metadados distribuídos), `components`, `admin`, Admin Demo e Storybook. Nenhuma API React nova. A Demo aplica o override de sidebar; consumidores continuam livres para configurar a região. A mudança deve ser reversível nos tokens sem alterar componentes.
+`@dvmarques/admin-ds-tokens` (CSS e metadados distribuídos), `components`, `admin`, Admin Demo e Storybook. Nenhuma API React nova. A Demo usa o padrão do shell; consumidores continuam livres para configurar a região. O botão primário usa papéis dedicados; personalizações de botão devem ajustar também os novos tokens.

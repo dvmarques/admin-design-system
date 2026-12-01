@@ -5,8 +5,8 @@
 
 ## 2. Implementação
 
-- [x] 2.1 Ajustar exclusivamente tokens semânticos escuros e preservar tema claro, nomes e exports.
-- [x] 2.2 Aplicar override da sidebar na Demo, documentar personalização e atualizar CHANGELOG.
+- [x] 2.1 Ajustar tokens semânticos escuros e adicionar papéis de ação, preservando cores existentes do tema claro.
+- [x] 2.2 Usar a sidebar padrão na Demo, documentar personalização e atualizar CHANGELOG.
 - [x] 2.3 Atualizar testes de valores computados e adicionar verificação dos papéis Graphite e contraste.
 - [x] 2.4 Revisar diff, cobertura de estados, compatibilidade e CSS gerado.
 
@@ -16,7 +16,16 @@
 - [x] 3.2 Executar E2E, revisar capturas antes/depois nos dois temas e tamanhos e atualizar baselines intencionais via workflow Linux.
 - [ ] 3.3 Formatar arquivos, executar `npm run format`, `npm run validate` e `openspec validate --all --strict`; confirmar CI no SHA atual. Para diagnóstico, usar `npm run test:e2e:verbose`.
 
+## Ajuste da paleta após avaliação visual
+
+- [x] 4.1 Separar os papéis de ação primária, atualizar sucesso e erro e documentar personalização.
+- [ ] 4.2 Validar contrastes, testes, distribuição e consumo no Back Admin; revisar links e badges.
+- [ ] 4.3 Revalidar testes visuais e gates finais; atualizar baselines somente pelo fluxo Linux após revisão.
+- [ ] 4.4 Validar visualmente a Demo com a sidebar padrão, sem override.
+
 ## Evidências parciais
+
+- Após o ajuste de cores: 1.611 testes unitários passaram; build, lint, tipos, Storybook e contrastes passaram. A suíte completa foi interrompida para remover o override da Demo; a validação visual atual e o E2E ainda precisam ser concluídos.
 
 - Revisão estática dos tokens confirmou que os mapas semânticos claros e de maior contraste claro estão idênticos à base.
 - Checagem matemática independente de 84 pares existentes por tema e modo (336 verificações): nenhuma falha; no Graphite padrão, mínimos de 4,72:1 para texto e 3,42:1 para UI. Não equivale a executar a suíte oficial.

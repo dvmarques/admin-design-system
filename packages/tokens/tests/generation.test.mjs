@@ -123,7 +123,8 @@ test('preserves the brand scale and light primary while applying Graphite in dar
 	const steps = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900];
 	for (const step of steps) assert.ok(tokenSource.color.reference[`brand${step}`]);
 	assert.equal(tokenSource.color.semantic.light.primary, '{color.reference.brand600}');
-	assert.equal(tokenSource.color.semantic.dark.primary, '#7da2f8');
+	assert.equal(tokenSource.color.semantic.dark.primary, '#b5c5ff');
+	assert.equal(tokenSource.color.semantic.dark.actionPrimary, '#4b67ce');
 });
 
 test('emits the chart colors as --ads-color-chart1 to --ads-color-chart8 in both themes', () => {
@@ -152,7 +153,10 @@ test('emits Graphite in explicit and system dark themes without changing light',
 	for (const block of [dark, system]) {
 		assert.match(block, /--ads-color-background: #18191c;/);
 		assert.match(block, /--ads-color-surface: #212327;/);
-		assert.match(block, /--ads-color-primary: #7da2f8;/);
+		assert.match(block, /--ads-color-primary: #b5c5ff;/);
+		assert.match(block, /--ads-color-action-primary: #4b67ce;/);
+		assert.match(block, /--ads-color-success: #7dd3b0;/);
+		assert.match(block, /--ads-color-danger: #ffaaa5;/);
 		assert.match(block, /--ads-color-text-muted: #a1a1aa;/);
 	}
 });

@@ -9,6 +9,11 @@ O tema escuro padrão MUST usar superfícies cinza neutras e uma cor primária a
 - **WHEN** uma aplicação Next.js consome o CSS distribuído e ativa o tema escuro explicitamente ou pela preferência do sistema
 - **THEN** componentes e overlays usam a paleta Graphite, com superfícies e estados distinguíveis, sem configuração adicional de Tailwind
 
+#### Scenario: Ações e feedback no Graphite
+
+- **WHEN** a aplicação exibe uma ação primária ou estado de sucesso ou erro no tema escuro
+- **THEN** o botão usa azul com texto claro, os estados usam cores e fundos próprios e os links mantêm cor legível sobre as superfícies
+
 #### Scenario: Consumidor mantém o tema claro
 
 - **WHEN** o tema claro é aplicado inclusive em um escopo aninhado
@@ -27,4 +32,4 @@ O tema escuro padrão MUST usar superfícies cinza neutras e uma cor primária a
 #### Scenario: Demonstração administrativa
 
 - **WHEN** a pessoa alterna para o tema escuro na aplicação de referência
-- **THEN** a barra lateral usa o tom Graphite mais escuro pelo override público e o catálogo permite inspecionar estados de carregamento, vazio, erro e desabilitado
+- **THEN** a barra lateral usa a superfície padrão do shell sem override da Demo e o catálogo permite inspecionar estados de carregamento, vazio, erro e desabilitado

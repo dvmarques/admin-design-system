@@ -39,6 +39,8 @@ export const contrastPairs = [
 		'dangerBackground',
 	]),
 	...against('text', 'onSurfaceSelected', ['surfaceSelected']),
+	...against('text', 'onActionPrimary', ['actionPrimary', 'actionPrimaryHover']),
+	...against('ui', 'actionPrimary', ['surface', 'formBackground']),
 	...against('text', 'onPrimary', [
 		'primary',
 		'primaryHover',

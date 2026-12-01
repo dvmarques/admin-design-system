@@ -346,7 +346,10 @@ describe('navigation components', () => {
 			const current = screen.getByRole('link', { name: 'Página 2' });
 			expect(current).toHaveAttribute('href', '/?pagina=2');
 			expect(current).toHaveAttribute('aria-current', 'page');
-			expect(current).toHaveClass('ads-pagination-item', 'bg-primary');
+			expect(current).toHaveClass(
+				'ads-pagination-item',
+				'bg-[var(--ads-color-action-primary,var(--ads-color-primary))]',
+			);
 			expect(screen.getByRole('link', { name: 'Página anterior' })).toHaveAttribute(
 				'href',
 				'/?pagina=1',

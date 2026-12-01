@@ -4,7 +4,7 @@ import { AdsLoadingIndicator } from './loading-indicator.js';
 
 const buttonVariants = {
 	primary:
-		'border-transparent bg-primary text-[var(--ads-color-on-primary)] hover:bg-primary-hover',
+		'border-transparent bg-[var(--ads-color-action-primary,var(--ads-color-primary))] text-[var(--ads-color-on-action-primary,var(--ads-color-on-primary))] hover:bg-[var(--ads-color-action-primary-hover,var(--ads-color-primary-hover))]',
 	secondary: 'border-border bg-surface text-text hover:border-border-strong hover:bg-surface-hover',
 	danger: 'border-transparent bg-danger text-[var(--ads-color-on-primary)] hover:bg-danger-hover',
 	ghost: 'border-transparent bg-transparent text-text hover:bg-surface-hover',

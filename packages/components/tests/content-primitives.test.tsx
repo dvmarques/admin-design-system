@@ -18,7 +18,7 @@ describe('AdsBadge', () => {
 		);
 
 		const badge = screen.getByText('Ativo');
-		expect(badge).toHaveClass('ads-badge', 'bg-success-background', 'ads-badge-s');
+		expect(badge).toHaveClass('ads-badge', 'bg-success-background', 'ads-badge-success');
 		expect(screen.getByText('Rascunho')).toHaveClass('bg-surface-muted', 'py-0.5');
 		expect(badge).toHaveClass('py-0.5');
 	});

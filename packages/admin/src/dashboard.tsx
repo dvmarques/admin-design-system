@@ -164,7 +164,7 @@ export function AdsMetricCard({
 }
 
 export interface AdsDashboardGridProps extends HTMLAttributes<HTMLDivElement> {
-	/** Limite de colunas responsivas (1 a 4). Sem a prop, mantém a escala 1, 2 e 4. */
+	/** Limite de colunas responsivas (1 a 4); outros valores não têm efeito. Sem a prop, mantém a escala 1, 2 e 4. */
 	columns?: AdsDashboardPanelSpan;
 }
 

@@ -25,6 +25,8 @@ para distinguir mudanças públicas de manutenção interna.
 
 - `AdsAlert` dismissível sem título ou ações centraliza ícone, mensagem e fechar em compact e callout, dispensando overrides de margem. Classes públicas e layout com título permanecem estáveis. (#358, OpenSpec `issue-358-alert-dismissible-alignment`)
 
+<!-- release-changelog-approved sha256:f56d2f274cbecc98a5f094b34ab104fb35ade86003c83eeb147539c50211946f -->
+
 ### [0.1.4] - 26-nov-2026
 
 #### Added

@@ -18,4 +18,4 @@ Perfil **Critical**: nova prop pública e CSS distribuído.
 
 ## Impacto
 
-Pacote admin, CSS distribuído e Storybook. Sem novos tokens, dependências ou alterações de estados dos painéis. O modo automático por quantidade de filhos é opcional na issue e fica fora do escopo, assim como publicação e migração do back-admin (após a release).
+Pacote admin, CSS distribuído e Storybook. Sem novos tokens, dependências ou alterações de estados dos painéis. O modo automático por quantidade de filhos é opcional na issue e fica fora do escopo, assim como a publicação do pacote.

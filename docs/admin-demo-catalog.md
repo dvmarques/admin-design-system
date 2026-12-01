@@ -48,6 +48,7 @@ Todos os links abaixo abrem exemplos executáveis. As famílias compartilham com
 | Export público              | Grupo       | Rota                                 | Storybook (família)                                                 |
 | --------------------------- | ----------- | ------------------------------------ | ------------------------------------------------------------------- |
 | `AdsButton`                 | Básicos     | `/catalogo/button`                   | `admin-flows.stories.tsx`, `admin-shell.stories.tsx`                |
+| `AdsLink`                   | Básicos     | `/catalogo/link`                     | `link.stories.tsx`                                                  |
 | `AdsBadge`                  | Básicos     | `/catalogo/badge`                    | `admin-flows.stories.tsx`, `admin-shell.stories.tsx`                |
 | `AdsAvatar`                 | Básicos     | `/catalogo/avatar`                   | `avatar.stories.tsx`                                                |
 | `AdsIcon`                   | Básicos     | `/catalogo/icon`                     | `icon.stories.tsx`                                                  |

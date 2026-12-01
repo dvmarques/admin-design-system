@@ -43,6 +43,8 @@ export interface AdsComboboxProps
 	onOpenChange?: (open: boolean) => void;
 	renderOption?: (option: AdsComboboxOption) => ReactNode;
 	showOptionVisuals?: boolean;
+	/** Exibe a descrição da opção confirmada abaixo do controle (padrão false). */
+	showSelectedDescription?: boolean;
 	filterOptions?: boolean;
 	loading?: boolean;
 	error?: ReactNode;
@@ -99,6 +101,8 @@ export interface AdsComboboxPopoverProps extends AdsFormControlBase {
 	filterOptions?: boolean | undefined;
 	renderOption?: ((option: AdsComboboxOption) => ReactNode) | undefined;
 	showOptionVisuals?: boolean | undefined;
+	/** Exibe a descrição da opção confirmada abaixo do gatilho (padrão false). */
+	showSelectedDescription?: boolean | undefined;
 	/** Substitui o botão padrão. Deve devolver um único elemento com `triggerProps` espalhadas. */
 	renderTrigger?: ((context: AdsComboboxTriggerContext) => ReactElement) | undefined;
 	/** Conteúdo do painel fora da `listbox` (ações, links). */

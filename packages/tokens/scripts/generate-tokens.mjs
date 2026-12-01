@@ -76,7 +76,9 @@ export function createArtifacts(source) {
 	const cssBlock = (selector, entries) =>
 		`${selector} {\n${entries.map(([name, value]) => `  ${toCssVariable(name)}: ${value};`).join('\n')}\n}\n`;
 	const lightEntries = [...sharedEntries, ...themeEntries('light')];
-	const darkEntries = [...sharedEntries, ...darkElevationEntries, ...themeEntries('dark')];
+	const commonEntries = sharedEntries.filter(([name]) => !name.startsWith('elevation.'));
+	const lightElevationEntries = sharedEntries.filter(([name]) => name.startsWith('elevation.'));
+	const darkEntries = [...darkElevationEntries, ...themeEntries('dark')];
 	const contrastEntries = (theme) =>
 		flatten(source.color.semanticContrast[theme]).map(([name, value]) => [
 			`color.${name}`,
@@ -94,12 +96,16 @@ export function createArtifacts(source) {
 	// A ordem importa: em seletores de mesma especificidade, o tema escuro vem depois do claro,
 	// e `:root:not([data-theme])` (maior especificidade) só vale quando não há tema explícito.
 	const css = [
-		cssBlock(':root, [data-theme="light"]', lightEntries),
+		cssBlock(
+			'[data-theme="light"], [data-theme="dark"], :root:not([data-theme]), :root',
+			commonEntries,
+		),
+		cssBlock(':root, [data-theme="light"]', [...lightElevationEntries, ...themeEntries('light')]),
 		cssBlock('[data-theme="dark"]', darkEntries),
 		`@media (prefers-color-scheme: dark) {\n${cssBlock(':root:not([data-theme])', darkEntries)}}\n`,
 		cssBlock(':root, [data-density="comfortable"]', densityEntries('density')),
 		cssBlock('[data-density="compact"]', densityEntries('densityCompact')),
-		`@media (prefers-reduced-motion: reduce) {\n${indent(cssBlock(':root, [data-theme="light"], [data-theme="dark"], :root:not([data-theme])', reducedMotionEntries))}\n}\n`,
+		`@media (prefers-reduced-motion: reduce) {\n${indent(cssBlock('[data-theme="light"], [data-theme="dark"], :root:not([data-theme]), :root', reducedMotionEntries))}\n}\n`,
 		`@media (prefers-contrast: more) {\n${indent(cssBlock(':root, [data-theme="light"]', contrastEntries('light')))}\n${indent(cssBlock('[data-theme="dark"]', contrastEntries('dark')))}\n}\n`,
 		`@media (prefers-contrast: more) and (prefers-color-scheme: dark) {\n${indent(cssBlock(':root:not([data-theme])', contrastEntries('dark')))}\n}\n`,
 	].join('\n');

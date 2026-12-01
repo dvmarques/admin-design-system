@@ -12,6 +12,72 @@ const states = [
 ];
 
 describe('AdsCombobox', () => {
+	it('exibe e atualiza a descrição confirmada sem substituir a descrição do campo', () => {
+		const options = [
+			{ value: 'a', label: 'A', description: '12 itens' },
+			{ value: 'b', label: 'B', description: '5 itens' },
+			{ value: 'c', label: 'C' },
+		];
+		const field = (description: string, value: string | null, enabled = true) => (
+			<AdsField label="Item" description="Escolha um item.">
+				<AdsCombobox
+					options={[{ ...options[0]!, description }, options[1]!, options[2]!]}
+					showSelectedDescription={enabled}
+					value={value}
+				/>
+			</AdsField>
+		);
+		const { rerender } = render(field('12 itens', 'a'));
+		const input = screen.getByRole('combobox', { name: 'Item' });
+		expect(input).toHaveAttribute('aria-expanded', 'false');
+		expect(screen.getByText('12 itens')).toBeVisible();
+		expect(input).toHaveAccessibleDescription('Escolha um item. 12 itens');
+		const ids = input.getAttribute('aria-describedby');
+		rerender(field('15 itens', 'a'));
+		expect(input).toHaveAccessibleDescription('Escolha um item. 15 itens');
+		expect(input).toHaveAttribute('aria-describedby', ids);
+		rerender(field('15 itens', 'b'));
+		expect(input).toHaveAccessibleDescription('Escolha um item. 5 itens');
+		rerender(field('15 itens', 'c'));
+		expect(input).toHaveAccessibleDescription('Escolha um item.');
+		rerender(field('15 itens', 'a', false));
+		expect(screen.queryByText('15 itens')).toBeNull();
+		expect(input).toHaveAccessibleDescription('Escolha um item.');
+		rerender(field('15 itens', null));
+		expect(input).toHaveAccessibleDescription('Escolha um item.');
+	});
+
+	it('remove a descrição ao editar ou limpar uma seleção não controlada', () => {
+		render(
+			<AdsCombobox
+				aria-label="Item"
+				defaultValue="a"
+				options={[{ value: 'a', label: 'A', description: '12 itens' }]}
+				showSelectedDescription
+			/>,
+		);
+		const input = screen.getByRole('combobox');
+		expect(input).toHaveAccessibleDescription('12 itens');
+		fireEvent.change(input, { target: { value: 'outro' } });
+		expect(input).not.toHaveAttribute('aria-describedby');
+		expect(screen.queryByText('12 itens')).toBeNull();
+		fireEvent.change(input, { target: { value: 'A' } });
+		fireEvent.click(screen.getByRole('option'));
+		expect(input).toHaveAccessibleDescription('12 itens');
+		fireEvent.click(screen.getByRole('button', { name: 'Limpar seleção' }));
+		expect(input).not.toHaveAttribute('aria-describedby');
+		expect(screen.queryByText('12 itens')).toBeNull();
+	});
+
+	it('preserva o DOM sem opt-in e não encaminha a prop ao input', () => {
+		const options = [{ value: 'a', label: 'A', description: '12 itens' }];
+		const { container, rerender } = render(<AdsCombobox options={options} defaultValue="a" />);
+		const original = container.innerHTML;
+		rerender(<AdsCombobox options={options} defaultValue="a" showSelectedDescription={false} />);
+		expect(container.innerHTML).toBe(original);
+		expect(screen.queryByText('12 itens')).toBeNull();
+	});
+
 	it('navigates by keyboard and submits the selected value rather than its label', () => {
 		const onValueChange = vi.fn();
 		const { container } = render(

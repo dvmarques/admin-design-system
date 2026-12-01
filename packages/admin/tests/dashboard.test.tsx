@@ -174,6 +174,48 @@ describe('AdsMetricCard', () => {
 	});
 });
 
+describe('AdsDashboardGrid', () => {
+	it('preserves the original markup when columns is omitted', () => {
+		const { container } = render(
+			<AdsDashboardGrid className="custom">
+				<span>Item</span>
+			</AdsDashboardGrid>,
+		);
+		expect(container.innerHTML).toBe(
+			'<div class="ads-dashboard-grid custom"><div class="ads-dashboard-grid-items"><span>Item</span></div></div>',
+		);
+	});
+
+	it.each([1, 2, 3, 4] as const)('applies the limit %s without forwarding columns', (columns) => {
+		const { container } = render(
+			<AdsDashboardGrid columns={columns} id="grid">
+				<AdsMetricCard title="Primeira" value="1" />
+				<AdsMetricCard title="Segunda" value="2" />
+				<AdsDashboardPanel span={4} title="Terceiro" />
+			</AdsDashboardGrid>,
+		);
+		const grid = container.firstElementChild;
+		expect(grid).toHaveAttribute('id', 'grid');
+		expect(grid).not.toHaveAttribute('columns');
+		expect(grid?.firstElementChild).toHaveAttribute('data-columns', String(columns));
+		expect(grid?.firstElementChild?.children).toHaveLength(3);
+		expect(screen.getByRole('region', { name: 'Terceiro' })).toHaveAttribute('data-span', '4');
+	});
+
+	it.each([0, 5])('keeps the default layout rules for the out-of-range limit %s', (columns) => {
+		const { container } = render(
+			<AdsDashboardGrid columns={columns as 1}>
+				<span>Item</span>
+			</AdsDashboardGrid>,
+		);
+		// Sem regra CSS para esse valor: o layout padrão permanece.
+		expect(container.firstElementChild?.firstElementChild).toHaveAttribute(
+			'data-columns',
+			String(columns),
+		);
+	});
+});
+
 describe('AdsDashboardPanel', () => {
 	it('treats zero as empty and an empty string as children', () => {
 		const { container, rerender } = render(

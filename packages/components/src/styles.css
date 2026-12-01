@@ -40,6 +40,12 @@
 	--color-border-control: var(--ads-color-border-control);
 	--color-primary: var(--ads-color-primary);
 	--color-primary-hover: var(--ads-color-primary-hover);
+	--color-action-primary: var(--ads-color-action-primary, var(--ads-color-primary));
+	--color-action-primary-hover: var(
+		--ads-color-action-primary-hover,
+		var(--ads-color-primary-hover)
+	);
+	--color-on-action-primary: var(--ads-color-on-action-primary, var(--ads-color-on-primary));
 	--color-danger-hover: var(--ads-color-danger-hover);
 	--color-focus: var(--ads-color-focus);
 	--color-focus-ring: var(--ads-color-focus-ring);
@@ -272,6 +278,27 @@
 	min-width: 2.5rem;
 	box-sizing: border-box;
 }
+/* Compact preserves the button typography and focus clearance in the scroll viewport. */
+.ads-pagination.ads-pagination-compact {
+	gap: 0.25rem;
+}
+.ads-pagination-compact .ads-pagination-list {
+	gap: 0.125rem;
+}
+.ads-pagination.ads-pagination-compact .ads-pagination-item {
+	min-height: max(24px, var(--ads-dimension-control-sm));
+	min-width: max(24px, 1.625rem);
+	padding-inline: 0.28rem;
+	translate: none;
+}
+.ads-pagination.ads-pagination-compact .ads-pagination-number,
+.ads-pagination-compact .ads-pagination-ellipsis {
+	width: max(24px, 1.5rem, calc(var(--ads-pagination-digits, 2) * 1ch + 0.65rem));
+	min-width: max(24px, 1.5rem);
+}
+.ads-pagination.ads-pagination-compact .ads-pagination-number {
+	padding-inline: 0.22rem;
+}
 .ads-pagination-ellipsis {
 	font-size: 0.875rem;
 	font-weight: 500;
@@ -305,12 +332,12 @@
 	}
 
 	[data-theme='dark'] {
-		--ads-loading-text-muted-share: 42%;
+		--ads-loading-text-muted-share: 59%;
 	}
 
 	@media (prefers-color-scheme: dark) {
 		:root:not([data-theme]) {
-			--ads-loading-text-muted-share: 42%;
+			--ads-loading-text-muted-share: 59%;
 		}
 	}
 
@@ -859,5 +886,58 @@ select.ads-select:not([multiple]):not([size]):dir(rtl) {
 	:where(.ads-table[data-wrap]) > :where(thead, tbody, tfoot) > :where(tr) > :where(th, td) {
 		white-space: normal;
 		overflow-wrap: anywhere;
+	}
+}
+
+.ads-button-primary {
+	background-color: var(--ads-color-action-primary, var(--ads-color-primary));
+	color: var(--ads-color-on-action-primary, var(--ads-color-on-primary));
+}
+@media (hover: hover) {
+	.ads-button-primary:hover {
+		background-color: var(--ads-color-action-primary-hover, var(--ads-color-primary-hover));
+	}
+}
+
+.ads-badge-success {
+	color: var(--ads-color-success);
+}
+.ads-badge-danger {
+	color: var(--ads-color-danger);
+}
+
+/* Text links are opt-in; never change the appearance of other anchors. */
+a.ads-link {
+	--ads-link-default-color: var(--ads-color-primary-hover);
+	color: var(--ads-link-color, var(--ads-link-default-color));
+	text-decoration: underline;
+	text-underline-offset: 0.15em;
+	overflow-wrap: anywhere;
+}
+
+a.ads-link:visited {
+	color: var(--ads-link-visited-color, var(--ads-link-color, var(--ads-link-default-color)));
+}
+
+a.ads-link:hover {
+	color: var(--ads-link-hover-color, var(--ads-link-color, var(--ads-link-default-color)));
+	text-decoration: underline;
+	text-decoration-thickness: 0.12em;
+}
+
+a.ads-link:focus-visible {
+	outline: 2px solid var(--ads-link-focus-color, var(--ads-color-focus-ring));
+	outline-offset: 2px;
+}
+
+@media (prefers-contrast: more) {
+	a.ads-link {
+		--ads-link-default-color: var(--ads-color-text);
+	}
+}
+
+@media (forced-colors: active) {
+	a.ads-link {
+		forced-color-adjust: auto;
 	}
 }

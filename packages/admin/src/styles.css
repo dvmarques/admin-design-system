@@ -109,7 +109,7 @@
 		align-items: center;
 		gap: 1rem;
 		border-bottom: 1px solid var(--ads-header-border, var(--ads-color-border));
-		background-color: var(--ads-header-background, var(--ads-color-surface));
+		background-color: var(--ads-header-background, var(--ads-color-surface-raised));
 		color: var(--ads-header-text, var(--ads-color-text));
 		padding-inline: 1rem;
 		box-shadow: var(--ads-elevation-sm);
@@ -503,6 +503,39 @@
 
 		.ads-dashboard-panel[data-span='4'] {
 			grid-column: span 4;
+		}
+	}
+
+	/* Limites opt-in: as regras históricas acima continuam valendo sem a prop. */
+	@container ads-dashboard-grid (min-width: 40rem) {
+		.ads-dashboard-grid-items[data-columns='1'] {
+			--ads-dashboard-grid-columns: 1;
+		}
+
+		.ads-dashboard-grid-items[data-columns='1'] > .ads-dashboard-panel[data-span] {
+			grid-column: span 1;
+		}
+	}
+
+	@container ads-dashboard-grid (min-width: 48rem) {
+		.ads-dashboard-grid-items[data-columns='3'] {
+			--ads-dashboard-grid-columns: 3;
+		}
+
+		.ads-dashboard-grid-items[data-columns='3'] > .ads-dashboard-panel[data-span='3'],
+		.ads-dashboard-grid-items[data-columns='3'] > .ads-dashboard-panel[data-span='4'] {
+			grid-column: span 3;
+		}
+	}
+
+	@container ads-dashboard-grid (min-width: 64rem) {
+		.ads-dashboard-grid-items[data-columns='2'] {
+			--ads-dashboard-grid-columns: 2;
+		}
+
+		.ads-dashboard-grid-items[data-columns='2'] > .ads-dashboard-panel[data-span='3'],
+		.ads-dashboard-grid-items[data-columns='2'] > .ads-dashboard-panel[data-span='4'] {
+			grid-column: span 2;
 		}
 	}
 

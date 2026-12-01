@@ -3,8 +3,7 @@ import { classNames } from './class-names.js';
 import { AdsLoadingIndicator } from './loading-indicator.js';
 
 const buttonVariants = {
-	primary:
-		'border-transparent bg-primary text-[var(--ads-color-on-primary)] hover:bg-primary-hover',
+	primary: 'border-transparent ads-button-primary',
 	secondary: 'border-border bg-surface text-text hover:border-border-strong hover:bg-surface-hover',
 	danger: 'border-transparent bg-danger text-[var(--ads-color-on-primary)] hover:bg-danger-hover',
 	ghost: 'border-transparent bg-transparent text-text hover:bg-surface-hover',

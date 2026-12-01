@@ -8,7 +8,26 @@ por versão e pelas changes correspondentes do OpenSpec. Consulte a
 [política editorial](docs/release-process.md#política-editorial-do-changelog-issue-286)
 para distinguir mudanças públicas de manutenção interna.
 
-### [0.1.5] - Em andamento
+### [0.1.6] - Em andamento
+
+### [0.1.5] - 01-dez-2026
+
+#### Added
+
+- `AdsPagination` aceita `density="compact"` para acompanhar tabelas densas sem CSS adicional, mantendo `comfortable` como padrão e preservando a tipografia e a navegação por links. (#352, OpenSpec `issue-352-pagination-density`)
+- Novo `AdsLink` para links de texto com sublinhado, foco visível, cores tematizáveis e composição com roteadores sem dependência do Next.js. (#365, OpenSpec `issue-365-ads-link`)
+- `AdsCombobox` aceita `showSelectedDescription` para exibir a descrição atualizada da opção selecionada abaixo do controle nos modos input e popover, preservando descrições acessíveis e a aparência padrão. (#363, OpenSpec `issue-363-combobox-selected-description`)
+- `AdsDashboardGrid` aceita `columns` de 1 a 4 para limitar as colunas responsivas, incluindo três métricas a partir de 48rem do container. Spans respeitam o limite e, sem a prop, o layout anterior permanece. (#362, OpenSpec `issue-362-dashboard-grid-columns`)
+
+#### Changed
+
+- Shell elevado; header: troque `--ads-color-surface` por `--ads-header-background`. Dark Graphite: cinzas, azul e feedback. Botões: `--ads-color-action-primary`, `--ads-color-action-primary-hover`, `--ads-color-on-action-primary`. Claro/API intactos. (#360, OpenSpec `issue-360-graphite-dark-mode`)
+
+#### Fixed
+
+- `AdsAlert` dismissível sem título ou ações centraliza ícone, mensagem e fechar em compact e callout, dispensando overrides de margem. Classes públicas e layout com título permanecem estáveis. (#358, OpenSpec `issue-358-alert-dismissible-alignment`)
+
+<!-- release-changelog-approved sha256:f56d2f274cbecc98a5f094b34ab104fb35ade86003c83eeb147539c50211946f -->
 
 ### [0.1.4] - 26-nov-2026
 

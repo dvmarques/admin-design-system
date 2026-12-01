@@ -7,6 +7,53 @@ import { resolve } from 'node:path';
 import { AdsAlert } from '../src/alert';
 
 describe('AdsAlert', () => {
+	it.each(['compact', 'callout'] as const)(
+		'centers dismissible alerts without title or actions in %s appearance',
+		(appearance) => {
+			render(
+				<AdsAlert appearance={appearance} dismissible>
+					Mensagem com <a href="#detalhes">link</a>
+				</AdsAlert>,
+			);
+			const alert = screen.getByRole('status');
+			expect(alert).toHaveClass('items-center');
+			expect(alert).not.toHaveClass('items-start');
+			expect(alert.querySelector('.ads-alert-icon')).not.toHaveClass('mt-0.5');
+			expect(alert.querySelector('.ads-alert-close')).not.toHaveClass('-mt-1');
+			expect(alert.querySelector('.ads-alert-description')).toContainElement(
+				screen.getByRole('link', { name: 'link' }),
+			);
+		},
+	);
+	it('preserves top alignment when a title or actions are present or dismissal is disabled', () => {
+		const { rerender } = render(
+			<AdsAlert title="Atenção" dismissible>
+				Descrição longa
+			</AdsAlert>,
+		);
+		const alert = screen.getByRole('status');
+		expect(alert).toHaveClass('items-start');
+		expect(alert.querySelector('.ads-alert-icon')).toHaveClass('mt-0.5');
+		expect(alert.querySelector('.ads-alert-close')).toHaveClass('-mt-1');
+		rerender(
+			<AdsAlert actions={<button type="button">Revisar</button>} dismissible>
+				Mensagem
+			</AdsAlert>,
+		);
+		expect(alert).toHaveClass('items-start');
+		rerender(<AdsAlert>Mensagem</AdsAlert>);
+		expect(alert).toHaveClass('items-start');
+	});
+	it('centers the body when the icon is omitted', () => {
+		render(
+			<AdsAlert icon={null} dismissible>
+				Mensagem
+			</AdsAlert>,
+		);
+		const alert = screen.getByRole('status');
+		expect(alert).toHaveClass('items-center');
+		expect(alert.querySelector('.ads-alert-icon')).toBeNull();
+	});
 	it.each(['info', 'success', 'warning'] as const)('announces %s as status', (variant) => {
 		render(
 			<AdsAlert variant={variant} title="Resultado">
@@ -66,6 +113,7 @@ describe('AdsAlert', () => {
 					<AdsAlert variant="warning" title="Atenção" dismissible>
 						Ajuste os campos.
 					</AdsAlert>
+					<AdsAlert dismissible>Operação concluída.</AdsAlert>
 				</div>,
 			);
 			const result = await axe.run(container);

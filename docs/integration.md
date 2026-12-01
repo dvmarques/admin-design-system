@@ -654,10 +654,12 @@ decide quando exibir cada estado.
 
 - `trend` (`up`, `down`, `neutral`) define o ícone e o texto acessível; `sentiment`
   (`positive`, `negative`, `neutral`) define a cor, pois uma alta pode ser ruim.
-- O grid usa 1, 2 e 4 colunas (a partir de 40rem e 64rem) conforme a largura
-  disponível do próprio grid, via container query, e não a viewport: ao lado da
-  sidebar ele usa menos colunas. Nunca reordena painéis; `span` (1 a 4) só se
-  aplica quando há colunas suficientes.
+- Sem a prop `columns`, o grid usa 1, 2 e 4 colunas (a partir de 40rem e 64rem)
+  conforme a largura disponível do próprio grid, via container query, e não a
+  viewport: ao lado da sidebar ele usa menos colunas. Use `columns={3}` para três
+  métricas (uma coluna no estreito, duas em 40rem e três em 48rem); os valores
+  aceitos são 1, 2, 3 e 4. Nunca reordena painéis; `span` (1 a 4) é limitado
+  pelas colunas disponíveis.
 - Por ser um container de `inline-size`, o grid não tira a largura do conteúdo:
   o layout precisa defini-la. A largura natural dele é zero, então ele colapsa
   como item de flex em linha sem `flex: 1` (ou `width`), em `inline-block`, em
@@ -2187,3 +2189,14 @@ Use `defaultValue={['a']}` para estado não controlado ou `value`/`onValueChange
 ## Composição opcional de footer, menus agrupados e temas (#319)
 
 Consulte [o guia de footer, agrupamentos de menu e temas](footer-dropdown-theme-integration.md) para os exemplos completos com `AdsAdminShell.Footer`, `AdsDropdown.Header`/`Divider`, Tab/Shift+Tab em menus portados, tokens, SSR/hidratação e responsabilidades do consumidor. Essas APIs são aditivas e não alteram os valores padrão dos temas.
+
+## Densidade da paginação
+
+Use `density="compact"` em `AdsPagination` quando uma tabela administrativa
+compacta precisar de paginação externa menor. O padrão `comfortable` mantém
+os alvos originais de 40px. Compact mantém a fonte `text-sm`, usa a altura do
+controle pequeno (32px com os tokens padrão) e alvos de pelo menos 24 × 24 CSS px
+(WCAG 2.2 AA, 2.5.8). Prefira `comfortable` para interfaces de toque. Links
+fornecidos por `renderPageLink` devem aplicar as props recebidas, inclusive
+`className`, para manter as dimensões, os nomes acessíveis e o foco. Não é
+necessário CSS adicional no consumidor.

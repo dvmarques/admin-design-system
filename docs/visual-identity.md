@@ -8,15 +8,16 @@ Os valores estão em `packages/tokens/source/tokens.mjs` e a story
 ## Escala de marca
 
 `color.reference.brand50` a `brand900` (`#eff6ff` a `#1e3a8a`) formam a escala de
-marca. A escala usa a família azul do projeto: `primary`, `primary-hover`, `focus`,
-`focus-ring`, `form-border-focus`, `surface-selected` e as sobrescritas de
-`prefers-contrast: more` apontam para a escala (por exemplo `primary` é
-`brand600` no claro e `brand400` no escuro). A escala de referência é interna; os consumidores personalizam as variáveis semânticas públicas.
+marca. O tema claro usa a família azul do projeto (por exemplo `primary` é
+`brand600`). O tema escuro Graphite usa valores próprios de ação, foco e seleção,
+com `primary` em `#b5c5ff` e ação primária em `#4b67ce`, sem alterar a escala compartilhada. A escala de
+referência é interna; os consumidores personalizam as variáveis semânticas públicas.
 
 Para usar outra cor de marca, troque os valores `brand*` em
-`packages/tokens/source/tokens.mjs` e confirme os pares de contraste
+`packages/tokens/source/tokens.mjs` para o claro e os valores semânticos escuros
+para o Graphite; confirme os pares de contraste
 (`npm run test:node --workspace @dvmarques/admin-ds-tokens`), ou sobrescreva as variáveis
-semânticas (`--ads-color-primary` etc.) na aplicação. A escala de referência não é
+semânticas na aplicação. Para personalizar o botão primário, ajuste também `--ads-color-action-primary`, `--ads-color-action-primary-hover` e `--ads-color-on-action-primary`. A escala de referência não é
 emitida como variável CSS.
 
 ## Logotipo
@@ -109,15 +110,20 @@ Cada papel tem um valor próprio, do mais escuro ao mais claro:
 
 | Papel                        | Valor     | Uso                                               |
 | ---------------------------- | --------- | ------------------------------------------------- |
-| `--ads-color-background`     | `#0f172a` | fundo da página                                   |
-| `--ads-color-surface-muted`  | `#162033` | áreas esmaecidas (badge neutro, progresso)        |
-| `--ads-color-surface`        | `#1e293b` | cards, tabelas, painéis                           |
-| `--ads-color-surface-raised` | `#334155` | superfícies elevadas (diálogo, popover)           |
-| `--ads-color-surface-hover`  | `#3d4b60` | item em hover, inclusive sobre superfície elevada |
+| `--ads-color-background`     | `#18191c` | fundo da página                                   |
+| `--ads-color-surface-muted`  | `#1d1e21` | áreas esmaecidas (badge neutro, progresso)        |
+| `--ads-color-surface`        | `#212327` | cards, tabelas, painéis                           |
+| `--ads-color-surface-raised` | `#2b2d31` | superfícies elevadas (diálogo, popover)           |
+| `--ads-color-surface-hover`  | `#34363b` | item em hover, inclusive sobre superfície elevada |
 
 `text` e `text-muted` têm ao menos 4,5:1 sobre todas elas e `border-control`
 ao menos 3:1, com e sem `prefers-contrast: more` (pares em
 `packages/tokens/tests/contrast-pairs.mjs`). Os valores de cada tema são definidos em `packages/tokens/source/tokens.mjs`.
+
+O Graphite usa texto principal `#e8e9ec`, texto secundário `#a1a1aa`,
+borda decorativa `#34363b` e borda de controle `#858892`. A Demo usa a sidebar
+padrão do shell, cujo fundo e o do cabeçalho herdam `surface-raised`. Consumidores
+podem personalizar as regiões com `--ads-sidebar-background` e `--ads-header-background`.
 
 ## Espaçamento
 

@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { DemoBrand } from '../demo-brand';
 import {
 	AdsButton,
+	AdsLink,
 	AdsBadge,
 	AdsAvatar,
 	AdsIcon,
@@ -121,6 +122,40 @@ export function ButtonDemo() {
 			</AdsButton>
 			<AdsButton isLoading={loading}>Enviar relatório</AdsButton>
 		</>
+	);
+}
+
+export function LinkDemo() {
+	return (
+		<div className="ads-layout-stack">
+			<p>
+				Leia a <AdsLink href="https://example.com">documentação externa</AdsLink> ou{' '}
+				<AdsLink href="#registros">veja os registros</AdsLink>.
+			</p>
+			<AdsTable id="registros" striped wrap>
+				<AdsTableHead>
+					<AdsTableRow>
+						<AdsTableHeader scope="col">Registro</AdsTableHeader>
+					</AdsTableRow>
+				</AdsTableHead>
+				<AdsTableBody>
+					<AdsTableRow>
+						<AdsTableCell>
+							<AdsLink as={Link} href="/clientes">
+								Consultar clientes
+							</AdsLink>
+						</AdsTableCell>
+					</AdsTableRow>
+					<AdsTableRow>
+						<AdsTableCell>
+							<AdsLink as={Link} href="/preferencias">
+								Consultar preferências
+							</AdsLink>
+						</AdsTableCell>
+					</AdsTableRow>
+				</AdsTableBody>
+			</AdsTable>
+		</div>
 	);
 }
 
@@ -1345,21 +1380,31 @@ export function AdminShellDemo() {
 
 export function DashboardDemo() {
 	return (
-		<AdsDashboardGrid>
-			<AdsMetricCard
-				title="Receita"
-				value="R$ 120"
-				change="+12%"
-				trend="up"
-				sparkline={{ label: 'Receita diária', values: [1, 3, 2, 5] }}
-			/>
-			<AdsMetricCard title="Carregando" value="0" loading />
-			<AdsDashboardPanel title="Erro" error="Falha ao carregar" />
-			<AdsDashboardPanel title="Sem dados" empty={<AdsEmptyState title="Sem registros" />} />
-			<AdsDashboardPanel title="Resumo" span={2}>
-				<p>Painel com conteúdo</p>
-			</AdsDashboardPanel>
-		</AdsDashboardGrid>
+		<div className="ads-layout-stack">
+			<AdsDashboardGrid>
+				<AdsMetricCard
+					title="Receita"
+					value="R$ 120"
+					change="+12%"
+					trend="up"
+					sparkline={{ label: 'Receita diária', values: [1, 3, 2, 5] }}
+				/>
+				<AdsMetricCard title="Carregando" value="0" loading />
+				<AdsDashboardPanel title="Erro" error="Falha ao carregar" />
+				<AdsDashboardPanel title="Sem dados" empty={<AdsEmptyState title="Sem registros" />} />
+				<AdsDashboardPanel title="Resumo" span={2}>
+					<p>Painel com conteúdo</p>
+				</AdsDashboardPanel>
+			</AdsDashboardGrid>
+			<AdsDashboardGrid columns={3} data-testid="dashboard-three-columns">
+				<AdsMetricCard title="Pendentes" value="120" />
+				<AdsMetricCard title="Processados" value="340" />
+				<AdsMetricCard title="Falhas" value="8" />
+				<AdsDashboardPanel span={4} title="Resumo das filas">
+					<p>Painel limitado às colunas disponíveis.</p>
+				</AdsDashboardPanel>
+			</AdsDashboardGrid>
+		</div>
 	);
 }
 
@@ -2071,6 +2116,29 @@ export function AlertDemo() {
 			<AdsAlert variant="success" title="Resposta de operação" appearance="callout">
 				Registro atualizado e disponível para consulta.
 			</AdsAlert>
+			<AdsAlert appearance={appearance} closeLabel="Dispensar mensagem curta" dismissible>
+				Operação concluída.
+			</AdsAlert>
+			<AdsAlert appearance={appearance} closeLabel="Dispensar mensagem com link" dismissible>
+				{'Operação concluída. '}
+				<Link href="/componentes">Ver detalhes</Link>
+			</AdsAlert>
+			<AdsAlert
+				appearance={appearance}
+				closeLabel="Dispensar mensagem sem título longa"
+				dismissible
+			>
+				Operação concluída com pendências: confira os registros sincronizados, revise os campos
+				destacados e reenvie os itens rejeitados antes do fechamento do lote.
+			</AdsAlert>
+			<AdsAlert
+				appearance={appearance}
+				closeLabel="Dispensar mensagem longa"
+				dismissible
+				title="Atenção"
+			>
+				Confira os dados da operação antes de prosseguir e revise todas as informações.
+			</AdsAlert>
 		</div>
 	);
 }
@@ -2466,6 +2534,7 @@ export function PageHeaderDemo() {
 export const catalogDemos = {
 	PageHeader: PageHeaderDemo,
 	Button: ButtonDemo,
+	Link: LinkDemo,
 	Badge: BadgeDemo,
 	Avatar: AvatarDemo,
 	Icon: IconDemo,

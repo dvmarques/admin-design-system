@@ -191,17 +191,17 @@ Na composição sidebar-header, os ícones de links e grupos de navegação MUST
 
 ### Requirement: Cores independentes do Admin Shell por CSS com fallback dinâmico
 
-O Admin Shell MUST permitir sobrescrever cores da sidebar e do header por variáveis CSS públicas específicas, sem mudar tokens globais, props, DOM ou necessidade de recompilação. A ausência de cada override MUST resolver para a mesma variável semântica global utilizada antes da mudança, inclusive nos dois temas e em alto contraste. A variável `--ads-sidebar-active-background` existente MUST continuar funcionando com seu fallback anterior.
+O Admin Shell MUST permitir sobrescrever cores da sidebar e do header por variáveis CSS públicas específicas, sem mudar tokens globais, props, DOM ou necessidade de recompilação. Sem override, sidebar e header principal MUST usar a superfície elevada do tema, inclusive em alto contraste; os demais papéis MUST manter seus fallbacks semânticos. A variável `--ads-sidebar-active-background` existente MUST continuar funcionando com seu fallback anterior.
 
 #### Scenario: Nenhum override
 
 - **WHEN** uma aplicação importa o CSS do Admin DS sem sobrescritas específicas
-- **THEN** sidebar, cabeçalho, navegação, foco, hover, ativo e cores dos textos são cromaticamente idênticos à versão anterior, em light, dark, system, expansão, recolhimento e mobile
+- **THEN** sidebar e cabeçalho usam a mesma superfície elevada em light, dark e system; navegação, foco, hover, ativo e textos mantêm seus papéis semânticos
 
 #### Scenario: Alteração global continua sendo herdada
 
-- **WHEN** o consumidor altera `--ads-color-surface-raised` e não fornece `--ads-sidebar-background`
-- **THEN** a sidebar acompanha o novo valor, sem necessitar recompilar o pacote
+- **WHEN** o consumidor altera `--ads-color-surface-raised` e não fornece `--ads-sidebar-background` nem `--ads-header-background`
+- **THEN** a sidebar e o header acompanham o novo valor, sem necessitar recompilar o pacote
 
 #### Scenario: Override específico preserva o restante
 

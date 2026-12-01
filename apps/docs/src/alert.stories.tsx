@@ -54,3 +54,43 @@ export const Interactive: Story = {
 		);
 	},
 };
+
+export const DismissibleAlignment: Story = {
+	args: {
+		dismissible: true,
+		children: 'Operação concluída.',
+	},
+};
+
+export const DismissibleCallout: Story = {
+	args: {
+		appearance: 'callout',
+		dismissible: true,
+		children: 'Operação concluída.',
+	},
+};
+
+export const DismissibleWithLink: Story = {
+	args: {
+		dismissible: true,
+		children: (
+			<>
+				{'Operação concluída. '}
+				<a href="#detalhes">Ver detalhes</a>
+			</>
+		),
+	},
+};
+
+export const DismissibleLongDescription: Story = {
+	args: {
+		dismissible: true,
+		title: 'Atenção',
+		children: 'Confira os dados da operação antes de prosseguir e revise todas as informações.',
+	},
+	render: (args) => (
+		<div style={{ maxWidth: '24rem' }}>
+			<AdsAlert {...args} />
+		</div>
+	),
+};

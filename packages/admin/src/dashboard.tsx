@@ -163,16 +163,26 @@ export function AdsMetricCard({
 	);
 }
 
-export type AdsDashboardGridProps = HTMLAttributes<HTMLDivElement>;
+export interface AdsDashboardGridProps extends HTMLAttributes<HTMLDivElement> {
+	/** Limite de colunas responsivas (1 a 4); outros valores não têm efeito. Sem a prop, mantém a escala 1, 2 e 4. */
+	columns?: AdsDashboardPanelSpan;
+}
 
 /**
  * Grid responsivo de painéis. As colunas seguem a largura disponível do próprio grid
  * (container query), não a viewport. Não reordena itens: a ordem do DOM é a ordem visual.
  */
-export function AdsDashboardGrid({ children, className, ...props }: AdsDashboardGridProps) {
+export function AdsDashboardGrid({
+	children,
+	className,
+	columns,
+	...props
+}: AdsDashboardGridProps) {
 	return (
 		<div {...props} className={classNames('ads-dashboard-grid', className)}>
-			<div className="ads-dashboard-grid-items">{children}</div>
+			<div className="ads-dashboard-grid-items" data-columns={columns}>
+				{children}
+			</div>
 		</div>
 	);
 }

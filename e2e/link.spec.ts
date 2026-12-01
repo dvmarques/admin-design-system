@@ -3,7 +3,9 @@ import { expectNoAxeViolations } from './axe';
 
 for (const theme of ['light', 'dark'] as const) {
 	test(`AdsLink: compiled styles and routing in ${theme}`, async ({ page }) => {
-		await page.context().addCookies([{ name: 'ads-theme', value: theme, url: 'http://127.0.0.1:3000' }]);
+		await page
+			.context()
+			.addCookies([{ name: 'ads-theme', value: theme, url: 'http://127.0.0.1:3000' }]);
 		await page.goto('/exemplos/integracao');
 		await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
 		const serverLink = page.getByRole('link', { name: 'Exemplo de links de texto' });
@@ -34,3 +36,15 @@ for (const theme of ['light', 'dark'] as const) {
 		await expect(page).toHaveURL(/preferencias/);
 	});
 }
+
+test('AdsLink honors contrast and forced-colors preferences', async ({ page }) => {
+	await page.emulateMedia({ contrast: 'more', forcedColors: 'active' });
+	await page.goto('/catalogo/link');
+	const link = page.getByRole('link', { name: 'Consultar clientes' });
+	await expect(link).toHaveCSS('text-decoration-line', 'underline');
+	await link.focus();
+	await page.keyboard.press('Tab');
+	await page.keyboard.press('Shift+Tab');
+	await expect(link).toBeFocused();
+	await expect(link).toHaveCSS('outline-style', 'solid');
+});

@@ -5,7 +5,12 @@ import { expect, it } from 'vitest';
 const css = await readFile(resolve(import.meta.dirname, '../dist/styles.css'), 'utf8');
 
 it('distributes scoped link styles and semantic overrides', () => {
-	for (const selector of ['a.ads-link', 'a.ads-link:visited', 'a.ads-link:hover', 'a.ads-link:focus-visible']) {
+	for (const selector of [
+		'a.ads-link',
+		'a.ads-link:visited',
+		'a.ads-link:hover',
+		'a.ads-link:focus-visible',
+	]) {
 		expect(css).toContain(selector);
 	}
 	for (const token of [

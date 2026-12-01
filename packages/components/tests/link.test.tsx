@@ -1,4 +1,4 @@
-import { createRef, forwardRef, type AnchorHTMLAttributes } from 'react';
+import { createRef, forwardRef, type AnchorHTMLAttributes, type MouseEvent } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -21,7 +21,7 @@ describe('AdsLink', () => {
 	});
 
 	it('preserves external link behavior and activates with Enter', async () => {
-		const click = vi.fn((event: React.MouseEvent<HTMLAnchorElement>) => event.preventDefault());
+		const click = vi.fn((event: MouseEvent<HTMLAnchorElement>) => event.preventDefault());
 		render(
 			<AdsLink href="https://example.com" target="_blank" rel="noopener" onClick={click}>
 				External

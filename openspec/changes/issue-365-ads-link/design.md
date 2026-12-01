@@ -20,4 +20,4 @@ Breadcrumb e paginação têm renderização de links própria; preservaremos se
 
 - CSS de maior especificidade ou `!important` do consumidor pode vencer; documentar ordem e overrides.
 - Navegadores restringem inspeção de `:visited`; validar a regra CSS sem tentar descobrir histórico.
-- Testar contraste em superfícies normais e listradas, foco, preferências de acessibilidade, SSR e navegação Next.js. Graphite depende dos tokens efetivamente disponíveis na base.
+- Testar contraste em superfícies normais e listradas, foco, preferências de acessibilidade, SSR e navegação Next.js. Graphite está em change independente (#360); a PR #361 ainda não foi integrada à base. Usar o papel semântico preserva a compatibilidade prevista, mas validar no navegador após integração.

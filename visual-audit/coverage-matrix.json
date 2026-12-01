@@ -115,6 +115,14 @@
 			"profile": "button",
 			"review": "Aprovado (Usuário desta conversa, 15/11/2026)"
 		},
+		"AdsLink": {
+			"profile": "navigation",
+			"review": "Pendente",
+			"states": ["default", "hover", "focus", "active", "overflow"],
+			"notApplicable": {
+				"disabled": "Link nativo não oferece estado desabilitado."
+			}
+		},
 		"AdsBadge": {
 			"profile": "static",
 			"review": "Aprovado (Usuário desta conversa, 15/11/2026)"

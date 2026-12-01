@@ -1345,21 +1345,31 @@ export function AdminShellDemo() {
 
 export function DashboardDemo() {
 	return (
-		<AdsDashboardGrid>
-			<AdsMetricCard
-				title="Receita"
-				value="R$ 120"
-				change="+12%"
-				trend="up"
-				sparkline={{ label: 'Receita diária', values: [1, 3, 2, 5] }}
-			/>
-			<AdsMetricCard title="Carregando" value="0" loading />
-			<AdsDashboardPanel title="Erro" error="Falha ao carregar" />
-			<AdsDashboardPanel title="Sem dados" empty={<AdsEmptyState title="Sem registros" />} />
-			<AdsDashboardPanel title="Resumo" span={2}>
-				<p>Painel com conteúdo</p>
-			</AdsDashboardPanel>
-		</AdsDashboardGrid>
+		<div className="ads-layout-stack">
+			<AdsDashboardGrid>
+				<AdsMetricCard
+					title="Receita"
+					value="R$ 120"
+					change="+12%"
+					trend="up"
+					sparkline={{ label: 'Receita diária', values: [1, 3, 2, 5] }}
+				/>
+				<AdsMetricCard title="Carregando" value="0" loading />
+				<AdsDashboardPanel title="Erro" error="Falha ao carregar" />
+				<AdsDashboardPanel title="Sem dados" empty={<AdsEmptyState title="Sem registros" />} />
+				<AdsDashboardPanel title="Resumo" span={2}>
+					<p>Painel com conteúdo</p>
+				</AdsDashboardPanel>
+			</AdsDashboardGrid>
+			<AdsDashboardGrid columns={3} data-testid="dashboard-three-columns">
+				<AdsMetricCard title="Pendentes" value="120" />
+				<AdsMetricCard title="Processados" value="340" />
+				<AdsMetricCard title="Falhas" value="8" />
+				<AdsDashboardPanel span={4} title="Resumo das filas">
+					<p>Painel limitado às colunas disponíveis.</p>
+				</AdsDashboardPanel>
+			</AdsDashboardGrid>
+		</div>
 	);
 }
 

@@ -63,6 +63,28 @@ export const Default: Story = {
 	),
 };
 
+export const ThreeColumns: Story = {
+	name: 'Três colunas responsivas',
+	parameters: {
+		docs: {
+			description: {
+				story:
+					'Use columns={3} para limitar o grid: uma coluna no estreito, duas em 40rem e três em 48rem do container. Spans maiores ocupam somente as colunas disponíveis.',
+			},
+		},
+	},
+	render: () => (
+		<AdsDashboardGrid columns={3}>
+			<AdsMetricCard title="Pendentes" value="120" />
+			<AdsMetricCard title="Processados" value="340" />
+			<AdsMetricCard title="Falhas" value="8" />
+			<AdsDashboardPanel span={4} title="Resumo">
+				<p>Painel limitado à largura disponível do grid.</p>
+			</AdsDashboardPanel>
+		</AdsDashboardGrid>
+	),
+};
+
 export const WithSparkline: Story = {
 	name: 'Com sparkline e sentimento invertido',
 	parameters: {

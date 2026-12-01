@@ -42,6 +42,63 @@ function Basic(props: Partial<React.ComponentProps<typeof AdsCombobox>> = {}) {
 const trigger = () => screen.getByRole('button', { name: triggerName });
 
 describe('AdsCombobox presentation="popover"', () => {
+	it('exibe a descrição atualizada no gatilho, sem alterar o nome acessível', () => {
+		const field = (description: string, value: string | null, enabled = true) => (
+			<AdsField label="Item" description="Escolha um item.">
+				<AdsCombobox
+					options={[
+						{ value: 'a', label: 'A', description },
+						{ value: 'b', label: 'B', description: '5 itens' },
+						{ value: 'c', label: 'C' },
+					]}
+					presentation="popover"
+					showSelectedDescription={enabled}
+					value={value}
+				/>
+			</AdsField>
+		);
+		const { rerender } = render(field('12 itens', 'a'));
+		const button = screen.getByRole('button', { name: 'Item' });
+		expect(button).toHaveAttribute('aria-expanded', 'false');
+		expect(screen.getByText('12 itens')).toBeVisible();
+		expect(button).toHaveAccessibleDescription('Escolha um item. 12 itens');
+		const ids = button.getAttribute('aria-describedby');
+		rerender(field('15 itens', 'a'));
+		expect(button).toHaveAccessibleDescription('Escolha um item. 15 itens');
+		expect(button).toHaveAttribute('aria-describedby', ids);
+		rerender(field('15 itens', 'b'));
+		expect(button).toHaveAccessibleDescription('Escolha um item. 5 itens');
+		rerender(field('15 itens', 'c'));
+		expect(button).toHaveAccessibleDescription('Escolha um item.');
+		rerender(field('15 itens', 'a', false));
+		expect(screen.queryByText('15 itens')).toBeNull();
+		expect(button).toHaveAccessibleDescription('Escolha um item.');
+		rerender(field('15 itens', null));
+		expect(button).toHaveAccessibleDescription('Escolha um item.');
+	});
+
+	it('fornece a descrição acessível ao gatilho customizado', () => {
+		render(
+			<AdsCombobox
+				aria-label="Item"
+				defaultValue="a"
+				options={[{ value: 'a', label: 'A', description: '12 itens' }]}
+				presentation="popover"
+				renderTrigger={({ triggerProps }) => <button {...triggerProps}>Selecionar</button>}
+				showSelectedDescription
+			/>,
+		);
+		expect(screen.getByRole('button', { name: 'Item' })).toHaveAccessibleDescription('12 itens');
+	});
+
+	it('preserva o DOM do popover sem opt-in', () => {
+		const { container, rerender } = render(<Basic defaultValue="sp" />);
+		const original = container.innerHTML;
+		rerender(<Basic defaultValue="sp" showSelectedDescription={false} />);
+		expect(container.innerHTML).toBe(original);
+		expect(screen.queryByText('Sudeste')).toBeNull();
+	});
+
 	it('uses a dialog trigger instead of role=combobox and opens a labelled non modal panel', async () => {
 		const events = userEvent.setup();
 		render(<Basic />);

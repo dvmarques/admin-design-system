@@ -40,6 +40,22 @@ export function useComboboxSelection({
 	return { selected, selectedValue, setCachedOption, setUncontrolledValue };
 }
 
+/** Descrição complementar da seleção, sem alterar o nome acessível do controle. */
+export function SelectedDescription({ id, description }: { id: string; description: string }) {
+	return (
+		<span
+			className="ads-combobox__selected-description mt-1 block min-w-0 break-words text-xs leading-normal text-text-muted"
+			id={id}
+		>
+			{description}
+		</span>
+	);
+}
+
+export function selectedDescriptionIds(describedBy: string | undefined, id: string | undefined) {
+	return id ? [describedBy, id].filter(Boolean).join(' ') : describedBy;
+}
+
 /** Filtro padrão: o rótulo ou o valor contêm a consulta, sem diferenciar maiúsculas. */
 export function defaultOptionMatch(option: AdsComboboxOption, query: string) {
 	return (

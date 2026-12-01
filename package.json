@@ -91,5 +91,10 @@
 	"allowScripts": {
 		"@parcel/watcher@2.5.1": true,
 		"esbuild@0.28.2": true
+	},
+	"overrides": {
+		"@joshwooding/vite-plugin-react-docgen-typescript@0.7.0": {
+			"glob": "14.0.7"
+		}
 	}
 }

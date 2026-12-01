@@ -12,5 +12,5 @@
 ## 3. Validação
 
 - [x] 3.1 Formatar arquivos e executar npm run format.
-- [ ] 3.2 Executar npm run validate (lint, build, tipos, quality, distribuição/consumo e test:e2e); diagnosticar com test:verbose ou test:e2e:verbose quando necessário.
+- [x] 3.2 Executar npm run validate (lint, build, tipos, quality, distribuição/consumo e test:e2e); diagnosticar com test:verbose ou test:e2e:verbose quando necessário.
 - [x] 3.3 Executar OpenSpec 1.15.0 validate --all --strict e revisar diff.

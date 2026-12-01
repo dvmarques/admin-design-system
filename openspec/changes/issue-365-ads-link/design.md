@@ -1,0 +1,23 @@
+## Context
+
+Breadcrumb e paginação têm renderização de links própria; preservaremos seus contratos e aparência. O componente geral tem necessidades distintas de texto corrido e tabela.
+
+## Goals / Non-Goals
+
+- Semântica nativa, teclado, atributos de âncora, ref e estilos distribuídos.
+- Integração com roteamento do consumidor sem importar Next.js na biblioteca.
+- Não substituir links existentes, nem criar comportamento de botão ou estado desabilitado artificial.
+
+## Decisions
+
+- `AdsLink` aceita `href` textual obrigatório, atributos de âncora e `as` opcional (componente que encaminha props e ref a uma âncora). Alternativas: callback de renderização ou classe avulsa; a composição escolhida evita wrappers, duplicação de âncoras e callbacks obrigatórios. Props específicas do roteador podem ser configuradas em adaptador do consumidor.
+- O componente não usa estado, efeitos nem diretiva client. Eventos e adaptadores interativos devem respeitar a fronteira Server/Client. O roteador pertence à aplicação.
+- CSS de componente fora de layers com seletor `a.ads-link`, sem `!important`, para superar estilos genéricos de âncora. Personalização via `--ads-link-color`, `--ads-link-hover-color`, `--ads-link-visited-color` e `--ads-link-focus-color`. Fallback de texto usa papel primário hover, já tematizado; hover reforça sublinhado; visitado mantém cor padrão salvo override. Foco usa token de foco; maior contraste usa texto e foco semântico; cores forçadas preservam as cores de sistema. Sem animação. Tailwind continua interno e o CSS é compilado pelo pipeline existente.
+- Links externos preservam `target`, `rel`, download e comportamento nativo, sem abrir nova aba automaticamente. O consumidor é responsável por rótulos, destinos e contraste de overrides.
+- Sem dependência nova; incremento pequeno no bundle. Rollback: remover somente exports, CSS, exemplos e documentação adicionados.
+
+## Risks / Trade-offs
+
+- CSS de maior especificidade ou `!important` do consumidor pode vencer; documentar ordem e overrides.
+- Navegadores restringem inspeção de `:visited`; validar a regra CSS sem tentar descobrir histórico.
+- Testar contraste em superfícies normais e listradas, foco, preferências de acessibilidade, SSR e navegação Next.js. Graphite depende dos tokens efetivamente disponíveis na base.

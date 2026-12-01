@@ -15,7 +15,7 @@ test('sidebar and header colors use dynamic global fallbacks', () => {
 		['--ads-sidebar-active-text', '--ads-color-on-surface-selected'],
 		['--ads-sidebar-active-indicator', '--ads-color-primary'],
 		['--ads-sidebar-border', '--ads-color-border'],
-		['--ads-header-background', '--ads-color-surface'],
+		['--ads-header-background', '--ads-color-surface-raised'],
 		['--ads-header-text', '--ads-color-text'],
 		['--ads-header-border', '--ads-color-border'],
 	];

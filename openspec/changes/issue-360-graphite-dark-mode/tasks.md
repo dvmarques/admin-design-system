@@ -21,7 +21,8 @@
 - [x] 4.1 Separar os papéis de ação primária, atualizar sucesso e erro e documentar personalização.
 - [ ] 4.2 Validar contrastes, testes, distribuição e consumo no Back Admin; revisar links e badges.
 - [ ] 4.3 Revalidar testes visuais e gates finais; atualizar baselines somente pelo fluxo Linux após revisão.
-- [ ] 4.4 Validar visualmente a Demo com a sidebar padrão, sem override.
+- [ ] 4.4 Validar visualmente a Demo com cabeçalho e sidebar na mesma superfície padrão, sem override.
+- [ ] 4.5 Validar fallbacks e overrides independentes do shell e atualizar as specs afetadas.
 
 ## Evidências parciais
 

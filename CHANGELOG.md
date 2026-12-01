@@ -16,7 +16,7 @@ para distinguir mudanças públicas de manutenção interna.
 
 #### Changed
 
-- O tema escuro adota a paleta Graphite, com superfícies cinza neutras, ações em azul moderado e feedback de sucesso e erro revisto. Para personalizar botões primários, ajuste também os tokens `--ads-color-action-primary`, `--ads-color-action-primary-hover` e `--ads-color-on-action-primary`. O tema claro e as APIs públicas permanecem inalterados. (#360, OpenSpec `issue-360-graphite-dark-mode`)
+- O cabeçalho e a sidebar do shell usam a superfície elevada por padrão; consumidores que personalizavam o cabeçalho via `--ads-color-surface` podem usar `--ads-header-background`. O tema escuro adota a paleta Graphite, com superfícies cinza neutras, ações em azul moderado e feedback de sucesso e erro revisto. Para personalizar botões primários, ajuste também os tokens `--ads-color-action-primary`, `--ads-color-action-primary-hover` e `--ads-color-on-action-primary`. O tema claro e as APIs públicas permanecem inalterados. (#360, OpenSpec `issue-360-graphite-dark-mode`)
 
 #### Fixed
 

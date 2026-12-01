@@ -8,7 +8,7 @@ Perfil **Critical**: modifica tokens públicos e CSS distribuído, com impacto t
 
 - Aplicar Graphite aos papéis semânticos do tema escuro, incluindo superfícies, texto, ações e estados.
 - Preservar os tokens existentes, seleção de tema e personalização; adicionar papéis de botão com as cores anteriores no tema claro.
-- Usar na Demo o padrão de sidebar do ADS, sem override de cor.
+- Alinhar os fundos padrão do cabeçalho e da sidebar à superfície elevada, inclusive na Demo sem override.
 - Validar contraste, estados, consumo, responsividade e comparativos visuais.
 
 Fora do escopo: redesenho, novas dependências, alterações em aplicações externas ou publicação de release.
@@ -18,6 +18,7 @@ Fora do escopo: redesenho, novas dependências, alterações em aplicações ext
 ### Modified Capabilities
 
 - `design-tokens`: identidade neutra do tema escuro e preservação do contrato de personalização.
+- `admin-shell-layout`: mesma superfície padrão para cabeçalho e sidebar, com overrides independentes.
 
 ## Impact
 

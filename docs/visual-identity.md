@@ -122,8 +122,8 @@ ao menos 3:1, com e sem `prefers-contrast: more` (pares em
 
 O Graphite usa texto principal `#e8e9ec`, texto secundário `#a1a1aa`,
 borda decorativa `#34363b` e borda de controle `#858892`. A Demo usa a sidebar
-padrão do shell, cujo fundo herda `surface-raised`. Consumidores podem personalizar
-a região com `--ads-sidebar-background` no escopo do tema.
+padrão do shell, cujo fundo e o do cabeçalho herdam `surface-raised`. Consumidores
+podem personalizar as regiões com `--ads-sidebar-background` e `--ads-header-background`.
 
 ## Espaçamento
 

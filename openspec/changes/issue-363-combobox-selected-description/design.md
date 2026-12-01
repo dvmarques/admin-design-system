@@ -24,4 +24,4 @@ Os dois modos resolvem a opção confirmada por value, priorizando options sobre
 
 ## Evidência de distribuição
 
-O job de artefatos da CI 1872 mediu 311827 bytes de JS/CSS publicados em components, acima do teto anterior de 310500. Ajustar exclusivamente esse teto para 312000 bytes (+1500 bytes, menos de 0,5%), mantendo os limites de gzip, distribuição total e cenários. A validação do novo teto e das demais métricas permanece obrigatória.
+O job de artefatos da CI 1872 mediu 311827 bytes de JS/CSS publicados em components, acima do teto anterior de 310500. O teto foi ajustado para 312000 bytes (+1500 bytes, menos de 0,5%). A CI 1874 confirmou essa métrica e mediu 93264 bytes gzip por arquivo, acima do teto anterior de 93000. Ajustar o teto gzip para 93500 bytes (+500 bytes, cerca de 0,54%), preservando os limites de distribuição total e cenários. A validação dos novos tetos e das demais métricas permanece obrigatória.

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { AdsPageHeader, AdsTypography } from '@dvmarques/admin-ds-components';
+import { AdsLink, AdsPageHeader, AdsTypography } from '@dvmarques/admin-ds-components';
 
 const scenarios = [
 	{
@@ -33,6 +33,11 @@ export default function IntegratedAdminPage() {
 					title="Integração administrativa ADS"
 					description="Cenários integrados com dados fictícios, APIs públicas e CSS compilado. O cabeçalho, a sidebar e o controle de tema pertencem ao shell compartilhado da aplicação."
 				/>
+				<p>
+					<AdsLink as={Link} href="/catalogo/link">
+						Exemplo de links de texto
+					</AdsLink>
+				</p>
 				<nav aria-label="Cenários integrados">
 					<ul className="ads-layout-stack">
 						{scenarios.map((scenario) => (

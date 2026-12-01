@@ -32,6 +32,7 @@ export const contrastPairs = [
 	...against('text', 'textPrimary', surfaces),
 	...against('text', 'textSecondary', surfaces),
 	...against('text', 'textMuted', surfaces),
+	...against('text', 'primaryHover', surfaces),
 	...against('text', 'textMuted', [
 		'infoBackground',
 		'successBackground',

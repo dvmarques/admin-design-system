@@ -1,5 +1,7 @@
 export { AdsButton } from './button.js';
 export type { AdsButtonProps, AdsButtonSize, AdsButtonVariant } from './button.js';
+export { AdsLink } from './link.js';
+export type { AdsLinkProps } from './link.js';
 export { AdsBadge } from './badge.js';
 export type { AdsBadgeProps, AdsBadgeSize, AdsBadgeVariant } from './badge.js';
 export { AdsAvatar } from './avatar.js';

@@ -12,6 +12,7 @@ para distinguir mudanças públicas de manutenção interna.
 
 #### Added
 
+- Novo `AdsLink` para links de texto com sublinhado, foco visível, cores tematizáveis e composição com roteadores sem dependência do Next.js. (#365, OpenSpec `issue-365-ads-link`)
 - `AdsPagination` aceita `density="compact"` para acompanhar tabelas densas sem CSS adicional, mantendo `comfortable` como padrão e preservando a tipografia e a navegação por links. (#352, OpenSpec `issue-352-pagination-density`)
 
 #### Fixed

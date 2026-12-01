@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { DemoBrand } from '../demo-brand';
 import {
 	AdsButton,
+	AdsLink,
 	AdsBadge,
 	AdsAvatar,
 	AdsIcon,
@@ -121,6 +122,40 @@ export function ButtonDemo() {
 			</AdsButton>
 			<AdsButton isLoading={loading}>Enviar relatório</AdsButton>
 		</>
+	);
+}
+
+export function LinkDemo() {
+	return (
+		<div className="ads-layout-stack">
+			<p>
+				Leia a <AdsLink href="https://example.com">documentação externa</AdsLink> ou{' '}
+				<AdsLink href="#registros">veja os registros</AdsLink>.
+			</p>
+			<AdsTable id="registros" striped wrap>
+				<AdsTableHead>
+					<AdsTableRow>
+						<AdsTableHeader scope="col">Registro</AdsTableHeader>
+					</AdsTableRow>
+				</AdsTableHead>
+				<AdsTableBody>
+					<AdsTableRow>
+						<AdsTableCell>
+							<AdsLink as={Link} href="/clientes">
+								Consultar clientes
+							</AdsLink>
+						</AdsTableCell>
+					</AdsTableRow>
+					<AdsTableRow>
+						<AdsTableCell>
+							<AdsLink as={Link} href="/preferencias">
+								Consultar preferências
+							</AdsLink>
+						</AdsTableCell>
+					</AdsTableRow>
+				</AdsTableBody>
+			</AdsTable>
+		</div>
 	);
 }
 
@@ -2489,6 +2524,7 @@ export function PageHeaderDemo() {
 export const catalogDemos = {
 	PageHeader: PageHeaderDemo,
 	Button: ButtonDemo,
+	Link: LinkDemo,
 	Badge: BadgeDemo,
 	Avatar: AvatarDemo,
 	Icon: IconDemo,

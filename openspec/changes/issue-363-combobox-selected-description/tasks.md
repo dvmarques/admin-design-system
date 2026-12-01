@@ -5,7 +5,7 @@
 
 ## 2. Testes e documentação
 
-- [ ] 2.1 Adicionar testes de seleção, atualização, limpeza, ausência, opt-in e acessibilidade nos dois modos.
+- [x] 2.1 Adicionar testes de seleção, atualização, limpeza, ausência, opt-in e acessibilidade nos dois modos.
 - [x] 2.2 Demonstrar ambos os modos no Storybook e registrar Added no CHANGELOG.
 - [ ] 2.3 Revisar diff, compatibilidade pública, acessibilidade, layout e consumo Next.js.
 

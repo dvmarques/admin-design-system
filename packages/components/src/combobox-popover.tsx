@@ -349,9 +349,10 @@ export function ComboboxPopover({
 	);
 
 	// A largura mínima do painel acompanha a do gatilho; só é medida com o painel aberto.
+	const anchor = showSelectedDescription ? triggerElRef.current : rootRef.current;
 	const panelStyle = {
 		...position.style,
-		'--ads-combobox-anchor-width': `${open ? ((showSelectedDescription ? triggerElRef.current : rootRef.current)?.getBoundingClientRect().width ?? 0) : 0}px`,
+		'--ads-combobox-anchor-width': `${open ? (anchor?.getBoundingClientRect().width ?? 0) : 0}px`,
 	} as CSSProperties;
 	const liveContent = statusMessage ?? (stateShown ? stateNode : null);
 	const [announce, setAnnounce] = useState(false);

@@ -232,7 +232,10 @@ const ComboboxInput = forwardRef<HTMLInputElement, AdsComboboxProps>(function Co
 					aria-autocomplete="list"
 					aria-busy={loading || undefined}
 					aria-controls={open ? listId : undefined}
-					aria-describedby={selectedDescriptionIds(describedBy, description ? descriptionId : undefined)}
+					aria-describedby={selectedDescriptionIds(
+						describedBy,
+						description ? descriptionId : undefined,
+					)}
 					aria-expanded={open}
 					aria-invalid={validationState === 'error' ? true : ariaInvalid}
 					aria-required={required || undefined}

@@ -43,7 +43,10 @@ export function useComboboxSelection({
 /** Descrição complementar da seleção, sem alterar o nome acessível do controle. */
 export function SelectedDescription({ id, description }: { id: string; description: string }) {
 	return (
-		<span className="ads-combobox__selected-description mt-1 block min-w-0 break-words text-xs leading-normal text-text-muted" id={id}>
+		<span
+			className="ads-combobox__selected-description mt-1 block min-w-0 break-words text-xs leading-normal text-text-muted"
+			id={id}
+		>
 			{description}
 		</span>
 	);

@@ -889,20 +889,20 @@ select.ads-select:not([multiple]):not([size]):dir(rtl) {
 	}
 }
 
-.ads-btn-p {
+.ads-button-primary {
 	background-color: var(--ads-color-action-primary, var(--ads-color-primary));
 	color: var(--ads-color-on-action-primary, var(--ads-color-on-primary));
 }
 @media (hover: hover) {
-	.ads-btn-p:hover {
+	.ads-button-primary:hover {
 		background-color: var(--ads-color-action-primary-hover, var(--ads-color-primary-hover));
 	}
 }
 
-.ads-badge-s {
+.ads-badge-success {
 	color: var(--ads-color-success);
 }
-.ads-badge-e {
+.ads-badge-danger {
 	color: var(--ads-color-danger);
 }
 

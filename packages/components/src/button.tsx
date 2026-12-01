@@ -3,7 +3,7 @@ import { classNames } from './class-names.js';
 import { AdsLoadingIndicator } from './loading-indicator.js';
 
 const buttonVariants = {
-	primary: 'border-transparent ads-btn-p',
+	primary: 'border-transparent ads-button-primary',
 	secondary: 'border-border bg-surface text-text hover:border-border-strong hover:bg-surface-hover',
 	danger: 'border-transparent bg-danger text-[var(--ads-color-on-primary)] hover:bg-danger-hover',
 	ghost: 'border-transparent bg-transparent text-text hover:bg-surface-hover',
@@ -25,11 +25,11 @@ export interface AdsButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> 
 	variant?: AdsButtonVariant;
 }
 
-// Inherit font without preflight.
+// Native buttons do not inherit the page font (the library ships without Tailwind's preflight).
 const buttonBase =
 	'ads-button inline-flex items-center justify-center gap-2 rounded-md border [font-family:inherit] font-medium transition-[background-color,color,border-color,box-shadow,filter,transform] duration-[var(--ads-motion-normal)] ease-[var(--ads-motion-easing)] hover:-translate-y-px active:translate-y-px active:scale-[0.99] active:brightness-95 motion-reduce:transform-none motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring focus-visible:ring-2 focus-visible:ring-focus-ring-offset disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50';
 
-/** Internal link classes. */
+/** Internal: the button look for non-button elements (consumer links); not part of the public API. */
 export function adsButtonClassName(variant: AdsButtonVariant, size: AdsButtonSize) {
 	return classNames(buttonBase, buttonVariants[variant], buttonSizes[size]);
 }

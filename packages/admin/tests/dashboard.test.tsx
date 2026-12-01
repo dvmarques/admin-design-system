@@ -201,6 +201,19 @@ describe('AdsDashboardGrid', () => {
 		expect(grid?.firstElementChild?.children).toHaveLength(3);
 		expect(screen.getByRole('region', { name: 'Terceiro' })).toHaveAttribute('data-span', '4');
 	});
+
+	it.each([0, 5])('keeps the default layout rules for the out-of-range limit %s', (columns) => {
+		const { container } = render(
+			<AdsDashboardGrid columns={columns as 1}>
+				<span>Item</span>
+			</AdsDashboardGrid>,
+		);
+		// Sem regra CSS para esse valor: o layout padrão permanece.
+		expect(container.firstElementChild?.firstElementChild).toHaveAttribute(
+			'data-columns',
+			String(columns),
+		);
+	});
 });
 
 describe('AdsDashboardPanel', () => {

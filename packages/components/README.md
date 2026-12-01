@@ -35,6 +35,40 @@ export function Example() {
 
 Componentes de apresentação sem interatividade podem ser usados em Server Components quando seus contratos permitirem; não transporte callbacks por fronteiras Server/Client.
 
+## Links de texto
+
+`AdsLink` renderiza uma âncora nativa, recebe `href`, atributos HTML de link e
+`ref`. Para roteamento, forneça um componente que encaminhe os atributos e
+a ref para uma única âncora:
+
+```tsx
+import Link from 'next/link';
+import { AdsLink } from '@dvmarques/admin-ds-components';
+
+export function Links() {
+	return (
+		<>
+			<AdsLink as={Link} href="/clientes">
+				Clientes
+			</AdsLink>
+			<AdsLink href="https://example.com" target="_blank" rel="noopener noreferrer">
+				Documentação (nova aba)
+			</AdsLink>
+		</>
+	);
+}
+```
+
+O Next.js não é dependência do componente. Para props exclusivas de roteamento,
+use um adaptador próprio. Eventos exigem uma fronteira Client Component.
+O sublinhado é permanente; `target` e `rel` não são definidos automaticamente.
+Personalize `--ads-link-color`, `--ads-link-hover-color`,
+`--ads-link-visited-color` e `--ads-link-focus-color` (contorno de foco) no tema
+ou em um ancestral. Por padrão, links visitados mantêm a mesma cor.
+Verifique o contraste de qualquer override nos fundos em que será usado,
+inclusive com maior contraste. Carregue o CSS público após resets genéricos
+e evite regras globais de alta especificidade para âncoras.
+
 ## Padrões CSS de layout
 
 O pacote distribui as classes opt-in `ads-layout-container`, `ads-layout-stack`, `ads-layout-grid` e `ads-layout-cluster` para compor containers, colunas responsivas, empilhamento e ações com HTML nativo. Não é preciso configurar Tailwind; veja o [guia](../../docs/responsive-layout.md).

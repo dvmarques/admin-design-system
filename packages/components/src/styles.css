@@ -882,3 +882,39 @@ select.ads-select:not([multiple]):not([size]):dir(rtl) {
 		overflow-wrap: anywhere;
 	}
 }
+
+/* Text links are opt-in; never change the appearance of other anchors. */
+a.ads-link {
+	--ads-link-default-color: var(--ads-color-primary-hover);
+	color: var(--ads-link-color, var(--ads-link-default-color));
+	text-decoration: underline;
+	text-underline-offset: 0.15em;
+	overflow-wrap: anywhere;
+}
+
+a.ads-link:visited {
+	color: var(--ads-link-visited-color, var(--ads-link-color, var(--ads-link-default-color)));
+}
+
+a.ads-link:hover {
+	color: var(--ads-link-hover-color, var(--ads-link-color, var(--ads-link-default-color)));
+	text-decoration: underline;
+	text-decoration-thickness: 0.12em;
+}
+
+a.ads-link:focus-visible {
+	outline: 2px solid var(--ads-link-focus-color, var(--ads-color-focus-ring));
+	outline-offset: 2px;
+}
+
+@media (prefers-contrast: more) {
+	a.ads-link {
+		--ads-link-default-color: var(--ads-color-text);
+	}
+}
+
+@media (forced-colors: active) {
+	a.ads-link {
+		forced-color-adjust: auto;
+	}
+}

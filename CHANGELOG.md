@@ -12,6 +12,7 @@ para distinguir mudanças públicas de manutenção interna.
 
 #### Added
 
+- Novo `AdsLink` para links de texto com sublinhado, foco visível, cores tematizáveis e composição com roteadores sem dependência do Next.js. (#365, OpenSpec `issue-365-ads-link`)
 - `AdsCombobox` aceita `showSelectedDescription` para exibir a descrição atualizada da opção selecionada abaixo do controle nos modos input e popover, preservando descrições acessíveis e a aparência padrão. (#363, OpenSpec `issue-363-combobox-selected-description`)
 - `AdsDashboardGrid` aceita `columns` de 1 a 4 para limitar as colunas responsivas, incluindo três métricas a partir de 48rem do container. Spans respeitam o limite e, sem a prop, o layout anterior permanece. (#362, OpenSpec `issue-362-dashboard-grid-columns`)
 

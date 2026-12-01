@@ -604,11 +604,11 @@ body {
 	outline-offset: 3px;
 }
 
-.demo-catalog-page a {
+:where(.demo-catalog-page) a {
 	color: var(--ads-color-text);
 	text-underline-offset: 0.2em;
 }
-.demo-catalog-page a:focus-visible {
+:where(.demo-catalog-page) a:focus-visible {
 	outline: 2px solid var(--ads-color-focus-ring);
 	outline-offset: 3px;
 }

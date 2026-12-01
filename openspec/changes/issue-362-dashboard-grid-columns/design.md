@@ -17,3 +17,5 @@ Verificar limites reais do container, spans sem colunas implícitas, ordem de fo
 ## Evidência de CI
 
 A execução 46541395929 aprovou a política de develop, OpenSpec, os quatro jobs Playwright e o smoke de consumo Next.js externo. A formatação do teste novo falhou e foi ajustada. O gate de distribuição mediu 174229 bytes de JS/CSS publicados do admin contra 173300. Como a nova API requer CSS opt-in, ajustar exclusivamente esse limite para 174500 (+1200 bytes, cerca de 0,69%), com margem de 271 bytes sobre a medição. Os demais limites permanecem ativos, sem alteração até nova evidência.
+
+A execução 46547367389 confirmou a formatação e os limites de distribuição de todos os pacotes, incluindo admin (174229 bytes e 47079 gzip). Os cenários JS também passaram; o CSS minificado de admin-public atingiu 106853 bytes contra 106300. Ele inclui o CSS opt-in do grid. Ajustar somente esse limite para 107100 (+800 bytes, cerca de 0,75%), preservando o limite gzip e os demais cenários até evidência de necessidade.

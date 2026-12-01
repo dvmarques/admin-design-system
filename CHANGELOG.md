@@ -12,6 +12,7 @@ para distinguir mudanças públicas de manutenção interna.
 
 #### Added
 
+- `AdsCombobox` aceita `showSelectedDescription` para exibir a descrição atualizada da opção selecionada abaixo do controle nos modos input e popover, preservando descrições acessíveis e a aparência padrão. (#363, OpenSpec `issue-363-combobox-selected-description`)
 - `AdsPagination` aceita `density="compact"` para acompanhar tabelas densas sem CSS adicional, mantendo `comfortable` como padrão e preservando a tipografia e a navegação por links. (#352, OpenSpec `issue-352-pagination-density`)
 
 #### Fixed

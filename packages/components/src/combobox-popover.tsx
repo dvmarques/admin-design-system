@@ -15,9 +15,11 @@ import { AdsIcon } from './icon.js';
 import { AdsInput } from './input.js';
 import {
 	OptionVisual,
+	SelectedDescription,
 	assignRef,
 	defaultOptionMatch,
 	enabledIndicesOf,
+	selectedDescriptionIds,
 	stepEnabledIndex,
 	useComboboxSelection,
 } from './combobox-shared.js';
@@ -94,6 +96,7 @@ export function ComboboxPopover({
 	searchable = true,
 	selectedOption,
 	showOptionVisuals = true,
+	showSelectedDescription = false,
 	size = 'md',
 	statusMessage,
 	triggerRef,
@@ -133,7 +136,15 @@ export function ComboboxPopover({
 	const panelId = useStableId('ads-combobox-panel');
 	const listId = useStableId('ads-combobox-list');
 	const triggerId = id ?? stableTriggerId;
-	const position = useAnchoredPosition(open, rootRef, panelRef, placement, align);
+	const descriptionId = useStableId('ads-combobox-selected-description');
+	const description = showSelectedDescription ? selected?.description : undefined;
+	const position = useAnchoredPosition(
+		open,
+		showSelectedDescription ? triggerElRef : rootRef,
+		panelRef,
+		placement,
+		align,
+	);
 
 	const normalizedQuery = query.trim().toLocaleLowerCase();
 	const matches =
@@ -291,7 +302,7 @@ export function ComboboxPopover({
 
 	const triggerProps: AdsComboboxTriggerContext['triggerProps'] = {
 		'aria-controls': open ? panelId : undefined,
-		'aria-describedby': describedBy,
+		'aria-describedby': selectedDescriptionIds(describedBy, description ? descriptionId : undefined),
 		'aria-expanded': open,
 		'aria-haspopup': 'dialog',
 		// `aria-readonly` não é válido em `button`: o estado somente leitura é `aria-disabled`.
@@ -340,7 +351,7 @@ export function ComboboxPopover({
 	// A largura mínima do painel acompanha a do gatilho; só é medida com o painel aberto.
 	const panelStyle = {
 		...position.style,
-		'--ads-combobox-anchor-width': `${open ? (rootRef.current?.getBoundingClientRect().width ?? 0) : 0}px`,
+		'--ads-combobox-anchor-width': `${open ? ((showSelectedDescription ? triggerElRef.current : rootRef.current)?.getBoundingClientRect().width ?? 0) : 0}px`,
 	} as CSSProperties;
 	const liveContent = statusMessage ?? (stateShown ? stateNode : null);
 	const [announce, setAnnounce] = useState(false);
@@ -350,7 +361,13 @@ export function ComboboxPopover({
 	const requiredMessage = 'Selecione uma opção';
 
 	return (
-		<span className="ads-combobox ads-combobox--popover inline-flex" ref={rootRef}>
+		<span
+			className={classNames(
+				'ads-combobox ads-combobox--popover inline-flex',
+				description ? 'min-w-0 max-w-full flex-col' : undefined,
+			)}
+			ref={rootRef}
+		>
 			{renderTrigger ? (
 				renderTrigger(context)
 			) : (
@@ -379,6 +396,7 @@ export function ComboboxPopover({
 					/>
 				</button>
 			)}
+			{description ? <SelectedDescription id={descriptionId} description={description} /> : null}
 			{name || required ? (
 				<input
 					aria-hidden="true"

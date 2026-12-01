@@ -36,6 +36,36 @@ export const Basic: Story = {
 		);
 	},
 };
+/** Descrições complementares acompanham a seleção e a atualização das opções. */
+export const SelectedDescription: Story = {
+	render: () => {
+		const [count, setCount] = useState(12);
+		const queues = [
+			{ value: 'a', label: 'Fila A', description: `Itens disponíveis: ${count}` },
+			{ value: 'b', label: 'Fila B', description: 'Itens disponíveis: 5' },
+			{ value: 'c', label: 'Sem descrição' },
+		];
+		return (
+			<div className="flex max-w-md flex-col gap-4">
+				<AdsField label="Origem" description="Escolha uma opção.">
+					<AdsCombobox defaultValue="a" options={queues} showSelectedDescription />
+				</AdsField>
+				<AdsField label="Destino">
+					<AdsCombobox
+						defaultValue="a"
+						options={queues}
+						presentation="popover"
+						showSelectedDescription
+					/>
+				</AdsField>
+				<AdsButton onClick={() => setCount((current) => current + 1)} type="button">
+					Atualizar opções
+				</AdsButton>
+			</div>
+		);
+	},
+};
+
 export const States: Story = {
 	render: () => (
 		<div className="flex max-w-md flex-col gap-4">

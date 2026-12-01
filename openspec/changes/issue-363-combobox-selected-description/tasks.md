@@ -1,12 +1,12 @@
 ## 1. Componente
 
-- [ ] 1.1 Adicionar prop opt-in e renderizar descrição nos dois modos, preservando DOM padrão e ancoragem.
-- [ ] 1.2 Compor aria-describedby com IDs estáveis, incluindo gatilho customizado e AdsField.
+- [x] 1.1 Adicionar prop opt-in e renderizar descrição nos dois modos, preservando DOM padrão e ancoragem.
+- [x] 1.2 Compor aria-describedby com IDs estáveis, incluindo gatilho customizado e AdsField.
 
 ## 2. Testes e documentação
 
 - [ ] 2.1 Adicionar testes de seleção, atualização, limpeza, ausência, opt-in e acessibilidade nos dois modos.
-- [ ] 2.2 Demonstrar ambos os modos no Storybook e registrar Added no CHANGELOG.
+- [x] 2.2 Demonstrar ambos os modos no Storybook e registrar Added no CHANGELOG.
 - [ ] 2.3 Revisar diff, compatibilidade pública, acessibilidade, layout e consumo Next.js.
 
 ## 3. Validação

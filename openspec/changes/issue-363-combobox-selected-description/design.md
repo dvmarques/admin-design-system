@@ -21,3 +21,7 @@ Os dois modos resolvem a opção confirmada por value, priorizando options sobre
 - Mudança de altura opt-in: verificar posicionamento dos overlays e descrições extensas em telas estreitas.
 - Descrição ausente ou texto livre: remover o elemento e a referência ARIA juntos.
 - Consumidores atuais não precisam migrar; rollback por remoção da prop. Impacto mínimo no bundle, sem dependências adicionais.
+
+## Evidência de distribuição
+
+O job de artefatos da CI 1872 mediu 311827 bytes de JS/CSS publicados em components, acima do teto anterior de 310500. Ajustar exclusivamente esse teto para 312000 bytes (+1500 bytes, menos de 0,5%), mantendo os limites de gzip, distribuição total e cenários. A validação do novo teto e das demais métricas permanece obrigatória.

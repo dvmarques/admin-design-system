@@ -21,3 +21,8 @@ Breadcrumb e paginação têm renderização de links própria; preservaremos se
 - CSS de maior especificidade ou `!important` do consumidor pode vencer; documentar ordem e overrides.
 - Navegadores restringem inspeção de `:visited`; validar a regra CSS sem tentar descobrir histórico.
 - Testar contraste em superfícies normais e listradas, foco, preferências de acessibilidade, SSR e navegação Next.js. Graphite está em change independente (#360); a PR #361 ainda não foi integrada à base. Usar o papel semântico preserva a compatibilidade prevista, mas validar no navegador após integração.
+
+## Integração e evidências
+
+- A CI do commit `8713282` aprovou os gates de qualidade, distribuição e navegadores após reduzir a especificidade dos seletores genéricos do catálogo com `:where`, preservando o CSS público do link.
+- A integração de develop inclui a issue #363, que elevou independentemente o orçamento de components para 312000 bytes e 93500 gzip. Preservamos a margem incremental já validada do AdsLink (+1500 bytes e +500 gzip), resultando em 313500 e 94000; a CI final verifica a composição dos dois incrementos. Não se alteram os demais limites nesta integração.

@@ -14,9 +14,11 @@ import { formControlClasses } from './form-control-classes.js';
 import { AdsIcon } from './icon.js';
 import {
 	OptionVisual,
+	SelectedDescription,
 	assignRef,
 	defaultOptionMatch,
 	enabledIndicesOf,
+	selectedDescriptionIds,
 	stepEnabledIndex,
 	useComboboxSelection,
 } from './combobox-shared.js';
@@ -80,6 +82,7 @@ const ComboboxInput = forwardRef<HTMLInputElement, AdsComboboxProps>(function Co
 		required,
 		selectedOption,
 		showOptionVisuals = true,
+		showSelectedDescription = false,
 		size = 'md',
 		validationState = 'default',
 		value,
@@ -107,6 +110,8 @@ const ComboboxInput = forwardRef<HTMLInputElement, AdsComboboxProps>(function Co
 	const stableInputId = useStableId('ads-combobox-input');
 	const listId = useStableId('ads-combobox-list');
 	const inputId = id ?? stableInputId;
+	const descriptionId = useStableId('ads-combobox-selected-description');
+	const controlRef = useRef<HTMLDivElement>(null);
 	// Reset externo: restaurar o rótulo da seleção por `inputValue` encerra a edição.
 	const [previousInputValue, setPreviousInputValue] = useState(inputValue);
 	if (inputValue !== previousInputValue) {
@@ -119,6 +124,7 @@ const ComboboxInput = forwardRef<HTMLInputElement, AdsComboboxProps>(function Co
 		inputValue !== undefined && selected !== null && inputValue !== selected.label;
 	const freeText = editing || textDiverges;
 	const committedValue = freeText ? null : selectedValue;
+	const description = showSelectedDescription && !freeText ? selected?.description : undefined;
 	const selectedVisual =
 		showOptionVisuals && !freeText && selected && (selected.avatar || selected.icon);
 	const text =
@@ -136,7 +142,13 @@ const ComboboxInput = forwardRef<HTMLInputElement, AdsComboboxProps>(function Co
 		: options;
 	const enabledIndices = enabledIndicesOf(matches);
 	const active = enabledIndices.includes(activeIndex) ? activeIndex : -1;
-	const position = useAnchoredPosition(open, rootRef, listRef, 'bottom', 'start');
+	const position = useAnchoredPosition(
+		open,
+		showSelectedDescription ? controlRef : rootRef,
+		listRef,
+		'bottom',
+		'start',
+	);
 
 	const setOpen = useCallback(
 		(next: boolean) => {
@@ -211,7 +223,7 @@ const ComboboxInput = forwardRef<HTMLInputElement, AdsComboboxProps>(function Co
 			<span role="status" aria-live="polite" className="sr-only">
 				{open ? (loading ? loadingText : error || (matches.length === 0 ? emptyText : null)) : null}
 			</span>
-			<div className="relative">
+			<div className="relative" ref={controlRef}>
 				<input
 					{...inputProps}
 					aria-activedescendant={
@@ -220,7 +232,10 @@ const ComboboxInput = forwardRef<HTMLInputElement, AdsComboboxProps>(function Co
 					aria-autocomplete="list"
 					aria-busy={loading || undefined}
 					aria-controls={open ? listId : undefined}
-					aria-describedby={describedBy}
+					aria-describedby={selectedDescriptionIds(
+						describedBy,
+						description ? descriptionId : undefined,
+					)}
 					aria-expanded={open}
 					aria-invalid={validationState === 'error' ? true : ariaInvalid}
 					aria-required={required || undefined}
@@ -331,6 +346,7 @@ const ComboboxInput = forwardRef<HTMLInputElement, AdsComboboxProps>(function Co
 					<AdsIcon name="chevronDown" size="sm" className={open ? 'rotate-180' : undefined} />
 				</button>
 			</div>
+			{description ? <SelectedDescription id={descriptionId} description={description} /> : null}
 			{name ? (
 				<input
 					disabled={disabled}

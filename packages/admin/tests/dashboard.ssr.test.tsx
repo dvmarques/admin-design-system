@@ -5,9 +5,9 @@ import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { AdsDashboardGrid, AdsDashboardPanel, AdsMetricCard } from '../src/index.js';
 
-function Dashboard() {
+function Dashboard({ columns }: { columns?: 3 } = {}) {
 	return (
-		<AdsDashboardGrid>
+		<AdsDashboardGrid columns={columns}>
 			<AdsMetricCard
 				change="+12,4%"
 				progress={{ label: 'Meta mensal', value: 40 }}
@@ -50,8 +50,8 @@ describe('dashboard patterns SSR and hydration', () => {
 		expect(html).toContain('data-size="compact"');
 	});
 
-	it('hydrates without warnings, recoverable errors or markup changes', async () => {
-		const html = renderToString(<Dashboard />);
+	it.each([undefined, 3] as const)('hydrates without warnings for columns=%s', async (columns) => {
+		const html = renderToString(<Dashboard columns={columns} />);
 		const container = document.createElement('div');
 		container.innerHTML = html;
 		document.body.appendChild(container);
@@ -61,7 +61,7 @@ describe('dashboard patterns SSR and hydration', () => {
 
 		let root!: ReturnType<typeof hydrateRoot>;
 		await act(async () => {
-			root = hydrateRoot(container, <Dashboard />, { onRecoverableError });
+			root = hydrateRoot(container, <Dashboard columns={columns} />, { onRecoverableError });
 		});
 
 		expect(error).not.toHaveBeenCalled();

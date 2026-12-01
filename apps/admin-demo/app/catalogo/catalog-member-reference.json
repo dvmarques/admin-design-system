@@ -151,8 +151,8 @@
 	},
 	"AdsDashboardGrid": {
 		"description": "Grade responsiva que organiza painéis e métricas.",
-		"props": "children, className",
-		"usage": "<AdsDashboardGrid>…</AdsDashboardGrid>"
+		"props": "children, className, columns (1 a 4)",
+		"usage": "<AdsDashboardGrid columns={3}>…</AdsDashboardGrid>"
 	},
 	"AdsDashboardPanel": {
 		"description": "Painel reutilizável em dashboards.",

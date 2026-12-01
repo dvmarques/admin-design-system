@@ -506,6 +506,39 @@
 		}
 	}
 
+	/* Limites opt-in: as regras históricas acima continuam valendo sem a prop. */
+	@container ads-dashboard-grid (min-width: 40rem) {
+		.ads-dashboard-grid-items[data-columns='1'] {
+			--ads-dashboard-grid-columns: 1;
+		}
+
+		.ads-dashboard-grid-items[data-columns='1'] > .ads-dashboard-panel[data-span] {
+			grid-column: span 1;
+		}
+	}
+
+	@container ads-dashboard-grid (min-width: 48rem) {
+		.ads-dashboard-grid-items[data-columns='3'] {
+			--ads-dashboard-grid-columns: 3;
+		}
+
+		.ads-dashboard-grid-items[data-columns='3'] > .ads-dashboard-panel[data-span='3'],
+		.ads-dashboard-grid-items[data-columns='3'] > .ads-dashboard-panel[data-span='4'] {
+			grid-column: span 3;
+		}
+	}
+
+	@container ads-dashboard-grid (min-width: 64rem) {
+		.ads-dashboard-grid-items[data-columns='2'] {
+			--ads-dashboard-grid-columns: 2;
+		}
+
+		.ads-dashboard-grid-items[data-columns='2'] > .ads-dashboard-panel[data-span='3'],
+		.ads-dashboard-grid-items[data-columns='2'] > .ads-dashboard-panel[data-span='4'] {
+			grid-column: span 2;
+		}
+	}
+
 	@media (min-width: 48rem) {
 		.ads-admin-shell-header {
 			padding-inline: 1.5rem;

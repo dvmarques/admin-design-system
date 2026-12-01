@@ -12,6 +12,8 @@
 ## 3. Verificação
 
 - [x] 3.1 Adicionar testes de semântica, ref, composição, CSS, contraste e teclado, com E2E para temas e Next.js.
-- [ ] 3.2 Executar formatação dos arquivos e `npm run format`, lint, build e typecheck.
+- [x] 3.2 Executar formatação dos arquivos e `npm run format`, lint, build e typecheck.
 - [ ] 3.3 Executar `npm run validate`, incluindo `test:quality`, e `npm run test:e2e`; confirmar ausência de falhas. Atualizar snapshots apenas se intencional e revisado, pelo workflow Linux.
-- [ ] 3.4 Executar `openspec validate --all --strict` e revisar diff final e compatibilidade.
+- [x] 3.4 Executar `openspec validate --all --strict` e revisar diff final e compatibilidade.
+
+Evidências: formatação, lint, builds e tipos aprovados na CI do commit `4778328`; OpenSpec strict aprovado novamente no commit `4332ccd`. Diff revisado, sem alterações de comportamento desde a validação desses comandos. A validação integral (3.3) permanece pendente até aprovação dos gates e navegadores.

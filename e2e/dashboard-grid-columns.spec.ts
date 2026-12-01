@@ -3,9 +3,9 @@ import { expectNoAxeViolations } from './axe';
 
 for (const theme of ['light', 'dark'] as const) {
 	test(`dashboard com três colunas acompanha o container em ${theme}`, async ({ page }) => {
-		await page.context().addCookies([
-			{ name: 'ads-theme', value: theme, url: 'http://127.0.0.1:3000' },
-		]);
+		await page
+			.context()
+			.addCookies([{ name: 'ads-theme', value: theme, url: 'http://127.0.0.1:3000' }]);
 		await page.setViewportSize({ width: 1800, height: 1000 });
 		await page.goto('/catalogo/dashboard-grid');
 		const grid = page.getByTestId('dashboard-three-columns');
@@ -29,10 +29,8 @@ for (const theme of ['light', 'dark'] as const) {
 					items.evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length),
 				)
 				.toBe(count);
-			expect(await panel.evaluate((el) => el.getBoundingClientRect().width)).toBeCloseTo(
-				width,
-				0,
-			);
+			const panelWidth = await panel.evaluate((el) => el.getBoundingClientRect().width);
+			expect(panelWidth).toBeCloseTo(width, 0);
 			const positions = await cards.evaluateAll((elements) =>
 				elements.map((el) => {
 					const rect = el.getBoundingClientRect();

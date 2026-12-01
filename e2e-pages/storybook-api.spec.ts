@@ -43,7 +43,7 @@ for (const theme of ['light', 'dark'] as const) {
 		await expect(example).toBeVisible();
 		// O tema vale para os exemplos (Canvas); o corpo MDX segue o chrome do Storybook.
 		const background = await example.evaluate((el) => getComputedStyle(el).backgroundColor);
-		expect(background).toBe(theme === 'dark' ? 'rgb(15, 23, 42)' : 'rgb(248, 250, 252)');
+		expect(background).toBe(theme === 'dark' ? 'rgb(24, 25, 28)' : 'rgb(248, 250, 252)');
 	});
 }
 

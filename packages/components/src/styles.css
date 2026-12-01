@@ -40,6 +40,12 @@
 	--color-border-control: var(--ads-color-border-control);
 	--color-primary: var(--ads-color-primary);
 	--color-primary-hover: var(--ads-color-primary-hover);
+	--color-action-primary: var(--ads-color-action-primary, var(--ads-color-primary));
+	--color-action-primary-hover: var(
+		--ads-color-action-primary-hover,
+		var(--ads-color-primary-hover)
+	);
+	--color-on-action-primary: var(--ads-color-on-action-primary, var(--ads-color-on-primary));
 	--color-danger-hover: var(--ads-color-danger-hover);
 	--color-focus: var(--ads-color-focus);
 	--color-focus-ring: var(--ads-color-focus-ring);
@@ -326,12 +332,12 @@
 	}
 
 	[data-theme='dark'] {
-		--ads-loading-text-muted-share: 42%;
+		--ads-loading-text-muted-share: 59%;
 	}
 
 	@media (prefers-color-scheme: dark) {
 		:root:not([data-theme]) {
-			--ads-loading-text-muted-share: 42%;
+			--ads-loading-text-muted-share: 59%;
 		}
 	}
 
@@ -881,6 +887,23 @@ select.ads-select:not([multiple]):not([size]):dir(rtl) {
 		white-space: normal;
 		overflow-wrap: anywhere;
 	}
+}
+
+.ads-btn-p {
+	background-color: var(--ads-color-action-primary, var(--ads-color-primary));
+	color: var(--ads-color-on-action-primary, var(--ads-color-on-primary));
+}
+@media (hover: hover) {
+	.ads-btn-p:hover {
+		background-color: var(--ads-color-action-primary-hover, var(--ads-color-primary-hover));
+	}
+}
+
+.ads-badge-s {
+	color: var(--ads-color-success);
+}
+.ads-badge-e {
+	color: var(--ads-color-danger);
 }
 
 /* Text links are opt-in; never change the appearance of other anchors. */

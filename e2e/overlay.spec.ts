@@ -63,10 +63,10 @@ test.describe('public overlays', () => {
 		const darkDialog = page.getByRole('dialog', { name: 'Exemplo de diálogo' });
 		const darkClose = darkDialog.getByRole('button', { name: 'Fechar', exact: true }).first();
 		await expect(darkDialog).toBeVisible();
-		expect(await colorsOf(darkDialog)).toMatchObject({ background: 'rgb(51, 65, 85)' });
+		expect(await colorsOf(darkDialog)).toMatchObject({ background: 'rgb(43, 45, 49)' });
 		expect(await colorsOf(darkClose)).toMatchObject({
-			background: 'rgb(51, 65, 85)',
-			color: 'rgb(248, 250, 252)',
+			background: 'rgb(43, 45, 49)',
+			color: 'rgb(232, 233, 236)',
 		});
 	});
 

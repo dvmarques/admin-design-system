@@ -120,7 +120,7 @@ for (const theme of ['light', 'dark']) {
 		await page.getByLabel('Quebrar texto').hover();
 		await expect(second).toHaveCSS(
 			'background-color',
-			theme === 'light' ? 'rgb(232, 238, 245)' : 'rgb(41, 53, 72)',
+			theme === 'light' ? 'rgb(232, 238, 245)' : 'rgb(39, 41, 45)',
 		);
 		const stripe = await background(second);
 		expect(stripe).not.toBe(await background(first));
@@ -128,7 +128,7 @@ for (const theme of ['light', 'dark']) {
 		await second.hover();
 		await expect(second).toHaveCSS(
 			'background-color',
-			theme === 'light' ? 'rgb(248, 250, 252)' : 'rgb(61, 75, 96)',
+			theme === 'light' ? 'rgb(248, 250, 252)' : 'rgb(52, 54, 59)',
 		);
 		await expect(second.getByRole('cell').nth(2)).toHaveCSS('overflow-wrap', 'anywhere');
 		await expect(second.getByRole('cell').nth(2)).toHaveCSS('white-space', 'normal');

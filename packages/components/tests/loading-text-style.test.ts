@@ -32,8 +32,8 @@ describe('AdsLoadingText: regressão do shimmer (#228)', () => {
 		// Mesmos escopos dos tokens: claro (padrão), dark explícito e dark do sistema.
 		expect(mutedShares).toEqual([
 			{ selector: ":root, [data-theme='light']", share: 0.77 },
-			{ selector: "[data-theme='dark']", share: 0.42 },
-			{ selector: ':root:not([data-theme])', share: 0.42 },
+			{ selector: "[data-theme='dark']", share: 0.59 },
+			{ selector: ':root:not([data-theme])', share: 0.59 },
 		]);
 		expect(loadingTextCss).not.toMatch(/transparent (0|100)%/);
 	});
@@ -61,8 +61,14 @@ describe('AdsLoadingText: regressão do shimmer (#228)', () => {
 			const [light, dark] = [luminance(first), luminance(second)].sort((a, b) => b - a);
 			return (light + 0.05) / (dark + 0.05);
 		};
-		const tokenRgb = (theme: 'light' | 'dark', role: string) =>
-			rgb(tokenSource.color.reference[tokenSource.color.semantic[theme][role].slice(17, -1)]);
+		const tokenRgb = (theme: 'light' | 'dark', role: string) => {
+			const value = tokenSource.color.semantic[theme][role];
+			const hex = value.startsWith('{color.reference.')
+				? tokenSource.color.reference[value.slice(17, -1)]
+				: value;
+			expect(hex, `${theme}.${role}`).toMatch(/^#[\da-f]{6}$/i);
+			return rgb(hex);
+		};
 		const shareOf = (selector: string) =>
 			mutedShares.find((entry) => entry.selector.includes(selector))?.share ?? Number.NaN;
 		const mutedShare = {

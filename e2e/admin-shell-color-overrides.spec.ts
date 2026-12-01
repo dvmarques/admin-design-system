@@ -13,8 +13,8 @@ const swatches = {
 		headerTextHex: '#0f172a',
 	},
 	dark: {
-		defaultSidebar: 'rgb(51, 65, 85)',
-		defaultHeader: 'rgb(30, 41, 59)',
+		defaultSidebar: 'rgb(43, 45, 49)',
+		defaultHeader: 'rgb(43, 45, 49)',
 		global: 'rgb(68, 68, 68)',
 		sidebar: 'rgb(34, 51, 68)',
 		sidebarHex: '#223344',
@@ -48,12 +48,13 @@ for (const theme of ['light', 'dark'] as const) {
 		await expect(sidebarHeader).toHaveCSS('background-color', colors.defaultSidebar);
 		await expect(header).toHaveCSS('background-color', colors.defaultHeader);
 
-		// Without a component override, changing a global token still changes the sidebar.
+		// Without component overrides, the same global surface controls sidebar and header.
 		await page.addStyleTag({
-			content: `[data-theme='${theme}'] { --ads-color-surface-raised: ${colors.global}; }`,
+			content: `[data-theme='${theme}'] { --ads-sidebar-background: initial; --ads-color-surface-raised: ${colors.global}; }`,
 		});
 		await expect(sidebar).toHaveCSS('background-color', colors.global);
 		await expect(sidebarHeader).toHaveCSS('background-color', colors.global);
+		await expect(header).toHaveCSS('background-color', colors.global);
 
 		// With a component override, only the targeted region changes.
 		await page.addStyleTag({

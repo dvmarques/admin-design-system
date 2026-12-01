@@ -109,7 +109,7 @@
 		align-items: center;
 		gap: 1rem;
 		border-bottom: 1px solid var(--ads-header-border, var(--ads-color-border));
-		background-color: var(--ads-header-background, var(--ads-color-surface));
+		background-color: var(--ads-header-background, var(--ads-color-surface-raised));
 		color: var(--ads-header-text, var(--ads-color-text));
 		padding-inline: 1rem;
 		box-shadow: var(--ads-elevation-sm);

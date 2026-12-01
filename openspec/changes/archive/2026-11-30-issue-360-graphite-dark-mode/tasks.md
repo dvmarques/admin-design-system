@@ -14,17 +14,20 @@
 
 - [x] 3.1 Executar geração, testes de tokens, build, lint e tipos; validar consumo Next.js e Storybook.
 - [x] 3.2 Executar E2E, revisar capturas antes/depois nos dois temas e tamanhos e atualizar baselines intencionais via workflow Linux.
-- [ ] 3.3 Formatar arquivos, executar `npm run format`, `npm run validate` e `openspec validate --all --strict`; confirmar CI no SHA atual. Para diagnóstico, usar `npm run test:e2e:verbose`.
+- [x] 3.3 Formatar arquivos, executar `npm run format`, `npm run validate` e `openspec validate --all --strict`; confirmar CI no SHA atual. Para diagnóstico, usar `npm run test:e2e:verbose`.
 
 ## Ajuste da paleta após avaliação visual
 
 - [x] 4.1 Separar os papéis de ação primária, atualizar sucesso e erro e documentar personalização.
 - [x] 4.2 Validar contrastes, testes, distribuição e consumo em uma aplicação administrativa; revisar links e badges.
-- [ ] 4.3 Revalidar testes visuais e gates finais; atualizar baselines somente pelo fluxo Linux após revisão.
+- [x] 4.3 Revalidar testes visuais e gates finais; atualizar baselines somente pelo fluxo Linux após revisão.
 - [x] 4.4 Validar visualmente a Demo com cabeçalho e sidebar na mesma superfície padrão, sem override.
 - [x] 4.5 Validar fallbacks e overrides independentes do shell e atualizar as specs afetadas.
 
 ## Evidências parciais
+
+- CI Linux [46555101344](https://github.com/dvmarques/admin-design-system/actions/runs/46555101344), SHA `3509f476`, passou em qualidade, distribuição, segurança e navegadores. Baselines gerados e revalidados em [46550754519](https://github.com/dvmarques/admin-design-system/actions/runs/46550754519); a alteração clara atualiza o contador de tokens.
+- `npm run validate` foi executado no Windows: etapas até E2E passaram, mas faltavam baselines locais de Windows e dois testes WebKit passaram na repetição isolada. A execução Linux da CI passou integralmente.
 
 - Após integração de `develop`, cenário CSS comprimido: 16.144 bytes; orçamento ajustado para 16.200 bytes com autorização explícita.
 

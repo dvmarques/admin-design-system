@@ -302,7 +302,10 @@ export function ComboboxPopover({
 
 	const triggerProps: AdsComboboxTriggerContext['triggerProps'] = {
 		'aria-controls': open ? panelId : undefined,
-		'aria-describedby': selectedDescriptionIds(describedBy, description ? descriptionId : undefined),
+		'aria-describedby': selectedDescriptionIds(
+			describedBy,
+			description ? descriptionId : undefined,
+		),
 		'aria-expanded': open,
 		'aria-haspopup': 'dialog',
 		// `aria-readonly` não é válido em `button`: o estado somente leitura é `aria-disabled`.

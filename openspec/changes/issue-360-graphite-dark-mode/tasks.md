@@ -19,12 +19,15 @@
 ## Ajuste da paleta após avaliação visual
 
 - [x] 4.1 Separar os papéis de ação primária, atualizar sucesso e erro e documentar personalização.
-- [ ] 4.2 Validar contrastes, testes, distribuição e consumo no Back Admin; revisar links e badges.
+- [x] 4.2 Validar contrastes, testes, distribuição e consumo em uma aplicação administrativa; revisar links e badges.
 - [ ] 4.3 Revalidar testes visuais e gates finais; atualizar baselines somente pelo fluxo Linux após revisão.
-- [ ] 4.4 Validar visualmente a Demo com cabeçalho e sidebar na mesma superfície padrão, sem override.
-- [ ] 4.5 Validar fallbacks e overrides independentes do shell e atualizar as specs afetadas.
+- [x] 4.4 Validar visualmente a Demo com cabeçalho e sidebar na mesma superfície padrão, sem override.
+- [x] 4.5 Validar fallbacks e overrides independentes do shell e atualizar as specs afetadas.
 
 ## Evidências parciais
+
+- Visual da paleta e da Demo aprovado; navegador confirmou cabeçalho e sidebar em `#2b2d31` e overrides independentes. Links gerais seguem na issue #365.
+- Tokens, distribuição e componentes afetados validados; gerador consolidou declarações iguais sem alterar limites de tamanho.
 
 - Após o ajuste de cores: 1.611 testes unitários passaram; build, lint, tipos, Storybook e contrastes passaram. A suíte completa foi interrompida para remover o override da Demo; a validação visual atual e o E2E ainda precisam ser concluídos.
 

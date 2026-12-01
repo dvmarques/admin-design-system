@@ -40,6 +40,12 @@
 	--color-border-control: var(--ads-color-border-control);
 	--color-primary: var(--ads-color-primary);
 	--color-primary-hover: var(--ads-color-primary-hover);
+	--color-action-primary: var(--ads-color-action-primary, var(--ads-color-primary));
+	--color-action-primary-hover: var(
+		--ads-color-action-primary-hover,
+		var(--ads-color-primary-hover)
+	);
+	--color-on-action-primary: var(--ads-color-on-action-primary, var(--ads-color-on-primary));
 	--color-danger-hover: var(--ads-color-danger-hover);
 	--color-focus: var(--ads-color-focus);
 	--color-focus-ring: var(--ads-color-focus-ring);
@@ -881,4 +887,21 @@ select.ads-select:not([multiple]):not([size]):dir(rtl) {
 		white-space: normal;
 		overflow-wrap: anywhere;
 	}
+}
+
+.ads-btn-primary {
+	background-color: var(--ads-color-action-primary, var(--ads-color-primary));
+	color: var(--ads-color-on-action-primary, var(--ads-color-on-primary));
+}
+@media (hover: hover) {
+	.ads-btn-primary:hover {
+		background-color: var(--ads-color-action-primary-hover, var(--ads-color-primary-hover));
+	}
+}
+
+.ads-badge-ok {
+	color: var(--ads-color-success);
+}
+.ads-badge-error {
+	color: var(--ads-color-danger);
 }

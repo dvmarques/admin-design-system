@@ -68,6 +68,13 @@ test('rejects high-contrast overrides for unknown roles', () => {
 	);
 });
 
+test('emits common tokens once for every theme scope', () => {
+	const { css } = createArtifacts(tokenSource);
+	const selector = '[data-theme="light"], [data-theme="dark"], :root:not([data-theme]), :root {';
+	assert.ok(css.includes(selector));
+	assert.equal(css.match(/--ads-spacing-4:/g)?.length, 1);
+});
+
 test('emits dark elevation only for dark theme selectors', () => {
 	const { css } = createArtifacts(tokenSource);
 	const light = css.match(/:root, \[data-theme="light"\] \{[\s\S]*?\n\}\n/)?.[0] ?? '';

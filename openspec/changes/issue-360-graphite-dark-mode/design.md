@@ -7,7 +7,7 @@ Os componentes já consomem os tokens semânticos. O tema escuro é aplicado por
 - Fundo `#18191c`, superfície `#212327`, borda decorativa `#34363b`, texto `#e8e9ec`, texto secundário `#a1a1aa` e primária `#b5c5ff`; botão `#4b67ce` com texto branco.
 - Diferenciar superfícies e atualizar sucesso e erro, preservando os gráficos.
 - Preservar o tema claro, a fonte, a API pública, a seleção de tema e as fronteiras Server/Client.
-- Não modificar layout, dependências ou Back Admin.
+- Não modificar layout ou dependências.
 
 ## Decisions
 

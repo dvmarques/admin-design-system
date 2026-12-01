@@ -4,9 +4,9 @@ import { classNames } from './class-names.js';
 const badgeVariants = {
 	neutral: 'border-border bg-surface-muted text-text',
 	primary: 'border-transparent bg-primary text-[var(--ads-color-on-primary)]',
-	success: 'border-success-border bg-success-background text-[var(--ads-color-success)]',
+	success: 'border-success-border bg-success-background ads-badge-ok',
 	warning: 'border-warning-border bg-warning-background text-warning',
-	danger: 'border-danger-border bg-danger-background text-[var(--ads-color-danger)]',
+	danger: 'border-danger-border bg-danger-background ads-badge-error',
 } as const;
 
 const badgeSizes = {

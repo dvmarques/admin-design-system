@@ -33,7 +33,7 @@ const clientModules = [
 	'masked-input',
 	'file-upload',
 ];
-const serverModules = ['navigation', 'select'];
+const serverModules = ['navigation', 'select', 'link'];
 for (const name of clientModules) {
 	const source = await readFile(new URL(`../dist/${name}.js`, import.meta.url), 'utf8');
 	if (!source.startsWith("'use client'"))

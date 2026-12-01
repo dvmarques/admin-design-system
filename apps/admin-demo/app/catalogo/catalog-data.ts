@@ -9,6 +9,14 @@ export const catalogEntries = [
 		href: '/catalogo/button',
 	},
 	{
+		name: 'AdsLink',
+		group: 'Básicos',
+		slug: 'link',
+		demo: 'Link',
+		description: 'Links de texto acessíveis com temas e composição com roteadores.',
+		href: '/catalogo/link',
+	},
+	{
 		name: 'AdsBadge',
 		group: 'Básicos',
 		slug: 'badge',

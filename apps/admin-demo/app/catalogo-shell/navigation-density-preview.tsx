@@ -21,14 +21,16 @@ export function NavigationDensityPreview({ layout }: { layout: 'standard' | 'sid
 			<AdsAdminShell.Body>
 				<AdsAdminShell.Sidebar label="Navegação de densidade">
 					<AdsAdminShell.Navigation collapsedDensity="compact">
-						<AdsAdminShell.NavigationItem>
-							<a href="#content" aria-current={groupActive ? undefined : 'page'}>
-								<span aria-hidden="true" className="ads-sidebar-icon">
-									<AdsIcon name="info" />
-								</span>
-								<span className="ads-admin-shell-sidebar-label">Visão geral</span>
-							</a>
-						</AdsAdminShell.NavigationItem>
+						<ul className="demo-shell-nav-list">
+							<AdsAdminShell.NavigationItem>
+								<a href="#content" aria-current={groupActive ? undefined : 'page'}>
+									<span aria-hidden="true" className="ads-sidebar-icon">
+										<AdsIcon name="info" />
+									</span>
+									<span className="ads-admin-shell-sidebar-label">Visão geral</span>
+								</a>
+							</AdsAdminShell.NavigationItem>
+						</ul>
 						<AdsAdminShell.NavigationGroup
 							label="Formulários"
 							active={groupActive}

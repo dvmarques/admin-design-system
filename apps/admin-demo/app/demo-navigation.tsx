@@ -129,7 +129,10 @@ function DemoNavigationGroup({ group, pathname }: { group: NavigationGroup; path
 export function DemoNavigation() {
 	const pathname = usePathname();
 	return (
-		<AdsAdminShell.Navigation className="demo-navigation" collapsedDensity="compact">
+		<AdsAdminShell.Navigation
+			className="demo-navigation"
+			collapsedDensity={pathname.startsWith('/catalogo/') ? 'compact' : 'default'}
+		>
 			<ul className="demo-shell-nav-list">
 				{overview.map((item) => (
 					<NavigationLink key={item.href} item={item} pathname={pathname} />

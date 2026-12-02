@@ -2060,11 +2060,6 @@
 			--ads-sidebar-compact-content-width: 100cqi;
 		}
 		.ads-admin-shell--sidebar-header
-			.ads-admin-shell-sidebar-desktop[data-collapsed='true']
-			.ads-sidebar-navigation
-			.ads-sidebar-group[data-active='true']
-			> .ads-sidebar-group-toggle,
-		.ads-admin-shell--sidebar-header
 			.ads-sidebar-navigation
 			.ads-sidebar-item
 			> a[aria-current='page'] {
@@ -2074,10 +2069,6 @@
 			margin-inline: calc(-1 * var(--ads-sidebar-selection-outset));
 			padding-inline: calc(var(--ads-spacing-3) + var(--ads-sidebar-selection-outset));
 		}
-		.ads-admin-shell--sidebar-header
-			.ads-admin-shell-sidebar-desktop[data-collapsed='true']
-			.ads-sidebar-group[data-active='true']
-			> .ads-sidebar-group-toggle,
 		.ads-admin-shell--sidebar-header
 			.ads-admin-shell-sidebar-desktop[data-collapsed='true']
 			.ads-sidebar-item
@@ -2170,9 +2161,14 @@
 			.ads-admin-shell-sidebar-desktop[data-collapsed='true']
 			.ads-sidebar-group[data-active='true']
 			> .ads-sidebar-group-toggle {
+			position: relative;
+			inset-inline-start: calc(
+				(var(--ads-sidebar-compact-content-width) - var(--ads-sidebar-selection-size)) / 2
+			);
+			inline-size: var(--ads-sidebar-selection-size);
+			block-size: var(--ads-sidebar-selection-size);
 			justify-content: center;
 			padding-inline: 0;
-			margin-inline: calc((100% - var(--ads-sidebar-selection-size)) / 2);
 		}
 		.ads-admin-shell--sidebar-header
 			.ads-admin-shell-sidebar-desktop

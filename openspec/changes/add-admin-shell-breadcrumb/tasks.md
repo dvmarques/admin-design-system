@@ -2,8 +2,8 @@
 
 - [x] 1.1 Confirmar changes ativas e compatibilidade com o shell e os estilos atuais.
 - [x] 1.2 Implementar prop opcional breadcrumb em Main, tipo público e composição sem faixa quando ausente.
-- [ ] 1.3 Implementar CSS persistente, alinhamento, padding e sombra condicional nos dois layouts e mobile, preservando footer, sidebar e Drawer.
-- [ ] 1.4 Adicionar testes de regressão de DOM, tipos, ausência de slot, links, aria-current e landmark único; executar testes focalizados, lint e typecheck.
+- [x] 1.3 Implementar CSS persistente, alinhamento, padding e sombra condicional nos dois layouts e mobile, preservando footer, sidebar e Drawer.
+- [x] 1.4 Adicionar testes de regressão de DOM, tipos, ausência de slot, links, aria-current e landmark único; executar testes focalizados, lint e typecheck.
 
 ## 2. Consumidores e documentação
 
@@ -13,8 +13,10 @@
 
 ## 3. Validação
 
-- [ ] 3.1 Adicionar E2E de posição, sombra, rolagem, header multilinha, largura estreita, sidebar expandida/recolhida, Drawer, footer, foco e ausência de overflow nos temas claro/escuro.
+- [x] 3.1 Adicionar E2E de posição, sombra, rolagem, header multilinha, largura estreita, sidebar expandida/recolhida, Drawer, footer, foco e ausência de overflow nos temas claro/escuro.
 - [ ] 3.2 Revisar diferenças visuais; atualizar snapshots somente se intencionais e revisados, pelo workflow Linux update-visual-baselines.yml.
-- [ ] 3.3 Formatar arquivos alterados com Prettier e executar npm run format; corrigir falhas.
-- [ ] 3.4 Executar npm run validate (lint, build, typecheck, test:quality e E2E), validar consumo do CSS compilado na Demo e Storybook e confirmar npm run test:e2e sem falhas antes do commit; usar npm run test:e2e:verbose para diagnóstico.
-- [ ] 3.5 Executar openspec.cmd validate --all --strict (Linux: npx --yes @fission-ai/openspec@1.15.0 validate --all --strict --no-interactive) e revisar compatibilidade, acessibilidade e rastreabilidade com a issue.
+- [x] 3.3 Formatar arquivos alterados com Prettier e executar npm run format; corrigir falhas.
+- [x] 3.4 Executar npm run validate (lint, build, typecheck, test:quality e E2E), validar consumo do CSS compilado na Demo e Storybook e confirmar npm run test:e2e sem falhas antes do commit; usar npm run test:e2e:verbose para diagnóstico.
+- [x] 3.5 Executar openspec.cmd validate --all --strict (Linux: npx --yes @fission-ai/openspec@1.15.0 validate --all --strict --no-interactive) e revisar compatibilidade, acessibilidade e rastreabilidade com a issue.
+
+Evidência: [CI da implementação](https://github.com/dvmarques/admin-design-system/actions/runs/46996448687), commit `cf9f919`. A validação foi executada pelos jobs equivalentes da CI após o commit, não pelo comando agregado local antes dele. Chromium executa a suíte completa; Firefox e WebKit executam a matriz reduzida configurada no Playwright, sem a spec nova de breadcrumb. A revisão visual manual da faixa (3.2) permanece pendente; os snapshots existentes passaram sem atualização.

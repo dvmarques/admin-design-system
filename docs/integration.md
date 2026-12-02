@@ -150,7 +150,9 @@ Passe `active={hasCurrentChild}` ao `NavigationGroup` para destacar o grupo
 no desktop recolhido. Calcule esse valor na aplicação, independentemente de
 `open`; o grupo não recebe `aria-current` e o link atual continua sendo o
 único destino marcado. Na sidebar expandida e no mobile, o grupo mantém o
-visual de disclosure e o espaçamento padrão.
+visual de disclosure e o espaçamento padrão. No Admin Demo, as páginas de
+componentes do catálogo exemplificam a opção compacta, enquanto a visão geral
+preserva a densidade padrão.
 
 Veja a story **Layout/Admin Shell — Navegação com
 seções, grupos e itens** e `/catalogo/admin-shell`.

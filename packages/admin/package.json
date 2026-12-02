@@ -25,7 +25,8 @@
 		"react-dom": ">=18.2.0"
 	},
 	"devDependencies": {
-		"@dvmarques/admin-ds-components": "0.1.5"
+		"@dvmarques/admin-ds-components": "0.1.5",
+		"esbuild": "0.28.2"
 	},
 	"scripts": {
 		"build:css": "node ./scripts/build-css.mjs",

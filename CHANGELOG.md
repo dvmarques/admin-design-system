@@ -14,6 +14,10 @@ para distinguir mudanças públicas de manutenção interna.
 
 - `AdsAdminShell.Navigation` aceita `collapsedDensity="compact"` e `NavigationGroup` aceita `active` para destacar o grupo da página atual na sidebar desktop recolhida, sem alterar a navegação expandida ou móvel. (#377, OpenSpec `issue-377-sidebar-density-active-group`)
 
+#### Changed
+
+- O CSS publicado em `@dvmarques/admin-ds-admin/styles.css` passa a ser minificado (sem espaços e com aspas de seletores de atributo normalizadas). Classes, variáveis e comportamento públicos não mudam; quem inspeciona o texto do arquivo por seletores exatos deve tolerar essa normalização. (#377, OpenSpec `issue-377-sidebar-density-active-group`)
+
 ### [0.1.5] - 01-dez-2026
 
 #### Added

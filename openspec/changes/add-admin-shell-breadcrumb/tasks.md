@@ -1,0 +1,20 @@
+## 1. Biblioteca
+
+- [ ] 1.1 Confirmar changes ativas e compatibilidade com o shell e os estilos atuais.
+- [ ] 1.2 Implementar prop opcional breadcrumb em Main, tipo público e composição sem faixa quando ausente.
+- [ ] 1.3 Implementar CSS persistente, alinhamento, padding e sombra condicional nos dois layouts e mobile, preservando footer, sidebar e Drawer.
+- [ ] 1.4 Adicionar testes de regressão de DOM, tipos, ausência de slot, links, aria-current e landmark único; executar testes focalizados, lint e typecheck.
+
+## 2. Consumidores e documentação
+
+- [ ] 2.1 Documentar API pública, exemplos de composição e responsabilidades de rota; atualizar CHANGELOG na seção em andamento conforme política editorial (#378).
+- [ ] 2.2 Adicionar stories com e sem breadcrumb, layouts e estados de sidebar, temas claro/escuro e trilha longa.
+- [ ] 2.3 Demonstrar consumo público na Demo Next.js com navegação direta e troca de rota, sem imports internos nem Tailwind no consumidor.
+
+## 3. Validação
+
+- [ ] 3.1 Adicionar E2E de posição, sombra, rolagem, header multilinha, largura estreita, sidebar expandida/recolhida, Drawer, footer, foco e ausência de overflow nos temas claro/escuro.
+- [ ] 3.2 Revisar diferenças visuais; atualizar snapshots somente se intencionais e revisados, pelo workflow Linux update-visual-baselines.yml.
+- [ ] 3.3 Formatar arquivos alterados com Prettier e executar npm run format; corrigir falhas.
+- [ ] 3.4 Executar npm run validate (lint, build, typecheck, test:quality e E2E), validar consumo do CSS compilado na Demo e Storybook e confirmar npm run test:e2e sem falhas antes do commit; usar npm run test:e2e:verbose para diagnóstico.
+- [ ] 3.5 Executar openspec.cmd validate --all --strict (Linux: npx --yes @fission-ai/openspec@1.15.0 validate --all --strict --no-interactive) e revisar compatibilidade, acessibilidade e rastreabilidade com a issue.

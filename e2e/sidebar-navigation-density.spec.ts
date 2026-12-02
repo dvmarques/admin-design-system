@@ -14,7 +14,7 @@ for (const theme of ['light', 'dark'] as const) {
 		await waitForHydration(toggle);
 		const nav = page.locator('.ads-admin-shell-sidebar-desktop .demo-navigation');
 		const group = nav.locator('details[data-active="true"] > summary');
-		await expect(group).toHaveAttribute('aria-label', 'Formulários');
+		await expect(group).toHaveAccessibleName('Formulários');
 		await expect(group).not.toHaveAttribute('aria-current', 'page');
 		await expect(nav).toHaveAttribute('data-collapsed-density', 'compact');
 		const expandedGap = await nav.evaluate((el) => getComputedStyle(el).rowGap);

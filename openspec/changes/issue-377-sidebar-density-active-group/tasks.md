@@ -1,15 +1,15 @@
 ## 1. Biblioteca
 
-- [ ] 1.1 Adicionar tipos públicos e marcadores internos de collapsedDensity e active, preservando atributos nativos e SSR.
+- [x] 1.1 Adicionar tipos públicos e marcadores internos de collapsedDensity e active, preservando atributos nativos e SSR.
 - [ ] 1.2 Implementar densidade desktop recolhida e seleção equivalente nos layouts standard e sidebar-header, mantendo alvos, foco, tokens e scrollbar.
-- [ ] 1.3 Preservar nome acessível, title, teclado, disclosure e callbacks controlados; não inferir rota nem adicionar aria-current ao grupo.
+- [x] 1.3 Preservar nome acessível, title, teclado, disclosure e callbacks controlados; não inferir rota nem adicionar aria-current ao grupo.
 
 ## 2. Testes e exemplos
 
 - [ ] 2.1 Cobrir props omitidas, valores ativos/inativos, troca de rota, open independente, teclado, nomes acessíveis, SSR e transições desktop/mobile em testes de regressão.
 - [ ] 2.2 Adicionar Storybook com exemplos expandidos/recolhidos, grupos ativos/inativos e densidade padrão/compacta.
 - [ ] 2.3 Validar consumo público e CSS compilado na Demo Next.js; testar geometria, indicador, alinhamento, alvos e foco em Playwright nos dois layouts, temas e condições de scrollbar.
-- [ ] 2.4 Atualizar documentação pública e CHANGELOG na seção em andamento, identificando issue #377.
+- [x] 2.4 Atualizar documentação pública e CHANGELOG na seção em andamento, identificando issue #377.
 
 ## 3. Validação
 

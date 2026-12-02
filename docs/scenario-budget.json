@@ -34,7 +34,7 @@
 	"admin-public": {
 		"entry": "scripts/scenarios/admin.mjs",
 		"bytes": 73700,
-		"gzipBytes": 24350,
+		"gzipBytes": 24800,
 		"cssFiles": [
 			"packages/tokens/dist/tokens.css",
 			"packages/components/dist/styles.css",

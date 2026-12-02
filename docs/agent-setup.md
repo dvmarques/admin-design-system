@@ -107,7 +107,7 @@ Ela também faz parte de `npm run test:ci` e de `npm run test:quality`. Cobre os
 
 ## Manutenção e verificação comum
 
-Para atualizar as skills geradas após atualizar o CLI OpenSpec, execute `openspec.cmd update .`. Não edite essas skills manualmente. Consulte [Comandos do OpenSpec](openspec-commands.md).
+Para atualizar as skills geradas após atualizar o CLI OpenSpec, execute `openspec.cmd update .`. Não edite essas skills manualmente. Em `.claude/skills` elas são symlinks para `.agents/skills` (padrão do OpenSpec 2.x); no Windows, habilite `core.symlinks`. Consulte [Comandos do OpenSpec](openspec-commands.md).
 
 Após alterar skills próprias em `.agents/skills`, execute:
 

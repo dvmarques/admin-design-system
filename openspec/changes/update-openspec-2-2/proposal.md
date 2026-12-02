@@ -11,7 +11,7 @@ Observado em verificação prévia (somente leitura, em cópia descartável): `v
 - Fixar as duas validações OpenSpec da CI (`.github/workflows/ci.yml`) em `@fission-ai/openspec@2.2.0`, sem `@latest`.
 - Atualizar a versão de referência e o procedimento em `AGENTS.md`, `docs/openspec-commands.md`, `docs/development.md`, `docs/integrated-admin-compositions.md` e `docs/security/workflow-hardening.md`.
 - Regenerar as skills OpenSpec de Codex, Claude Code e Cursor com `openspec update .` 2.2.0, revisando o diff, preservando `openspec/config.yaml`, o schema `spec-driven` e as skills próprias.
-- Tratar a mudança de layout das skills geradas sem quebrar `npm run check:agent-skills` nem o uso no Windows (decisão no design).
+- Adotar o layout do OpenSpec 2.x (arquivos em `.agents/skills`, symlinks em `.claude/skills`), ajustando `AGENTS.md` e os guias, sem quebrar `npm run check:agent-skills`.
 - Fora do escopo: alterações de produto, identidade visual, APIs públicas, dependências de runtime, skills próprias, schema/regras de `openspec/config.yaml` e a adoção dos workflows extras do 2.x (`new`, `continue`, `ff`, `bulk-archive`, `verify`, `onboard`).
 
 ## Capabilities
@@ -20,11 +20,11 @@ Nenhuma capability nova ou modificada. Atualização de tooling sem mudança nos
 
 ## Compatibilidade das skills
 
-`openspec update .` 2.2.0, testado em worktree descartável, (a) reescreve `.agents/skills/openspec-*` e adiciona `.agents/skills/openspec/` (com `references/`) e `.agents/skills/.openspec-target`; (b) substitui as cópias em `.claude/skills/openspec-*` e `.cursor/skills/openspec-*` por **symlinks** para `.agents/skills`. `AGENTS.md` determina cópia, não symlink, por causa do Windows, e o CLI 2.2.0 não oferece opção para evitar isso. O tratamento é decidido em `design.md`.
+`openspec update .` 2.2.0, testado em worktree descartável, (a) reescreve `.agents/skills/openspec-*` e adiciona `.agents/skills/openspec/` (com `references/`) e `.agents/skills/.openspec-target`; (b) substitui as cópias em `.claude/skills/openspec-*` e `.cursor/skills/openspec-*` por **symlinks** para `.agents/skills`. `AGENTS.md` determinava cópia, não symlink, por causa do Windows, e o CLI 2.2.0 não oferece opção para evitar isso. Decisão do usuário: adotar o padrão novo e ajustar `AGENTS.md` (ver `design.md`).
 
 ## Impact
 
-Afeta `.github/workflows/ci.yml`, documentação, `AGENTS.md`, `.agents/skills/openspec*`, `.claude/skills/openspec*`, `.cursor/skills/openspec*` e possivelmente `scripts/sync-agent-skills.mjs` e seus testes. Não altera `packages/*`, `apps/*`, APIs `Ads*`, CSS ou bundles. Aplicações consumidoras não são afetadas; biblioteca e demonstração não exigem implementação. Sem efeito para consumidores dos pacotes, portanto sem nota pública no `CHANGELOG.md`; justificar a ausência no corpo da PR, conforme `AGENTS.md`.
+Afeta `.github/workflows/ci.yml`, documentação, `AGENTS.md`, `.agents/skills/openspec*`, `.claude/skills/openspec*`, `.cursor/skills/openspec*` e `docs/agent-setup.md`. Não altera `packages/*`, `apps/*`, APIs `Ads*`, CSS ou bundles. Aplicações consumidoras não são afetadas; biblioteca e demonstração não exigem implementação. Sem efeito para consumidores dos pacotes, portanto sem nota pública no `CHANGELOG.md`; justificar a ausência no corpo da PR, conforme `AGENTS.md`.
 
 ## Perfil de execução
 

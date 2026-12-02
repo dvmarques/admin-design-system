@@ -17,16 +17,13 @@ Achados da verificação prévia com 2.2.0: validação estrita passa (73 itens)
 - Fixar `@fission-ai/openspec@2.2.0` nas duas validações da CI, em vez de `latest` (execução variável) ou dependência no lockfile (tooling global via `npx`, como na 1.15.0).
 - Regenerar com `openspec update .`, sem editar skills geradas à mão, e confirmar idempotência com `update . --dry-run --json`.
 - Usar `skip_specs: true`: atualização de tooling não cria requisitos de produto.
-- Layout das skills (decisão a confirmar na aplicação, nesta ordem de preferência):
-  1. **Manter cópias** em `.claude/skills` e `.cursor/skills`: após `openspec update`, materializar os symlinks como cópias e estender `sync-agent-skills.mjs`/`check:agent-skills` para cobrir também `openspec*` (e `openspec/references`), mantendo a regra de `AGENTS.md`. Preferida: preserva Windows e a convenção atual.
-  2. Aceitar os symlinks do 2.2.0 e revisar `AGENTS.md`, `.gitattributes`, `core.symlinks` e o CI: só se Windows sem privilégio deixar de ser requisito. Exige aprovação explícita por mudar política.
-  3. Adiar a atualização das skills e fixar apenas a CI/docs: fallback se 1 e 2 se mostrarem inviáveis; a versão de referência e a das skills ficariam divergentes e isso precisaria ser registrado.
+- Layout das skills: **adotar o padrão do OpenSpec 2.x** (decisão do usuário). Os arquivos reais ficam em `.agents/skills` e `.claude/skills/openspec*` são symlinks criados pelo `openspec update`. Mantém-se a cópia apenas para as skills próprias (`sync-agent-skills.mjs`, que não toca nas do OpenSpec). `AGENTS.md` e os guias passam a registrar o padrão e o requisito de `core.symlinks` no Windows. Alternativas descartadas: converter os symlinks em cópias (diverge do que o CLI gera a cada update) e adiar as skills (versões divergentes).
 - Não habilitar os workflows extras (`openspec config profile`), mantendo o conjunto atual de seis skills.
 - Não há impacto em Server/Client Components, acessibilidade, responsividade, temas, Tailwind, variáveis CSS, distribuição de CSS, composição, contratos públicos, conflitos de estilos ou tamanho de bundle. Stories e exemplos visuais existentes seguem aplicáveis.
 
 ## Risks / Trade-offs
 
-- Symlinks quebram no Windows sem privilégio ou divergem de `check:agent-skills` → opção 1 acima e verificação do `check:agent-skills` antes/depois.
+- Symlinks exigem `core.symlinks=true` no Windows → documentado em `AGENTS.md` e nos guias; `check:agent-skills` segue cobrindo só as skills próprias e é verificado antes/depois.
 - Instruções geradas podem alterar orientações dos agentes → revisar o diff de cada skill e conferir as skills próprias.
 - Major novo pode detectar problemas futuros em specs → rodar validação estrita completa; hoje passa sem ajustes.
 - Skills de OpenSpec 2.x e CLI 1.15.0 não são intercambiáveis: quem usar a 1.15.0 em outro repositório receberá regeneração divergente → documentar a versão de referência nos guias.

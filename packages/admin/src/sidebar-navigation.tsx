@@ -70,7 +70,6 @@ export function AdsAdminShellNavigationGroup({
 			<summary
 				className="ads-sidebar-group-toggle"
 				title={label}
-				aria-label={label}
 				onClick={(event) => {
 					if (collapsed && isDesktop) {
 						event.preventDefault();

@@ -2172,6 +2172,7 @@
 			> .ads-sidebar-group-toggle {
 			justify-content: center;
 			padding-inline: 0;
+			margin-inline: calc((100% - var(--ads-sidebar-selection-size)) / 2);
 		}
 		.ads-admin-shell--sidebar-header
 			.ads-admin-shell-sidebar-desktop

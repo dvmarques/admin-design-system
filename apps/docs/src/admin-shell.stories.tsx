@@ -563,9 +563,15 @@ export const CompactActiveGroup: Story = {
 			<AdsAdminShell.Body>
 				<AdsAdminShell.Sidebar mobileTitle="Menu">
 					<AdsAdminShell.Navigation collapsedDensity="compact">
-						<AdsAdminShell.NavigationGroup label="Básicos" active icon={<AdsIcon name="plus" />}>
+						<AdsAdminShell.NavigationGroup
+							label="Básicos"
+							active
+							icon={<AdsIcon name="plus" />}
+						>
 							<AdsAdminShell.NavigationItem>
-								<a href="#button" aria-current="page">Button</a>
+								<a href="#button" aria-current="page">
+									Button
+								</a>
 							</AdsAdminShell.NavigationItem>
 						</AdsAdminShell.NavigationGroup>
 						<AdsAdminShell.NavigationGroup label="Formulários" icon={<AdsIcon name="calendar" />}>

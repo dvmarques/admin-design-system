@@ -28,9 +28,11 @@ describe('navegação hierárquica do shell', () => {
 	});
 	it('expõe densidade e seleção do grupo sem alterar a abertura nativa', () => {
 		const { rerender } = render(
-			<AdsAdminShell.Navigation collapsedDensity="compact">
-				<AdsAdminShell.NavigationGroup label="Básicos" active />
-			</AdsAdminShell.Navigation>,
+			<AdsAdminShell>
+				<AdsAdminShell.Navigation collapsedDensity="compact">
+					<AdsAdminShell.NavigationGroup label="Básicos" active />
+				</AdsAdminShell.Navigation>
+			</AdsAdminShell>,
 		);
 		const summary = screen.getByText('Básicos').closest('summary')!;
 		expect(summary).toHaveAttribute('aria-label', 'Básicos');
@@ -42,9 +44,11 @@ describe('navegação hierárquica do shell', () => {
 			'compact',
 		);
 		rerender(
-			<AdsAdminShell.Navigation>
-				<AdsAdminShell.NavigationGroup label="Básicos" />
-			</AdsAdminShell.Navigation>,
+			<AdsAdminShell>
+				<AdsAdminShell.Navigation>
+					<AdsAdminShell.NavigationGroup label="Básicos" />
+				</AdsAdminShell.Navigation>
+			</AdsAdminShell>,
 		);
 		expect(summary.closest('details')).not.toHaveAttribute('data-active');
 		expect(summary.closest('.ads-sidebar-navigation')).toHaveAttribute(

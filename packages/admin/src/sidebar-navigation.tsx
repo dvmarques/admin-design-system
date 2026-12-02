@@ -4,9 +4,21 @@ import { useId, type DetailsHTMLAttributes, type HTMLAttributes, type ReactNode 
 import { useAdminShellContext } from './admin-shell-state.js';
 import { classNames } from './class-names.js';
 
-export type AdsAdminShellNavigationProps = HTMLAttributes<HTMLDivElement>;
-export function AdsAdminShellNavigation({ className, ...props }: AdsAdminShellNavigationProps) {
-	return <div {...props} className={classNames('ads-sidebar-navigation', className)} />;
+export interface AdsAdminShellNavigationProps extends HTMLAttributes<HTMLDivElement> {
+	collapsedDensity?: 'default' | 'compact';
+}
+export function AdsAdminShellNavigation({
+	className,
+	collapsedDensity = 'default',
+	...props
+}: AdsAdminShellNavigationProps) {
+	return (
+		<div
+			{...props}
+			className={classNames('ads-sidebar-navigation', className)}
+			data-collapsed-density={collapsedDensity}
+		/>
+	);
 }
 
 export interface AdsAdminShellNavigationSectionProps extends HTMLAttributes<HTMLDivElement> {
@@ -37,18 +49,24 @@ export function AdsAdminShellNavigationSection({
 export interface AdsAdminShellNavigationGroupProps extends DetailsHTMLAttributes<HTMLDetailsElement> {
 	label: string;
 	icon?: ReactNode;
+	active?: boolean;
 }
 /** Native disclosure; route matching and expansion preferences belong to the consumer. */
 export function AdsAdminShellNavigationGroup({
 	label,
 	icon,
+	active = false,
 	children,
 	className,
 	...props
 }: AdsAdminShellNavigationGroupProps) {
 	const { collapsed, isDesktop, setCollapsed } = useAdminShellContext();
 	return (
-		<details {...props} className={classNames('ads-sidebar-group', className)}>
+		<details
+			{...props}
+			className={classNames('ads-sidebar-group', className)}
+			data-active={active ? 'true' : undefined}
+		>
 			<summary
 				className="ads-sidebar-group-toggle"
 				title={label}

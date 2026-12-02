@@ -140,6 +140,7 @@ for (const theme of ['light', 'dark'] as const) {
 									const rect = el.getBoundingClientRect();
 									const target = el.parentElement!.getBoundingClientRect();
 									return {
+										label: el.parentElement!.getAttribute('title'),
 										center: rect.x + rect.width / 2,
 										left: rect.left,
 										right: rect.right,
@@ -163,7 +164,10 @@ for (const theme of ['light', 'dark'] as const) {
 						const collapsed = await positions();
 						expect(collapsed.length).toBe(expanded.length);
 						for (const [index, icon] of collapsed.entries()) {
-							expect(icon.center).toBeCloseTo(expanded[index].center, 1);
+							expect(
+								icon.center,
+								`${route}, ${compactWidth}px, scrollbar ${scrollbarWidth}px, ícone ${icon.label}`,
+							).toBeCloseTo(expanded[index].center, 1);
 							expect(icon.left).toBeGreaterThanOrEqual(icon.targetLeft);
 							expect(icon.right).toBeLessThanOrEqual(icon.targetRight);
 						}

@@ -72,6 +72,20 @@ describe('DemoNavigation', () => {
 		},
 	);
 
+	it('atualiza o grupo ativo independentemente da expansão manual', () => {
+		pathname = '/catalogo/input';
+		const { container, rerender } = render(<DemoNavigation />);
+		const activeGroups = () => container.querySelectorAll('details[data-active="true"]');
+		expect(activeGroups()).toHaveLength(1);
+		expect(activeGroups()[0]).toHaveTextContent('Formulários');
+		expect(container.querySelector('.demo-navigation')).toHaveAttribute(
+			'data-collapsed-density',
+			'compact',
+		);
+		pathname = '/';
+		rerender(<DemoNavigation />);
+		expect(activeGroups()).toHaveLength(0);
+	});
 	it('marks nothing for a route without a navigation item', () => {
 		pathname = '/rota-sem-item';
 		render(<DemoNavigation />);

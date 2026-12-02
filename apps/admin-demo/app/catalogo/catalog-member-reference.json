@@ -205,9 +205,9 @@
 		"usage": "<AdsAdminShell.NavigationTrigger />"
 	},
 	"AdsAdminShell.Navigation": {
-		"description": "Navegação sem dependência do roteador.",
-		"props": "children, className",
-		"usage": "<AdsAdminShell.Navigation>…</AdsAdminShell.Navigation>"
+		"description": "Navegação sem dependência do roteador; densidade compacta opcional no desktop recolhido.",
+		"props": "children, className, collapsedDensity",
+		"usage": "<AdsAdminShell.Navigation collapsedDensity=\"compact\">…</AdsAdminShell.Navigation>"
 	},
 	"AdsAdminShell.NavigationSection": {
 		"description": "Agrupa a navegação em uma seção nomeada.",
@@ -215,8 +215,8 @@
 		"usage": "<AdsAdminShell.NavigationSection label=\"Componentes\">…</AdsAdminShell.NavigationSection>"
 	},
 	"AdsAdminShell.NavigationGroup": {
-		"description": "Grupo expansível de links.",
-		"props": "label, icon, open, onToggle, children",
+		"description": "Grupo expansível de links; active destaca o grupo apenas no desktop recolhido.",
+		"props": "label, icon, active, open, onToggle, children",
 		"usage": "<AdsAdminShell.NavigationGroup label=\"Dados\">…</AdsAdminShell.NavigationGroup>"
 	},
 	"AdsAdminShell.NavigationItem": {

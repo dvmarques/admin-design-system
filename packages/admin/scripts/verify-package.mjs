@@ -35,8 +35,8 @@ for (const selector of [
 	'.ads-dashboard-panel',
 	'.ads-filter-bar',
 	'.ads-filter-bar-header',
-	'@container ads-filter-bar (max-width: 40rem)',
-	".ads-filter-bar-body[data-expanded='false']",
+	'@container ads-filter-bar',
+	'.ads-filter-bar-body[data-expanded=false]',
 	'.ads-smart-table',
 	'.ads-smart-table-sort',
 	'.ads-smart-table .ads-table-row[data-selected]',
@@ -45,8 +45,12 @@ for (const selector of [
 	'.ads-step-form-panel[hidden]',
 	'.ads-confirm-dialog-actions',
 ]) {
-	if (!css.includes(selector)) throw new Error(`Missing selector: ${selector}`);
+	if (!css.replace(/["']/g, '').includes(selector))
+		throw new Error(`Missing selector: ${selector}`);
 }
+
+if (!/@container ads-filter-bar\s*\(max-width:\s*40rem\)/.test(css))
+	throw new Error('Missing filter bar container breakpoint');
 
 // A célula de seleção não pode ter largura percentual: com min-width: max-content na tabela,
 // 1% faria a tabela inteira ter 100 vezes a largura da coluna (cerca de 5200 px).

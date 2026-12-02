@@ -125,6 +125,32 @@ Sem `open`, o componente controla internamente o fechamento e `defaultOpen` defi
 
 Por padrão, `error` usa `role="alert"` e as demais variantes usam `role="status"`; o consumidor pode sobrescrever `role` conforme a urgência real. Evite remontar a mesma mensagem repetidamente, pois isso pode gerar anúncios duplicados. Algumas combinações de leitor de tela não anunciam uma região `status` que já nasce com conteúdo; para mensagens que exigem atenção imediata, use a variante `error` ou mova o foco. Ao fechar pelo botão, o foco não se perde: ele vai para o elemento passado em `returnFocusRef` (por exemplo, o campo ou botão que originou a mensagem) ou, sem ele, para o próximo elemento focável após o alerta (ou o último antes dele). O foco só é movido se o botão de fechar o tinha e nenhum outro elemento o assumiu. Traduções de códigos e estados específicos de negócio pertencem aos adaptadores das aplicações consumidoras, não ao design system.
 
+## Breadcrumb persistente no shell
+
+Passe uma composição React pela prop opcional `breadcrumb` de `AdsAdminShell.Main`. A faixa acompanha o header nos layouts standard e sidebar-header, inclusive na rolagem móvel. A aplicação fornece os itens, links e página atual; o shell não consulta o roteador.
+
+```tsx
+import { AdsAdminShell } from '@dvmarques/admin-ds-admin';
+import { AdsBreadcrumb } from '@dvmarques/admin-ds-components';
+
+export function Main() {
+	return (
+		<AdsAdminShell.Main
+			breadcrumb={
+				<AdsBreadcrumb
+					aria-label="Trilha de navegação"
+					items={[{ label: 'Início', href: '/' }, { label: 'Clientes' }]}
+				/>
+			}
+		>
+			<h1>Clientes</h1>
+		</AdsAdminShell.Main>
+	);
+}
+```
+
+Sem trilha, omita a prop ou passe `null`/`false`; o layout anterior permanece. Um elemento React que internamente retorna `null` ainda é uma composição fornecida: decida a ausência no consumidor. Use os entrypoints e estilos públicos já importados no layout. Os overrides de background e texto do header também alcançam a faixa; o consumidor permanece responsável por contraste e pelos links do roteador. Com a faixa, o conteúdo recebe um contêiner interno para preservar o gutter, e o landmark main continua único.
+
 ## Navegação hierárquica da sidebar
 
 Dentro de `AdsAdminShell.Sidebar`, use `AdsAdminShell.Navigation` como raiz,

@@ -1,13 +1,13 @@
 ## 1. Biblioteca
 
-- [ ] 1.1 Confirmar changes ativas e compatibilidade com o shell e os estilos atuais.
-- [ ] 1.2 Implementar prop opcional breadcrumb em Main, tipo público e composição sem faixa quando ausente.
+- [x] 1.1 Confirmar changes ativas e compatibilidade com o shell e os estilos atuais.
+- [x] 1.2 Implementar prop opcional breadcrumb em Main, tipo público e composição sem faixa quando ausente.
 - [ ] 1.3 Implementar CSS persistente, alinhamento, padding e sombra condicional nos dois layouts e mobile, preservando footer, sidebar e Drawer.
 - [ ] 1.4 Adicionar testes de regressão de DOM, tipos, ausência de slot, links, aria-current e landmark único; executar testes focalizados, lint e typecheck.
 
 ## 2. Consumidores e documentação
 
-- [ ] 2.1 Documentar API pública, exemplos de composição e responsabilidades de rota; atualizar CHANGELOG na seção em andamento conforme política editorial (#378).
+- [x] 2.1 Documentar API pública, exemplos de composição e responsabilidades de rota; atualizar CHANGELOG na seção em andamento conforme política editorial (#378).
 - [ ] 2.2 Adicionar stories com e sem breadcrumb, layouts e estados de sidebar, temas claro/escuro e trilha longa.
 - [ ] 2.3 Demonstrar consumo público na Demo Next.js com navegação direta e troca de rota, sem imports internos nem Tailwind no consumidor.
 

@@ -552,3 +552,33 @@ export const OptionalFooter: Story = {
 		);
 	},
 };
+
+export const CompactActiveGroup: Story = {
+	name: 'Sidebar recolhida compacta com grupo ativo',
+	render: () => (
+		<AdsAdminShell defaultCollapsed layout="sidebar-header">
+			<AdsAdminShell.Header>
+				<HeaderContent />
+			</AdsAdminShell.Header>
+			<AdsAdminShell.Body>
+				<AdsAdminShell.Sidebar mobileTitle="Menu">
+					<AdsAdminShell.Navigation collapsedDensity="compact">
+						<AdsAdminShell.NavigationGroup label="Básicos" active icon={<AdsIcon name="plus" />}>
+							<AdsAdminShell.NavigationItem>
+								<a href="#button" aria-current="page">Button</a>
+							</AdsAdminShell.NavigationItem>
+						</AdsAdminShell.NavigationGroup>
+						<AdsAdminShell.NavigationGroup label="Formulários" icon={<AdsIcon name="calendar" />}>
+							<AdsAdminShell.NavigationItem>
+								<a href="#input">Input</a>
+							</AdsAdminShell.NavigationItem>
+						</AdsAdminShell.NavigationGroup>
+					</AdsAdminShell.Navigation>
+				</AdsAdminShell.Sidebar>
+				<AdsAdminShell.Main>
+					<PageContent />
+				</AdsAdminShell.Main>
+			</AdsAdminShell.Body>
+		</AdsAdminShell>
+	),
+};

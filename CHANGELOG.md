@@ -10,6 +10,10 @@ para distinguir mudanças públicas de manutenção interna.
 
 ### [0.1.6] - Em andamento
 
+#### Added
+
+- `AdsAdminShell.Navigation` aceita `collapsedDensity="compact"` e `NavigationGroup` aceita `active` para destacar o grupo da página atual na sidebar desktop recolhida, sem alterar a navegação expandida ou móvel. (#377, OpenSpec `issue-377-sidebar-density-active-group`)
+
 ### [0.1.5] - 01-dez-2026
 
 #### Added

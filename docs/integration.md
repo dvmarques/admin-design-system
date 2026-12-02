@@ -141,7 +141,18 @@ Para controlar a abertura, passe `open` e `onToggle`; omitir `open` permite o
 comportamento nativo. O consumidor aplica `aria-current="page"` no link e decide
 quando abrir o grupo de destino. No desktop recolhido, acionar o ícone expande
 a sidebar e abre o grupo. As partes usam o contexto de `AdsAdminShell` e não
-dependem do roteamento Next.js. Veja a story **Layout/Admin Shell — Navegação com
+dependem do roteamento Next.js.
+
+Para reduzir apenas o espaçamento entre blocos na sidebar desktop recolhida,
+use `<AdsAdminShell.Navigation collapsedDensity="compact">`. O padrão é
+`default`, e os alvos de interação mantêm a altura mínima de 44 px.
+Passe `active={hasCurrentChild}` ao `NavigationGroup` para destacar o grupo
+no desktop recolhido. Calcule esse valor na aplicação, independentemente de
+`open`; o grupo não recebe `aria-current` e o link atual continua sendo o
+único destino marcado. Na sidebar expandida e no mobile, o grupo mantém o
+visual de disclosure e o espaçamento padrão.
+
+Veja a story **Layout/Admin Shell — Navegação com
 seções, grupos e itens** e `/catalogo/admin-shell`.
 
 ## Temas

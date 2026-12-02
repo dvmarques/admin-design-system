@@ -6,13 +6,14 @@ import {
 } from '@dvmarques/admin-ds-admin';
 import {
 	AdsBadge,
+	AdsBreadcrumb,
 	AdsButton,
 	AdsCard,
 	AdsIcon,
 	AdsTypography,
 	ThemeToggle,
 } from '@dvmarques/admin-ds-components';
-import { useState, type CSSProperties } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 
 const meta: Meta<typeof AdsAdminShell> = {
 	title: 'Layout/Admin Shell',
@@ -152,7 +153,10 @@ function HeaderContent() {
 	);
 }
 
-function ShellExample(props: Omit<React.ComponentProps<typeof AdsAdminShell>, 'children'>) {
+function ShellExample({
+	breadcrumb,
+	...props
+}: Omit<React.ComponentProps<typeof AdsAdminShell>, 'children'> & { breadcrumb?: ReactNode }) {
 	return (
 		<AdsAdminShell {...props}>
 			<AdsAdminShell.Header>
@@ -162,7 +166,7 @@ function ShellExample(props: Omit<React.ComponentProps<typeof AdsAdminShell>, 'c
 				<AdsAdminShell.Sidebar mobileTitle="Menu">
 					<Navigation />
 				</AdsAdminShell.Sidebar>
-				<AdsAdminShell.Main>
+				<AdsAdminShell.Main breadcrumb={breadcrumb}>
 					<PageContent />
 				</AdsAdminShell.Main>
 			</AdsAdminShell.Body>
@@ -583,4 +587,34 @@ export const CompactActiveGroup: Story = {
 			</AdsAdminShell.Body>
 		</AdsAdminShell>
 	),
+};
+
+const longBreadcrumb = (
+	<AdsBreadcrumb
+		aria-label="Trilha de navegação"
+		items={[
+			{ label: 'Início', href: '#inicio' },
+			{ label: 'Administração', href: '#administracao' },
+			{ label: 'Clientes e assinaturas' },
+			{ label: 'Histórico de movimentações e configurações da conta' },
+		]}
+	/>
+);
+
+export const PersistentBreadcrumb: Story = {
+	name: 'Breadcrumb persistente',
+	render: () => <ShellExample breadcrumb={longBreadcrumb} />,
+};
+
+export const BrandedBreadcrumbCollapsed: Story = {
+	name: 'Breadcrumb com sidebar-header recolhida',
+	render: () => (
+		<ShellExample breadcrumb={longBreadcrumb} defaultCollapsed layout="sidebar-header" />
+	),
+};
+
+export const MobileBreadcrumb: Story = {
+	name: 'Breadcrumb mobile com trilha longa',
+	render: () => <ShellExample breadcrumb={longBreadcrumb} />,
+	parameters: { viewport: { defaultViewport: 'mobile1' } },
 };

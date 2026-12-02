@@ -8,8 +8,8 @@
 ## 2. Consumidores e documentação
 
 - [x] 2.1 Documentar API pública, exemplos de composição e responsabilidades de rota; atualizar CHANGELOG na seção em andamento conforme política editorial (#378).
-- [ ] 2.2 Adicionar stories com e sem breadcrumb, layouts e estados de sidebar, temas claro/escuro e trilha longa.
-- [ ] 2.3 Demonstrar consumo público na Demo Next.js com navegação direta e troca de rota, sem imports internos nem Tailwind no consumidor.
+- [x] 2.2 Adicionar stories com e sem breadcrumb, layouts e estados de sidebar, temas claro/escuro e trilha longa.
+- [x] 2.3 Demonstrar consumo público na Demo Next.js com navegação direta e troca de rota, sem imports internos nem Tailwind no consumidor.
 
 ## 3. Validação
 

@@ -76,7 +76,7 @@
 	}
 	.ads-admin-shell-sidebar-desktop[data-collapsed='true']
 		.ads-sidebar-group[data-active='true']
-		> .ads-sidebar-group-toggle,
+		> summary,
 	.ads-sidebar-item > a[aria-current='page'] {
 		background: var(--ads-sidebar-active-background, var(--ads-color-surface-selected));
 		color: var(--ads-sidebar-active-text, var(--ads-color-on-surface-selected));
@@ -2174,6 +2174,7 @@
 			.ads-admin-shell-sidebar-desktop
 			.ads-sidebar-item
 			> a[aria-current='page']:has(> .ads-sidebar-icon) {
+			justify-content: flex-start;
 			padding-inline-start: calc(
 				(var(--ads-sidebar-compact-content-width) - 1.25rem) / 2 +
 					var(--ads-sidebar-selection-outset)

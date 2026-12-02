@@ -22,9 +22,7 @@ export function BreadcrumbPreview({ layout, theme, detail }: BreadcrumbPreviewPr
 					renderLink: (props) => <Link {...props} href={route} />,
 					current: !detail,
 				},
-				...(detail
-					? [{ label: 'Histórico de movimentações da conta' }, { label: title }]
-					: []),
+				...(detail ? [{ label: 'Histórico de movimentações da conta' }, { label: title }] : []),
 			]}
 		/>
 	);

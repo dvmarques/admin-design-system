@@ -22,3 +22,7 @@ O shell expõe Header, Body, Sidebar, Main e Footer. Main é o landmark rolável
 - Sombra e stacking podem conflitar com sidebar e Drawer: validar visualmente ambos os temas e estados.
 - Mudança de DOM pode afetar CSS de consumidores: limitar alterações estruturais à variante opt-in e preservar classes/atributos existentes.
 - Rollback: retirar a prop no consumidor restaura o comportamento anterior; eventual reversão de código deve preservar o contrato anterior sem migração de dados.
+
+## Bundle budget
+
+A CI Linux da implementação (`48a41854`, Node 24.22.3) mediu o cenário público admin em 73.625 bytes minificados, acima dos 72.400 anteriores. A faixa exige composição React, medição de altura dinâmica e proteção de foco sob a região sticky. O limite específico de JS minificado passa a 73.700 bytes (+1.300, margem de 75 sobre a medição); sem novas dependências e sem alteração dos demais limites até que haja medição que a justifique. Distribuição e JS/CSS publicados ficaram dentro dos limites existentes. Evidência: [inspeção da CI](https://github.com/dvmarques/admin-design-system/actions/runs/46993523721/job/143866736117).

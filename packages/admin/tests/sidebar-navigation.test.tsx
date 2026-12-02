@@ -26,6 +26,32 @@ describe('navegação hierárquica do shell', () => {
 		expect(screen.getByText('Básicos').closest('summary')).not.toBeNull();
 		expect(screen.getByRole('link', { name: 'Button' })).toHaveAttribute('href', '/button');
 	});
+	it('expõe densidade e seleção do grupo sem alterar a abertura nativa', () => {
+		const { rerender } = render(
+			<AdsAdminShell.Navigation collapsedDensity="compact">
+				<AdsAdminShell.NavigationGroup label="Básicos" active />
+			</AdsAdminShell.Navigation>,
+		);
+		const summary = screen.getByText('Básicos').closest('summary')!;
+		expect(summary).toHaveAttribute('aria-label', 'Básicos');
+		expect(summary).not.toHaveAttribute('aria-current');
+		expect(summary.closest('details')).toHaveAttribute('data-active', 'true');
+		expect(summary.closest('details')).not.toHaveAttribute('open');
+		expect(summary.closest('.ads-sidebar-navigation')).toHaveAttribute(
+			'data-collapsed-density',
+			'compact',
+		);
+		rerender(
+			<AdsAdminShell.Navigation>
+				<AdsAdminShell.NavigationGroup label="Básicos" />
+			</AdsAdminShell.Navigation>,
+		);
+		expect(summary.closest('details')).not.toHaveAttribute('data-active');
+		expect(summary.closest('.ads-sidebar-navigation')).toHaveAttribute(
+			'data-collapsed-density',
+			'default',
+		);
+	});
 	it('mantém ids de título únicos entre instâncias e estáveis ao renderizar novamente', () => {
 		const sections = (
 			<>

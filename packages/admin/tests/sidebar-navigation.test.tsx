@@ -35,7 +35,7 @@ describe('navegação hierárquica do shell', () => {
 			</AdsAdminShell>,
 		);
 		const summary = screen.getByText('Básicos').closest('summary')!;
-		expect(summary).toHaveAttribute('aria-label', 'Básicos');
+		expect(summary).toHaveAccessibleName('Básicos');
 		expect(summary).not.toHaveAttribute('aria-current');
 		expect(summary.closest('details')).toHaveAttribute('data-active', 'true');
 		expect(summary.closest('details')).not.toHaveAttribute('open');

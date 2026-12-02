@@ -15,12 +15,12 @@
 
 - [x] 3.1 Formatar arquivos alterados com Prettier e executar npm run format.
 - [x] 3.2 Executar npm run validate (inclui lint, build, typecheck e test:quality); executar npm run test:e2e e confirmar ausência de falhas antes do commit. Diagnóstico: npm run test:verbose e npm run test:e2e:verbose.
-- [ ] 3.3 Revisar diffs visuais; atualizar snapshots somente se intencionais e revisados pelo workflow Linux update-visual-baselines.yml.
+- [x] 3.3 Revisar diffs visuais; atualizar snapshots somente se intencionais e revisados pelo workflow Linux update-visual-baselines.yml.
 - [x] 3.4 Executar openspec.cmd validate --all --strict ou npx --yes @fission-ai/openspec@1.15.0 validate --all --strict --no-interactive; revisar consistência dos artefatos e corrigir falhas.
 
 ## Evidências e pendências
 
 - [CI 46977432333](https://github.com/dvmarques/admin-design-system/actions/runs/46977432333), commit `e3e1020`: formatação, lint, build dos pacotes e apps, typecheck, testes Node e Vitest, inspeção de pacotes, peers opcionais, testes de saída e matriz E2E passaram. A tarefa 3.2 considera as etapas equivalentes executadas separadamente na CI, não uma execução local do comando agregado.
 - 2.3: workflow [46981374904](https://github.com/dvmarques/admin-design-system/actions/runs/46981374904) passou duas vezes com 587 testes Chromium, incluindo comparação direta entre grupo e link nos dois layouts, temas e larguras de scrollbar.
-- 3.3: quatro PNGs gerados e revisados (commit `f3cb9e2`); identificado marcador de lista indevido no exemplo isolado, corrigido com lista semântica. Falta regenerar e revisar os PNGs após a correção.
+- 3.3: workflow [46984171788](https://github.com/dvmarques/admin-design-system/actions/runs/46984171788) regenerou os quatro PNGs no commit `f6b01ca`; 587 testes Chromium passaram em cada uma das duas execuções. Imagens revisadas: marcador de lista removido, ícones alinhados e destaque com indicador lateral nos dois layouts e temas.
 - 3.4: validação estrita via CLI OpenSpec 1.15.0 confirmada no job Política de develop da CI 46977432333 (commit `e3e1020`).

@@ -70,12 +70,17 @@
 		padding: 0 0 var(--ads-spacing-2) var(--ads-spacing-8);
 		list-style: none;
 	}
+	.ads-admin-shell-sidebar-desktop[data-collapsed='true'] .ads-sidebar-navigation[data-collapsed-density='compact'] {
+		gap: var(--ads-spacing-2);
+	}
+	.ads-admin-shell-sidebar-desktop[data-collapsed='true'] .ads-sidebar-group[data-active='true'] > .ads-sidebar-group-toggle,
 	.ads-sidebar-item > a[aria-current='page'] {
 		background: var(--ads-sidebar-active-background, var(--ads-color-surface-selected));
 		color: var(--ads-sidebar-active-text, var(--ads-color-on-surface-selected));
 		box-shadow: inset 3px 0 0 var(--ads-sidebar-active-indicator, var(--ads-color-primary));
 		font-weight: 600;
 	}
+	.ads-admin-shell-sidebar-desktop[data-collapsed='true'] .ads-sidebar-group[data-active='true'] > .ads-sidebar-group-toggle .ads-sidebar-icon,
 	.ads-sidebar-item > a[aria-current='page'] .ads-sidebar-icon {
 		color: inherit;
 	}
@@ -2049,6 +2054,11 @@
 			--ads-sidebar-compact-content-width: 100cqi;
 		}
 		.ads-admin-shell--sidebar-header
+			.ads-admin-shell-sidebar-desktop[data-collapsed='true']
+			.ads-sidebar-navigation
+			.ads-sidebar-group[data-active='true']
+			> .ads-sidebar-group-toggle,
+		.ads-admin-shell--sidebar-header
 			.ads-sidebar-navigation
 			.ads-sidebar-item
 			> a[aria-current='page'] {
@@ -2058,6 +2068,10 @@
 			margin-inline: calc(-1 * var(--ads-sidebar-selection-outset));
 			padding-inline: calc(var(--ads-spacing-3) + var(--ads-sidebar-selection-outset));
 		}
+		.ads-admin-shell--sidebar-header
+			.ads-admin-shell-sidebar-desktop[data-collapsed='true']
+			.ads-sidebar-group[data-active='true']
+			> .ads-sidebar-group-toggle,
 		.ads-admin-shell--sidebar-header
 			.ads-admin-shell-sidebar-desktop[data-collapsed='true']
 			.ads-sidebar-item
@@ -2146,6 +2160,10 @@
 			justify-content: flex-start;
 			padding-inline-start: calc((var(--ads-sidebar-compact-content-width) - 1.25rem) / 2);
 		}
+		.ads-admin-shell--sidebar-header
+			.ads-admin-shell-sidebar-desktop[data-collapsed='true']
+			.ads-sidebar-group[data-active='true']
+			> .ads-sidebar-group-toggle,
 		.ads-admin-shell--sidebar-header
 			.ads-admin-shell-sidebar-desktop
 			.ads-sidebar-item

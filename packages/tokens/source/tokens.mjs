@@ -229,6 +229,7 @@ export const tokenSource = {
 		fieldSm: '1.875rem',
 		fieldMd: '2rem',
 		fieldLg: '2.25rem',
+		avatarProfile: '12rem',
 	},
 	border: { width: '1px' },
 	radius: { sm: '0.375rem', md: '0.5rem', lg: '0.75rem', full: '9999px' },

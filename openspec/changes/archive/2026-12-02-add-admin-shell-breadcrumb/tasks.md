@@ -24,5 +24,7 @@ Evidência: [CI da implementação](https://github.com/dvmarques/admin-design-sy
 ## 4. Revisão de código
 
 - [x] 4.1 Tratar os sete comentários do revisor: cascata, links, padding, foco, substituição do header, resize e parâmetros da URL; documentar skip link e offset de SSR.
-- [ ] 4.2 Confirmar CI das correções de revisão, inclusive testes E2E de foco oculto e substituição do header.
-- [ ] 4.3 Confirmar nova revisão visual após a alteração de sublinhado e padding.
+- [x] 4.2 Confirmar CI das correções de revisão, inclusive testes E2E de foco oculto e substituição do header.
+- [x] 4.3 Registrar aceite dos ajustes visuais após a alteração de sublinhado e padding.
+
+Evidência da revisão: [CI aprovada](https://github.com/dvmarques/admin-design-system/actions/runs/47001878785), commit `9b8926c`. Todos os jobs aplicáveis passaram, incluindo Chromium completo e os E2E novos de foco e substituição do header; as oito conversas de revisão foram respondidas e resolvidas. A revisão visual original foi aprovada em 02/12/2026. Após os ajustes, o responsável confirmou a CI e autorizou expressamente archive e squash em 02/12/2026; essa autorização foi adotada como aceite final dos ajustes visuais, sem alegar uma nova inspeção visual manual independente. Os snapshots existentes passaram.

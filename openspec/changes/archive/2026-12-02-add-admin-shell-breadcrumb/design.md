@@ -34,3 +34,7 @@ A CI de `bacdaf93` confirmou os dois limites de JS e o CSS minificado (107.001 d
 Após os ajustes de revisão, a CI de `ed97d5d` mediu 73.907 bytes de JS minificado. O orçamento específico passa de 73.700 para 74.000 bytes (+300, margem de 93), devido à reconexão do observador e ao tratamento de foco de descendentes de elementos fixed/sticky. Evidência: [inspeção da CI](https://github.com/dvmarques/admin-design-system/actions/runs/46999948601/job/143889494128). Os demais limites seguem inalterados até nova medição.
 
 A CI de `9a90485` confirmou a medição de JS minificado e registrou 24.824 bytes gzip, 24 acima do limite. O orçamento específico de JS gzip passa de 24.800 para 24.900 bytes (+100, margem de 76), pelo custo dos ajustes de revisão já descritos. Evidência: [inspeção da CI](https://github.com/dvmarques/admin-design-system/actions/runs/47000193743/job/143890461453). Os limites de CSS e os testes permanecem inalterados até nova medição.
+
+## Encerramento
+
+A autorização de archive e squash foi registrada em 02/12/2026. A sincronização incorporou o requisito modificado e os dois requisitos adicionados à spec principal, preservando os demais requisitos. O ambiente de edição remota não disponibilizou a CLI local (tentativa com a versão fixada 1.15.0 não concluiu); o archive foi produzido pela operação equivalente de sincronizar o delta e mover os artefatos para o histórico. A validação strict do SHA arquivado é exigida pela CI antes do squash.

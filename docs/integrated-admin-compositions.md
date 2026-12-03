@@ -26,7 +26,7 @@ A Demo importa os componentes apenas de `@dvmarques/admin-ds-components` e `@dvm
 
 ## Validação
 
-Com Node 24/npm 11.19.1, executar `npm run validate`, `npm run inspect:packages`, `npm run verify:optional-peer` e `npx --yes @fission-ai/openspec@1.15.0 validate --all --strict --no-interactive`. A suíte `e2e/integrated-admin-compositions.spec.ts` inclui 320/390/768/1440px e light/dark com axe WCAG, H1/landmark, ausência de overflow, erros de hidratação, teclado, filtro, paginação, erro/carregamento e campo desabilitado. As suites existentes verificam shell, portais, tema, footer, teclado e reflow equivalente.
+Com Node 24/npm 11.19.1, executar `npm run validate`, `npm run inspect:packages`, `npm run verify:optional-peer` e `npx --yes @fission-ai/openspec@2.2.0 validate --all --strict --no-interactive`. A suíte `e2e/integrated-admin-compositions.spec.ts` inclui 320/390/768/1440px e light/dark com axe WCAG, H1/landmark, ausência de overflow, erros de hidratação, teclado, filtro, paginação, erro/carregamento e campo desabilitado. As suites existentes verificam shell, portais, tema, footer, teclado e reflow equivalente.
 
 Zoom **nativo** 200% e NVDA/VoiceOver não foram testados. Emulação por viewport ou CSS zoom não é equivalente. Por decisão do solicitante, revisão manual não é gate desta entrega; essa decisão não implica aprovação dos cenários não verificados. Não atualize snapshots automaticamente.
 

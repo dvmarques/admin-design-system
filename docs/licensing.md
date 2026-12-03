@@ -99,7 +99,7 @@ As skills `design-taste-frontend`, `high-end-visual-design` e
 `redesign-existing-projects` foram adaptadas da origem
 [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill), sob licença MIT,
 com copyright de 2026 de Leonxlnx. São orientações de desenvolvimento em
-`.agents/skills`, espelhadas em `.claude/skills`, e não integram os pacotes de runtime.
+`.agents/skills`, expostas em `.claude/skills` por symlinks, e não integram os pacotes de runtime.
 
 O [aviso de licença e copyright](licenses/taste-skill-LICENSE.txt) é preservado
 integralmente. A [licença consultada na origem](https://github.com/Leonxlnx/taste-skill/blob/6010f91a9935f1c167dfc500fb1a475681892e6b/LICENSE)

@@ -1,3 +1,4 @@
+import { AdsBreadcrumb } from '@dvmarques/admin-ds-components';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useEffect, useState, type ComponentProps } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -457,4 +458,50 @@ it('captures the mobile trigger as focus origin when pointer activation does not
 	const button = trigger();
 	fireEvent.click(button);
 	expect(origin).toBe(button);
+});
+
+describe('AdsAdminShell optional breadcrumb', () => {
+	beforeEach(() => {
+		viewport = installViewport(true);
+	});
+
+	it.each([undefined, null, false])('preserves the original main without a trail (%s)', (trail) => {
+		const { container } = render(
+			<AdsAdminShell.Main breadcrumb={trail}>
+				<h1>Conteúdo</h1>
+			</AdsAdminShell.Main>,
+		);
+		expect(container.querySelector('.ads-admin-shell-breadcrumb')).toBeNull();
+		expect(screen.getByRole('main').firstElementChild).toBe(screen.getByRole('heading'));
+	});
+
+	it('preserves a single landmark, links and the consumer current page', () => {
+		const page = (current: string) => (
+			<AdsAdminShell.Main
+				breadcrumb={
+					<AdsBreadcrumb
+						items={[{ label: 'Início', href: '/' }, { label: 'Área' }, { label: current }]}
+					/>
+				}
+				id="main"
+			>
+				<h1>{current}</h1>
+			</AdsAdminShell.Main>
+		);
+		const { rerender } = render(page('Lista'));
+		expect(screen.getAllByRole('main')).toHaveLength(1);
+		expect(screen.getAllByRole('navigation')).toHaveLength(1);
+		expect(screen.getByRole('main')).toHaveAttribute('id', 'main');
+		expect(screen.getByRole('link', { name: 'Início' })).toHaveAttribute('href', '/');
+		expect(screen.queryByRole('link', { name: 'Área' })).toBeNull();
+		expect(screen.getByText('Lista', { selector: '[aria-current]' })).toHaveAttribute(
+			'aria-current',
+			'page',
+		);
+		rerender(page('Detalhe'));
+		expect(screen.getByText('Detalhe', { selector: '[aria-current]' })).toHaveAttribute(
+			'aria-current',
+			'page',
+		);
+	});
 });

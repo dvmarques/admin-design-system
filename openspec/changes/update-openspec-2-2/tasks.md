@@ -19,6 +19,6 @@
 
 - [x] 3.1 Executar `npx --yes @fission-ai/openspec@2.2.0 validate --all --strict --no-interactive` e registrar o resultado em `validation.md`.
 - [x] 3.2 Formatar os arquivos alterados com `npx prettier --write` e executar `npm run format`.
-- [ ] 3.3 Executar `npm run lint`, `npm run build`, `npm run typecheck`, `npm run test:quality` e `npm run test:e2e`, registrando resultados e impedimentos; nenhum snapshot deve ser atualizado. Parcial: ver `validation.md`; restante fica para a CI Linux.
-- [ ] 3.4 Confirmar a CI Linux no SHA da PR, incluindo as duas validações OpenSpec em 2.2.0.
-- [ ] 3.5 Registrar no corpo da PR a justificativa de ausência de nota pública no `CHANGELOG.md` (mudança interna de tooling) e vincular a issue correspondente.
+- [x] 3.3 Executar `npm run lint`, `npm run build`, `npm run typecheck`, `npm run test:quality` e `npm run test:e2e`, registrando resultados e impedimentos; nenhum snapshot deve ser atualizado. Local: tudo aprovado, exceto 10 snapshots visuais do Chromium que divergem no ambiente local e passam na CI Linux; ver `validation.md`.
+- [x] 3.4 Confirmar a CI Linux no SHA da PR, incluindo as duas validações OpenSpec em 2.2.0.
+- [x] 3.5 Registrar nota no `CHANGELOG.md` (por decisão do usuário, apesar de ser tooling) e vincular a issue #383 no corpo da PR.

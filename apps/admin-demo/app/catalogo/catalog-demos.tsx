@@ -186,7 +186,7 @@ export function AvatarDemo() {
 				<AdsAvatar key={size} size={size} alt="Ana Silva" fallback="AS" />
 			))}
 			<AdsAvatar alt="Perfil sem foto" fallback="?" />
-			<div style={{ display: 'grid', gap: '1rem', justifyItems: 'start', width: '100%' }}>
+			<div style={{ display: 'flex', flexDirection: 'column', alignItems: 'start', gap: '1rem' }}>
 				<AdsAvatar alt="Foto com borda" fallback="AS" photoBorder="control" src={photo} />
 				<AdsAvatar alt="Foto sem borda" fallback="AS" photoBorder="none" src={photo} />
 				<AdsAvatar

@@ -51,7 +51,11 @@ export function AdminShellBreadcrumb({ children }: { children: ReactNode }) {
 			if (bounds.top >= bottom || bounds.bottom <= 0) return;
 
 			// Scrolling cannot reliably reveal viewport-fixed or sticky controls.
-			for (let node: HTMLElement | null = target; node && node !== main; node = node.parentElement) {
+			for (
+				let node: HTMLElement | null = target;
+				node && node !== main;
+				node = node.parentElement
+			) {
 				const position = getComputedStyle(node).position;
 				if (position === 'fixed' || position === 'sticky') return;
 			}

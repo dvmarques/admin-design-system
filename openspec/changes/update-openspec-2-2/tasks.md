@@ -13,6 +13,8 @@
 
 - [x] 2.4 Converter as skills próprias em symlinks: reescrever `scripts/sync-agent-skills.mjs` (criar e verificar links), adicionar `scripts/sync-agent-skills.test.mjs` ao `test:ci`, atualizar `AGENTS.md`, `docs/agent-setup.md` e `docs/licensing.md`. Concluída quando `npm run check:agent-skills` e `npm run test:ci` passarem e as quatro skills próprias estiverem versionadas como symlinks (modo 120000).
 
+- [x] 2.5 Atualizar o Playwright para 1.65.2 em `package.json`, lockfile, `ci.yml`, `pages.yml`, `visual-audit.yml`, `update-visual-baselines.yml`, `verify-workflow-supply-chain.mjs` e documentação, com o digest da imagem conferido no registry. Concluída quando `npm run test:ci` passar e a CI Linux executar os E2E na 1.65.2, sem alterar snapshots.
+
 ## 3. Verificação
 
 - [x] 3.1 Executar `npx --yes @fission-ai/openspec@2.2.0 validate --all --strict --no-interactive` e registrar o resultado em `validation.md`.

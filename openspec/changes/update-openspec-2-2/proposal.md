@@ -13,6 +13,7 @@ Observado em verificação prévia (somente leitura, em cópia descartável): `v
 - Regenerar as skills OpenSpec de Codex, Claude Code e Cursor com `openspec update .` 2.2.0, revisando o diff, preservando `openspec/config.yaml`, o schema `spec-driven` e as skills próprias.
 - Adotar o layout do OpenSpec 2.x (arquivos em `.agents/skills`, symlinks em `.claude/skills`), ajustando `AGENTS.md` e os guias.
 - Estender o mesmo padrão às skills próprias (`adaptive-ai-workflow`, `design-taste-frontend`, `high-end-visual-design`, `redesign-existing-projects`): `.claude/skills` passa a conter symlinks em vez de cópias, e `scripts/sync-agent-skills.mjs` cria e verifica esses links (escopo adicional autorizado pelo usuário).
+- Atualizar o Playwright de 1.65.1 para 1.65.2 (`package.json`, lockfile, quatro workflows com a imagem `v1.65.2-noble` por digest, verificação de supply chain e documentação), escopo adicional autorizado pelo usuário.
 - Fora do escopo: alterações de produto, identidade visual, APIs públicas, dependências de runtime, skills próprias, schema/regras de `openspec/config.yaml` e a adoção dos workflows extras do 2.x (`new`, `continue`, `ff`, `bulk-archive`, `verify`, `onboard`).
 
 ## Capabilities

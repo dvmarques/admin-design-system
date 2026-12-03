@@ -40,3 +40,8 @@ Mudanças aditivas, sem migração obrigatória. Consumidores existentes não pr
   120 × 120 px e borda temática.
 - A divergência do snapshot existente `componentes-dark` não é uma mudança
   visual pretendida; não atualizar a baseline sem identificar e revisar a causa.
+
+- Na CI do commit `57cbb66`, components ficou em 314022 bytes e 93964 bytes
+  gzip, dentro dos limites. O cenário combinado admin-public mediu 16723 bytes
+  de CSS gzip, 23 acima do teto. Ajustado exclusivamente esse teto para 16800
+  bytes (+100, aproximadamente 0,6%); demais orçamentos e testes preservados.

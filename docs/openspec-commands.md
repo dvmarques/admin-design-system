@@ -4,19 +4,20 @@ Este projeto utiliza `openspec.cmd` porque a execução do wrapper
 `openspec.ps1` pode ser bloqueada pela política de execução do PowerShell.
 Execute os comandos na raiz do repositório.
 
-A versão de referência é **OpenSpec 1.15.0**. As skills geradas para Codex,
+A versão de referência é **OpenSpec 2.2.0**. As skills geradas para Codex,
 Claude Code e Cursor e as duas validações em `.github/workflows/ci.yml`
-devem usar essa versão. O CLI é instalado globalmente; não é uma dependência
+devem usar essa versão. Desde a 2.x, o CLI grava as skills em `.agents/skills`
+e cria symlinks em `.claude/skills`; no Windows, clone com `core.symlinks=true`. O CLI é instalado globalmente; não é uma dependência
 de runtime dos pacotes.
 
 Em ambientes sem o CLI global (Linux, sessões de agente na nuvem), não declare
 a validação como impossível: execute a versão fixada com `npx`, igual à CI.
 
 ```bash
-npx --yes @fission-ai/openspec@1.15.0 validate --all --strict --no-interactive
+npx --yes @fission-ai/openspec@2.2.0 validate --all --strict --no-interactive
 ```
 
-Use sempre `@1.15.0`; `@latest` ou versão sem fixar pode ser bloqueado pelo
+Use sempre `@2.2.0`; `@latest` ou versão sem fixar pode ser bloqueado pelo
 ambiente e divergir da CI.
 
 ### Inicialização e atualização
@@ -26,7 +27,7 @@ ambiente e divergir da CI.
 openspec.cmd init . --tools codex,claude
 
 # Instalar a versão de referência, se necessário
-npm.cmd install --global @fission-ai/openspec@1.15.0
+npm.cmd install --global @fission-ai/openspec@2.2.0
 
 # Conferir os arquivos que serão atualizados
 openspec.cmd update . --dry-run --json

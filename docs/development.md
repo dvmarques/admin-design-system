@@ -72,7 +72,7 @@ npm run test:e2e
 npm run validate
 
 # OpenSpec estrito com a versão fixada na CI
-npx --yes @fission-ai/openspec@1.15.0 validate --all --strict --no-interactive
+npx --yes @fission-ai/openspec@2.2.0 validate --all --strict --no-interactive
 ```
 
 `npm run format` **verifica**, não corrige; para corrigir arquivos modificados, use `npx prettier --write <arquivo>` e confira novamente. `npm run validate:impact` oferece feedback parcial rápido e **não substitui** a validação integral. Para E2E, construa a Demo com `npm run build` antes: o Playwright verifica se o build está atualizado. Veja [qualidade](quality.md), [CI por impacto](ci-impact-validation.md) e [comandos OpenSpec](openspec-commands.md). Um job com etapas `skipped` não comprova execução dessas verificações.

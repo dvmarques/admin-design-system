@@ -96,7 +96,7 @@ openspec.cmd validate --all --strict
 ```
 
 Sem `openspec.cmd` no ambiente (Linux/nuvem), use o equivalente da CI:
-`npx --yes @fission-ai/openspec@1.15.0 validate --all --strict --no-interactive`.
+`npx --yes @fission-ai/openspec@2.2.0 validate --all --strict --no-interactive`.
 Não relate o CLI como indisponível sem tentar esse comando; nunca use `@latest`.
 
 ## Compatibilidade entre agentes
@@ -104,16 +104,20 @@ Não relate o CLI como indisponível sem tentar esse comando; nunca use `@latest
 O repositório é usado com Claude Code, Cursor e Codex.
 
 - `AGENTS.md` é a fonte única de instruções; `CLAUDE.md` apenas o importa.
-- As skills do OpenSpec são geradas por `openspec.cmd update .` em `.agents/skills`,
-  `.claude/skills` e `.cursor/skills`. Não as edite à mão.
+- As skills do OpenSpec são geradas por `openspec.cmd update .` (OpenSpec 2.x): os
+  arquivos reais ficam em `.agents/skills` (lida por Codex e Cursor) e `.claude/skills`
+  recebe symlinks para eles, criados pelo CLI. Não edite as skills do OpenSpec à mão
+  nem substitua os symlinks por cópias. No Windows, mantenha `core.symlinks=true`
+  (modo Desenvolvedor ou privilégio de symlink) ao clonar.
 - Skills próprias vivem em `.agents/skills` (lida por Codex e Cursor) e são listadas
-  em `skills-lock.json`. Após alterá-las, execute `npm run sync:agent-skills` para
-  copiá-las para `.claude/skills`; `npm run check:agent-skills` valida a sincronia.
-  Usa-se cópia, não symlink, por causa do Windows.
+  em `skills-lock.json`. `.claude/skills` as expõe por symlinks relativos, o mesmo
+  padrão das skills do OpenSpec; não crie cópias. Ao adicionar uma skill própria,
+  registre-a em `skills-lock.json` e execute `npm run sync:agent-skills` para criar o
+  symlink; `npm run check:agent-skills` valida os links e não toca nas skills do OpenSpec.
 - As três skills próprias de design são adaptações locais para a identidade
   do projeto. `skills-lock.json` preserva sua origem e os hashes de importação,
   não os hashes dos textos adaptados. Não sobrescreva as adaptações ao atualizar
-  o conteúdo de origem; revise as diferenças e sincronize as cópias.
+  o conteúdo de origem; revise as diferenças; os symlinks em `.claude/skills` dispensam sincronização de conteúdo.
 - Servidores MCP do projeto ficam em `.mcp.json` (Claude Code), `.cursor/mcp.json`
   (Cursor) e `.codex/config.toml` (Codex); mantenha servidores e versões alinhados.
   Credenciais, modelos e preferências pessoais permanecem fora do repositório.

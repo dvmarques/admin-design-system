@@ -70,17 +70,34 @@ for (const width of [320, 1280]) {
 		const target = page.getByRole('button', { name: 'Registro 10', exact: true });
 		const next = page.getByRole('button', { name: 'Registro 11', exact: true });
 		await expect(target).toBeVisible();
+		await expect
+			.poll(() =>
+				main.evaluate((element) =>
+					element.style.getPropertyValue('--ads-admin-shell-header-height'),
+				),
+			)
+			.not.toBe('');
 
-		// Put the previous tab stop inside the viewport but behind the persistent strip.
+		// Isolate focus-driven scrolling from the demo's smooth-scroll animation.
+		await main.evaluate((element) => {
+			document.documentElement.style.scrollBehavior = 'auto';
+			element.style.scrollBehavior = 'auto';
+		});
+
+		// Put the previous tab stop partially behind the strip, with the next one visible.
 		await target.evaluate((element) => {
 			const main = element.closest('main')!;
 			const strip = main.querySelector('.ads-admin-shell-breadcrumb')!;
-			const offset = element.getBoundingClientRect().top - strip.getBoundingClientRect().top;
+			const offset =
+				element.getBoundingClientRect().top - strip.getBoundingClientRect().bottom + 10;
 			if (window.innerWidth >= 768) main.scrollTop += offset;
 			else window.scrollBy(0, offset);
 		});
 		await next.evaluate((element) => element.focus({ preventScroll: true }));
 		await expect(next).toBeFocused();
+		await expect
+			.poll(async () => (await target.boundingBox())!.y - (await strip.boundingBox())!.y)
+			.toBeLessThan((await strip.boundingBox())!.height);
 		await page.keyboard.press('Shift+Tab');
 		await expect(target).toBeFocused();
 		await expect

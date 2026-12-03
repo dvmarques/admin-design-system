@@ -187,3 +187,20 @@ export const InShellHeader: Story = {
 		</AdsAdminShell>
 	),
 };
+
+/** A configuração da borda vale para o gatilho e para a identidade. */
+export const PhotoBorders: Story = {
+	args: { groups, user },
+	render: () => (
+		<div style={{ display: 'flex', gap: '1.5rem' }}>
+			<AdsAccountMenu
+				groups={groups}
+				user={{ ...user, avatarPhotoBorder: 'control', avatarSrc: photo }}
+			/>
+			<AdsAccountMenu
+				groups={groups}
+				user={{ ...user, avatarPhotoBorder: 'none', avatarSrc: photo }}
+			/>
+		</div>
+	),
+};

@@ -6,6 +6,7 @@ import {
 	AdsIconSlot,
 	AdsLoadingIndicator,
 	AdsPopover,
+	type AdsAvatarPhotoBorder,
 	type AdsAvatarTone,
 	type AdsIconName,
 	type AdsOverlayPlacement,
@@ -25,6 +26,8 @@ export interface AdsAccountMenuUser {
 	email?: string;
 	/** Photo; the initials are shown when it is missing or fails to load. */
 	avatarSrc?: string;
+	/** Optional photo border, shared by the trigger and identity avatars. */
+	avatarPhotoBorder?: AdsAvatarPhotoBorder;
 	/** Background from the theme tokens when there is no photo. Defaults to `primary`. */
 	avatarTone?: AdsAvatarTone;
 	/** Any CSS color for the avatar background; takes precedence over `avatarTone`. */
@@ -185,6 +188,7 @@ export function AdsAccountMenu({
 									backgroundColor={user.avatarBackgroundColor}
 									fallback={initials}
 									foregroundColor={user.avatarForegroundColor}
+									photoBorder={user.avatarPhotoBorder}
 									size="lg"
 									src={user.avatarSrc}
 									tone={user.avatarTone ?? 'primary'}
@@ -308,6 +312,7 @@ export function AdsAccountMenu({
 						backgroundColor={user.avatarBackgroundColor}
 						fallback={initials}
 						foregroundColor={user.avatarForegroundColor}
+						photoBorder={user.avatarPhotoBorder}
 						size="sm"
 						src={user.avatarSrc}
 						tone={user.avatarTone ?? 'primary'}

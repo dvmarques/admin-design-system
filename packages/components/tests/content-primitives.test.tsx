@@ -189,6 +189,17 @@ describe('AdsAvatar', () => {
 		expect(screen.getByText('AS')).toBeVisible();
 	});
 
+	it.each(['control', 'none'] as const)('ignores photo border %s without src', (photoBorder) => {
+		const { container } = render(<AdsAvatar fallback="AS" photoBorder={photoBorder} />);
+		const avatar = container.querySelector('.ads-avatar');
+
+		expect(avatar).not.toHaveAttribute('data-photo-border');
+		expect(avatar).toHaveClass('border', 'border-border');
+		expect(avatar).not.toHaveClass('border-0');
+		expect(screen.queryByRole('img')).not.toBeInTheDocument();
+		expect(screen.getByText('AS')).toBeVisible();
+	});
+
 	it('keeps its box with an empty fallback and no image', () => {
 		const { container } = render(<AdsAvatar fallback="" />);
 

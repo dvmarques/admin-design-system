@@ -26,3 +26,26 @@ export const Fallbacks: Story = {
 		</div>
 	),
 };
+
+const photo = `data:image/svg+xml,${encodeURIComponent(
+	'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#4f46e5"/><circle cx="20" cy="16" r="7" fill="#fff"/><path d="M6 40a14 14 0 0 1 28 0Z" fill="#fff"/></svg>',
+)}`;
+
+/** Borda exclusiva da foto e tamanho de perfil (192 px na raiz padrão). */
+export const PhotoBordersAndProfile: Story = {
+	args: { fallback: 'AS' },
+	render: () => (
+		<div style={{ display: 'grid', gap: '1rem', justifyItems: 'start' }}>
+			<AdsAvatar alt="Foto com borda" fallback="AS" photoBorder="control" src={photo} />
+			<AdsAvatar alt="Foto sem borda" fallback="AS" photoBorder="none" src={photo} />
+			<AdsAvatar
+				alt="Foto de perfil"
+				fallback="AS"
+				photoBorder="control"
+				size="profile"
+				src={photo}
+			/>
+			<AdsAvatar fallback="AS" size="profile" tone="primary" />
+		</div>
+	),
+};

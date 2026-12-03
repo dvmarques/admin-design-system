@@ -82,6 +82,19 @@
 	--z-index-toast: var(--ads-layer-toast);
 }
 
+/* O tamanho de perfil é quadrado mesmo em contêineres estreitos. */
+.ads-avatar-profile {
+	box-sizing: border-box;
+	width: var(--ads-dimension-avatar-profile);
+	min-width: 0;
+	max-width: 100%;
+	aspect-ratio: 1;
+}
+
+.ads-avatar[data-photo-border='control'] {
+	border-color: var(--ads-color-border-control);
+}
+
 @layer components {
 	/* Altura dos placeholders pelos tokens; a largura continua vindo de `className`. */
 	.ads-skeleton[data-variant='text'] {

@@ -5,7 +5,12 @@ export type { AdsLinkProps } from './link.js';
 export { AdsBadge } from './badge.js';
 export type { AdsBadgeProps, AdsBadgeSize, AdsBadgeVariant } from './badge.js';
 export { AdsAvatar } from './avatar.js';
-export type { AdsAvatarProps, AdsAvatarSize, AdsAvatarTone } from './avatar.js';
+export type {
+	AdsAvatarPhotoBorder,
+	AdsAvatarProps,
+	AdsAvatarSize,
+	AdsAvatarTone,
+} from './avatar.js';
 export { AdsIcon } from './icon.js';
 export { AdsIconSlot } from './icons/index.js';
 export type { AdsIconName, AdsIconProps, AdsIconSize } from './icon.js';

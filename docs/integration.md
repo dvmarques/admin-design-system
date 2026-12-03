@@ -535,6 +535,8 @@ modal, não um `role="menu"`: mistura identidade (avatar, nome e e-mail, com tru
   `photoBorder="none"`. Omitir preserva a aparência anterior. As iniciais não são afetadas.
   Use `user.avatarPhotoBorder` para os dois avatares do menu, sem alterar suas dimensões.
   Fora do menu, `size="profile"` usa `--ads-dimension-avatar-profile` (12rem), com proporção quadrada.
+  É um tamanho fechado: utilities de largura em `className` (como `w-20`) não sobrescrevem a largura
+  nominal. O componente reduz sua largura quando o contêiner é menor, mantendo a proporção.
 - `AdsAvatar` continua utilizável sozinho; passou a tentar de novo a imagem quando `src` muda após uma
   falha e aceita `src={undefined}` explícito.
 

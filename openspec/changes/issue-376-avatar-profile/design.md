@@ -11,7 +11,7 @@ O avatar atual usa tamanhos sm/md/lg e combina borda e fundo do tom no contêine
 ## Decisions
 
 1. Propor `photoBorder?: AdsAvatarPhotoBorder`, com valores `control` e `none`. Omissão preserva exatamente o estilo anterior, inclusive cores livres. Exportar o tipo no entrypoint público. A opção explícita prevalece apenas enquanto a foto é exibida; no fallback prevalecem as regras atuais de tom e cores livres.
-2. Propor `size="profile"` e token semântico `--ads-avatar-size-profile` de 12rem (192 px na raiz padrão), integrado à fonte e geração de tokens. Usar dimensões quadradas, cantos arredondados, recorte object-cover e iniciais proporcionais; limitar a largura disponível sem deformar. Confirmar nomenclatura e token de borda de controles na implementação.
+2. Propor `size="profile"` e token semântico `--ads-dimension-avatar-profile` de 12rem (192 px na raiz padrão), integrado à fonte e geração de tokens. Usar dimensões quadradas, cantos arredondados, recorte object-cover e iniciais proporcionais; limitar a largura disponível sem deformar. Usar o token existente `--ads-color-border-control`.
 3. Expor `user.avatarPhotoBorder` em AdsAccountMenuUser e repassar ao gatilho e à identidade. Não expor tamanho de perfil no menu compacto.
 4. Garantir que cada mudança de src permita nova tentativa, inclusive A falha → B → A e ausência intermediária; impedir que eventos obsoletos ocultem a imagem atual. Preservar detecção de falha pré-hidratação e alt/fallback acessíveis.
 5. Manter fronteiras client existentes. Usar classes estáticas e variáveis CSS semânticas, com CSS compilado distribuído pelos exports atuais; nenhuma configuração Tailwind exigida no consumidor Next.js.

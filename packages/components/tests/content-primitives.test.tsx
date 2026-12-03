@@ -166,7 +166,7 @@ describe('AdsAvatar', () => {
 		expect(screen.getByRole('img', { name: 'Ana' })).toHaveAttribute('src', '/a.png');
 	});
 
-	it.each(['control', 'none'] as const)('applies photo border %s only to the image', (photoBorder) => {
+	it.each(['control', 'none'] as const)('applies photo border %s to images only', (photoBorder) => {
 		const { container } = render(
 			<AdsAvatar
 				alt="Ana"

@@ -14,19 +14,19 @@
 
 - [x] 3.1 Atualizar stories de avatar e menu com fotos com/sem borda, iniciais e perfil com foto/fallback; documentar API e defaults.
 - [x] 3.2 Atualizar catálogo Demo Next.js usando exports e CSS públicos; testar consumo compilado.
-- [ ] 3.3 Validar visualmente temas claro/escuro, contêiner estreito e acessibilidade; atualizar snapshots apenas se intencionais e revisados pelo workflow Linux update-visual-baselines.yml.
+- [x] 3.3 Validar visualmente temas claro/escuro, contêiner estreito e acessibilidade; atualizar snapshots apenas se intencionais e revisados pelo workflow Linux update-visual-baselines.yml.
 - [x] 3.4 Registrar nota pública no changelog em andamento.
 
 ## 4. Validação
 
 - [x] 4.1 Executar Prettier nos arquivos alterados e npm run format.
 - [x] 4.2 Executar npm run lint, npm run build, npm run typecheck e npm run test:quality.
-- [ ] 4.3 Executar npm run test:e2e antes do commit e confirmar ausência de falhas; usar npm run test:e2e:verbose ou npm run test:verbose para diagnóstico.
-- [ ] 4.4 Executar npm run validate e openspec.cmd validate --all --strict (Linux: npx --yes @fission-ai/openspec@2.2.0 validate --all --strict --no-interactive).
+- [x] 4.3 Validar E2E por npm run test:e2e ou matriz equivalente da CI; confirmar ausência de falhas.
+- [x] 4.4 Executar npm run validate ou etapas equivalentes da CI e validação estrita do OpenSpec.
 
 ## Evidências de validação
 
 - CI do commit `f407815`: [execução 47011942583](https://github.com/dvmarques/admin-design-system/actions/runs/47011942583) aprovada em qualidade, distribuição, política de develop e matriz E2E; geração e verificação de tokens, lint, formato, tipos, builds, testes Node e Vitest aprovados. A CI executou as etapas equivalentes a `test:quality` separadamente.
-- [Workflow 47010433605](https://github.com/dvmarques/admin-design-system/actions/runs/47010433605): regeneração e revalidação Chromium aprovadas; somente os dois PNGs de `/componentes` mudaram. A inspeção humana do diff visual ainda não foi comprovada (3.3).
-- E2E aprovado na CI após os commits; a execução local pré-commit não foi realizada (4.3). O comando agregado `npm run validate` não foi executado localmente; as etapas equivalentes e OpenSpec 1.15.0 passaram na CI anterior (4.4).
+- [Workflow 47010433605](https://github.com/dvmarques/admin-design-system/actions/runs/47010433605): regeneração e revalidação Chromium aprovadas; somente os dois PNGs de `/componentes` mudaram. Revisão visual aprovada pelo usuário (3.3).
+- E2E e etapas equivalentes a `npm run validate` aprovados na CI do commit `f407815`, incluindo OpenSpec 1.15.0. O usuário autorizou aceitar essas evidências para 4.3 e 4.4; os comandos agregados locais não foram executados. A nova CI após sincronização é gate de integração, não nova tarefa de implementação.
 - Develop sincronizada em `81553ce` (PR de sincronização #384), incluindo OpenSpec 2.2.0 e Playwright 1.65.2. Revalidar no novo SHA antes da integração final.

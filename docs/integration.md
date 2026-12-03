@@ -531,6 +531,10 @@ modal, não um `role="menu"`: mistura identidade (avatar, nome e e-mail, com tru
   `user.avatarTone` (`neutral`, `primary`, `success`, `warning`, `danger`) ou qualquer cor CSS com
   `user.avatarBackgroundColor` e `user.avatarForegroundColor` (cuide do contraste). `AdsAvatar` aceita
   as mesmas opções (`tone`, `backgroundColor`, `foregroundColor`); o padrão segue neutro.
+- Para fotos, `AdsAvatar` aceita `photoBorder="control"` (token `--ads-color-border-control`) ou
+  `photoBorder="none"`. Omitir preserva a aparência anterior. As iniciais não são afetadas.
+  Use `user.avatarPhotoBorder` para os dois avatares do menu, sem alterar suas dimensões.
+  Fora do menu, `size="profile"` usa `--ads-dimension-avatar-profile` (12rem), com proporção quadrada.
 - `AdsAvatar` continua utilizável sozinho; passou a tentar de novo a imagem quando `src` muda após uma
   falha e aceita `src={undefined}` explícito.
 

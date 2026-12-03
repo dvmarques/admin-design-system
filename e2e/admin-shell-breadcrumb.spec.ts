@@ -60,3 +60,65 @@ for (const layout of ['standard', 'sidebar-header'] as const) {
 		});
 	}
 }
+
+for (const width of [320, 1280]) {
+	test(`foco do conteúdo não fica sob o breadcrumb (${width}px)`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 800 });
+		await page.goto('/catalogo-shell?breadcrumb=standard&detail=1');
+		const main = page.getByRole('main');
+		const strip = page.locator('.ads-admin-shell-breadcrumb');
+		const target = page.getByRole('button', { name: 'Registro 10', exact: true });
+		const next = page.getByRole('button', { name: 'Registro 11', exact: true });
+		await expect(target).toBeVisible();
+
+		// Put the previous tab stop inside the viewport but behind the persistent strip.
+		await target.evaluate((element) => {
+			const main = element.closest('main')!;
+			const strip = main.querySelector('.ads-admin-shell-breadcrumb')!;
+			const offset = element.getBoundingClientRect().top - strip.getBoundingClientRect().top;
+			if (window.innerWidth >= 768) main.scrollTop += offset;
+			else window.scrollBy(0, offset);
+		});
+		await next.evaluate((element) => element.focus({ preventScroll: true }));
+		await expect(next).toBeFocused();
+		await page.keyboard.press('Shift+Tab');
+		await expect(target).toBeFocused();
+		await expect
+			.poll(async () => (await target.boundingBox())!.y - (await strip.boundingBox())!.y)
+			.toBeGreaterThanOrEqual((await strip.boundingBox())!.height - 1);
+
+		// Focus inside a fixed ancestor must not change the scroll position.
+		const before = await main.evaluate((element) => [element.scrollTop, window.scrollY]);
+		await main.evaluate((element) => {
+			const fixed = document.createElement('div');
+			fixed.style.cssText = 'position: fixed; top: 1px; left: 20px';
+			const button = document.createElement('button');
+			button.textContent = 'Ação fixa';
+			fixed.append(button);
+			element.append(fixed);
+			button.focus({ preventScroll: true });
+		});
+		await expect(page.getByRole('button', { name: 'Ação fixa' })).toBeFocused();
+		expect(await main.evaluate((element) => [element.scrollTop, window.scrollY])).toEqual(before);
+	});
+}
+
+test('reconecta a medição quando o header é substituído no mobile', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 800 });
+	await page.goto('/catalogo-shell?breadcrumb=standard&detail=1');
+	const main = page.getByRole('main');
+	const header = page.locator('.ads-admin-shell-header');
+	const measured = () =>
+		main.evaluate((element) => element.style.getPropertyValue('--ads-admin-shell-header-height'));
+	await expect.poll(measured).not.toBe('');
+	await header.evaluate((element) => {
+		const replacement = element.cloneNode(true) as HTMLElement;
+		replacement.style.height = '100px';
+		element.replaceWith(replacement);
+	});
+	await expect.poll(measured).toBe('100px');
+	await header.evaluate((element) => {
+		element.style.height = '120px';
+	});
+	await expect.poll(measured).toBe('120px');
+});

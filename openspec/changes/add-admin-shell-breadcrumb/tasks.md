@@ -20,3 +20,9 @@
 - [x] 3.5 Executar openspec.cmd validate --all --strict (Linux: npx --yes @fission-ai/openspec@1.15.0 validate --all --strict --no-interactive) e revisar compatibilidade, acessibilidade e rastreabilidade com a issue.
 
 Evidência: [CI da implementação](https://github.com/dvmarques/admin-design-system/actions/runs/46996448687), commit `cf9f919`. A validação foi executada pelos jobs equivalentes da CI após o commit, não pelo comando agregado local antes dele. Chromium executa a suíte completa; Firefox e WebKit executam a matriz reduzida configurada no Playwright, sem a spec nova de breadcrumb. A revisão visual manual da faixa (3.2) foi aprovada pelo responsável em 02/12/2026; os snapshots existentes passaram sem atualização.
+
+## 4. Revisão de código
+
+- [x] 4.1 Tratar os sete comentários do revisor: cascata, links, padding, foco, substituição do header, resize e parâmetros da URL; documentar skip link e offset de SSR.
+- [ ] 4.2 Confirmar CI das correções de revisão, inclusive testes E2E de foco oculto e substituição do header.
+- [ ] 4.3 Confirmar nova revisão visual após a alteração de sublinhado e padding.

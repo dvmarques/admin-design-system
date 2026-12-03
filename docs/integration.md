@@ -149,7 +149,9 @@ export function Main() {
 }
 ```
 
-Sem trilha, omita a prop ou passe `null`/`false`; o layout anterior permanece. Um elemento React que internamente retorna `null` ainda é uma composição fornecida: decida a ausência no consumidor. Use os entrypoints e estilos públicos já importados no layout. Os overrides de background e texto do header também alcançam a faixa; o consumidor permanece responsável por contraste e pelos links do roteador. Com a faixa, o conteúdo recebe um contêiner interno para preservar o gutter, e o landmark main continua único.
+Sem trilha, omita a prop ou passe `null`/`false`; o layout anterior permanece. Um elemento React que internamente retorna `null` ainda é uma composição fornecida: decida a ausência no consumidor. Use os entrypoints e estilos públicos já importados no layout. Os overrides de background e texto do header também alcançam a faixa; o consumidor permanece responsável por contraste e pelos links do roteador. Os links da faixa permanecem sublinhados inclusive quando a cor do header é personalizada. Com a faixa, o conteúdo recebe um contêiner interno para preservar o gutter, e o landmark main continua único. Para personalizar o padding, defina `--ads-admin-shell-content-padding` no shell ou em Main, em vez de aplicar padding diretamente ao landmark; a variável também alinha a faixa e o conteúdo. Overrides diretos do padding de Main podem somar espaçamento externo à faixa.
+
+Um skip link direcionado ao id de Main chega ao landmark antes da trilha; Tab segue para os links do breadcrumb e depois para o conteúdo. A altura real do header é medida após hidratação; no SSR móvel, o offset inicial usa 4rem até a medição (um header de altura diferente pode provocar um ajuste inicial).
 
 ## Navegação hierárquica da sidebar
 

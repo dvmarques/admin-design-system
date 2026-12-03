@@ -12,7 +12,7 @@ para distinguir mudanças públicas de manutenção interna.
 
 #### Added
 
-- `AdsAdminShell.Main` aceita `breadcrumb` opcional para manter uma trilha de navegação visível abaixo do header, com sombra na faixa e sem alterar o shell sem trilha. (#378, OpenSpec `add-admin-shell-breadcrumb`)
+- `AdsAdminShell.Main` aceita `breadcrumb` opcional para manter uma trilha de navegação visível abaixo do header, com sombra na faixa e sem alterar o shell sem trilha. A variável pública `--ads-admin-shell-content-padding` personaliza o espaçamento do conteúdo e o alinhamento da faixa. (#378, OpenSpec `add-admin-shell-breadcrumb`)
 - `AdsAdminShell.Navigation` aceita `collapsedDensity="compact"` e `NavigationGroup` aceita `active` para destacar o grupo da página atual na sidebar desktop recolhida, sem alterar a navegação expandida ou móvel. (#377, OpenSpec `issue-377-sidebar-density-active-group`)
 
 #### Changed

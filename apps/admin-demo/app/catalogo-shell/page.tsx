@@ -10,7 +10,7 @@ import { NavigationDensityPreview } from './navigation-density-preview';
 function ShellPreview() {
 	const searchParams = useSearchParams();
 	const breadcrumbLayout = searchParams.get('breadcrumb');
-	const layout = searchParams.get('density');
+	const density = searchParams.get('density');
 	const theme = searchParams.get('theme') === 'dark' ? 'dark' : 'light';
 	useEffect(() => {
 		document.documentElement.dataset.theme = theme;
@@ -24,8 +24,8 @@ function ShellPreview() {
 			/>
 		);
 	}
-	return layout === 'standard' || layout === 'sidebar-header' ? (
-		<NavigationDensityPreview layout={layout} />
+	return density === 'standard' || density === 'sidebar-header' ? (
+		<NavigationDensityPreview layout={density} />
 	) : (
 		<AdminShellDemo />
 	);

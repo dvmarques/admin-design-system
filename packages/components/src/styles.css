@@ -86,6 +86,7 @@
 .ads-avatar-profile {
 	box-sizing: border-box;
 	width: var(--ads-dimension-avatar-profile);
+	min-width: 0;
 	max-width: 100%;
 	aspect-ratio: 1;
 }

@@ -78,6 +78,7 @@ function AvatarImage({
 			className={classNames(
 				'ads-avatar relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-lg font-medium',
 				activePhotoBorder === 'none' ? 'border-0' : 'border',
+				activePhotoBorder && 'box-border',
 				avatarTones[tone],
 				avatarSizes[size],
 				className,
@@ -85,7 +86,11 @@ function AvatarImage({
 			data-photo-border={activePhotoBorder}
 			style={
 				backgroundColor || foregroundColor
-					? { backgroundColor, color: foregroundColor, borderColor: activePhotoBorder ? undefined : backgroundColor }
+					? {
+							backgroundColor,
+							color: foregroundColor,
+							borderColor: activePhotoBorder ? undefined : backgroundColor,
+						}
 					: undefined
 			}
 		>

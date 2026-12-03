@@ -110,14 +110,14 @@ O repositório é usado com Claude Code, Cursor e Codex.
   nem substitua os symlinks por cópias. No Windows, mantenha `core.symlinks=true`
   (modo Desenvolvedor ou privilégio de symlink) ao clonar.
 - Skills próprias vivem em `.agents/skills` (lida por Codex e Cursor) e são listadas
-  em `skills-lock.json`. Após alterá-las, execute `npm run sync:agent-skills` para
-  copiá-las para `.claude/skills`; `npm run check:agent-skills` valida a sincronia.
-  Para as skills próprias usa-se cópia, não symlink, e o script de sincronização
-  não toca nas skills do OpenSpec.
+  em `skills-lock.json`. `.claude/skills` as expõe por symlinks relativos, o mesmo
+  padrão das skills do OpenSpec; não crie cópias. Ao adicionar uma skill própria,
+  registre-a em `skills-lock.json` e execute `npm run sync:agent-skills` para criar o
+  symlink; `npm run check:agent-skills` valida os links e não toca nas skills do OpenSpec.
 - As três skills próprias de design são adaptações locais para a identidade
   do projeto. `skills-lock.json` preserva sua origem e os hashes de importação,
   não os hashes dos textos adaptados. Não sobrescreva as adaptações ao atualizar
-  o conteúdo de origem; revise as diferenças e sincronize as cópias.
+  o conteúdo de origem; revise as diferenças; os symlinks em `.claude/skills` dispensam sincronização de conteúdo.
 - Servidores MCP do projeto ficam em `.mcp.json` (Claude Code), `.cursor/mcp.json`
   (Cursor) e `.codex/config.toml` (Codex); mantenha servidores e versões alinhados.
   Credenciais, modelos e preferências pessoais permanecem fora do repositório.

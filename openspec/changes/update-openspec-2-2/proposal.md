@@ -11,7 +11,8 @@ Observado em verificação prévia (somente leitura, em cópia descartável): `v
 - Fixar as duas validações OpenSpec da CI (`.github/workflows/ci.yml`) em `@fission-ai/openspec@2.2.0`, sem `@latest`.
 - Atualizar a versão de referência e o procedimento em `AGENTS.md`, `docs/openspec-commands.md`, `docs/development.md`, `docs/integrated-admin-compositions.md` e `docs/security/workflow-hardening.md`.
 - Regenerar as skills OpenSpec de Codex, Claude Code e Cursor com `openspec update .` 2.2.0, revisando o diff, preservando `openspec/config.yaml`, o schema `spec-driven` e as skills próprias.
-- Adotar o layout do OpenSpec 2.x (arquivos em `.agents/skills`, symlinks em `.claude/skills`), ajustando `AGENTS.md` e os guias, sem quebrar `npm run check:agent-skills`.
+- Adotar o layout do OpenSpec 2.x (arquivos em `.agents/skills`, symlinks em `.claude/skills`), ajustando `AGENTS.md` e os guias.
+- Estender o mesmo padrão às skills próprias (`adaptive-ai-workflow`, `design-taste-frontend`, `high-end-visual-design`, `redesign-existing-projects`): `.claude/skills` passa a conter symlinks em vez de cópias, e `scripts/sync-agent-skills.mjs` cria e verifica esses links (escopo adicional autorizado pelo usuário).
 - Fora do escopo: alterações de produto, identidade visual, APIs públicas, dependências de runtime, skills próprias, schema/regras de `openspec/config.yaml` e a adoção dos workflows extras do 2.x (`new`, `continue`, `ff`, `bulk-archive`, `verify`, `onboard`).
 
 ## Capabilities
@@ -24,7 +25,7 @@ Nenhuma capability nova ou modificada. Atualização de tooling sem mudança nos
 
 ## Impact
 
-Afeta `.github/workflows/ci.yml`, documentação, `AGENTS.md`, `.agents/skills/openspec*`, `.claude/skills/openspec*`, `.cursor/skills/openspec*` e `docs/agent-setup.md`. Não altera `packages/*`, `apps/*`, APIs `Ads*`, CSS ou bundles. Aplicações consumidoras não são afetadas; biblioteca e demonstração não exigem implementação. Sem efeito para consumidores dos pacotes, portanto sem nota pública no `CHANGELOG.md`; justificar a ausência no corpo da PR, conforme `AGENTS.md`.
+Afeta `.github/workflows/ci.yml`, documentação, `AGENTS.md`, `.agents/skills/openspec*`, `.claude/skills/openspec*`, `.cursor/skills/openspec*` `docs/agent-setup.md`, `docs/licensing.md`, `scripts/sync-agent-skills.mjs` (e novo teste) e `package.json` (`test:ci`). Não altera `packages/*`, `apps/*`, APIs `Ads*`, CSS ou bundles. Aplicações consumidoras não são afetadas; biblioteca e demonstração não exigem implementação. Sem efeito para consumidores dos pacotes, portanto sem nota pública no `CHANGELOG.md`; justificar a ausência no corpo da PR, conforme `AGENTS.md`.
 
 ## Perfil de execução
 

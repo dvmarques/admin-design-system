@@ -18,7 +18,7 @@ Este guia reúne a configuração versionada de Codex, Claude Code e Cursor, com
 - `.mcp.json`: MCPs compartilhados do projeto.
 - `.claude/settings.json` e `.claude/hooks/*.mjs`: hooks de proteção de gerados e formatação de edições.
 - `.claude/agents/*.md`: revisores `a11y-reviewer` e `public-api-reviewer`, com instruções de análise sem edição.
-- `.claude/skills/`: skills do OpenSpec e cópias das skills próprias.
+- `.claude/skills/`: symlinks para as skills do OpenSpec e as skills próprias de `.agents/skills`.
 - `.claude/settings.local.json`: preferências locais, ignoradas pelo Git.
 
 ### Ativação
@@ -109,7 +109,7 @@ Ela também faz parte de `npm run test:ci` e de `npm run test:quality`. Cobre os
 
 Para atualizar as skills geradas após atualizar o CLI OpenSpec, execute `openspec.cmd update .`. Não edite essas skills manualmente. Em `.claude/skills` elas são symlinks para `.agents/skills` (padrão do OpenSpec 2.x); no Windows, habilite `core.symlinks`. Consulte [Comandos do OpenSpec](openspec-commands.md).
 
-Após alterar skills próprias em `.agents/skills`, execute:
+As skills próprias também ficam em `.agents/skills` e são expostas em `.claude/skills` por symlinks. Editar o conteúdo não exige sincronização; ao adicionar ou renomear uma skill, registre-a em `skills-lock.json` e execute:
 
 ```powershell
 npm run sync:agent-skills

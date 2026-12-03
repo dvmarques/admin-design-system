@@ -11,6 +11,8 @@
 - [x] 2.2 Adotar o layout 2.x: `.claude/skills/openspec*` como symlinks para `.agents/skills`; atualizar `AGENTS.md`, `docs/openspec-commands.md` e `docs/agent-setup.md` (symlinks, `core.symlinks` no Windows). Concluída quando `npm run check:agent-skills` passar e os symlinks estiverem versionados (modo 120000).
 - [x] 2.3 Confirmar idempotência com `openspec update . --dry-run --json` e preservação de `openspec/config.yaml`, schema e skills próprias.
 
+- [x] 2.4 Converter as skills próprias em symlinks: reescrever `scripts/sync-agent-skills.mjs` (criar e verificar links), adicionar `scripts/sync-agent-skills.test.mjs` ao `test:ci`, atualizar `AGENTS.md`, `docs/agent-setup.md` e `docs/licensing.md`. Concluída quando `npm run check:agent-skills` e `npm run test:ci` passarem e as quatro skills próprias estiverem versionadas como symlinks (modo 120000).
+
 ## 3. Verificação
 
 - [x] 3.1 Executar `npx --yes @fission-ai/openspec@2.2.0 validate --all --strict --no-interactive` e registrar o resultado em `validation.md`.

@@ -29,19 +29,15 @@ Alternativas: booleano de borda é menos expressivo; tamanho CSS arbitrário per
 
 Mudanças aditivas, sem migração obrigatória. Consumidores existentes não precisam alterar props. Rollback por reversão conjunta dos contratos, estilos, tokens e exemplos antes da publicação.
 
-## Evidências de CI e orçamento
+## Orçamento e validação visual
 
-- A distribuição de components mediu 314010 bytes na CI do commit `4c743c6`,
-  contra o limite anterior de 313500. O teto passa a 315000 bytes (+1500,
-  aproximadamente 0,48%), para acomodar a API de perfil, borda e recuperação
-  de imagem; o limite gzip permanece inalterado.
-- A CI encontrou overflow no exemplo em grid estreito. O componente recebe
-  largura mínima zero e o exemplo usa coluna flexível; o teste continua exigindo
-  120 × 120 px e borda temática.
-- A divergência do snapshot existente `componentes-dark` não é uma mudança
-  visual pretendida; não atualizar a baseline sem identificar e revisar a causa.
-
-- Na CI do commit `57cbb66`, components ficou em 314022 bytes e 93964 bytes
-  gzip, dentro dos limites. O cenário combinado admin-public mediu 16723 bytes
-  de CSS gzip, 23 acima do teto. Ajustado exclusivamente esse teto para 16800
-  bytes (+100, aproximadamente 0,6%); demais orçamentos e testes preservados.
+- Os limites de JS/CSS publicados de components e de CSS gzip do cenário admin-public
+  passam a 315000 e 16800 bytes, respectivamente, para acomodar a API de perfil,
+  a borda de foto e a recuperação de imagem. Os aumentos são de 0,48% e 0,6%;
+  os demais limites permanecem inalterados.
+- O perfil usa largura nominal fechada, limitada à largura disponível, com largura
+  mínima zero e proporção quadrada. O exemplo usa coluna flexível.
+- Os snapshots claro e escuro de `/componentes` atualizados pelo workflow Linux
+  47010433605 foram revalidados no Chromium e aprovados visualmente pelo usuário.
+  As alterações de baseline são aceitas para esta entrega; não houve alteração
+  dos limites de comparação visual.

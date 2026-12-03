@@ -187,11 +187,12 @@
 	}
 
 	.ads-admin-shell-main {
+		--ads-admin-shell-default-padding: 1rem;
 		isolation: isolate;
 		min-width: 0;
 		flex: 1 1 0%;
 		background-color: var(--ads-color-background);
-		padding: 1rem;
+		padding: var(--ads-admin-shell-content-padding, var(--ads-admin-shell-default-padding));
 	}
 
 	/* Only mounted on demand; no footer markup or reserved space otherwise. */
@@ -593,8 +594,11 @@
 			min-height: 0;
 			overflow-y: auto;
 			overscroll-behavior: contain;
-			padding: 1.5rem;
-			padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+			--ads-admin-shell-default-padding: 1.5rem;
+			padding-bottom: max(
+				var(--ads-admin-shell-content-padding, var(--ads-admin-shell-default-padding)),
+				env(safe-area-inset-bottom)
+			);
 		}
 
 		.ads-admin-shell-footer {
@@ -2180,4 +2184,94 @@
 			);
 		}
 	}
+}
+
+/* Optional persistent breadcrumb; the original shell keeps its spacing and shadow. */
+@layer components {
+	.ads-admin-shell:has(> .ads-admin-shell-body > .ads-admin-shell-main--breadcrumb)
+		> .ads-admin-shell-header {
+		box-shadow: none;
+	}
+
+	.ads-admin-shell-main--breadcrumb {
+		padding: 0;
+	}
+
+	.ads-admin-shell-breadcrumb {
+		position: sticky;
+		inset-block-start: var(--ads-admin-shell-header-height, 4rem);
+		z-index: 20;
+		min-width: 0;
+		background: var(--ads-header-background, var(--ads-color-surface-raised));
+		color: var(--ads-header-text, var(--ads-color-text));
+		padding: var(--ads-spacing-3)
+			var(--ads-admin-shell-content-padding, var(--ads-admin-shell-default-padding));
+		box-shadow: var(--ads-elevation-sm);
+	}
+
+	.ads-admin-shell-main-content {
+		min-width: 0;
+		padding: var(--ads-admin-shell-content-padding, var(--ads-admin-shell-default-padding));
+	}
+
+	.ads-admin-shell-breadcrumb .ads-breadcrumb li {
+		min-width: 0;
+		max-width: 100%;
+		overflow-wrap: anywhere;
+	}
+
+	@media (max-width: 47.99rem) {
+		.ads-admin-shell-main-content :is([id], a, button, input, select, textarea, [tabindex]) {
+			scroll-margin-block-start: calc(
+				var(--ads-admin-shell-header-height, 4rem) + var(--ads-admin-shell-breadcrumb-height, 0px) +
+					var(--ads-spacing-2)
+			);
+		}
+	}
+
+	@media (min-width: 48rem) {
+		.ads-admin-shell-main--breadcrumb {
+			scroll-padding-block-start: calc(
+				var(--ads-admin-shell-breadcrumb-height, 0px) + var(--ads-spacing-2)
+			);
+		}
+
+		.ads-admin-shell-breadcrumb {
+			inset-block-start: 0;
+		}
+
+		.ads-admin-shell-main-content {
+			padding-bottom: max(
+				var(--ads-admin-shell-content-padding, var(--ads-admin-shell-default-padding)),
+				env(safe-area-inset-bottom)
+			);
+		}
+	}
+}
+
+/*
+ * The standalone Breadcrumb's compiled Tailwind utilities are unlayered. These targeted overrides
+ * must also be unlayered: specificity inside @layer components cannot beat unlayered utilities.
+ * Consumers can override them with unlayered CSS; normal shell styles remain in components.
+ */
+.ads-admin-shell-breadcrumb .ads-breadcrumb {
+	overflow: visible;
+}
+
+.ads-admin-shell-breadcrumb .ads-breadcrumb > ol {
+	min-width: 0;
+	flex-wrap: wrap;
+	color: var(--ads-header-text, var(--ads-color-text-muted));
+}
+
+.ads-admin-shell-breadcrumb .ads-breadcrumb :is(a, [aria-hidden='true']) {
+	color: var(--ads-header-text, var(--ads-color-text-muted));
+}
+
+.ads-admin-shell-breadcrumb .ads-breadcrumb a {
+	text-decoration: underline;
+}
+
+.ads-admin-shell-breadcrumb .ads-breadcrumb [aria-current='page'] {
+	color: var(--ads-header-text, var(--ads-color-text));
 }

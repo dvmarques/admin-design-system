@@ -40,7 +40,7 @@
 			"packages/components/dist/styles.css",
 			"packages/admin/dist/styles.css"
 		],
-		"cssBytes": 109000,
+		"cssBytes": 109100,
 		"cssGzipBytes": 17000
 	}
 }

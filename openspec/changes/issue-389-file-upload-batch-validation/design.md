@@ -29,3 +29,5 @@ Comparação dos builds limpos Linux (Node 24, npm 11.19.1) da [develop, SHA f47
 - Distribuição completa de components: 722.318 → 723.700 B (+1.382 B), abaixo do limite 762.897 B.
 - JS/CSS publicados: 314.923 → 315.376 B (+453 B, cerca de 0,14%), acima do limite 315.000 B. O callback opcional e seu contrato de cópia defensiva acrescentam código ao pacote; não há novas dependências.
 - Ajustar somente o limite de JS/CSS publicado para 315.400 B (+400 B, 24 B acima do medido). Preservar os testes de orçamento e os demais limites até medição efetiva. O gzip do novo SHA e os cenários ainda não foram medidos pelo script, que interrompe no primeiro excesso.
+
+A [nova execução, SHA 0e26d65](https://github.com/dvmarques/admin-design-system/actions/runs/47946454252/job/147073177908), confirmou 315.376/315.400 B de JS/CSS e mediu gzip de 94.208 B (base develop: 94.124 B; +84 B, cerca de 0,09%), excedendo o limite 94.200 B em 8 B. Ajustar apenas esse limite para 94.250 B (+50 B, 42 B acima do medido); os demais budgets permanecem inalterados. A inspeção ainda não chegou aos cenários nesta execução.

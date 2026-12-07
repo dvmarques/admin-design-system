@@ -14,14 +14,19 @@ for (const theme of ['light', 'dark'] as const) {
 			createElement(
 				'form',
 				{},
-				createElement(AdsInput, { id: 'username', autoComplete: 'username' }),
+				createElement(AdsInput, {
+					id: 'username',
+					'aria-label': 'Usuário',
+					autoComplete: 'username',
+				}),
 				createElement(AdsPasswordInput, {
 					id: 'password',
+					'aria-label': 'Senha',
 					autoComplete: 'current-password',
 					validationState: 'error',
 				}),
-				createElement(AdsInput, { id: 'disabled', disabled: true }),
-				createElement(AdsInput, { id: 'readonly', readOnly: true }),
+				createElement(AdsInput, { id: 'disabled', 'aria-label': 'Desabilitado', disabled: true }),
+				createElement(AdsInput, { id: 'readonly', 'aria-label': 'Somente leitura', readOnly: true }),
 			),
 		);
 		await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -74,7 +79,9 @@ for (const theme of ['light', 'dark'] as const) {
 			expect(filled.outline).toBe(manual.outline);
 			expect(filled.outlineWidth).toBe(manual.outlineWidth);
 			if (focus) {
-				expect(filled.shadow).toContain(manual.shadow.split('), ')[0] + ')');
+				const shadows = manual.shadow.split(/,(?![^()]*\))/).map((shadow) => shadow.trim());
+				expect(shadows.length).toBeGreaterThan(1);
+				for (const shadow of shadows.slice(0, -1)) expect(filled.shadow).toContain(shadow);
 			}
 
 			await session.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [] });
@@ -90,8 +97,14 @@ for (const theme of ['light', 'dark'] as const) {
 			selector: '#username',
 		});
 		await session.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: ['autofill'] });
-		await expect(page.locator('#username')).toHaveCSS('box-shadow', /rgb\(35, 45, 55\).*inset|inset.*rgb\(35, 45, 55\)/);
-		await expect(page.locator('#username')).toHaveCSS('-webkit-text-fill-color', 'rgb(225, 235, 245)');
+		await expect(page.locator('#username')).toHaveCSS(
+			'box-shadow',
+			/rgb\(35, 45, 55\).*inset|inset.*rgb\(35, 45, 55\)/,
+		);
+		await expect(page.locator('#username')).toHaveCSS(
+			'-webkit-text-fill-color',
+			'rgb(225, 235, 245)',
+		);
 		await page.emulateMedia({ forcedColors: 'active' });
 		await expect(page.locator('#username')).not.toHaveCSS('box-shadow', /inset/);
 		await session.detach();

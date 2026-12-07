@@ -23,6 +23,8 @@ para distinguir mudanças públicas de manutenção interna.
 
 #### Fixed
 
+- Campos textuais do ADS, incluindo `AdsInput` e `AdsPasswordInput`, respeitam as cores do tema no autofill do navegador, preservando foco e estados sem classes extras no consumidor. (#385, OpenSpec `issue-385-form-autofill-theme`)
+
 - `AdsAdminShell` com `layout="sidebar-header"` mantém o fundo da sidebar contínuo ao lado do footer, inclusive recolhida e com cor personalizada, sem alterar a rolagem. (#390, OpenSpec `issue-390-sidebar-footer-background`)
 
 ### [0.1.5] - 01-dez-2026

@@ -167,6 +167,31 @@
 	}
 }
 
+/* O fundo nativo do autofill não aceita background-color; a sombra interna preserva
+ * os tokens e é composta com o anel de foco pelas utilidades internas do Tailwind. */
+@media (forced-colors: none) {
+	:is(input, textarea).ads-form-control:is(:autofill, :-webkit-autofill) {
+		--_ads-autofill-background: var(--ads-color-form-background);
+		@apply shadow-[inset_0_0_0_1000px_var(--_ads-autofill-background)];
+		-webkit-text-fill-color: var(--ads-color-text);
+		caret-color: var(--ads-color-text);
+	}
+
+	@media (hover: hover) {
+		:is(input, textarea).ads-form-control:is(:autofill, :-webkit-autofill):hover {
+			--_ads-autofill-background: var(--ads-color-surface-hover);
+		}
+	}
+
+	:is(input, textarea).ads-form-control:is(:autofill, :-webkit-autofill):disabled {
+		--_ads-autofill-background: var(--ads-color-form-background-disabled);
+	}
+
+	:is(input, textarea).ads-form-control:is(:autofill, :-webkit-autofill)[readonly] {
+		--_ads-autofill-background: var(--ads-color-surface-muted);
+	}
+}
+
 /*
  * Cores forçadas (Windows alto contraste): o navegador substitui cores e remove sombras, então
  * estados desenhados só por fundo ou `box-shadow` precisam de contorno ou borda com cores de

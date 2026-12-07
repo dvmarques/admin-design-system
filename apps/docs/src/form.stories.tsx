@@ -157,6 +157,21 @@ export const ValidationAndThemes: Story = {
 	),
 };
 
+/** O preenchimento automático nativo usa os tokens do tema, sem classes extras no consumidor. */
+export const Autofill: Story = {
+	render: () => (
+		<form className="flex max-w-xl flex-col gap-4" onSubmit={(event) => event.preventDefault()}>
+			<AdsField label="Usuário">
+				<AdsInput name="username" autoComplete="username" />
+			</AdsField>
+			<AdsField label="Senha">
+				<AdsPasswordInput name="password" autoComplete="current-password" />
+			</AdsField>
+			<AdsButton type="submit">Entrar</AdsButton>
+		</form>
+	),
+};
+
 export const PasswordInput: Story = {
 	render: () => (
 		<div className="flex max-w-xl flex-col gap-4">

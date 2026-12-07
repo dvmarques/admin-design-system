@@ -10,7 +10,7 @@ A folha de estilos do navegador pode impor cores ao estado autofill, inclusive n
 
 ## Decisions
 
-- Selecionar entradas textuais com a classe compartilhada e as pseudo-classes nativas de autofill; limitar a correção ao estado ativo e não aplicá-la em cores forçadas.
+- Selecionar elementos input e textarea com a classe compartilhada (sem alterar o select, cuja seta pode usar imagem de fundo) e as pseudo-classes nativas de autofill; limitar a correção ao estado ativo e não aplicá-la em cores forçadas.
 - Cobrir o fundo imposto pelo navegador com sombra interna; compor a sombra com as utilidades de foco do Tailwind no build interno, sem exigir Tailwind ou variáveis novas do consumidor.
 - Usar os tokens existentes para fundo normal, hover, somente leitura, desabilitado e texto; preservar borda, opacidade, outline e anel de foco.
 - Manter as fronteiras client/server, DOM, ARIA e API existentes. Nenhum JavaScript de runtime, dependência ou mudança de distribuição.
@@ -19,6 +19,6 @@ A folha de estilos do navegador pode impor cores ao estado autofill, inclusive n
 
 ## Risks / Trade-offs
 
-- O autofill de credenciais depende do navegador e do perfil. Um teste com seletor simulado ou pseudo-estado forçado não prova a integração real com o gerenciador de senhas; registrar separadamente a validação nativa.
+- O autofill de credenciais depende do navegador e do perfil. O teste força a pseudo-classe por CDP no Chromium; um pseudo-estado forçado não prova a integração real com o gerenciador de senhas; registrar separadamente a validação nativa.
 - Verificar precedência de hover, readonly e disabled, composição do foco, contraste e personalizações. Não atualizar snapshots sem revisão intencional.
 - Rollback: remover as regras localizadas, sem migração de API ou tokens.

@@ -20,7 +20,11 @@ for (const theme of ['light', 'dark'] as const) {
 		const band = () =>
 			aside.evaluate((element) => {
 				const style = getComputedStyle(element, '::after');
-				return { background: style.backgroundColor, row: style.gridRowStart, content: style.content };
+				return {
+					background: style.backgroundColor,
+					row: style.gridRowStart,
+					content: style.content,
+				};
 			});
 
 		const footerColor = await footer.evaluate(

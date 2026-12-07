@@ -70,6 +70,13 @@ test('validação integral veta lotes mistos e acima do limite', async ({ page }
 	await expect(dialog.getByText('dados.XML', { exact: true })).toBeVisible();
 	await expect(dialog.getByRole('alert')).toHaveCount(0);
 	await expect(submit).toBeEnabled();
+	await upload.setInputFiles([
+		{ ...xml, name: 'novo.xml' },
+		{ name: 'invalido.exe', mimeType: 'application/octet-stream', buffer: Buffer.from('x') },
+	]);
+	await expect(dialog.getByRole('alert')).toContainText('invalido.exe');
+	await expect(dialog.getByText('dados.XML', { exact: true })).toBeVisible();
+	await expect(dialog.getByText('novo.xml', { exact: true })).toHaveCount(0);
 	await expectNoAxeViolations(page);
 });
 

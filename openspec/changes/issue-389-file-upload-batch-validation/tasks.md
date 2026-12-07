@@ -6,7 +6,7 @@
 ## 2. Testes e exemplos
 
 - [ ] Cobrir lotes mistos, limites, rejeição total, veto próprio, MIME vazio, cancelamento e bloqueio em testes unitários.
-- [ ] Documentar o contrato no Storybook e no changelog, com exemplo de validação integral.
+- [x] Documentar o contrato no Storybook e no changelog, com exemplo de validação integral.
 - [ ] Demonstrar o consumo do contrato e CSS compilado no Admin Demo e cobrir o fluxo com E2E.
 
 ## 3. Verificação

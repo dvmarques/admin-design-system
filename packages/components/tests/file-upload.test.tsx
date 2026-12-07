@@ -110,9 +110,8 @@ describe('AdsFileUpload', () => {
 			],
 		});
 		expect(onFilesChange).not.toHaveBeenCalled();
-		expect(onReject).toHaveBeenCalledExactlyOnceWith(
-			onValidateSelection.mock.calls[0]?.[0].rejections,
-		);
+		const selection = onValidateSelection.mock.lastCall?.[0];
+		expect(onReject).toHaveBeenCalledExactlyOnceWith(selection?.rejections);
 		expect(screen.getByText('anterior.xml')).toBeInTheDocument();
 		expect(screen.queryByText('novo.xml')).not.toBeInTheDocument();
 		expect(screen.getByRole('alert')).toHaveTextContent('extra.xml');
@@ -149,7 +148,7 @@ describe('AdsFileUpload', () => {
 		expect(screen.getByRole('alert')).toHaveTextContent('dados.txt');
 	});
 
-	it.each([true, undefined])('preserves partial acceptance when validation returns %s', (result) => {
+	it.each([true, undefined])('keeps partial acceptance for return %s', (result) => {
 		const good = file('dados.XML', '');
 		const invalid = file('dados.txt', '');
 		const onFilesChange = vi.fn();
@@ -190,7 +189,7 @@ describe('AdsFileUpload', () => {
 		]);
 	});
 
-	it('supports a consumer veto of an otherwise valid selection without fabricating rejections', () => {
+	it('vetoes a valid selection without fabricating rejections', () => {
 		const onFilesChange = vi.fn();
 		const onReject = vi.fn();
 		const onValidateSelection = vi.fn(() => false);

@@ -17,6 +17,8 @@ Fora do escopo: upload HTTP, validação de conteúdo, regras de negócio, valid
 
 ### New Capabilities
 
+Nenhuma.
+
 ### Modified Capabilities
 
 - `file-upload`: decisão sobre a seleção integral antes da atualização dos arquivos.

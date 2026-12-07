@@ -1,3 +1,24 @@
+## MODIFIED Requirements
+
+### Requirement: Validação configurável e rejeições explícitas
+
+O controle MUST aplicar `accept`, limite de tamanho e de quantidade à seleção local, MUST informar rejeições tipadas e MUST NOT afirmar que a validação do navegador substitui a validação de segurança do servidor.
+
+#### Scenario: Arquivo rejeitado por tipo ou tamanho
+
+- **WHEN** a seleção contém arquivo que não corresponde ao filtro ou excede o tamanho
+- **THEN** o arquivo não é aceito, `onReject` informa motivo e nome, e o erro é exibido textualmente
+
+#### Scenario: Quantidade máxima
+
+- **WHEN** a seleção excede a quantidade configurada e não é vetada integralmente
+- **THEN** os excedentes são rejeitados e a lista válida não ultrapassa `maxFiles`
+
+#### Scenario: Rejeição parcial
+
+- **WHEN** arquivos válidos e inválidos são escolhidos juntos e não há veto do consumidor
+- **THEN** apenas os válidos compõem a seleção, e os inválidos são anunciados
+
 ## ADDED Requirements
 
 ### Requirement: Validação integral opcional da seleção

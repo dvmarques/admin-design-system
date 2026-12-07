@@ -6,7 +6,7 @@
 ## 2. Regressão
 
 - [x] 2.1 Adicionar testes do CSS distribuído e do navegador para temas, personalização, foco e estados.
-- [ ] 2.2 Verificar autofill nativo no Chromium, inclusive credenciais; se possível, Firefox e WebKit.
+- [x] 2.2 Verificar autofill nativo no Chromium, inclusive credenciais; se possível, Firefox e WebKit.
 - [x] 2.3 Verificar acessibilidade, responsividade, Storybook e consumo Next.js; atualizar snapshots somente se intencionais e revisados pelo workflow Linux oficial.
 
 ## 3. Validação
@@ -27,4 +27,4 @@
 
 - [CI verde #47937963556](https://github.com/dvmarques/admin-design-system/actions/runs/47937963556), SHA `21039e9`: todos os gates aplicáveis passaram, incluindo OpenSpec strict, format, lint, typecheck, builds de pacotes, Storybook e Next.js, testes Node e cobertura Vitest (90 arquivos, 1.645 testes), inspeção de pacotes e matriz E2E (Chromium 601, Firefox 33, WebKit 32 aprovados e 1 skip da suíte). Testes automatizados de acessibilidade, temas e responsividade aprovados; nenhum snapshot foi atualizado. [Segurança](https://github.com/dvmarques/admin-design-system/actions/runs/47937962114) e [build Pages](https://github.com/dvmarques/admin-design-system/actions/runs/47937962173) também aprovados. Validação de release e publicação não aplicáveis à PR.
 - Orçamentos confirmados: components 314.923 B publicados e 94.124 B gzip; CSS de components/masked-input 63.019 B minificado e 11.124 B gzip; CSS admin 108.830 B minificado e 16.887 B gzip. Todos abaixo dos limites versionados. A última correção do Vitest valida a regra de autofill normalizada pelo minificador, mantendo as asserções de tokens e foco.
-- 2.2 permanece pendente exclusivamente quanto ao preenchimento real por credenciais salvas (e verificação nativa nos outros navegadores, se possível). A regressão Chromium por CDP passou nos dois temas. Não houve execução manual em perfil real nem inspeção visual local; os demais itens foram verificados pelos gates automatizados equivalentes da CI.
+- 2.2: em 07/12/2026, o usuário salvou credenciais fictícias no Chrome e confirmou o preenchimento após recarregar a story Autofill. Capturas fornecidas mostram campos preenchidos em light e dark, texto, fundo e bordas visíveis, foco e cursor nos dois campos e edição de usuário e senha em ambos os temas. A validação ocorreu no perfil habitual; o usuário aceitou expressamente esse resultado em lugar do perfil isolado solicitado. Firefox e WebKit não foram verificados manualmente; os testes automatizados desses navegadores passaram na CI indicada acima.

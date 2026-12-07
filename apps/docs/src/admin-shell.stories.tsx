@@ -518,6 +518,7 @@ export const OptionalFooter: Story = {
 	render: () => {
 		const [showFooter, setShowFooter] = useState(true);
 		const [longContent, setLongContent] = useState(false);
+		const [customSidebar, setCustomSidebar] = useState(false);
 		return (
 			<div className="ads-layout-stack">
 				<div className="ads-layout-cluster">
@@ -527,11 +528,24 @@ export const OptionalFooter: Story = {
 					<AdsButton variant="secondary" onClick={() => setLongContent((v) => !v)}>
 						{longContent ? 'Conteúdo curto' : 'Conteúdo extenso'}
 					</AdsButton>
+					<AdsButton variant="secondary" onClick={() => setCustomSidebar((v) => !v)}>
+						{customSidebar ? 'Cor do tema' : 'Cor personalizada'}
+					</AdsButton>
 				</div>
-				<AdsAdminShell layout="sidebar-header">
-					<AdsAdminShell.Header>Admin</AdsAdminShell.Header>
+				<AdsAdminShell
+					layout="sidebar-header"
+					style={
+						customSidebar
+							? ({ '--ads-sidebar-background': '#64748b' } as CSSProperties)
+							: undefined
+					}
+				>
+					<AdsAdminShell.Header>
+						<AdsAdminShell.NavigationTrigger />
+						Admin
+					</AdsAdminShell.Header>
 					<AdsAdminShell.Body>
-						<AdsAdminShell.Sidebar>
+						<AdsAdminShell.Sidebar header={<AdsAdminShell.SidebarToggle />}>
 							<a href="#footer-story-main">Navegação</a>
 						</AdsAdminShell.Sidebar>
 						<AdsAdminShell.Main id="footer-story-main">

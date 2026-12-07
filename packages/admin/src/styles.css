@@ -1955,6 +1955,14 @@
 			/* Avoid reflowing expanded branding through intermediate collapsed widths. */
 			transition: border-color var(--ads-motion-fast);
 		}
+		.ads-admin-shell--sidebar-header:has(> .ads-admin-shell-footer)
+			.ads-admin-shell-sidebar-desktop:has(> .ads-admin-shell-sidebar-header)::after {
+			/* Paint the empty footer row without changing the navigation's scroll area. */
+			content: '';
+			grid-row: 3;
+			background-color: var(--ads-sidebar-background, var(--ads-color-surface-raised));
+			pointer-events: none;
+		}
 		.ads-admin-shell--sidebar-header .ads-admin-shell-sidebar-header {
 			grid-row: 1;
 			position: relative;

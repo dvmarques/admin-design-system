@@ -68,6 +68,8 @@ describe('native autofill in the distributed CSS', () => {
 		expect(css).toContain('var(--_ads-af-bg,var(--ads-color-form-background))');
 		expect(css).toContain('var(--ads-color-form-background-disabled)');
 		expect(css).toContain('var(--ads-color-surface-muted)');
-		expect(css).toMatch(/box-shadow:[^}]*var\(--tw-ring-shadow(?:,|\))[^}]*var\(--tw-shadow(?:,|\))/);
+		expect(css).toMatch(
+			/box-shadow:[^}]*var\(--tw-ring-shadow(?:,|\))[^}]*var\(--tw-shadow(?:,|\))/,
+		);
 	});
 });

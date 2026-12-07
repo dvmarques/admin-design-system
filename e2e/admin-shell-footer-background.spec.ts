@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { waitForHydration } from './hydration';
 
 const colors = {
 	light: { default: 'rgb(255, 255, 255)', custom: 'rgb(234, 242, 255)' },
@@ -7,7 +8,7 @@ const colors = {
 
 for (const theme of ['light', 'dark'] as const) {
 	test(`superfície da sidebar junto ao footer (${theme})`, async ({ page }) => {
-		await page.setViewportSize({ width: 1280, height: 800 });
+		await page.setViewportSize({ width: 1280, height: 420 });
 		await page.goto(`/catalogo-shell?theme=${theme}`);
 		await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
 
@@ -16,15 +17,28 @@ for (const theme of ['light', 'dark'] as const) {
 		const nav = aside.locator('.ads-admin-shell-sidebar');
 		const footer = shell.getByRole('contentinfo');
 		const main = shell.getByRole('main');
-		const band = () => aside.evaluate((element) => {
-			const style = getComputedStyle(element, '::after');
-			return { background: style.backgroundColor, row: style.gridRowStart, content: style.content };
-		});
+		const band = () =>
+			aside.evaluate((element) => {
+				const style = getComputedStyle(element, '::after');
+				return { background: style.backgroundColor, row: style.gridRowStart, content: style.content };
+			});
 
-		const footerColor = await footer.evaluate((element) => getComputedStyle(element).backgroundColor);
+		const footerColor = await footer.evaluate(
+			(element) => getComputedStyle(element).backgroundColor,
+		);
 		await expect(nav).toHaveCSS('background-color', colors[theme].default);
 		await expect.poll(async () => (await band()).background).toBe(colors[theme].default);
 		await expect.poll(async () => (await band()).row).toBe('3');
+
+		await shell.evaluate((element) => {
+			element.style.setProperty('--ads-sidebar-background', 'initial');
+			element.style.setProperty('--ads-color-surface-raised', '#abcdef');
+		});
+		await expect(nav).toHaveCSS('background-color', 'rgb(171, 205, 239)');
+		await expect.poll(async () => (await band()).background).toBe('rgb(171, 205, 239)');
+		await shell.evaluate((element) => {
+			element.style.removeProperty('--ads-color-surface-raised');
+		});
 
 		await shell.evaluate((element, color) => {
 			element.style.setProperty('--ads-sidebar-background', color);
@@ -38,17 +52,23 @@ for (const theme of ['light', 'dark'] as const) {
 			const asideBox = (await aside.boundingBox())!;
 			const footerBox = (await footer.boundingBox())!;
 			expect(Math.abs(navBox.y + navBox.height - footerBox.y)).toBeLessThanOrEqual(1);
-			expect(Math.abs(asideBox.y + asideBox.height - footerBox.y - footerBox.height)).toBeLessThanOrEqual(1);
+			expect(
+				Math.abs(asideBox.y + asideBox.height - footerBox.y - footerBox.height),
+			).toBeLessThanOrEqual(1);
 		};
 		await checkGeometry();
 
-		await page.getByRole('button', { name: 'Recolher barra lateral' }).click();
+		const toggle = page.getByRole('button', { name: 'Recolher barra lateral' });
+		await waitForHydration(toggle);
+		await toggle.click();
 		await expect(aside).toHaveAttribute('data-collapsed', 'true');
 		await expect.poll(async () => (await band()).background).toBe(colors[theme].custom);
 		await checkGeometry();
 
 		await page.getByRole('button', { name: 'Conteúdo longo' }).click();
-		await expect.poll(() => main.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
+		await expect
+			.poll(() => main.evaluate((element) => element.scrollHeight > element.clientHeight))
+			.toBe(true);
 		await main.evaluate((element) => element.scrollTo(0, element.scrollHeight));
 		await expect.poll(() => main.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
 		await checkGeometry();
@@ -75,5 +95,7 @@ test('layout standard não recebe faixa adicional', async ({ page }) => {
 	await page.goto('/catalogo-shell?breadcrumb=standard');
 	const aside = page.locator('.ads-admin-shell-sidebar-desktop');
 	await expect(page.getByRole('contentinfo')).toBeVisible();
-	await expect.poll(() => aside.evaluate((element) => getComputedStyle(element, '::after').content)).toBe('none');
+	await expect
+		.poll(() => aside.evaluate((element) => getComputedStyle(element, '::after').content))
+		.toBe('none');
 });

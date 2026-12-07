@@ -536,7 +536,10 @@ export const OptionalFooter: Story = {
 					layout="sidebar-header"
 					style={
 						customSidebar
-							? ({ '--ads-sidebar-background': '#64748b' } as CSSProperties)
+							? ({
+									'--ads-sidebar-background': '#eaf2ff',
+									'--ads-sidebar-text': '#0f172a',
+								} as CSSProperties)
 							: undefined
 					}
 				>

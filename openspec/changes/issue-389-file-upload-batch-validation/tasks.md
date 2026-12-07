@@ -1,6 +1,6 @@
 ## 1. Contrato público
 
-- [ ] Implementar e exportar o tipo e o callback opcional com veto anterior ao commit.
+- [x] Implementar e exportar o tipo e o callback opcional com veto anterior ao commit.
 - [ ] Revisar compatibilidade de callbacks, estado controlado/interno, filtros e feedback acessível.
 
 ## 2. Testes e exemplos

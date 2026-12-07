@@ -204,4 +204,5 @@ export type {
 	AdsFileRejection,
 	AdsFileRejectionReason,
 	AdsFileChangeReason,
+	AdsFileSelection,
 } from './file-upload.js';

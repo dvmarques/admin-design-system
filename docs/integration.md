@@ -2204,6 +2204,30 @@ export function ImportarArquivo() {
 }
 ```
 
+Para aceitar ou vetar a seleção integral antes de atualizar os arquivos, use
+`onValidateSelection(selection)`. O tipo público `AdsFileSelection` contém
+`files` (todos os arquivos na ordem original), `accepted` (os que passaram nos
+filtros locais) e `rejections` (rejeições tipadas). Retornar `false` mantém a
+seleção anterior e não chama `onFilesChange`; `onReject` e o feedback local
+continuam funcionando. Sem veto, a aceitação parcial padrão é preservada.
+Para rejeições por regra própria, forneça a mensagem pela prop `error`.
+O callback é síncrono e não é chamado em cancelamento, remoção ou limpeza.
+
+```tsx
+<AdsFileUpload
+	label="Lote XML"
+	accept=".xml,application/xml,text/xml"
+	multiple
+	maxFiles={3}
+	onValidateSelection={({ rejections }) => rejections.length === 0}
+/>
+```
+
+A extensão explícita `.xml` permite selecionar arquivos XML com MIME vazio,
+inclusive extensão maiúscula. Um filtro somente MIME continua exigindo um
+MIME correspondente. Isso não valida o conteúdo XML nem substitui verificações
+de segurança no servidor.
+
 Para um fluxo modal, componha `AdsDialog` e `AdsButton` na aplicação. Consulte a rota de demonstração `/componentes/arquivos` para um envio simulado sem backend. Drag-and-drop não integra o MVP: o botão nativo acessível é o caminho de seleção obrigatório. O componente deve ser usado em uma fronteira Client Component no App Router; não requer Next.js dentro da biblioteca.
 
 ## AdsMultiSelect — seleção múltipla (#143)

@@ -21,6 +21,10 @@ para distinguir mudanças públicas de manutenção interna.
 - Tooling de desenvolvimento atualizado: OpenSpec 2.2.0 como CLI de referência (CI, guias e skills dos agentes, agora expostas por symlinks em `.claude/skills`; no Windows, clone com `core.symlinks=true`) e Playwright 1.65.2 (dependência de desenvolvimento e imagem dos testes E2E). Os pacotes publicados e suas APIs não mudam; quem contribui precisa reinstalar as dependências e os navegadores do Playwright. (#383, OpenSpec `update-openspec-2-2`)
 - O CSS publicado em `@dvmarques/admin-ds-admin/styles.css` passa a ser minificado (sem espaços e com aspas de seletores de atributo normalizadas). Classes, variáveis e comportamento públicos não mudam; quem inspeciona o texto do arquivo por seletores exatos deve tolerar essa normalização. (#377, OpenSpec `issue-377-sidebar-density-active-group`)
 
+#### Fixed
+
+- `AdsAdminShell` com `layout="sidebar-header"` mantém o fundo da sidebar contínuo ao lado do footer, inclusive recolhida e com cor personalizada, sem alterar a rolagem. (#390, OpenSpec `issue-390-sidebar-footer-background`)
+
 ### [0.1.5] - 01-dez-2026
 
 #### Added

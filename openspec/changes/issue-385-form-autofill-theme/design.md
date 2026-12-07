@@ -12,7 +12,7 @@ A folha de estilos do navegador pode impor cores ao estado autofill, inclusive n
 
 - Selecionar elementos input e textarea com a classe compartilhada (sem alterar o select, cuja seta pode usar imagem de fundo) e as pseudo-classes nativas de autofill; limitar a correção ao estado ativo e não aplicá-la em cores forçadas.
 - Cobrir o fundo imposto pelo navegador com sombra interna; compor a sombra com as utilidades de foco do Tailwind no build interno, sem exigir Tailwind ou variáveis novas do consumidor.
-- Usar os tokens existentes para fundo normal, hover, somente leitura, desabilitado e texto; preservar borda, opacidade, outline e anel de foco.
+- Usar os tokens existentes para fundo normal, hover, somente leitura, desabilitado e texto; preservar borda, opacidade, outline e anel de foco. Compartilhar a variável interna dos estados para evitar repetir o seletor de autofill e manter o orçamento de distribuição, sem modificar os limites.
 - Manter as fronteiras client/server, DOM, ARIA e API existentes. Nenhum JavaScript de runtime, dependência ou mudança de distribuição.
 - Validar o CSS publicado sem preflight, em ambos os temas, inclusive overrides e estados. Reutilizar a Demo Next.js e documentar nos exemplos de formulário existentes.
 - Alternativas: sobrescrever background-color diretamente não supera regras nativas importantes; atrasar transições por minutos interfere na interação; color-scheme sozinho não garante as cores semânticas. A sombra interna permite preservar o comportamento nativo.

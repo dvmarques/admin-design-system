@@ -65,7 +65,7 @@ describe('native autofill in the distributed CSS', () => {
 		expect(css).toContain(':-webkit-autofill');
 		expect(css).toContain('-webkit-text-fill-color:var(--ads-color-text)');
 		expect(css).toContain('caret-color:var(--ads-color-text)');
-		expect(css).toContain('var(--_ads-autofill-background)');
+		expect(css).toContain('var(--_ads-af-bg,var(--ads-color-form-background))');
 		expect(css).toContain('var(--ads-color-form-background-disabled)');
 		expect(css).toContain('var(--ads-color-surface-muted)');
 		expect(css).toMatch(/box-shadow:[^}]*var\(--tw-ring-shadow\)[^}]*var\(--tw-shadow\)/);

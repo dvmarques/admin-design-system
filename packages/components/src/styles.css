@@ -168,27 +168,27 @@
 }
 
 /* O fundo nativo do autofill não aceita background-color; a sombra interna preserva
- * os tokens e é composta com o anel de foco pelas utilidades internas do Tailwind. */
+ * os tokens e é composta com o anel de foco pelas utilidades internas do Tailwind.
+ * As variáveis de estado não alteram a aparência fora do autofill. */
 @media (forced-colors: none) {
 	:is(input, textarea).ads-form-control:is(:autofill, :-webkit-autofill) {
-		--_ads-autofill-background: var(--ads-color-form-background);
-		@apply shadow-[inset_0_0_0_1000px_var(--_ads-autofill-background)];
+		@apply shadow-[inset_0_0_0_1000px_var(--_ads-af-bg,var(--ads-color-form-background))];
 		-webkit-text-fill-color: var(--ads-color-text);
 		caret-color: var(--ads-color-text);
 	}
 
 	@media (hover: hover) {
-		:is(input, textarea).ads-form-control:is(:autofill, :-webkit-autofill):hover {
-			--_ads-autofill-background: var(--ads-color-surface-hover);
+		.ads-form-control:hover {
+			--_ads-af-bg: var(--ads-color-surface-hover);
 		}
 	}
 
-	:is(input, textarea).ads-form-control:is(:autofill, :-webkit-autofill):disabled {
-		--_ads-autofill-background: var(--ads-color-form-background-disabled);
+	.ads-form-control:disabled {
+		--_ads-af-bg: var(--ads-color-form-background-disabled);
 	}
 
-	:is(input, textarea).ads-form-control:is(:autofill, :-webkit-autofill)[readonly] {
-		--_ads-autofill-background: var(--ads-color-surface-muted);
+	.ads-form-control[readonly] {
+		--_ads-af-bg: var(--ads-color-surface-muted);
 	}
 }
 

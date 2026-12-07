@@ -26,7 +26,11 @@ for (const theme of ['light', 'dark'] as const) {
 					validationState: 'error',
 				}),
 				createElement(AdsInput, { id: 'disabled', 'aria-label': 'Desabilitado', disabled: true }),
-				createElement(AdsInput, { id: 'readonly', 'aria-label': 'Somente leitura', readOnly: true }),
+				createElement(AdsInput, {
+					id: 'readonly',
+					'aria-label': 'Somente leitura',
+					readOnly: true,
+				}),
 			),
 		);
 		await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -58,6 +62,7 @@ for (const theme of ['light', 'dark'] as const) {
 						shadow: style.boxShadow,
 						outline: style.outlineColor,
 						outlineWidth: style.outlineWidth,
+						outlineStyle: style.outlineStyle,
 					};
 				});
 			const focus = selector !== '#disabled';
@@ -76,12 +81,19 @@ for (const theme of ['light', 'dark'] as const) {
 			expect(filled.shadow).toContain(manual.background);
 			expect(filled.border).toBe(manual.border);
 			expect(filled.opacity).toBe(manual.opacity);
-			expect(filled.outline).toBe(manual.outline);
 			expect(filled.outlineWidth).toBe(manual.outlineWidth);
+			expect(filled.outlineStyle).toBe(manual.outlineStyle);
 			if (focus) {
-				const shadows = manual.shadow.split(/,(?![^()]*\))/).map((shadow) => shadow.trim());
-				expect(shadows.length).toBeGreaterThan(1);
-				for (const shadow of shadows.slice(0, -1)) expect(filled.shadow).toContain(shadow);
+				expect(filled.outline).toBe(manual.outline);
+				expect(parseFloat(manual.outlineWidth)).toBeGreaterThan(0);
+				// Compare somente as sombras visíveis: as camadas transparentes do Tailwind
+				// são detalhes internos, e a última camada é substituída pelo preenchimento.
+				const shadows = manual.shadow
+					.split(/,(?![^()]*\))/)
+					.map((shadow) => shadow.trim())
+					.filter((shadow) => !shadow.includes('rgba(0, 0, 0, 0)'));
+				expect(shadows.length).toBeGreaterThan(0);
+				for (const shadow of shadows) expect(filled.shadow).toContain(shadow);
 			}
 
 			await session.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [] });

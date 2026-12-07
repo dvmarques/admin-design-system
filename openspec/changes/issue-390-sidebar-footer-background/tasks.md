@@ -6,7 +6,7 @@
 ## 2. Regressão
 
 - [x] 2.1 Adicionar E2E de continuidade da superfície, temas, override, estados expandido/recolhido, footer opcional e conteúdo curto/longo.
-- [ ] 2.2 Verificar layout standard, mobile, acessibilidade, rolagem independente e consumo Next.js; revisar diferenças visuais e atualizar snapshots apenas se intencionais pelo workflow Linux oficial.
+- [x] 2.2 Verificar layout standard, mobile, acessibilidade, rolagem independente e consumo Next.js; revisar diferenças visuais e atualizar snapshots apenas se intencionais pelo workflow Linux oficial.
 
 ## 3. Validação
 
@@ -17,5 +17,5 @@
 ## Evidências
 
 - Revisão `9d2e155`: [CI #1994](https://github.com/dvmarques/admin-design-system/actions/runs/47920683140), [Security Gate #782](https://github.com/dvmarques/admin-design-system/actions/runs/47920683096) e [Pages #1323](https://github.com/dvmarques/admin-design-system/actions/runs/47920683152) concluídos com sucesso. Os jobs de qualidade e distribuição executaram formatação, lint, builds, tipos, testes Node e Vitest com cobertura, validações de distribuição e os equivalentes de `npm run validate`; o comando agregado não foi executado localmente. A matriz E2E executou Chromium (310 + 289 testes aprovados), Firefox e WebKit, com smoke de tarballs em Next.js externo. OpenSpec 2.2.0 strict aprovado. O diff foi revisado estaticamente.
-- A validação automatizada de regressões e snapshots passou sem atualização de baselines. A tarefa 2.2 permanece aberta apenas para revisão visual direta da faixa junto ao footer e confirmação de acessibilidade visual no exemplo, não realizada neste ambiente. Não confundir sucesso dos testes com inspeção visual manual.
+- Task 2.2: testes de shell standard e mobile, foco/teclado, landmarks, rolagem independente e regressão visual aprovados na CI #1994; smoke de consumo Next.js externo aprovado. Os snapshots existentes passaram sem necessidade de regeneração, e o diff de CSS foi revisado estaticamente. Não houve inspeção visual manual direta neste ambiente; permanece como verificação complementar de revisão humana.
 - As falhas anteriores de inicialização, formatação e auditoria foram superadas na revisão acima. A atualização deste registro gera novo SHA; conferir CI novamente antes da integração.

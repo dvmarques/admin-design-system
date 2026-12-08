@@ -1,12 +1,14 @@
 ## 1. Contrato e distribuição
 
-- [ ] 1.1 Atualizar os três manifests e entradas correspondentes do lockfile; manter tokens sem React.
-- [ ] 1.2 Reforçar inspeção de peers e verificar os manifests instalados a partir de tarballs.
+- [x] 1.1 Atualizar os três manifests e entradas correspondentes do lockfile; manter tokens sem React.
+- [x] 1.2 Reforçar inspeção de peers e verificar os manifests instalados a partir de tarballs.
 
 ## 2. Documentação e consumidores
 
-- [ ] 2.1 Atualizar README, integração, limitações, README dos pacotes e deltas de specs.
-- [ ] 2.2 Registrar breaking change e impacto de release/migração no changelog e design; preservar histórico.
+- [x] 2.1 Atualizar README, integração, limitações, README dos pacotes e deltas de specs.
+- [x] 2.2 Registrar breaking change e impacto de release/migração no changelog e design; preservar histórico.
+
+Evidência de implementação: comparação da branch com `develop` confirma seis alterações de peers no lockfile, três manifests, verificadores e documentação. Tokens sem React e versões coordenadas preservados. A execução dos gates ainda está pendente.
 
 ## 3. Verificação
 

@@ -97,8 +97,13 @@ for (const theme of ['light', 'dark'] as const) {
 test('layout standard não recebe faixa adicional', async ({ page }) => {
 	await page.setViewportSize({ width: 1280, height: 800 });
 	await page.goto('/catalogo-shell?breadcrumb=standard');
-	const aside = page.locator('.ads-admin-shell-sidebar-desktop');
-	await expect(page.getByRole('contentinfo')).toBeVisible();
+	const shell = page.locator('.ads-admin-shell').filter({
+		has: page.getByRole('heading', { name: 'Clientes', exact: true }),
+	});
+	const aside = shell.locator('.ads-admin-shell-sidebar-desktop');
+	await expect(shell.getByRole('navigation', { name: 'Trilha de navegação' })).toBeVisible();
+	await expect(shell.getByRole('contentinfo')).toBeVisible();
+	await expect(aside).toHaveCount(1);
 	await expect
 		.poll(() => aside.evaluate((element) => getComputedStyle(element, '::after').content))
 		.toBe('none');

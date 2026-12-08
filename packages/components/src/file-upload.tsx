@@ -13,6 +13,13 @@ export interface AdsFileRejection {
 	message: string;
 }
 
+/** Result of local validation for one native selection, before any state change. */
+export interface AdsFileSelection {
+	files: readonly File[];
+	accepted: readonly File[];
+	rejections: readonly AdsFileRejection[];
+}
+
 export interface AdsFileUploadProps extends Omit<
 	HTMLAttributes<HTMLDivElement>,
 	'onChange' | 'defaultValue'
@@ -21,6 +28,8 @@ export interface AdsFileUploadProps extends Omit<
 	defaultFiles?: readonly File[];
 	onFilesChange?: (files: File[], reason: AdsFileChangeReason) => void;
 	onReject?: (rejections: AdsFileRejection[]) => void;
+	/** Return false synchronously to keep the previous selection instead of accepting a partial batch. */
+	onValidateSelection?: (selection: AdsFileSelection) => boolean | void;
 	accept?: string;
 	multiple?: boolean;
 	maxFiles?: number;
@@ -64,6 +73,7 @@ export const AdsFileUpload = forwardRef<HTMLInputElement, AdsFileUploadProps>(
 			defaultFiles = [],
 			onFilesChange,
 			onReject,
+			onValidateSelection,
 			accept,
 			multiple = false,
 			maxFiles,
@@ -125,7 +135,14 @@ export const AdsFileUpload = forwardRef<HTMLInputElement, AdsFileUploadProps>(
 				else accepted.push(file);
 			}
 
-			if (accepted.length) commit(accepted, 'select');
+			const allowSelection =
+				onValidateSelection?.({
+					files: [...incoming],
+					accepted: [...accepted],
+					rejections: rejected.map((item) => ({ ...item })),
+				}) !== false;
+
+			if (allowSelection && accepted.length) commit(accepted, 'select');
 			setRejections(rejected);
 			if (rejected.length) onReject?.(rejected);
 		}

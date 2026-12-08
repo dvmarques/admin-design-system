@@ -23,9 +23,9 @@ para distinguir mudanças públicas de manutenção interna.
 - O CSS publicado em `@dvmarques/admin-ds-admin/styles.css` passa a ser minificado, sem alterar classes, variáveis ou comportamento. (#377, OpenSpec `issue-377-sidebar-density-active-group`)
 - Autofill e `AdsFileUpload` na 0.1.6: texto do autofill segue o token de tema; veto de lote sem rejeições locais usa o feedback acessível existente; validação recebe cópias defensivas da seleção. (#407)
 
-#### Deprecated
+#### Removed
 
-- `onValidateSelection` em `AdsFileUpload` foi desaconselhado; use `shouldAcceptSelection`. A remoção será anunciada em versão futura. (#407)
+- BREAKING: removida a prop `onValidateSelection` de `AdsFileUpload`; renomeie usos para `shouldAcceptSelection` com o mesmo contrato de veto síncrono. (#407)
 
 #### Fixed
 

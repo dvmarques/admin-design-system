@@ -34,11 +34,8 @@ export interface AdsFileUploadProps extends Omit<
 	/**
 	 * Return `false` synchronously to keep the previous selection instead of accepting a partial batch.
 	 * Callbacks receive defensive copies; `selection.rejections` and `onReject` share the same array instance.
-	 * When both this prop and `onValidateSelection` are set, this callback takes precedence.
 	 */
 	shouldAcceptSelection?: (selection: AdsFileSelection) => boolean | void;
-	/** @deprecated Use `shouldAcceptSelection` instead. */
-	onValidateSelection?: (selection: AdsFileSelection) => boolean | void;
 	accept?: string;
 	multiple?: boolean;
 	maxFiles?: number;
@@ -93,7 +90,6 @@ export const AdsFileUpload = forwardRef<HTMLInputElement, AdsFileUploadProps>(
 			onFilesChange,
 			onReject,
 			shouldAcceptSelection,
-			onValidateSelection,
 			accept,
 			multiple = false,
 			maxFiles,
@@ -115,7 +111,6 @@ export const AdsFileUpload = forwardRef<HTMLInputElement, AdsFileUploadProps>(
 		const [selectionVeto, setSelectionVeto] = useState(false);
 		const inputRef = useRef<HTMLInputElement | null>(null);
 		const triggerRef = useRef<HTMLButtonElement>(null);
-		const validateSelection = shouldAcceptSelection ?? onValidateSelection;
 		const inputId = useId();
 		const feedbackId = useId();
 		const selected = files === undefined ? internalFiles : files;
@@ -160,7 +155,7 @@ export const AdsFileUpload = forwardRef<HTMLInputElement, AdsFileUploadProps>(
 			}
 
 			const selection = selectionForCallbacks(incoming, accepted, rejected);
-			const allowSelection = validateSelection?.(selection) !== false;
+			const allowSelection = shouldAcceptSelection?.(selection) !== false;
 
 			setSelectionVeto(!allowSelection && accepted.length > 0 && rejected.length === 0);
 			if (allowSelection && accepted.length) commit(accepted, 'select');

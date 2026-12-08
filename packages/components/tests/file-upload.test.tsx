@@ -27,6 +27,52 @@ describe('AdsFileUpload', () => {
 		expect(onFilesChange).not.toHaveBeenCalled();
 	});
 
+	it.each([false, true])('clears a veto on native reset (controlled: %s)', async (controlled) => {
+		const initial = file('initial.csv');
+		const sample = file('dados.csv');
+		const onFilesChange = vi.fn();
+		const onReject = vi.fn();
+		const shouldAcceptSelection = vi.fn(() => false);
+		const fields = (error?: string) => (
+			<form>
+				<AdsFileUpload
+					{...(controlled ? { files: [initial] } : { defaultFiles: [initial] })}
+					{...(error ? { error } : {})}
+					label="Arquivo de dados"
+					onFilesChange={onFilesChange}
+					onReject={onReject}
+					shouldAcceptSelection={shouldAcceptSelection}
+				/>
+				<button type="reset">Restaurar</button>
+			</form>
+		);
+		const { container, rerender } = render(fields());
+		const form = container.querySelector('form')!;
+		fireEvent.change(input(), { target: { files: [sample] } });
+		expect(screen.getByRole('alert')).toHaveTextContent('Seleção não aceita.');
+		form.addEventListener('reset', (event) => event.preventDefault(), { once: true });
+		form.reset();
+		await new Promise((resolve) => setTimeout(resolve, 0));
+		expect(screen.getByRole('alert')).toHaveTextContent('Seleção não aceita.');
+		fireEvent.click(screen.getByRole('button', { name: 'Restaurar' }));
+		await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+		expect(input()).not.toHaveAttribute('aria-invalid');
+		expect(screen.getByText('initial.csv')).toBeInTheDocument();
+		fireEvent.change(input(), { target: { files: [sample] } });
+		rerender(fields('Erro externo'));
+		form.reset();
+		await new Promise((resolve) => setTimeout(resolve, 0));
+		expect(screen.getByRole('alert')).toHaveTextContent('Erro externo');
+		rerender(fields());
+		await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+		expect(onFilesChange).not.toHaveBeenCalled();
+		expect(onReject).not.toHaveBeenCalled();
+		expect(shouldAcceptSelection).toHaveBeenCalledTimes(2);
+		shouldAcceptSelection.mockReturnValue(true);
+		fireEvent.change(input(), { target: { files: [sample] } });
+		expect(onFilesChange).toHaveBeenLastCalledWith([sample], 'select');
+	});
+
 	it('selects, displays metadata, removes, clears and reselects the same file', () => {
 		const onFilesChange = vi.fn();
 		render(<AdsFileUpload label="Arquivo de dados" onFilesChange={onFilesChange} />);

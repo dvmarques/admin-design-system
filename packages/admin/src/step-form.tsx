@@ -45,7 +45,7 @@ export interface AdsStepFormLabels {
 	current: string;
 	upcoming: string;
 	/** Etapas explicitamente invalidadas por mudança em `validationRevision`. */
-	requiresRevision: string;
+	requiresRevision?: string;
 	back: string;
 	next: string;
 	submit: string;
@@ -53,10 +53,10 @@ export interface AdsStepFormLabels {
 	invalidStep: string;
 	validating: string;
 	/** Anunciado em `role="status"` ao solicitar retorno a uma etapa que precisa ser revalidada. `{label}` é substituído. */
-	revalidate: string;
+	revalidate?: string;
 }
 
-const defaultLabels: AdsStepFormLabels = {
+const defaultLabels: Required<AdsStepFormLabels> = {
 	stepsLabel: 'Etapas',
 	stepOf: 'Etapa {current} de {total}',
 	stepAnnouncement: 'Etapa {current} de {total}: {label}',
@@ -133,7 +133,12 @@ export function AdsStepForm({
 	submitting = false,
 	...props
 }: AdsStepFormProps) {
-	const labels = { ...defaultLabels, ...labelOverrides };
+	const labels = {
+		...defaultLabels,
+		...labelOverrides,
+		requiresRevision: labelOverrides?.requiresRevision ?? defaultLabels.requiresRevision,
+		revalidate: labelOverrides?.revalidate ?? defaultLabels.revalidate,
+	};
 	const baseId = useId().replace(/[^\w-]/g, '');
 	const total = steps.length;
 	const found = steps.findIndex((step) => step.id === activeStepId);

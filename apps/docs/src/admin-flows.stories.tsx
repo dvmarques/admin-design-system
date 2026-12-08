@@ -263,7 +263,7 @@ export const StepFormWithExternalRevision: Story = {
 		docs: {
 			description: {
 				story:
-					'Mude o perfil pelo botão externo durante a validação ou após avançar. A revisão invalida as etapas dependentes, descarta resultados pendentes e exige nova validação antes da confirmação.',
+					'Mude o perfil pelo botão externo durante a validação ou após avançar. A revisão invalida as etapas dependentes, descarta resultados pendentes e exige nova validação antes da confirmação. As novas labels são opcionais e usam os textos padrão quando omitidas.',
 			},
 		},
 	},

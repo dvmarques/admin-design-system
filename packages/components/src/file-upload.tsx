@@ -126,6 +126,7 @@ export const AdsFileUpload = forwardRef<HTMLInputElement, AdsFileUploadProps>(
 		useNativeFormReset(inputRef, () => {
 			if (files === undefined) setInternalFiles([...defaultFiles]);
 			setRejections([]);
+			setSelectionVeto(false);
 		});
 
 		function commit(next: File[], reason: AdsFileChangeReason) {

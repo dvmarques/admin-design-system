@@ -6,6 +6,23 @@ import { describe, expect, it, vi } from 'vitest';
 import { AdsField, AdsOTPInput } from '../src/index.js';
 
 describe('AdsOTPInput', () => {
+	it('tracks an external owner inserted after the input mounts', async () => {
+		const fields = (show: boolean) => (
+			<>
+				<AdsOTPInput aria-label="OTP" defaultValue="0012" form="late-owner" name="otp" />
+				{show ? <form id="late-owner" /> : null}
+			</>
+		);
+		const { container, rerender } = render(fields(false));
+		const input = screen.getByRole('textbox');
+		fireEvent.change(input, { target: { value: '9876' } });
+		rerender(fields(true));
+		const form = container.querySelector('form')!;
+		form.reset();
+		await waitFor(() => expect(input).toHaveValue('0012'));
+		expect(new FormData(form).get('otp')).toBe('0012');
+	});
+
 	it('renders a single accessible input and preserves leading zeros', () => {
 		render(
 			<AdsField description="Código fictício" label="Código">

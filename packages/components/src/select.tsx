@@ -62,7 +62,12 @@ export function AdsSelect({
 			if (target) target.selected = true;
 		}
 	}
-	useNativeFormReset(ref, restoreSelection, props.form);
+	useNativeFormReset(
+		ref,
+		restoreSelection,
+		props.form,
+		value !== undefined && (placeholder === undefined || Boolean(props.multiple)),
+	);
 	if (placeholder !== undefined && !props.multiple) {
 		return (
 			<AdsSelectPlaceholder

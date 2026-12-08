@@ -168,3 +168,7 @@ As limitações abaixo são classificadas por área/componente e complementam o 
 - A pesquisa filtra as opções fornecidas localmente; o componente não busca dados remotamente, não cria opções novas nem virtualiza listas grandes. A aplicação gerencia estados e respostas assíncronas.
 - A lista fica ancorada ao controle no fluxo de posicionamento local: recipientes com `overflow: hidden` podem recortar o popup. Requer avaliação específica antes de utilização em todos os overlays aninhados; não altera a issue #91.
 - `maxSelections` restringe novas interações, mas não altera silenciosamente `value` recebido de fora. Forneça uma lista de opções com valores únicos.
+
+## Reset de formulários
+
+O [contrato de reset](integration.md#reset-nativo-de-formulários) distingue os controles nativos dos compostos. O reset dos compostos é reconciliado após a ação padrão do navegador; não há garantia de leitura síncrona de FormData dentro do evento reset. DatePicker, TimePicker e FileUpload não oferecem associação externa via `form`. FileUpload não serializa os arquivos automaticamente; validação de negócio e envio continuam com o consumidor.

@@ -13,6 +13,7 @@ export function useNativeFormReset<T extends ResetAnchor>(
 	ref: RefObject<T | null>,
 	onReset: (input: T) => void,
 	formId?: string,
+	enabled = true,
 ) {
 	const latest = useRef(onReset);
 	useLayoutEffect(() => {
@@ -20,6 +21,7 @@ export function useNativeFormReset<T extends ResetAnchor>(
 	});
 
 	useLayoutEffect(() => {
+		if (!enabled) return;
 		const root = ref.current?.getRootNode();
 		if (!root) return;
 		const pending = new Set<ReturnType<typeof setTimeout>>();
@@ -42,5 +44,5 @@ export function useNativeFormReset<T extends ResetAnchor>(
 			root.removeEventListener('reset', handleReset, true);
 			for (const timer of pending) clearTimeout(timer);
 		};
-	}, [ref, formId]);
+	}, [ref, formId, enabled]);
 }

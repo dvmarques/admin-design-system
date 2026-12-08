@@ -2,7 +2,7 @@
 
 ### Requirement: Reset nativo coerente dos controles de formulário
 
-Os controles ADS que participam de formulários HTML MUST manter coerência entre valor visual, estado e submissão após reset nativo, respeitando o modo de controle, os defaults e a associação ao formulário já suportada pela API. O reset MUST NOT emitir callbacks de edição ou conclusão indevidos. O MaskedInput preserva a notificação de valor restaurado no modo não controlado, conforme contrato existente, somente se o valor mudar em reset não cancelado.
+Os controles ADS que participam de formulários HTML MUST manter coerência entre valor visual, estado e submissão após reset nativo, respeitando o modo de controle, os defaults e a associação ao formulário já suportada pela API. A reconciliação dos controles compostos ocorre após a ação padrão do navegador; a leitura síncrona de FormData dentro de onReset ou imediatamente após form.reset() não faz parte do contrato. O reset MUST NOT emitir callbacks de edição ou conclusão indevidos. O MaskedInput preserva a notificação de valor restaurado no modo não controlado, conforme contrato existente, somente se o valor mudar em reset não cancelado.
 
 #### Scenario: Reset de controle não controlado
 

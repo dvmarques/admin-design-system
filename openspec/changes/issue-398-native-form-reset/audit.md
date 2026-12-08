@@ -76,3 +76,11 @@ O ambiente de trabalho não consegue resolver DNS de github.com ou registry.npmj
 
 - [Qualidade rápida](https://github.com/dvmarques/admin-design-system/actions/runs/47970150080/job/147153970283) apontou exclusivamente os parênteses redundantes na expressão de coalescência em Combobox. Aplicado o diff exato emitido pelo Prettier e removido o diagnóstico temporário da CI.
 - [Artefatos](https://github.com/dvmarques/admin-design-system/actions/runs/47970150080/job/147153970267), SHA `a2583c0e606e3b1e88dda7f0651b60b49853c4af`: JS/CSS 319.510 B, 10 B acima do limite 319.500 B. Ajuste restrito para 319.600 B, 90 B acima da medição; todos os demais budgets passaram, inclusive gzip 95.301 B, components-public e admin-public. Nova CI necessária para confirmar os ajustes e executar os testes unitários.
+
+## Matriz final de regressão (implementada, aguardando CI)
+
+- A CI anterior [47970536325](https://github.com/dvmarques/admin-design-system/actions/runs/47970536325) passou no SHA 12ee3de, antes da matriz final.
+- `/reset-form` usa exclusivamente APIs públicas, React 19 e CSS distribuído no Next.js. O teste `e2e/native-form-reset.spec.ts` verifica FormData, apresentação visual, validade, cancelamento, isolamento entre dois formulários, foco, callbacks, props controladas atualizadas, data/intervalo e hora parcial, arquivos e rejeições. Inclui temas claro/escuro em 320px com axe. Chromium, Firefox e WebKit incluem a matriz.
+- Select nativo simples/múltiplo e Checkbox/Radio/Switch controlados agora reconciliam a seleção após reset; controles nativos não controlados continuam sob o navegador. O helper observa o proprietário real no momento do evento, inclusive associação tardia; Combobox popover usa o botão como âncora mesmo sem name/required.
+- Regressões unitárias adicionais: Select controlado simples/múltiplo, proprietário inserido após montagem do OTP, popover sem name e foco. A documentação de integração, limitações, story e changelog registram o contrato e a exceção histórica do MaskedInput.
+- Evidência de execução por navegador e validação final permanecem pendentes; não há atualização de snapshots. Não marcar aceite integral sem confirmar a matriz.

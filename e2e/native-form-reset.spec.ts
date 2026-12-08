@@ -80,6 +80,12 @@ test('reset de defaults, FormData, validade, foco e callbacks em controles reais
 		buffer: Buffer.from('edit'),
 	});
 	await expect(section.getByText('edited.txt', { exact: true })).toBeVisible();
+	await section.locator('input[type="file"]').setInputFiles({
+		name: 'rejected.csv',
+		mimeType: 'text/csv',
+		buffer: Buffer.from('invalid'),
+	});
+	await expect(section.getByText(/tipo de arquivo não permitido/)).toBeVisible();
 	await field(section, 'OTP').fill('9876');
 	await field(section, 'Senha').fill('abcdef');
 	await expect(section.locator('.ads-password-input__rule')).toHaveAttribute('data-met', 'true');
@@ -104,6 +110,15 @@ test('reset de defaults, FormData, validade, foco e callbacks em controles reais
 	await reset(other);
 	expect(await data(section)).toEqual(before);
 
+	await form(section).evaluate((node) => {
+		node.addEventListener('reset', (event) => event.preventDefault(), { once: true });
+	});
+	await reset(section);
+	await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 50)));
+	expect(await data(section)).toEqual(before);
+	await expect(field(section, 'MultiSelect')).toHaveValue('Beta');
+	await expect(section.getByText('edited.txt', { exact: true })).toBeVisible();
+
 	await reset(section);
 	await expect.poll(() => data(section)).toEqual(defaults);
 	await expect(field(section, 'MultiSelect')).toHaveValue('');
@@ -118,6 +133,7 @@ test('reset de defaults, FormData, validade, foco e callbacks em controles reais
 	await expect(field(section, 'Data')).toHaveValue('10/03/2026');
 	await expect(field(section, 'Horas parciais')).toHaveValue('');
 	await expect(section.getByText('initial.txt', { exact: true })).toBeVisible();
+	await expect(section.getByText(/tipo de arquivo não permitido/)).toHaveCount(0);
 	await expect(section.getByTestId('edits')).toHaveText(edits!);
 	await expect(section.getByTestId('masked-changes')).toHaveText('Máscara: ' + (maskBefore + 1));
 	expect(await field(section, 'MultiSelect').evaluate((node: HTMLInputElement) => node.validity.valid)).toBe(true);

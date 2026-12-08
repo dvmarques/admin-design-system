@@ -42,6 +42,26 @@ function Basic(props: Partial<React.ComponentProps<typeof AdsCombobox>> = {}) {
 const trigger = () => screen.getByRole('button', { name: triggerName });
 
 describe('AdsCombobox presentation="popover"', () => {
+	it('resets an unnamed popover and returns focus when its panel is open', async () => {
+		const events = userEvent.setup();
+		const onQuery = vi.fn();
+		const { container } = render(
+			<form>
+				<Basic defaultValue="sp" onInputValueChange={onQuery} />
+			</form>,
+		);
+		await events.click(trigger());
+		await events.click(await screen.findByRole('option', { name: 'Bahia' }));
+		await events.click(trigger());
+		await events.type(await screen.findByRole('searchbox'), 'rio');
+		onQuery.mockClear();
+		container.querySelector('form')!.reset();
+		await waitFor(() => expect(trigger()).toHaveTextContent('São Paulo'));
+		expect(trigger()).toHaveFocus();
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+		expect(onQuery).not.toHaveBeenCalled();
+	});
+
 	it('preserves the selection when the external reset is canceled', async () => {
 		const events = userEvent.setup();
 		const { container } = render(

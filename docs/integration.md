@@ -2271,3 +2271,15 @@ controle pequeno (32px com os tokens padrão) e alvos de pelo menos 24 × 24 CSS
 fornecidos por `renderPageLink` devem aplicar as props recebidas, inclusive
 `className`, para manter as dimensões, os nomes acessíveis e o foco. Não é
 necessário CSS adicional no consumidor.
+
+## Reset nativo de formulários
+
+Em React 19, use `<button type="reset">` (ou `AdsButton type="reset"`) e `form.reset()` em formulários reais. O reset não cancelado restaura os defaults dos controles não controlados. Para controles controlados, o consumidor decide o novo valor ou seleção em `onReset`; sem alteração da prop, o valor controlado permanece. Cancelar o evento com `preventDefault()` preserva os valores.
+
+- Input, Textarea, Checkbox, Radio, Switch e Select nativo seguem o formulário HTML; Select com placeholder distingue a opção vazia legítima da ausência de seleção.
+- OTP, PasswordInput, MaskedInput, Combobox (input/popover), Autocomplete e MultiSelect também reconhecem a associação externa via `form`. O reset limpa rascunhos e estados transitórios sem fabricar eventos de edição. MaskedInput mantém a notificação histórica de valor restaurado no modo não controlado quando o valor muda.
+- DatePicker (single/range), TimePicker e FileUpload seguem o formulário ancestral; não oferecem uma prop `form` para associação externa. DatePicker e TimePicker submetem os valores canônicos apenas quando os nomes são fornecidos. FileUpload restaura a lista local `defaultFiles` ou respeita `files`, limpa rejeições e não envia arquivos implicitamente: o consumidor monta sua própria submissão.
+- A reconciliação dos controles compostos ocorre após a ação nativa e o encerramento do evento cancelável. Não leia o `FormData` composto de forma síncrona dentro de `onReset` ou imediatamente após `form.reset()`; aguarde a atualização da UI. Erros de negócio, mensagens externas, props controladas e transporte permanecem sob responsabilidade do consumidor.
+- Não há reset automático de estados de aplicação fora do formulário. Para reset cancelado, a aplicação também deve evitar alterações de estado no próprio handler.
+
+Exemplo integrado: [matriz de reset no Demo](https://dvmarques.github.io/admin-design-system/reset-form/) e story **Forms/Form controls → Native Reset**.

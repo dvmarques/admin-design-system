@@ -7,7 +7,7 @@
 
 - [x] 2.0 Escrever a primeira implementação para OTP, PasswordInput, MultiSelect e FileUpload com helper interno de reset; adicionar cobertura inicial e exemplos OTP. Testes unitários aprovados; regressão OTP também aprovada em navegador.
 
-- [x] 2.0.1 Escrever a extensão de reset para MaskedInput, Select com placeholder, Combobox, Autocomplete, DatePicker e TimePicker e adicionar regressões unitárias direcionadas (aguardando CI).
+- [x] 2.0.1 Escrever a extensão de reset para MaskedInput, Select com placeholder, Combobox, Autocomplete, DatePicker e TimePicker e adicionar regressões unitárias direcionadas (CI 47970536325 aprovada).
 
 - [ ] 2.1 Corrigir divergências comprovadas em OTP, PasswordInput e MaskedInput; testar cancelamento, defaults, controle e associação externa.
 - [ ] 2.2 Corrigir divergências comprovadas em MultiSelect, Combobox e Autocomplete; testar estado transitório, callbacks e FormData.
@@ -17,8 +17,8 @@
 
 - [x] 3.0 Documentar reset OTP, adicionar story e exemplo executável com snippet sincronizado, changelog da primeira implementação e regressões unitárias dos quatro controles e E2E OTP (CI aprovada).
 
-- [ ] 3.1 Atualizar documentação pública, stories/exemplos afetados e changelog conforme impacto.
-- [ ] 3.2 Adicionar testes unitários e E2E em navegador real React 19, incluindo acessibilidade, temas e consumo Next.js/CSS compilado; não atualizar snapshots sem revisão visual intencional.
+- [x] 3.1 Atualizar documentação pública, stories/exemplos afetados e changelog conforme impacto.
+- [ ] 3.2 Adicionar testes unitários e E2E em navegador real React 19, incluindo acessibilidade, temas e consumo Next.js/CSS compilado; não atualizar snapshots sem revisão visual intencional. Matriz escrita; confirmar aprovação na CI.
 
 ## 4. Validação
 

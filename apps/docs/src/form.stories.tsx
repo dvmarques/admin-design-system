@@ -1,6 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
+	AdsAutocomplete,
 	AdsButton,
+	AdsCombobox,
+	AdsDatePicker,
+	AdsFileUpload,
+	AdsMultiSelect,
+	AdsOTPInput,
+	AdsTimePicker,
 	AdsCheckbox,
 	AdsField,
 	AdsInput,
@@ -12,6 +19,7 @@ import {
 	AdsSwitch,
 	AdsTextarea,
 } from '@dvmarques/admin-ds-components';
+import { AdsMaskedInput } from '@dvmarques/admin-ds-components/masked-input';
 
 const meta = {
 	title: 'Forms/Form controls',
@@ -196,4 +204,40 @@ export const PasswordInput: Story = {
 			</AdsField>
 		</div>
 	),
+};
+
+/** Reset nativo dos controles não controlados; FileUpload mantém somente sua lista local. */
+export const NativeReset: Story = {
+	render: () => {
+		const options = [
+			{ value: 'a', label: 'Alfa' },
+			{ value: 'b', label: 'Beta' },
+		];
+		return (
+			<form className="flex max-w-xl flex-col gap-4">
+				<AdsInput aria-label="Texto" defaultValue="Inicial" name="text" />
+				<AdsTextarea aria-label="Descrição" defaultValue="Inicial" name="description" />
+				<AdsCheckbox label="Ativo" defaultChecked name="check" />
+				<AdsSwitch label="Notificações" defaultChecked name="switch" />
+				<AdsRadio label="Alfa" defaultChecked name="radio" value="a" />
+				<AdsRadio label="Beta" name="radio" value="b" />
+				<AdsSelect aria-label="Status" defaultValue="a" name="status">
+					<option value="a">Alfa</option>
+					<option value="b">Beta</option>
+				</AdsSelect>
+				<AdsOTPInput aria-label="OTP" defaultValue="0012" length={4} name="otp" />
+				<AdsPasswordInput aria-label="Senha fictícia" defaultValue="abc" name="password" />
+				<AdsMaskedInput aria-label="Código" defaultValue="123-456" mask="000-000" />
+				<AdsCombobox aria-label="Seleção" defaultValue="a" options={options} />
+				<AdsAutocomplete aria-label="Busca" defaultValue="a" options={options} />
+				<AdsMultiSelect aria-label="Seleções" defaultValue={['a']} options={options} />
+				<AdsDatePicker aria-label="Data" defaultValue="2026-03-10" />
+				<AdsTimePicker defaultValue="09:30" />
+				<AdsFileUpload label="Arquivo local" />
+				<AdsButton type="reset" variant="secondary">
+					Restaurar
+				</AdsButton>
+			</form>
+		);
+	},
 };

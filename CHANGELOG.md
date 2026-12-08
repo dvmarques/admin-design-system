@@ -24,7 +24,7 @@ para distinguir mudanças públicas de manutenção interna.
 
 #### Fixed
 
-- `AdsOTPInput`, `AdsPasswordInput`, `AdsMultiSelect` e `AdsFileUpload` reconciliam estado visual e valores após reset nativo não cancelado, sem callbacks de edição indevidos. (#398, OpenSpec `issue-398-native-form-reset`)
+- Os controles de formulário, incluindo OTP, PasswordInput, MaskedInput, Combobox, Autocomplete, MultiSelect, DatePicker, TimePicker, FileUpload, Select e seleções nativas controladas, reconciliam estado visual e valores após reset não cancelado, respeitando defaults, props controladas e associação HTML quando suportada. A notificação histórica de reset do MaskedInput não controlado é preservada. (#398, OpenSpec `issue-398-native-form-reset`)
 
 - Campos textuais do ADS, incluindo `AdsInput` e `AdsPasswordInput`, respeitam as cores do tema no autofill do navegador, preservando foco e estados sem classes extras no consumidor. (#385, OpenSpec `issue-385-form-autofill-theme`)
 

@@ -99,6 +99,7 @@ function useCheckedReset(props: AdsSelectionControlProps) {
 			if (props.checked !== undefined) input.checked = props.checked;
 		},
 		props.form,
+		props.checked !== undefined,
 	);
 	return ref;
 }

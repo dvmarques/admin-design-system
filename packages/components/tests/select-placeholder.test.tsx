@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import axe from 'axe-core';
 import { useState } from 'react';
 import { renderToString } from 'react-dom/server';
@@ -24,6 +24,31 @@ function submitted(select: HTMLSelectElement) {
 }
 
 describe('AdsSelect placeholder (opt-in)', () => {
+	it('restores the current controlled native select and multiple values on reset', async () => {
+		const onChange = vi.fn();
+		const fields = (value: string) => (
+			<form>
+				<AdsSelect aria-label="Simples" name="single" onChange={onChange} value={value}>
+					{options}
+				</AdsSelect>
+				<AdsSelect multiple name="multiple" onChange={onChange} value={[value]}>
+					{options}
+				</AdsSelect>
+			</form>
+		);
+		const { container, rerender } = render(fields('a'));
+		rerender(fields('b'));
+		const form = container.querySelector('form')!;
+		form.reset();
+		await waitFor(() =>
+			expect([...new FormData(form).entries()]).toEqual([
+				['single', 'b'],
+				['multiple', 'b'],
+			]),
+		);
+		expect(onChange).not.toHaveBeenCalled();
+	});
+
 	it('não altera o select nativo quando placeholder é omitido', () => {
 		const { container } = render(
 			<form>

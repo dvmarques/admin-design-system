@@ -220,7 +220,7 @@ export const Virtualized: Story = {
 		docs: {
 			description: {
 				story:
-					'`virtualization` renderiza só as linhas visíveis (10 mil linhas aqui). Cada linha tem altura fixa (`rowHeight`), o cabeçalho fica fixo e `aria-rowcount`/`aria-rowindex` informam o total à tecnologia assistiva. Seleção e foco seguem funcionando: a linha com foco não é desmontada ao rolar.',
+					'`virtualization` renderiza só as linhas visíveis (10 mil linhas aqui). Cada linha tem altura fixa (`rowHeight`), o cabeçalho fica fixo e `aria-rowcount`/`aria-rowindex` informam o total à tecnologia assistiva. Seleção e foco seguem funcionando: a linha com foco não é desmontada ao rolar. O overscan omitido, NaN e infinitos usam 6; valores finitos são arredondados para baixo e limitados ao mínimo de zero.',
 			},
 		},
 	},

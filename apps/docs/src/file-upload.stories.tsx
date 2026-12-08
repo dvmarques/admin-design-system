@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { AdsFileUpload, type AdsFileRejection } from '@dvmarques/admin-ds-components';
+import { AdsButton, AdsFileUpload, type AdsFileRejection } from '@dvmarques/admin-ds-components';
 
 const meta = {
 	title: 'Forms/FileUpload',
@@ -45,6 +45,31 @@ export const MultipleControlled: Story = {
 	},
 };
 
+export const BatchValidation: Story = {
+	render: () => {
+		const [files, setFiles] = useState<File[]>([]);
+		return (
+			<AdsFileUpload
+				accept=".xml,application/xml,text/xml"
+				files={files}
+				label="Lote XML"
+				maxFiles={3}
+				multiple
+				onFilesChange={setFiles}
+				shouldAcceptSelection={({ rejections }) => rejections.length === 0}
+			/>
+		);
+	},
+	parameters: {
+		docs: {
+			description: {
+				story:
+					'O callback recebe files, accepted e rejections antes da atualização. Retornar false preserva a seleção anterior e mantém o feedback de rejeição. A extensão .xml explícita aceita MIME vazio; valide o conteúdo no servidor.',
+			},
+		},
+	},
+};
+
 export const States: Story = {
 	render: () => (
 		<div className="flex max-w-xl flex-col gap-4">
@@ -53,5 +78,22 @@ export const States: Story = {
 			<AdsFileUpload disabled label="Desabilitado" />
 			<AdsFileUpload isLoading label="Enviando" />
 		</div>
+	),
+};
+
+export const VetoAndReset: Story = {
+	parameters: {
+		docs: {
+			description: {
+				story:
+					'`shouldAcceptSelection` pode vetar a seleção; o reset nativo limpa o veto interno e restaura o estado visual, sem notificar `onFilesChange` nem `onReject`.',
+			},
+		},
+	},
+	render: () => (
+		<form className="flex max-w-xl flex-col gap-3">
+			<AdsFileUpload label="Arquivo de dados" shouldAcceptSelection={() => false} />
+			<AdsButton type="reset">Restaurar</AdsButton>
+		</form>
 	),
 };

@@ -56,7 +56,82 @@ function dataRows() {
 	return screen.getAllByRole('row').filter((row) => Number(row.getAttribute('aria-rowindex')) > 1);
 }
 
+const overscanCases = [
+	{ overscan: undefined, expected: 6 },
+	{ overscan: NaN, expected: 6 },
+	{ overscan: Infinity, expected: 6 },
+	{ overscan: -Infinity, expected: 6 },
+	{ overscan: -3, expected: 0 },
+	{ overscan: -0.5, expected: 0 },
+	{ overscan: 0, expected: 0 },
+	{ overscan: 2.8, expected: 2 },
+	{ overscan: 10, expected: 10 },
+];
+
+const virtualSliceWindowsByOverscan: Record<
+	number,
+	Array<{ scrollTop: number; rowIndices: number[] }>
+> = {
+	0: [
+		{ scrollTop: 0, rowIndices: [0, 1, 2, 3, 4] },
+		{ scrollTop: 410, rowIndices: [10, 11, 12, 13, 14, 15] },
+		{ scrollTop: 3800, rowIndices: [95, 96, 97, 98, 99] },
+	],
+	2: [
+		{ scrollTop: 0, rowIndices: [0, 1, 2, 3, 4, 5, 6] },
+		{ scrollTop: 410, rowIndices: [8, 9, 10, 11, 12, 13, 14, 15, 16, 17] },
+		{ scrollTop: 3800, rowIndices: [93, 94, 95, 96, 97, 98, 99] },
+	],
+	6: [
+		{ scrollTop: 0, rowIndices: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
+		{
+			scrollTop: 410,
+			rowIndices: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21],
+		},
+		{
+			scrollTop: 3800,
+			rowIndices: [89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99],
+		},
+	],
+	10: [
+		{ scrollTop: 0, rowIndices: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] },
+		{
+			scrollTop: 410,
+			rowIndices: [
+				0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
+				25,
+			],
+		},
+		{
+			scrollTop: 3800,
+			rowIndices: [85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99],
+		},
+	],
+};
+
+const ariaRowWindowsByOverscan = Object.fromEntries(
+	Object.entries(virtualSliceWindowsByOverscan).map(([key, windows]) => [
+		key,
+		windows.map(({ scrollTop, rowIndices }) => ({
+			scrollTop,
+			ariaRowIndices: rowIndices.map((index) => index + 2),
+		})),
+	]),
+) as Record<number, Array<{ scrollTop: number; ariaRowIndices: number[] }>>;
+
 describe('getVirtualSlices', () => {
+	it.each(overscanCases)('normalizes $overscan to $expected', ({ overscan, expected }) => {
+		for (const { scrollTop, rowIndices } of virtualSliceWindowsByOverscan[expected]) {
+			const base = { count: 100, focusedIndex: null, height: 200, rowHeight: 40, scrollTop };
+			const slices = getVirtualSlices({ ...base, overscan });
+			const rows = slices.filter((slice) => slice.type === 'row');
+			expect(rows.map((row) => row.index)).toEqual(rowIndices);
+			const total = slices.reduce((sum, s) => sum + (s.type === 'spacer' ? s.height : 40), 0);
+			expect(total).toBe(4000);
+			expect(getVirtualSlices({ ...base, count: 0, overscan })).toEqual([]);
+		}
+	});
+
 	it('windows rows and keeps the total height with spacers', () => {
 		const slices = getVirtualSlices({
 			count: 100,
@@ -96,6 +171,51 @@ describe('getVirtualSlices', () => {
 });
 
 describe('AdsSmartTable virtualization', () => {
+	it.each(overscanCases)('windows overscan $overscan', ({ overscan, expected }) => {
+		const config = { rowHeight: 40, height: 200, ...(overscan !== undefined && { overscan }) };
+		render(<Table rows={items.slice(0, 100)} virtualization={config} />);
+		const region = screen.getByRole('region', { name: 'Itens' });
+		for (const { scrollTop, ariaRowIndices } of ariaRowWindowsByOverscan[expected]) {
+			fireEvent.scroll(region, { target: { scrollTop } });
+			expect(dataRows().map((row) => Number(row.getAttribute('aria-rowindex')))).toEqual(
+				ariaRowIndices,
+			);
+			expect(screen.getByRole('table')).toHaveAttribute('aria-rowcount', '101');
+			const spacers = region.querySelectorAll<HTMLElement>('tr[aria-hidden="true"]');
+			const height = [...spacers].reduce((sum, spacer) => sum + parseFloat(spacer.style.height), 0);
+			expect(height + dataRows().length * 40).toBe(4000);
+		}
+	});
+
+	it.each([NaN, Infinity, -Infinity])('keeps focus and selection with %s', (overscan) => {
+		const onSelectionChange = vi.fn();
+		render(
+			<Table
+				onSelectionChange={onSelectionChange}
+				selectedIds={['i900']}
+				virtualization={{ ...virtualization, overscan }}
+			/>,
+		);
+		const checkbox = screen.getByRole('checkbox', { name: 'Selecionar Item 2' });
+		act(() => checkbox.focus());
+		fireEvent.scroll(screen.getByRole('region', { name: 'Itens' }), {
+			target: { scrollTop: 20000 },
+		});
+		expect(checkbox).toHaveFocus();
+		expect(screen.getByRole('checkbox', { name: 'Selecionar Item 2' })).toBe(checkbox);
+		expect(screen.getByRole('cell', { name: 'Item 501' })).toBeInTheDocument();
+		expect(screen.queryByRole('cell', { name: 'Item 900' })).not.toBeInTheDocument();
+		expect(screen.getByText('1 linha selecionada')).toBeInTheDocument();
+		fireEvent.click(screen.getByRole('checkbox', { name: 'Selecionar todas as linhas da página' }));
+		expect(onSelectionChange.mock.calls[0]![0]).toHaveLength(1000);
+	});
+
+	it.each([NaN, Infinity, -Infinity])('preserves empty state with overscan %s', (overscan) => {
+		render(<Table rows={[]} virtualization={{ ...virtualization, overscan }} />);
+		expect(screen.getByText('Nenhum registro encontrado')).toBeInTheDocument();
+		expect(screen.getByRole('table')).not.toHaveAttribute('aria-rowcount');
+	});
+
 	it('renders all rows when the prop is omitted', () => {
 		render(<Table rows={items.slice(0, 60)} />);
 		expect(screen.getAllByRole('row')).toHaveLength(61);
@@ -170,8 +290,13 @@ describe('AdsSmartTable virtualization', () => {
 		expect(checkbox).toHaveFocus();
 	});
 
-	it('ignores an invalid configuration', () => {
-		render(<Table rows={items.slice(0, 30)} virtualization={{ rowHeight: 0, height: 200 }} />);
+	it.each([
+		{ rowHeight: 0, height: 200 },
+		{ rowHeight: NaN, height: 200 },
+		{ rowHeight: 40, height: Infinity },
+		{ rowHeight: 40, height: -1 },
+	])('ignores invalid heights $rowHeight/$height', (config) => {
+		render(<Table rows={items.slice(0, 30)} virtualization={config} />);
 		expect(screen.getAllByRole('row')).toHaveLength(31);
 		expect(screen.getByRole('table')).not.toHaveAttribute('aria-rowcount');
 	});

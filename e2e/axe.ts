@@ -17,7 +17,7 @@ const animationSettleTimeoutMs = 2000;
  * own `nextjs-portal` overlay, which belongs to neither the demo nor the library, so it is
  * excluded from the audited context.
  */
-export async function expectNoAxeViolations(page: Page) {
+export async function expectNoAxeViolations(page: Page, extraExclude: string[][] = []) {
 	// Theme changes animate colors and some content fades in; auditing mid-animation measures
 	// intermediate colors. Running transitions and finite animations are awaited, up to a ceiling;
 	// looping animations (spinners, skeletons) never finish, so they are ignored.
@@ -47,19 +47,19 @@ export async function expectNoAxeViolations(page: Page) {
 		`Animações ainda em andamento após ${animationSettleTimeoutMs} ms; a auditoria axe mediria cores intermediárias.`,
 	).toEqual([]);
 	await page.addScriptTag({ path: requireFromRoot.resolve('axe-core/axe.min.js') });
-	const violations = await page.evaluate(async () => {
+	const violations = await page.evaluate(async (exclude) => {
 		const axe = (
 			window as unknown as {
 				axe: { run(context: object): Promise<{ violations: AxeViolation[] }> };
 			}
 		).axe;
-		const results = await axe.run({ exclude: [['nextjs-portal']] });
+		const results = await axe.run({ exclude: [['nextjs-portal'], ...exclude] });
 		return results.violations.map((violation) => ({
 			id: violation.id,
 			targets: violation.nodes.map((node) => node.target.join(' ')),
 			failureSummaries: violation.nodes.map((node) => node.failureSummary),
 		}));
-	});
+	}, extraExclude);
 
 	expect(violations).toEqual([]);
 }

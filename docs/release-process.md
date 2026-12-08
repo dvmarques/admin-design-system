@@ -9,7 +9,7 @@ Este documento descreve o fluxo operacional de release do Admin Design System. A
 - Releases usam somente SemVer estável `X.Y.Z`.
 - Branches de release usam `release/X.Y.Z` e tags usam `vX.Y.Z`.
 - A versão do produto é coordenada entre raiz, `packages/*`, `apps/*`, dependências internas e lockfile.
-- O projeto fixa npm `11.19.1` em `packageManager`; use essa versão na preparação.
+- O projeto aceita npm estável `>=11.0.0` na preparação local. A versão `11.19.1` em `packageManager` continua sendo a referência fixa para CI e publicação.
 
 ## Política editorial do changelog (issue #286)
 
@@ -118,14 +118,14 @@ Em PRs para `develop` cujos arquivos alterados são todos documentação (`opens
 
    O `--approve` insere um comentário Markdown invisível com hash SHA-256 do **texto exato** da seção revisada; essa marca fica no commit, mas não entra nas GitHub Release Notes. O `--check` confirma a integridade; qualquer edição posterior invalida a aprovação e exige nova revisão e `--approve`. Duplicidade da mesma issue principal, entradas excessivamente longas, falta de entradas ou de aprovação impedem o fechamento. A revisão humana é responsável por não omitir mudanças.
 
-7. Faça **commit do `CHANGELOG.md` aprovado**, deixe working tree limpa e use npm `11.19.1`.
+7. Faça **commit do `CHANGELOG.md` aprovado**, deixe working tree limpa e use npm estável `>=11.0.0`.
 8. Execute:
 
    ```bash
    npm run release:prepare -- X.Y.Z
    ```
 
-O comando exige também a aprovação editorial válida do changelog antes de escrever. Ele valida SemVer, changelog e versões coordenadas antes de escrever. Ele prepara manifests/changelog em staging, regenera o lockfile em diretório temporário com npm offline e só aplica o conjunto final após sucesso. Em falha de aplicação, restaura o estado anterior.
+O comando exige também a aprovação editorial válida do changelog antes de escrever. Ele valida SemVer, changelog e versões coordenadas antes de escrever. Ele prepara manifests/changelog em staging, regenera o lockfile em diretório temporário com npm offline e só aplica o conjunto final após sucesso. A mesma instância do npm verifica a versão, gera o lockfile e executa `npm ci` offline. A CI deve confirmar que o lockfile é instalável com a versão de referência; versões superiores não dispensam esse gate. Em falha de aplicação, restaura o estado anterior.
 
 O changelog fecha a versão com a data civil de `America/Sao_Paulo` no formato `dd-mmm-aaaa` e abre um placeholder para o próximo patch. O placeholder não obriga que a próxima release seja patch; uma futura preparação pode renomeá-lo para minor ou major preservando o conteúdo acumulado.
 
@@ -276,11 +276,11 @@ Documentação oficial: [npm Trusted Publishing](https://docs.npmjs.com/trusted-
 - **Falha após alguns pacotes:** reexecute a mesma release; o script preserva versões confirmadas e retoma apenas as ausentes. Uma falha parcial não é sucesso.
 - **Publicação npm completa, mas tag/GitHub Release ausentes:** reexecução valida npm e recupera somente os artefatos GitHub faltantes.
 - **Tag ausente e estado válido:** cria tag anotada e GitHub Release. Tag correta + release ausente: preserva tag e cria só a release. Tag lightweight/divergente ou GitHub Release incompatível: falha sem mutações.
-- **Indisponibilidade/propagação do registry:** após cada `npm publish`, a confirmação tenta por até **150 segundos por pacote**, com até **20 consultas**, intervalos progressivos de **2,5 a 15 segundos** e timeout HTTP limitado ao tempo restante (máximo de 30 segundos por consulta). A execução só avança após confirmar `name`, `version` e `dist.integrity`. Uma versão que demora mais de ~30 segundos pode, portanto, ser reconhecida sem reexecução.
+- **Indisponibilidade/propagação do registry:** após cada `npm publish`, a confirmação tenta por até **600 segundos (10 minutos) por pacote**, com até **60 consultas**, intervalos progressivos de **2,5 a 15 segundos** e timeout HTTP limitado ao tempo restante (máximo de 30 segundos por consulta). A execução só avança após confirmar `name`, `version` e `dist.integrity`. Uma versão que demora mais de 150 segundos pode ser reconhecida sem reexecução, mas a janela não garante consistência do npm. Os logs registram fase, pacote, versão, tentativa, tempo decorrido e motivo categorizado, sem mensagens arbitrárias de transporte.
 - **Reconciliação final tolerante a eventual consistency:** após a publicação ou reconhecimento idempotente dos quatro pacotes, o processo reconfirma cada versão com até **60 segundos e 12 leituras**, usando o mesmo backoff e verificando novamente nome, versão e integridade. Um `404` isolado após um `200` é repetido dentro da janela; a verificação final **não executa `npm publish`**.
 - **Falhas HTTP transitórias:** apenas as duas fases de confirmação/reconciliação repetem `TimeoutError`, falhas de transporte reconhecidas, HTTP `429` ou `5xx`, sempre sujeitas ao prazo monotônico e ao máximo de consultas. HTTP `4xx` diferente de `429`, JSON inválido, divergência de `name`, `version` ou `dist.integrity` permanecem erros imediatos. O preflight de versões existentes e a consulta da dependência de `admin` não recebem retries implícitos e seguem bloqueando a operação em caso de erro.
 - **Janela esgotada ou hash divergente:** falha com identificação do pacote e versão; nunca assume sucesso pelo exit code do `npm publish`, não publica o próximo pacote e não dispara reexecução automática. Consulte o registry e os logs; após conferir o estado e a integridade, reexecute somente o fluxo de release autorizado com a **mesma versão e mesmo artifact ID**. Versões existentes idênticas são ignoradas e divergências bloqueiam a execução.
-- **Limite do job e concorrência:** o job `publish-npm` tem `timeout-minutes: 30`; as confirmações iniciais e finais têm teto agregado de **14 minutos** (10 + 4), reservando até 16 minutos para publicação e demais validações e evitando espera indefinida da fila serializada `release-publication`. O timeout é de segurança, não uma autorização para repetir publicações ou alterar credenciais/provenance.
+- **Limite do job e concorrência:** o job `publish-npm` tem `timeout-minutes: 60`; as confirmações iniciais e finais têm teto agregado de **44 minutos** (40 + 4), reservando até 16 minutos para publicação e demais validações e evitando espera indefinida da fila serializada `release-publication`. O timeout é de segurança, não uma autorização para repetir publicações ou alterar credenciais/provenance.
 
 Após publicar, validar `npm view @dvmarques/admin-ds-tokens@X.Y.Z dist.integrity` e os demais, verificar os dados de provenance e executar instalação externa **por nomes do registry** em Next.js (tipos, CSS, React Server/Client e hidratação), já automatizada no job `verify-registry`. A execução de `verify:distribution` com tarballs locais **não substitui** esse último teste. Mantenha Demo/Storybook em workspaces locais sem exigir publicações npm a cada alteração.
 

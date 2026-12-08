@@ -12,6 +12,26 @@ async function openCalendar() {
 }
 
 describe('AdsDatePicker single date', () => {
+	it('restores the initial date and discards invalid drafts on reset', async () => {
+		const change = vi.fn();
+		const { container } = render(
+			<form>
+				<AdsDatePicker defaultValue="2026-03-10" name="date" onValueChange={change} />
+			</form>,
+		);
+		const input = screen.getByRole('textbox');
+		fireEvent.change(input, { target: { value: '15/03/2026' } });
+		fireEvent.blur(input);
+		expect(new FormData(container.querySelector('form')!).get('date')).toBe('2026-03-15');
+		fireEvent.change(input, { target: { value: 'invalid' } });
+		fireEvent.blur(input);
+		change.mockClear();
+		container.querySelector('form')!.reset();
+		await waitFor(() => expect(input).toHaveValue('10/03/2026'));
+		expect(new FormData(container.querySelector('form')!).get('date')).toBe('2026-03-10');
+		expect(change).not.toHaveBeenCalled();
+	});
+
 	it('keeps month navigation open and lets calendar clicks reach consumers', async () => {
 		const onClick = vi.fn();
 		render(

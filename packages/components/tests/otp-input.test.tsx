@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import axe from 'axe-core';
 import { createRef, StrictMode, useState } from 'react';
 import { renderToString } from 'react-dom/server';
@@ -6,6 +6,23 @@ import { describe, expect, it, vi } from 'vitest';
 import { AdsField, AdsOTPInput } from '../src/index.js';
 
 describe('AdsOTPInput', () => {
+	it('tracks an external owner inserted after the input mounts', async () => {
+		const fields = (show: boolean) => (
+			<>
+				<AdsOTPInput aria-label="OTP" defaultValue="0012" form="late-owner" name="otp" />
+				{show ? <form id="late-owner" /> : null}
+			</>
+		);
+		const { container, rerender } = render(fields(false));
+		const input = screen.getByRole('textbox');
+		fireEvent.change(input, { target: { value: '9876' } });
+		rerender(fields(true));
+		const form = container.querySelector('form')!;
+		form.reset();
+		await waitFor(() => expect(input).toHaveValue('0012'));
+		expect(new FormData(form).get('otp')).toBe('0012');
+	});
+
 	it('renders a single accessible input and preserves leading zeros', () => {
 		render(
 			<AdsField description="Código fictício" label="Código">
@@ -94,6 +111,79 @@ describe('AdsOTPInput', () => {
 		expect(input.value).toBe('124');
 		expect(ref.current).toBe(input);
 		expect(new FormData(input.form!).get('code')).toBe('124');
+	});
+
+	it('restores the external form default without emitting edit or completion callbacks', async () => {
+		const onChange = vi.fn();
+		const onComplete = vi.fn();
+		const { container } = render(
+			<>
+				<form id="otp-reset">
+					<button type="reset">Restaurar</button>
+				</form>
+				<AdsOTPInput
+					aria-label="OTP"
+					defaultValue="0012"
+					form="otp-reset"
+					length={4}
+					name="otp"
+					onChange={onChange}
+					onComplete={onComplete}
+				/>
+			</>,
+		);
+		const form = container.querySelector('form')!;
+		const input = screen.getByRole('textbox', { name: 'OTP' });
+		fireEvent.change(input, { target: { value: '9876' } });
+		onChange.mockClear();
+		onComplete.mockClear();
+		fireEvent.click(screen.getByRole('button', { name: 'Restaurar' }));
+		await waitFor(() => expect(input).toHaveValue('0012'));
+		expect(new FormData(form).get('otp')).toBe('0012');
+		expect(
+			Array.from(container.querySelectorAll('.ads-otp-input__slot'))
+				.map((slot) => slot.textContent)
+				.join(''),
+		).toBe('0012');
+		expect(onChange).not.toHaveBeenCalled();
+		expect(onComplete).not.toHaveBeenCalled();
+	});
+
+	it('does not apply a canceled reset to either mode', async () => {
+		const onChange = vi.fn();
+		const { container } = render(
+			<form onReset={(event) => event.preventDefault()}>
+				<AdsOTPInput aria-label="Livre" defaultValue="12" name="free" />
+				<AdsOTPInput aria-label="Controlado" onChange={onChange} value="34" />
+			</form>,
+		);
+		const input = screen.getByRole('textbox', { name: 'Livre' });
+		fireEvent.change(input, { target: { value: '99' } });
+		const form = container.querySelector('form')!;
+		await act(async () => {
+			form.reset();
+			await new Promise((resolve) => setTimeout(resolve, 0));
+		});
+		expect(input).toHaveValue('99');
+		expect(screen.getByRole('textbox', { name: 'Controlado' })).toHaveValue('34');
+		expect(onChange).not.toHaveBeenCalled();
+	});
+
+	it('preserves the controlled value on an accepted reset', async () => {
+		const onChange = vi.fn();
+		const { container } = render(
+			<form>
+				<AdsOTPInput aria-label="OTP" name="otp" onChange={onChange} value="0034" />
+			</form>,
+		);
+		const form = container.querySelector('form')!;
+		await act(async () => {
+			form.reset();
+			await new Promise((resolve) => setTimeout(resolve, 0));
+		});
+		expect(screen.getByRole('textbox', { name: 'OTP' })).toHaveValue('0034');
+		expect(new FormData(form).get('otp')).toBe('0034');
+		expect(onChange).not.toHaveBeenCalled();
 	});
 
 	it('supports disabled, readOnly, error and different sizes', () => {

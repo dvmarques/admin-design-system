@@ -8,7 +8,36 @@ por versão e pelas changes correspondentes do OpenSpec. Consulte a
 [política editorial](docs/release-process.md#política-editorial-do-changelog-issue-286)
 para distinguir mudanças públicas de manutenção interna.
 
-### [0.1.6] - Em andamento
+### [0.1.7] - Em andamento
+
+### [0.1.6] - 08-dez-2026
+
+#### Added
+
+- `AdsStepForm` aceita `validationRevision` para invalidar dados externos e dependentes e descartar validações assíncronas obsoletas; `labels.requiresRevision`, `labels.revalidate` e `data-state="needs-revision"` sinalizam revalidação. (#399, OpenSpec `issue-399-step-form-validation-revision`)
+- `AdsFileUpload` aceita `shouldAcceptSelection` para inspecionar a seleção integral e vetar o lote antes de aceitar arquivos parcialmente, mantendo rejeições e comportamento padrão. XML com MIME vazio pode usar `.xml`. (#389, OpenSpec `issue-389-file-upload-batch-validation`)
+- `AdsAvatar` aceita `photoBorder="control"` ou `"none"` para fotos e `size="profile"` (192 px), preservando iniciais e defaults; `AdsAccountMenu` repassa `user.avatarPhotoBorder` aos seus avatares. (#376, OpenSpec `issue-376-avatar-profile`)
+- `AdsAdminShell.Main` aceita `breadcrumb` opcional abaixo do header, com sombra na faixa e sem alterar o shell sem trilha. A variável `--ads-admin-shell-content-padding` personaliza o espaçamento do conteúdo e o alinhamento da faixa. (#378, OpenSpec `add-admin-shell-breadcrumb`)
+- `AdsAdminShell.Navigation` aceita `collapsedDensity="compact"` e `NavigationGroup` aceita `active` na sidebar recolhida. O CSS em `@dvmarques/admin-ds-admin/styles.css` é minificado sem alterar APIs públicas. (#377, OpenSpec `issue-377-sidebar-density-active-group`)
+
+#### Changed
+
+- BREAKING: `components`, `admin` e `highlighted-code` passam a exigir React e React DOM `^19.0.0`. Migre ambos para React 19 antes de atualizar o ADS; React 18 e majors futuras não são suportadas. (#396, OpenSpec `issue-396-react-19-only`)
+- Tooling: OpenSpec 2.2.0 na CI e nas skills dos agentes (symlinks em `.claude/skills`; no Windows, clone com `core.symlinks=true`) e Playwright 1.65.2 na imagem E2E. Pacotes publicados inalterados; contribuidores devem reinstalar dependências e navegadores. (#383, OpenSpec `update-openspec-2-2`)
+
+#### Removed
+
+- BREAKING (#407): removida `onValidateSelection` de `AdsFileUpload`; renomeie para `shouldAcceptSelection`. Veto sem rejeições locais anuncia "Seleção não aceita." pelo feedback acessível existente.
+
+#### Fixed
+
+- `AdsFileUpload` limpa a mensagem de veto no reset nativo; `requiresRevision` e `revalidate` de `AdsStepFormLabels` passam a ser opcionais, preservando objetos de labels da 0.1.5. (#409, OpenSpec `issue-409-file-upload-step-form-regressions`)
+- Campos textuais do ADS, incluindo `AdsInput` e `AdsPasswordInput`, respeitam as cores do tema no autofill do navegador, preservando foco e estados sem classes extras no consumidor. (#385, OpenSpec `issue-385-form-autofill-theme`)
+- `AdsAdminShell` com `layout="sidebar-header"` mantém o fundo da sidebar contínuo ao lado do footer, inclusive recolhida e com cor personalizada, sem alterar a rolagem. (#390, OpenSpec `issue-390-sidebar-footer-background`)
+- `AdsSmartTable` mantém a virtualização, o foco e as linhas visíveis com overscan não finito (`NaN` ou infinitos), usando o padrão 6; valores finitos continuam arredondados para baixo e limitados a zero. (#397, OpenSpec `issue-397-smart-table-overscan`)
+- Controles de formulário (OTP, PasswordInput, MaskedInput, Combobox, Autocomplete, MultiSelect, DatePicker, TimePicker, FileUpload e Select) reconciliam valor e estado após reset nativo não cancelado, respeitando defaults e props controladas. (#398, OpenSpec `issue-398-native-form-reset`)
+
+<!-- release-changelog-approved sha256:f4441a7abce93df0c4aacd643326d7e5a23ea82acfe3e19f85478695ef52cea4 -->
 
 ### [0.1.5] - 01-dez-2026
 

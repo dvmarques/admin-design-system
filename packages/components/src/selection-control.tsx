@@ -1,5 +1,6 @@
 import type { InputHTMLAttributes, ReactNode } from 'react';
 import { classNames } from './class-names.js';
+import { NativeCheckedInput } from './native-form-controls.js';
 import type { AdsFormControlBase, AdsFormSize } from './form-types.js';
 
 const selectionSizes = {
@@ -40,6 +41,8 @@ function selectionControl(type: 'checkbox' | 'radio', props: AdsSelectionControl
 		validationState = 'default',
 		...inputProps
 	} = props;
+	// Alternar entre checked indefinido e definido troca o elemento nativo por NativeCheckedInput e remonta o input.
+	const Input = inputProps.checked === undefined ? 'input' : NativeCheckedInput;
 	const indicatorClass =
 		type === 'checkbox'
 			? 'rounded-sm peer-checked:after:absolute peer-checked:after:left-1/2 peer-checked:after:top-1/2 peer-checked:after:h-2 peer-checked:after:w-1 peer-checked:after:-translate-x-1/2 peer-checked:after:-translate-y-[60%] peer-checked:after:rotate-45 peer-checked:after:border-b-2 peer-checked:after:border-r-2 peer-checked:after:border-surface'
@@ -51,7 +54,7 @@ function selectionControl(type: 'checkbox' | 'radio', props: AdsSelectionControl
 				className,
 			)}
 		>
-			<input
+			<Input
 				{...inputProps}
 				aria-invalid={validationState === 'error' ? true : ariaInvalid}
 				className={classNames('ads-selection-control__input peer sr-only')}
@@ -89,10 +92,12 @@ export function AdsSwitch(props: AdsSelectionControlProps) {
 		validationState = 'default',
 		...inputProps
 	} = props;
+	// Alternar entre checked indefinido e definido troca o elemento nativo por NativeCheckedInput e remonta o input.
+	const Input = inputProps.checked === undefined ? 'input' : NativeCheckedInput;
 	return (
 		<label className={classNames('ads-switch inline-flex items-center gap-2 text-text', className)}>
 			<span className="relative inline-flex">
-				<input
+				<Input
 					{...inputProps}
 					aria-invalid={validationState === 'error' ? true : ariaInvalid}
 					className="peer absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"

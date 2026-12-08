@@ -1,6 +1,6 @@
 {
 	"name": "@dvmarques/admin-ds-highlighted-code",
-	"version": "0.1.5",
+	"version": "0.1.6",
 	"private": false,
 	"license": "MIT",
 	"type": "module",
@@ -20,8 +20,8 @@
 	},
 	"types": "./dist/index.d.ts",
 	"peerDependencies": {
-		"react": ">=18.2.0",
-		"react-dom": ">=18.2.0"
+		"react": "^19.0.0",
+		"react-dom": "^19.0.0"
 	},
 	"dependencies": {
 		"@shikijs/langs": "4.6.0",

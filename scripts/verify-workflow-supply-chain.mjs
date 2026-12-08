@@ -6,8 +6,8 @@ const read = (path) => readFileSync(new URL(path, root), 'utf8');
 const names = readdirSync(new URL('.github/workflows/', root)).filter(
 	(name) => name.endsWith('.yml') || name.endsWith('.yaml'),
 );
-const playwrightVersion = '1.65.1';
-const playwrightDigest = 'sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579';
+const playwrightVersion = '1.65.2';
+const playwrightDigest = 'sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5';
 const playwrightImage =
 	'mcr.microsoft.com/playwright:v' + playwrightVersion + '-noble@' + playwrightDigest;
 
@@ -32,7 +32,7 @@ export function verifyWorkflowSupplyChain() {
 	for (const file of names) {
 		const workflow = read('.github/workflows/' + file);
 		assert.doesNotMatch(workflow, /pull_request_target/, file + ' usa evento privilegiado');
-		assert.doesNotMatch(workflow, /npx[^\n]*(?:@latest|@fission-ai\/openspec(?!@1\.15\.0))/, file);
+		assert.doesNotMatch(workflow, /npx[^\n]*(?:@latest|@fission-ai\/openspec(?!@2\.2\.0))/, file);
 		assert.doesNotMatch(workflow, /uses:\s*[^\n]*@v\d+(?:\s|$)/, file + ': action por tag mutável');
 		for (const match of workflow.matchAll(
 			/^\s+(?:-\s+)?uses:\s+([^\s#]+)(?:[ \t]+#[ \t]*([^\r\n]+))?/gm,

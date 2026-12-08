@@ -1,6 +1,6 @@
 {
 	"name": "@dvmarques/admin-ds-admin",
-	"version": "0.1.5",
+	"version": "0.1.6",
 	"private": false,
 	"license": "MIT",
 	"type": "module",
@@ -20,12 +20,13 @@
 	},
 	"types": "./dist/index.d.ts",
 	"peerDependencies": {
-		"@dvmarques/admin-ds-components": "0.1.5",
-		"react": ">=18.2.0",
-		"react-dom": ">=18.2.0"
+		"@dvmarques/admin-ds-components": "0.1.6",
+		"react": "^19.0.0",
+		"react-dom": "^19.0.0"
 	},
 	"devDependencies": {
-		"@dvmarques/admin-ds-components": "0.1.5"
+		"@dvmarques/admin-ds-components": "0.1.6",
+		"esbuild": "0.28.2"
 	},
 	"scripts": {
 		"build:css": "node ./scripts/build-css.mjs",

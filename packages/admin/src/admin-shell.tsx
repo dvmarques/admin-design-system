@@ -7,6 +7,7 @@ import {
 	type AdsAdminShellSidebarProps,
 	type AdsAdminShellSidebarToggleProps,
 } from './admin-shell-navigation.js';
+import { AdminShellBreadcrumb } from './admin-shell-breadcrumb.js';
 import { AdsAdminShellStateProvider, type AdsAdminShellStateProps } from './admin-shell-state.js';
 import { classNames } from './class-names.js';
 import {
@@ -67,11 +68,34 @@ function AdsAdminShellBody({ className, ...props }: AdsAdminShellBodyProps) {
 	return <div {...props} className={classNames('ads-admin-shell-body', className)} />;
 }
 
-export type AdsAdminShellMainProps = HTMLAttributes<HTMLElement>;
-function AdsAdminShellMain({ className, ...props }: AdsAdminShellMainProps) {
+export interface AdsAdminShellMainProps extends HTMLAttributes<HTMLElement> {
+	/** Optional persistent navigation trail; the consumer owns its items and route. */
+	breadcrumb?: ReactNode;
+}
+function AdsAdminShellMain({ breadcrumb, children, className, ...props }: AdsAdminShellMainProps) {
 	// No desktop o main é a região rolável: precisa ser alcançável pelo teclado mesmo sem
 	// conteúdo focável. O consumidor pode sobrescrever `tabIndex`.
-	return <main tabIndex={0} {...props} className={classNames('ads-admin-shell-main', className)} />;
+	const hasBreadcrumb = breadcrumb != null && typeof breadcrumb !== 'boolean';
+	return (
+		<main
+			tabIndex={0}
+			{...props}
+			className={classNames(
+				'ads-admin-shell-main',
+				hasBreadcrumb && 'ads-admin-shell-main--breadcrumb',
+				className,
+			)}
+		>
+			{hasBreadcrumb ? (
+				<>
+					<AdminShellBreadcrumb>{breadcrumb}</AdminShellBreadcrumb>
+					<div className="ads-admin-shell-main-content">{children}</div>
+				</>
+			) : (
+				children
+			)}
+		</main>
+	);
 }
 
 /** Optional document footer placed after Body, outside the scrolling Main landmark. */

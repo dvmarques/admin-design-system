@@ -7,6 +7,7 @@ const avatarSizes = {
 	sm: 'h-8 w-8 text-xs',
 	md: 'h-10 w-10 text-sm',
 	lg: 'h-12 w-12 text-base',
+	profile: 'ads-avatar-profile text-4xl',
 } as const;
 
 // Mesmas variantes do AdsBadge; `neutral` é o padrão anterior (sem mudança para quem já usa).
@@ -19,6 +20,7 @@ const avatarTones = {
 } as const;
 
 export type AdsAvatarSize = keyof typeof avatarSizes;
+export type AdsAvatarPhotoBorder = 'control' | 'none';
 export type AdsAvatarTone = keyof typeof avatarTones;
 
 export interface AdsAvatarProps extends Omit<
@@ -35,6 +37,8 @@ export interface AdsAvatarProps extends Omit<
 	fallback: string;
 	/** Cor livre (qualquer cor CSS) das iniciais. */
 	foregroundColor?: string | undefined;
+	/** Borda exclusiva da foto; omitida, preserva o estilo anterior. */
+	photoBorder?: AdsAvatarPhotoBorder | undefined;
 	size?: AdsAvatarSize;
 	/** Cor de fundo a partir dos tokens do tema; claro e escuro têm contraste adequado. */
 	tone?: AdsAvatarTone;
@@ -43,37 +47,50 @@ export interface AdsAvatarProps extends Omit<
 }
 
 /** Represents an entity with an image and a resilient textual fallback. */
-export function AdsAvatar({
+export function AdsAvatar(props: AdsAvatarProps) {
+	// Uma nova origem tem seu próprio estado de erro, inclusive A → B → A.
+	return <AvatarImage key={props.src || ''} {...props} />;
+}
+
+function AvatarImage({
 	alt,
 	backgroundColor,
 	className,
 	fallback,
 	foregroundColor,
+	photoBorder,
 	size = 'md',
 	src,
 	tone = 'neutral',
 	...props
 }: AdsAvatarProps) {
-	// Guarda a origem que falhou, não um booleano: trocar `src` tenta a nova imagem.
-	const [failedSrc, setFailedSrc] = useState<string | undefined>();
-	const showImage = Boolean(src) && failedSrc !== src;
+	const [failed, setFailed] = useState(false);
+	const showImage = Boolean(src) && !failed;
+	const activePhotoBorder = showImage ? photoBorder : undefined;
 	// Com SSR a imagem pode falhar antes da hidratação, quando `onError` ainda não existe: ao
 	// anexar, uma imagem já concluída e sem dimensões é tratada como falha.
 	const attachImage: RefCallback<HTMLImageElement> = (node) => {
-		if (node?.complete && node.naturalWidth === 0 && node.currentSrc !== '') setFailedSrc(src);
+		if (node?.complete && node.naturalWidth === 0 && node.currentSrc !== '') setFailed(true);
 	};
 
 	return (
 		<span
 			className={classNames(
-				'ads-avatar relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-lg border font-medium',
+				'ads-avatar relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-lg font-medium',
+				activePhotoBorder === 'none' ? 'border-0' : 'border',
+				activePhotoBorder && 'box-border',
 				avatarTones[tone],
 				avatarSizes[size],
 				className,
 			)}
+			data-photo-border={activePhotoBorder}
 			style={
 				backgroundColor || foregroundColor
-					? { backgroundColor, color: foregroundColor, borderColor: backgroundColor }
+					? {
+							backgroundColor,
+							color: foregroundColor,
+							borderColor: activePhotoBorder ? undefined : backgroundColor,
+						}
 					: undefined
 			}
 		>
@@ -85,7 +102,7 @@ export function AdsAvatar({
 					{...props}
 					alt={alt ?? ''}
 					className="absolute inset-0 h-full w-full object-cover"
-					onError={() => setFailedSrc(src)}
+					onError={() => setFailed(true)}
 					ref={attachImage}
 					src={src}
 				/>

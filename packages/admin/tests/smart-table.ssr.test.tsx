@@ -39,7 +39,7 @@ describe('AdsSmartTable SSR and hydration', () => {
 });
 
 describe('AdsSmartTable advanced options SSR', () => {
-	it('renders the same first window on server and client', async () => {
+	it.each([6, NaN, Infinity, -Infinity])('hydrates with overscan %s', async (overscan) => {
 		const rows = Array.from({ length: 500 }, (_, i) => ({ id: `r${i}` }));
 		const element = (
 			<AdsSmartTable
@@ -50,11 +50,14 @@ describe('AdsSmartTable advanced options SSR', () => {
 				onColumnWidthsChange={() => {}}
 				onExport={() => {}}
 				rows={rows}
-				virtualization={{ rowHeight: 40, height: 200 }}
+				virtualization={{ rowHeight: 40, height: 200, overscan }}
 			/>
 		);
 		const html = renderToString(element);
 		expect(html).toContain('aria-rowcount="501"');
+		expect(html).toContain('>r0<');
+		expect(html).toContain('>r10<');
+		expect(html).not.toContain('>r11<');
 		expect(html).not.toContain('>r400<');
 		const container = document.createElement('div');
 		container.innerHTML = html;

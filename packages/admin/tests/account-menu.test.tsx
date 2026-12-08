@@ -342,6 +342,26 @@ describe('AdsAccountMenu', () => {
 		expect(identity).toHaveStyle({ backgroundColor: '#0f766e' });
 	});
 
+	it('forwards the photo border to both compact avatars without changing fallback', async () => {
+		const events = userEvent.setup();
+		setup({ user: { ...user, avatarSrc: '/ana.png', avatarPhotoBorder: 'control' } });
+		const triggerAvatar = trigger().querySelector('.ads-avatar')!;
+		expect(triggerAvatar).toHaveAttribute('data-photo-border', 'control');
+		expect(triggerAvatar).toHaveClass('h-8', 'w-8');
+		await events.click(trigger());
+		const identity = (await screen.findByRole('dialog')).querySelector('.ads-avatar')!;
+		expect(identity).toHaveAttribute('data-photo-border', 'control');
+		expect(identity).toHaveClass('h-12', 'w-12');
+		fireEvent.error(triggerAvatar.querySelector('img')!);
+		fireEvent.error(identity.querySelector('img')!);
+		expect(triggerAvatar).not.toHaveAttribute('data-photo-border');
+		expect(identity).not.toHaveAttribute('data-photo-border');
+		expect(triggerAvatar).toHaveClass('bg-primary');
+		expect(trigger()).toHaveAccessibleName('Menu da conta: AS Ana Souza');
+		await events.keyboard('{Escape}');
+		expect(trigger()).toHaveFocus();
+	});
+
 	it('tolerates a missing name, email and photo', async () => {
 		const events = userEvent.setup();
 		render(<AdsAccountMenu groups={groups()} user={{}} />);

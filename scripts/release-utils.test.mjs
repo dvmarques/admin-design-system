@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
 	assertReleaseDate,
 	assertStableSemver,
+	assertSupportedReleaseNpm,
 	compareSemver,
 	extractReleaseNotes,
 	formatReleaseDate,
@@ -21,6 +22,18 @@ test('stable semver', () => {
 	assert.equal(assertStableSemver('1.2.3'), '1.2.3');
 	assert.throws(() => assertStableSemver('1.2.3-rc.1'));
 	assert.throws(() => assertStableSemver('01.2.3'));
+});
+
+test('release preparation accepts stable npm 11 and newer', () => {
+	for (const version of ['11.0.0', '11.19.1', '12.2.3', '13.0.0', '20.1.2']) {
+		assert.equal(assertSupportedReleaseNpm(version), version);
+	}
+});
+
+test('release preparation rejects old or invalid npm versions', () => {
+	for (const version of ['10.9.2', '9.0.0', '11.0.0-rc.1', '12.0.0-beta.2', '11.0', '']) {
+		assert.throws(() => assertSupportedReleaseNpm(version), /Use npm 11\.0\.0 ou superior/);
+	}
 });
 
 test('semver compare and patch', () => {

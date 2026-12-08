@@ -146,3 +146,20 @@ test(
 		assert.equal(result.status, 0, result.stderr);
 	},
 );
+
+test(
+	'inspect:packages informa todos os orçamentos excedidos na mesma execução',
+	{ skip: !distributionReady && 'execute npm run build antes' },
+	() => {
+		const result = inspectWith({
+			file: 'browser-budget',
+			apply(content) {
+				content['@dvmarques/admin-ds-components'].bytes = 1;
+				content['@dvmarques/admin-ds-components'].gzipBytes = 1;
+			},
+		});
+		assert.notEqual(result.status, 0);
+		assert.match(result.stderr, /JS\/CSS publicados[^\n]* excedeu o orçamento/);
+		assert.match(result.stderr, /JS\/CSS gzip por arquivo[^\n]* excedeu o orçamento/);
+	},
+);

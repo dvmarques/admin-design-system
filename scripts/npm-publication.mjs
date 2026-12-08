@@ -15,8 +15,8 @@ const REGISTRY = 'https://registry.npmjs.org';
 const NAME = (part) => '@dvmarques/admin-ds-' + part;
 const INTERNAL_PACKAGE_NAMES = new Set(PACKAGE_ORDER.map(NAME));
 export const REGISTRY_CONFIRMATION = Object.freeze({
-	maxAttempts: 20,
-	maxDurationMs: 150_000,
+	maxAttempts: 60,
+	maxDurationMs: 600_000,
 	initialDelayMs: 2_500,
 	maxDelayMs: 15_000,
 });
@@ -45,37 +45,66 @@ function isTransientRegistryError(error) {
 	);
 }
 
+function asTransientRegistryError(error, { timedOut = false } = {}) {
+	const transient = new Error('Falha temporária de rede no registry npm.', { cause: error });
+	if (timedOut || error?.name === 'TimeoutError') transient.name = 'TimeoutError';
+	transient.retryableRegistry = true;
+	return transient;
+}
+
+export function registryFailureReason(error) {
+	if (Number.isInteger(error?.registryStatus)) return 'HTTP ' + error.registryStatus;
+	if (error?.name === 'TimeoutError') return 'timeout HTTP';
+	const code = [error?.code, error?.cause?.code].find((value) =>
+		TRANSIENT_NETWORK_CODES.has(value),
+	);
+	if (code) return 'falha de rede (' + code + ')';
+	if (isTransientRegistryError(error)) return 'falha transitória de rede';
+	if (error instanceof SyntaxError) return 'JSON inválido';
+	return 'erro permanente do registry';
+}
+
 async function confirmRegistryVersion(item, { getVersion, sleep, now, phase, limits }) {
 	const startedAt = now();
 	let reads = 0;
 	let lastReason = 'versão não visível (HTTP 404)';
+	const diagnostic = (reason) =>
+		`${phase}: ${item.name}@${item.version} | tentativa ${reads}/${limits.maxAttempts} | ` +
+		`${Math.round(now() - startedAt)} ms decorridos | motivo: ${reason}`;
 	while (reads < limits.maxAttempts) {
 		const remainingMs = limits.maxDurationMs - (now() - startedAt);
 		if (remainingMs <= 0) break;
 
 		reads += 1;
+		let remote;
 		try {
-			const remote = await getVersion(
+			remote = await getVersion(
 				item.name,
 				item.version,
 				Math.min(30_000, Math.max(1, Math.ceil(remainingMs))),
 			);
-			if (remote) {
+			lastReason = 'versão não visível (HTTP 404)';
+		} catch (error) {
+			lastReason = registryFailureReason(error);
+			if (!isTransientRegistryError(error)) {
+				throw new Error(diagnostic(lastReason), { cause: error });
+			}
+		}
+		if (remote) {
+			try {
 				assert.equal(remote.name, item.name, 'Registry devolveu nome diferente.');
 				assert.equal(remote.version, item.version, 'Registry devolveu versão diferente.');
 				verifyIntegrity(remote.dist?.integrity, item.integrity, item.name);
+			} catch (error) {
+				throw new Error(diagnostic(error.message), { cause: error });
+			}
+			if (now() - startedAt <= limits.maxDurationMs) {
+				console.log(diagnostic('identidade e integridade confirmadas'));
 				return remote;
 			}
-			lastReason = 'versão não visível (HTTP 404)';
-		} catch (error) {
-			if (!isTransientRegistryError(error)) {
-				throw new Error(
-					`${phase} falhou para ${item.name}@${item.version} após ${reads} leitura(s): ${error.message}`,
-					{ cause: error },
-				);
-			}
-			lastReason = error.message || error.name || 'erro transitório de rede';
+			lastReason = 'resposta recebida após o deadline';
 		}
+		console.log(diagnostic(lastReason));
 		if (reads === limits.maxAttempts) break;
 
 		const timeLeftMs = limits.maxDurationMs - (now() - startedAt);
@@ -89,7 +118,8 @@ async function confirmRegistryVersion(item, { getVersion, sleep, now, phase, lim
 	const limitSeconds = limits.maxDurationMs / 1000;
 	throw new Error(
 		`${phase} não confirmada no registry: ${item.name}@${item.version} ` +
-			`(${reads} leituras; janela de até ${limitSeconds} s; motivo: ${lastReason}). ` +
+			`(${reads} leituras; ${Math.round(now() - startedAt)} ms decorridos; ` +
+			`janela de até ${limitSeconds} s; motivo: ${lastReason}). ` +
 			'Confira nome, versão e integridade no npm e reexecute com o mesmo artifact ID.',
 	);
 }
@@ -293,10 +323,12 @@ export async function publishPlan(
 
 export async function registryVersion(name, version, timeoutMs = 30_000) {
 	const url = REGISTRY + '/' + encodeURIComponent(name) + '/' + encodeURIComponent(version);
+	const requestTimeoutMs = Math.max(1, Math.min(30_000, Math.ceil(timeoutMs)));
+	const signal = globalThis.AbortSignal.timeout(requestTimeoutMs);
 	let response;
 	try {
 		response = await globalThis.fetch(url, {
-			signal: globalThis.AbortSignal.timeout(Math.max(1, Math.min(30_000, Math.ceil(timeoutMs)))),
+			signal,
 			headers: { accept: 'application/json' },
 			cache: 'no-store',
 		});
@@ -309,21 +341,35 @@ export async function registryVersion(name, version, timeoutMs = 30_000) {
 		) {
 			throw error;
 		}
-		const transient = new Error('Falha temporária de rede no registry npm: ' + error.message, {
-			cause: error,
-		});
-		transient.retryableRegistry = true;
-		throw transient;
+		throw asTransientRegistryError(error, { timedOut: error?.name === 'TimeoutError' });
 	}
 	if (response.status === 404) return null;
 	if (!response.ok) {
 		const message = 'Falha ao consultar registry npm: HTTP ' + response.status;
 		const error = new Error(message);
+		error.registryStatus = response.status;
 		error.retryableRegistry =
 			response.status === 429 || (response.status >= 500 && response.status <= 599);
 		throw error;
 	}
-	return response.json();
+	try {
+		const remote = await response.json();
+		if (!remote || typeof remote !== 'object' || Array.isArray(remote)) {
+			throw new SyntaxError('JSON inválido do registry npm.');
+		}
+		return remote;
+	} catch (error) {
+		if (error instanceof SyntaxError) {
+			throw new SyntaxError('JSON inválido do registry npm.', { cause: error });
+		}
+		const timedOut = signal.aborted && signal.reason?.name === 'TimeoutError';
+		if (!timedOut && !isTransientRegistryError(error) && !(error instanceof TypeError)) {
+			throw error;
+		}
+		throw asTransientRegistryError(error, {
+			timedOut: timedOut || error?.name === 'TimeoutError',
+		});
+	}
 }
 
 function npmPublish(tarball) {

@@ -6,13 +6,14 @@ import {
 } from '@dvmarques/admin-ds-admin';
 import {
 	AdsBadge,
+	AdsBreadcrumb,
 	AdsButton,
 	AdsCard,
 	AdsIcon,
 	AdsTypography,
 	ThemeToggle,
 } from '@dvmarques/admin-ds-components';
-import { useState, type CSSProperties } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 
 const meta: Meta<typeof AdsAdminShell> = {
 	title: 'Layout/Admin Shell',
@@ -152,7 +153,10 @@ function HeaderContent() {
 	);
 }
 
-function ShellExample(props: Omit<React.ComponentProps<typeof AdsAdminShell>, 'children'>) {
+function ShellExample({
+	breadcrumb,
+	...props
+}: Omit<React.ComponentProps<typeof AdsAdminShell>, 'children'> & { breadcrumb?: ReactNode }) {
 	return (
 		<AdsAdminShell {...props}>
 			<AdsAdminShell.Header>
@@ -162,7 +166,7 @@ function ShellExample(props: Omit<React.ComponentProps<typeof AdsAdminShell>, 'c
 				<AdsAdminShell.Sidebar mobileTitle="Menu">
 					<Navigation />
 				</AdsAdminShell.Sidebar>
-				<AdsAdminShell.Main>
+				<AdsAdminShell.Main breadcrumb={breadcrumb}>
 					<PageContent />
 				</AdsAdminShell.Main>
 			</AdsAdminShell.Body>
@@ -514,6 +518,7 @@ export const OptionalFooter: Story = {
 	render: () => {
 		const [showFooter, setShowFooter] = useState(true);
 		const [longContent, setLongContent] = useState(false);
+		const [customSidebar, setCustomSidebar] = useState(false);
 		return (
 			<div className="ads-layout-stack">
 				<div className="ads-layout-cluster">
@@ -523,11 +528,27 @@ export const OptionalFooter: Story = {
 					<AdsButton variant="secondary" onClick={() => setLongContent((v) => !v)}>
 						{longContent ? 'Conteúdo curto' : 'Conteúdo extenso'}
 					</AdsButton>
+					<AdsButton variant="secondary" onClick={() => setCustomSidebar((v) => !v)}>
+						{customSidebar ? 'Cor do tema' : 'Cor personalizada'}
+					</AdsButton>
 				</div>
-				<AdsAdminShell layout="sidebar-header">
-					<AdsAdminShell.Header>Admin</AdsAdminShell.Header>
+				<AdsAdminShell
+					layout="sidebar-header"
+					style={
+						customSidebar
+							? ({
+									'--ads-sidebar-background': '#eaf2ff',
+									'--ads-sidebar-text': '#0f172a',
+								} as CSSProperties)
+							: undefined
+					}
+				>
+					<AdsAdminShell.Header>
+						<AdsAdminShell.NavigationTrigger />
+						Admin
+					</AdsAdminShell.Header>
 					<AdsAdminShell.Body>
-						<AdsAdminShell.Sidebar>
+						<AdsAdminShell.Sidebar header={<AdsAdminShell.SidebarToggle />}>
 							<a href="#footer-story-main">Navegação</a>
 						</AdsAdminShell.Sidebar>
 						<AdsAdminShell.Main id="footer-story-main">
@@ -551,4 +572,66 @@ export const OptionalFooter: Story = {
 			</div>
 		);
 	},
+};
+
+export const CompactActiveGroup: Story = {
+	name: 'Sidebar recolhida compacta com grupo ativo',
+	render: () => (
+		<AdsAdminShell defaultCollapsed layout="sidebar-header">
+			<AdsAdminShell.Header>
+				<HeaderContent />
+			</AdsAdminShell.Header>
+			<AdsAdminShell.Body>
+				<AdsAdminShell.Sidebar mobileTitle="Menu">
+					<AdsAdminShell.Navigation collapsedDensity="compact">
+						<AdsAdminShell.NavigationGroup label="Básicos" active icon={<AdsIcon name="plus" />}>
+							<AdsAdminShell.NavigationItem>
+								<a href="#button" aria-current="page">
+									Button
+								</a>
+							</AdsAdminShell.NavigationItem>
+						</AdsAdminShell.NavigationGroup>
+						<AdsAdminShell.NavigationGroup label="Formulários" icon={<AdsIcon name="calendar" />}>
+							<AdsAdminShell.NavigationItem>
+								<a href="#input">Input</a>
+							</AdsAdminShell.NavigationItem>
+						</AdsAdminShell.NavigationGroup>
+					</AdsAdminShell.Navigation>
+				</AdsAdminShell.Sidebar>
+				<AdsAdminShell.Main>
+					<PageContent />
+				</AdsAdminShell.Main>
+			</AdsAdminShell.Body>
+		</AdsAdminShell>
+	),
+};
+
+const longBreadcrumb = (
+	<AdsBreadcrumb
+		aria-label="Trilha de navegação"
+		items={[
+			{ label: 'Início', href: '#inicio' },
+			{ label: 'Administração', href: '#administracao' },
+			{ label: 'Clientes e assinaturas' },
+			{ label: 'Histórico de movimentações e configurações da conta' },
+		]}
+	/>
+);
+
+export const PersistentBreadcrumb: Story = {
+	name: 'Breadcrumb persistente',
+	render: () => <ShellExample breadcrumb={longBreadcrumb} />,
+};
+
+export const BrandedBreadcrumbCollapsed: Story = {
+	name: 'Breadcrumb com sidebar-header recolhida',
+	render: () => (
+		<ShellExample breadcrumb={longBreadcrumb} defaultCollapsed layout="sidebar-header" />
+	),
+};
+
+export const MobileBreadcrumb: Story = {
+	name: 'Breadcrumb mobile com trilha longa',
+	render: () => <ShellExample breadcrumb={longBreadcrumb} />,
+	parameters: { viewport: { defaultViewport: 'mobile1' } },
 };

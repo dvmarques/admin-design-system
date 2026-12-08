@@ -98,14 +98,20 @@ O sistema MUST confirmar a publicação por releituras limitadas do registry, se
 
 #### Scenario: Propagação superior à janela anterior
 
-- **WHEN** npm publish termina com sucesso, mas a versão só aparece após mais de 30 segundos
-- **THEN** a publicação MUST continuar consultando por até 150 segundos e 20 leituras por pacote
+- **WHEN** npm publish termina com sucesso, mas a versão só aparece após mais de 150 segundos
+- **THEN** a publicação MUST continuar consultando por até 600 segundos e 60 leituras por pacote
 - **AND** MUST verificar `name`, `version` e `dist.integrity` antes de avançar
+
+#### Scenario: Diagnóstico seguro da espera
+
+- **WHEN** uma consulta de confirmação retorna ausência ou erro transitório, sucesso ou erro permanente
+- **THEN** o processo MUST registrar fase, pacote, versão, tentativa, tempo decorrido e motivo categorizado sem credenciais
+- **AND** MUST NOT executar outro npm publish durante a espera
 
 #### Scenario: Janela de propagação esgotada
 
 - **WHEN** a versão não aparece até o deadline ou máximo de tentativas
-- **THEN** a execução MUST falhar com pacote, versão e orientação de reconciliação/reexecução
+- **THEN** a execução MUST falhar com fase, pacote, versão, tentativas, tempo decorrido, último motivo e orientação de reconciliação/reexecução
 - **AND** MUST NOT publicar o próximo pacote nem declarar sucesso
 
 #### Scenario: Registry retorna versão com integridade divergente

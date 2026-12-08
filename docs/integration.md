@@ -2,7 +2,7 @@
 
 ## Instalação externa pelo npm
 
-Os quatro pacotes `@dvmarques/admin-ds-*` estão publicados no npm. Para uma aplicação React/Next.js App Router, escolha os pacotes necessários e os respectivos peers; os manifests pedem React e React DOM `>=18.2.0`. A aplicação de demonstração usa Next.js 16/React 19; **isso é uma combinação testada no projeto, não garantia de suporte para todas as versões de Next.js**.
+Os quatro pacotes `@dvmarques/admin-ds-*` estão publicados no npm. Para uma aplicação React/Next.js App Router, escolha os pacotes necessários e os respectivos peers; os manifests dos pacotes React exigem React e React DOM `^19.0.0` (somente React 19; React 18 e majors futuras não são suportadas). Atualize React e React DOM juntos antes de migrar para uma versão do ADS com esse contrato; se não puder migrar, mantenha uma versão anterior compatível do ADS. A aplicação de demonstração usa Next.js 16/React 19; **isso é uma combinação testada no projeto, não garantia de suporte para todas as versões de Next.js**.
 
 ```bash
 # UI básica: tokens + components
@@ -125,6 +125,34 @@ Sem `open`, o componente controla internamente o fechamento e `defaultOpen` defi
 
 Por padrão, `error` usa `role="alert"` e as demais variantes usam `role="status"`; o consumidor pode sobrescrever `role` conforme a urgência real. Evite remontar a mesma mensagem repetidamente, pois isso pode gerar anúncios duplicados. Algumas combinações de leitor de tela não anunciam uma região `status` que já nasce com conteúdo; para mensagens que exigem atenção imediata, use a variante `error` ou mova o foco. Ao fechar pelo botão, o foco não se perde: ele vai para o elemento passado em `returnFocusRef` (por exemplo, o campo ou botão que originou a mensagem) ou, sem ele, para o próximo elemento focável após o alerta (ou o último antes dele). O foco só é movido se o botão de fechar o tinha e nenhum outro elemento o assumiu. Traduções de códigos e estados específicos de negócio pertencem aos adaptadores das aplicações consumidoras, não ao design system.
 
+## Breadcrumb persistente no shell
+
+Passe uma composição React pela prop opcional `breadcrumb` de `AdsAdminShell.Main`. A faixa acompanha o header nos layouts standard e sidebar-header, inclusive na rolagem móvel. A aplicação fornece os itens, links e página atual; o shell não consulta o roteador.
+
+```tsx
+import { AdsAdminShell } from '@dvmarques/admin-ds-admin';
+import { AdsBreadcrumb } from '@dvmarques/admin-ds-components';
+
+export function Main() {
+	return (
+		<AdsAdminShell.Main
+			breadcrumb={
+				<AdsBreadcrumb
+					aria-label="Trilha de navegação"
+					items={[{ label: 'Início', href: '/' }, { label: 'Clientes' }]}
+				/>
+			}
+		>
+			<h1>Clientes</h1>
+		</AdsAdminShell.Main>
+	);
+}
+```
+
+Sem trilha, omita a prop ou passe `null`/`false`; o layout anterior permanece. Um elemento React que internamente retorna `null` ainda é uma composição fornecida: decida a ausência no consumidor. Use os entrypoints e estilos públicos já importados no layout. Os overrides de background e texto do header também alcançam a faixa; o consumidor permanece responsável por contraste e pelos links do roteador. Os links da faixa permanecem sublinhados inclusive quando a cor do header é personalizada. Com a faixa, o conteúdo recebe um contêiner interno para preservar o gutter, e o landmark main continua único. Para personalizar o padding, defina `--ads-admin-shell-content-padding` no shell ou em Main, em vez de aplicar padding diretamente ao landmark; a variável também alinha a faixa e o conteúdo. Overrides diretos do padding de Main podem somar espaçamento externo à faixa.
+
+Um skip link direcionado ao id de Main chega ao landmark antes da trilha; Tab segue para os links do breadcrumb e depois para o conteúdo. A altura real do header é medida após hidratação; no SSR móvel, o offset inicial usa 4rem até a medição (um header de altura diferente pode provocar um ajuste inicial).
+
 ## Navegação hierárquica da sidebar
 
 Dentro de `AdsAdminShell.Sidebar`, use `AdsAdminShell.Navigation` como raiz,
@@ -141,7 +169,20 @@ Para controlar a abertura, passe `open` e `onToggle`; omitir `open` permite o
 comportamento nativo. O consumidor aplica `aria-current="page"` no link e decide
 quando abrir o grupo de destino. No desktop recolhido, acionar o ícone expande
 a sidebar e abre o grupo. As partes usam o contexto de `AdsAdminShell` e não
-dependem do roteamento Next.js. Veja a story **Layout/Admin Shell — Navegação com
+dependem do roteamento Next.js.
+
+Para reduzir apenas o espaçamento entre blocos na sidebar desktop recolhida,
+use `<AdsAdminShell.Navigation collapsedDensity="compact">`. O padrão é
+`default`, e os alvos de interação mantêm a altura mínima de 44 px.
+Passe `active={hasCurrentChild}` ao `NavigationGroup` para destacar o grupo
+no desktop recolhido. Calcule esse valor na aplicação, independentemente de
+`open`; o grupo não recebe `aria-current` e o link atual continua sendo o
+único destino marcado. Na sidebar expandida e no mobile, o grupo mantém o
+visual de disclosure e o espaçamento padrão. No Admin Demo, as páginas de
+componentes do catálogo exemplificam a opção compacta, enquanto a visão geral
+preserva a densidade padrão.
+
+Veja a story **Layout/Admin Shell — Navegação com
 seções, grupos e itens** e `/catalogo/admin-shell`.
 
 ## Temas
@@ -490,6 +531,12 @@ modal, não um `role="menu"`: mistura identidade (avatar, nome e e-mail, com tru
   `user.avatarTone` (`neutral`, `primary`, `success`, `warning`, `danger`) ou qualquer cor CSS com
   `user.avatarBackgroundColor` e `user.avatarForegroundColor` (cuide do contraste). `AdsAvatar` aceita
   as mesmas opções (`tone`, `backgroundColor`, `foregroundColor`); o padrão segue neutro.
+- Para fotos, `AdsAvatar` aceita `photoBorder="control"` (token `--ads-color-border-control`) ou
+  `photoBorder="none"`. Omitir preserva a aparência anterior. As iniciais não são afetadas.
+  Use `user.avatarPhotoBorder` para os dois avatares do menu, sem alterar suas dimensões.
+  Fora do menu, `size="profile"` usa `--ads-dimension-avatar-profile` (12rem), com proporção quadrada.
+  É um tamanho fechado: utilities de largura em `className` (como `w-20`) não sobrescrevem a largura
+  nominal. O componente reduz sua largura quando o contêiner é menor, mantendo a proporção.
 - `AdsAvatar` continua utilizável sozinho; passou a tentar de novo a imagem quando `src` muda após uma
   falha e aceita `src={undefined}` explícito.
 
@@ -1793,13 +1840,13 @@ const steps = [
   depois de a etapa mudar ou do desmonte é descartado. Os campos ficam inertes
   durante a espera e editar um campo cancela a validação pendente (acione
   "Próxima" de novo), e alterar por código o valor de um campo nativo da etapa
-  durante a espera descarta o resultado; estado sem campo nativo correspondente
-  não é detectado, então evite alterá-lo enquanto valida.
-  Retorno síncrono continua sendo tratado de forma síncrona.
+  durante a espera descarta o resultado. Para mudanças sem campo nativo, use
+  `validationRevision` conforme abaixo. Retorno síncrono continua sendo tratado
+  de forma síncrona.
 - O indicador de etapas navega para etapas anteriores e, adiante, apenas para as
   que já foram validadas ao avançar (a atual e as intermediárias incluídas). Editar
   uma etapa remove essa marca, e "Próxima" a revalida. A marca depende de eventos
-  `change` borbulhantes nos campos da etapa.
+  `change` borbulhantes nos campos da etapa ou da revisão explícita.
 - `validate` roda ao avançar e ao confirmar; com `false`, a etapa não
   muda, um alerta é exibido e o foco vai ao primeiro campo `aria-invalid="true"`
   (ou ao título da etapa). Os erros de campo são do consumidor e devem ser
@@ -1813,6 +1860,45 @@ const steps = [
 - A última etapa mostra "Confirmar" (`labels.submit`), que valida e chama
   `onSubmit`. Inclua nela um resumo para revisão. `submitting` desabilita as
   ações e define `aria-busy`. `Enter` em um campo não envia nem avança.
+
+#### Revisão explícita para widgets e dados externos
+
+Cada `AdsStepDefinition` aceita `validationRevision?: string | number`. Use um
+contador ou chave semântica estável; altere a revisão na mesma atualização de
+estado dos dados relevantes. A primeira observação estabelece a base e renders com
+a mesma revisão não invalidam. Adicionar ou remover a revisão de um id existente
+também conta como mudança.
+
+```tsx
+const [selection, setSelection] = useState({ value: 'editor', revision: 0 });
+
+const changeSelection = (value: string) =>
+	setSelection((current) =>
+		current.value === value ? current : { value, revision: current.revision + 1 },
+	);
+
+const accessStep: AdsStepDefinition = {
+	id: 'access',
+	label: 'Acesso',
+	content: <CustomWidget value={selection.value} onValueChange={changeSelection} />,
+	validate: () => validateAccess(selection.value),
+	validationRevision: selection.revision,
+};
+```
+
+A revisão invalida a etapa e todas as posteriores, mesmo quando ela está oculta.
+Se uma anterior estiver pendente, Próxima/Confirmar anuncia `labels.revalidate`,
+solicita retorno à primeira pendente por `onActiveStepChange` e combina esse texto
+com o anúncio da etapa de destino quando o consumidor aplica o id. Etapas
+explicitamente invalidadas usam `labels.requiresRevision` e
+`data-state="needs-revision"` no indicador em vez de `labels.upcoming`.
+Em `AdsStepFormLabels`, `requiresRevision` e `revalidate` são opcionais e usam os
+padrões em pt-BR quando omitidas.
+Qualquer revisão alterada durante validação assíncrona descarta o resultado,
+inclusive na confirmação final, e libera o carregamento. A Promise do
+consumidor não é abortada; gerencie cancelamento ou efeitos colaterais na
+aplicação. Sem a revisão, dados externos não são detectados automaticamente.
+Consulte a story `StepFormWithExternalRevision` para um exemplo executável.
 
 ## Paginação adaptativa e rodapé opcional
 
@@ -1922,7 +2008,8 @@ const [widths, setWidths] = useState<Record<string, number>>({});
   cabeçalho) e `aria-rowindex` em cada linha montada. A linha que contém o foco
   não é desmontada ao rolar. "Selecionar todas" e a contagem de selecionadas
   consideram todas as linhas recebidas, não só as montadas. O HTML inicial é a
-  primeira janela, igual no servidor e no cliente.
+  primeira janela, igual no servidor e no cliente. `overscan` omitido, `NaN` e
+  infinitos usam 6; negativos viram 0; fracionários são arredondados para baixo.
 - **Redimensionamento.** `onColumnWidthsChange` exibe uma alça por coluna
   (`role="separator"`, com `aria-valuenow`, `aria-valuemin` e `aria-valuemax`).
   Com o ponteiro, arraste; com o teclado, foque a alça e use ←/→ (10 px; Shift,
@@ -2118,7 +2205,7 @@ export function Equipe() {
 
 O texto da opção selecionada é truncado com reticências dentro da caixa do controle, sem invadir a seta (o recuo de `2,25rem` é preservado, inclusive em RTL) e sem alargar o contêiner; o rótulo completo continua como texto da opção, exposto pela semântica nativa. O estilo é escopado a `select.ads-select` simples (não afeta `multiple` nem os demais controles de `formControlClasses()`). O placeholder aparece com a cor `--ads-color-text-muted` e texto explícito; a atenuação é só reforço visual (no tema escuro e com `prefers-contrast: more` ela quase não difere do texto selecionado), e o diferencial é o texto explícito da ausência. Em `forced-colors` valem as cores do sistema. A atenuação usa `:has()` (navegadores modernos); sem suporte, só ela se perde, e o restante segue igual.
 
-Limitações: a aparência da lista aberta é do navegador; as validações automatizadas do `placeholder` usam React 19.2; o mesmo cenário de prova (45 verificações em Chromium: required, FormData, reset, controlado/não controlado, SSR e hidratação) foi executado uma vez, fora do repositório, com React 18.3.1, sem falhas nem avisos (o intervalo de peer `>=18.2` não tem teste automatizado recorrente) e Firefox e WebKit são verificados pela CI do repositório. Veja as stories `Forms/Select` e o catálogo `/catalogo/select`.
+Limitações: a aparência da lista aberta é do navegador; as validações automatizadas do `placeholder` usam React 19; Firefox e WebKit são verificados pela CI do repositório. A prova histórica com React 18 não constitui suporte no contrato atual. Veja as stories `Forms/Select` e o catálogo `/catalogo/select`.
 
 ## Seleção e validação de arquivos — AdsFileUpload (#232)
 
@@ -2156,6 +2243,22 @@ export function ImportarArquivo() {
 	);
 }
 ```
+
+Para aceitar ou vetar a seleção integral antes de atualizar os arquivos, use `shouldAcceptSelection(selection)`. O tipo público `AdsFileSelection` contém `files` (todos os arquivos na ordem original), `accepted` (os que passaram nos filtros locais) e `rejections` (rejeições tipadas). O componente repassa cópias defensivas aos callbacks: `shouldAcceptSelection` e `onReject` recebem a mesma instância de `rejections` entre si, mas mutações nessa cópia não alteram o estado interno. Retornar `false` mantém a seleção anterior e não chama `onFilesChange`; `onReject` e o feedback local continuam funcionando. Sem veto, a aceitação parcial padrão é preservada. Para rejeições por regra própria, forneça a mensagem pela prop `error`; um veto sem rejeições locais anuncia mensagem padrão ou a de `error` pelo mecanismo acessível existente. O callback é síncrono e não é chamado em cancelamento, remoção ou limpeza.
+
+- **Migração (breaking):** `onValidateSelection` foi removida sem alias; renomeie para `shouldAcceptSelection` com a mesma assinatura `(selection: AdsFileSelection) => boolean | void`. Exemplo mínimo: troque `onValidateSelection={(selection) => selection.rejections.length === 0}` por `shouldAcceptSelection={(selection) => selection.rejections.length === 0}`; `onReject` e o retorno `false` continuam com o mesmo comportamento.
+
+```tsx
+<AdsFileUpload
+	label="Lote XML"
+	accept=".xml,application/xml,text/xml"
+	multiple
+	maxFiles={3}
+	shouldAcceptSelection={({ rejections }) => rejections.length === 0}
+/>
+```
+
+A extensão explícita `.xml` permite selecionar arquivos XML com MIME vazio, inclusive extensão maiúscula. Um filtro somente MIME continua exigindo um MIME correspondente. Isso não valida o conteúdo XML nem substitui verificações de segurança no servidor.
 
 Para um fluxo modal, componha `AdsDialog` e `AdsButton` na aplicação. Consulte a rota de demonstração `/componentes/arquivos` para um envio simulado sem backend. Drag-and-drop não integra o MVP: o botão nativo acessível é o caminho de seleção obrigatório. O componente deve ser usado em uma fronteira Client Component no App Router; não requer Next.js dentro da biblioteca.
 
@@ -2200,3 +2303,15 @@ controle pequeno (32px com os tokens padrão) e alvos de pelo menos 24 × 24 CSS
 fornecidos por `renderPageLink` devem aplicar as props recebidas, inclusive
 `className`, para manter as dimensões, os nomes acessíveis e o foco. Não é
 necessário CSS adicional no consumidor.
+
+## Reset nativo de formulários
+
+Em React 19, use `<button type="reset">` (ou `AdsButton type="reset"`) e `form.reset()` em formulários reais. O reset não cancelado restaura os defaults dos controles não controlados. Para controles controlados, o consumidor decide o novo valor ou seleção em `onReset`; sem alteração da prop, o valor controlado permanece. Cancelar o evento com `preventDefault()` preserva os valores.
+
+- Input, Textarea, Checkbox, Radio, Switch e Select nativo seguem o formulário HTML; Select com placeholder distingue a opção vazia legítima da ausência de seleção.
+- OTP, PasswordInput, MaskedInput, Combobox (input/popover), Autocomplete e MultiSelect também reconhecem a associação externa via `form`. O reset limpa rascunhos e estados transitórios sem fabricar eventos de edição. MaskedInput mantém a notificação histórica de valor restaurado no modo não controlado quando o valor muda.
+- DatePicker (single/range), TimePicker e FileUpload seguem o formulário ancestral; não oferecem uma prop `form` para associação externa. DatePicker e TimePicker submetem os valores canônicos apenas quando os nomes são fornecidos. FileUpload restaura a lista local `defaultFiles` ou respeita `files`, limpa rejeições e o veto interno e não envia arquivos implicitamente: o consumidor monta sua própria submissão. O reset nativo não chama `onFilesChange`, `onValueChange` nem outros callbacks de edição; quem espelha estado no React deve reconciliar em `onReset` do formulário quando necessário.
+- A reconciliação dos controles compostos ocorre após a ação nativa e o encerramento do evento cancelável. Não leia o `FormData` composto de forma síncrona dentro de `onReset` ou imediatamente após `form.reset()`; aguarde a atualização da UI. Erros de negócio, mensagens externas, props controladas e transporte permanecem sob responsabilidade do consumidor.
+- Não há reset automático de estados de aplicação fora do formulário. Para reset cancelado, a aplicação também deve evitar alterações de estado no próprio handler.
+
+Exemplo integrado: [matriz de reset no Demo](https://dvmarques.github.io/admin-design-system/reset-form/) e story **Forms/Form controls → Native Reset**.

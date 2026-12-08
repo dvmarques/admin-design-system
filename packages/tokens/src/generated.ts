@@ -35,6 +35,7 @@ export const tokenValues = {
   "dimension.fieldSm": "1.875rem",
   "dimension.fieldMd": "2rem",
   "dimension.fieldLg": "2.25rem",
+  "dimension.avatarProfile": "12rem",
   "border.width": "1px",
   "radius.sm": "0.375rem",
   "radius.md": "0.5rem",

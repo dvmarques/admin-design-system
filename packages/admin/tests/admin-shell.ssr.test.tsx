@@ -22,7 +22,15 @@ function Page({ branded = false }: { branded?: boolean }) {
 						) : undefined
 					}
 				>
-					<a href="/dashboard">Dashboard</a>
+					<AdsAdminShell.Navigation collapsedDensity="compact">
+						<AdsAdminShell.NavigationGroup label="Páginas" active open>
+							<AdsAdminShell.NavigationItem>
+								<a href="/dashboard" aria-current="page">
+									Dashboard
+								</a>
+							</AdsAdminShell.NavigationItem>
+						</AdsAdminShell.NavigationGroup>
+					</AdsAdminShell.Navigation>
 				</AdsAdminShell.Sidebar>
 				<AdsAdminShell.Main>Conteúdo</AdsAdminShell.Main>
 			</AdsAdminShell.Body>
@@ -44,6 +52,8 @@ describe('AdsAdminShell SSR and hydration', () => {
 			expect(html).toContain('ads-admin-shell-sidebar-desktop');
 			expect(html).not.toContain('role="dialog"');
 			expect(html).toContain('aria-expanded="false"');
+			expect(html).toContain('data-collapsed-density="compact"');
+			expect(html).toContain('data-active="true"');
 		} finally {
 			window.matchMedia = original;
 		}

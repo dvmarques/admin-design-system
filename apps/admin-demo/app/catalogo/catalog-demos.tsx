@@ -177,12 +177,27 @@ export function BadgeDemo() {
 }
 
 export function AvatarDemo() {
+	const photo = `data:image/svg+xml,${encodeURIComponent(
+		'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#4f46e5"/><circle cx="20" cy="16" r="7" fill="#fff"/><path d="M6 40a14 14 0 0 1 28 0Z" fill="#fff"/></svg>',
+	)}`;
 	return (
 		<>
 			{(['sm', 'md', 'lg'] as const).map((size) => (
 				<AdsAvatar key={size} size={size} alt="Ana Silva" fallback="AS" />
 			))}
 			<AdsAvatar alt="Perfil sem foto" fallback="?" />
+			<div style={{ display: 'flex', flexDirection: 'column', alignItems: 'start', gap: '1rem' }}>
+				<AdsAvatar alt="Foto com borda" fallback="AS" photoBorder="control" src={photo} />
+				<AdsAvatar alt="Foto sem borda" fallback="AS" photoBorder="none" src={photo} />
+				<AdsAvatar
+					alt="Foto de perfil"
+					fallback="AS"
+					photoBorder="control"
+					size="profile"
+					src={photo}
+				/>
+				<AdsAvatar fallback="AS" size="profile" tone="primary" />
+			</div>
 		</>
 	);
 }
@@ -361,6 +376,14 @@ export function OTPInputDemo() {
 					Limpar PIN
 				</AdsButton>
 			</div>
+			<form>
+				<AdsField label="Código para restaurar">
+					<AdsOTPInput defaultValue="0012" length={4} name="reset-otp" />
+				</AdsField>
+				<AdsButton type="reset" variant="secondary">
+					Restaurar código
+				</AdsButton>
+			</form>
 			<AdsField error="Código incorreto" label="Código inválido" validationState="error">
 				<AdsOTPInput defaultValue="12" length={4} />
 			</AdsField>

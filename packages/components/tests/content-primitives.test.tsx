@@ -154,6 +154,52 @@ describe('AdsAvatar', () => {
 		expect(screen.getByText('AS')).toBeVisible();
 	});
 
+	it('retries a previously failed source after another source or absence', () => {
+		const { rerender } = render(<AdsAvatar alt="Ana" fallback="AS" src="/a.png" />);
+		fireEvent.error(screen.getByRole('img', { name: 'Ana' }));
+		rerender(<AdsAvatar alt="Ana" fallback="AS" src="/b.png" />);
+		expect(screen.getByRole('img', { name: 'Ana' })).toHaveAttribute('src', '/b.png');
+		rerender(<AdsAvatar alt="Ana" fallback="AS" src="/a.png" />);
+		fireEvent.error(screen.getByRole('img', { name: 'Ana' }));
+		rerender(<AdsAvatar alt="Ana" fallback="AS" />);
+		rerender(<AdsAvatar alt="Ana" fallback="AS" src="/a.png" />);
+		expect(screen.getByRole('img', { name: 'Ana' })).toHaveAttribute('src', '/a.png');
+	});
+
+	it.each(['control', 'none'] as const)('applies photo border %s', (photoBorder) => {
+		const { container } = render(
+			<AdsAvatar
+				alt="Ana"
+				backgroundColor="#7c3aed"
+				fallback="AS"
+				photoBorder={photoBorder}
+				size="profile"
+				src="/a.png"
+				tone="primary"
+			/>,
+		);
+		const avatar = container.querySelector('.ads-avatar')!;
+		expect(avatar).toHaveClass('ads-avatar-profile');
+		expect(avatar).toHaveAttribute('data-photo-border', photoBorder);
+		expect(avatar).toHaveClass(photoBorder === 'none' ? 'border-0' : 'border');
+		fireEvent.error(screen.getByRole('img', { name: 'Ana' }));
+		expect(avatar).not.toHaveAttribute('data-photo-border');
+		expect(avatar).toHaveClass('border', 'bg-primary');
+		expect(avatar).toHaveStyle({ backgroundColor: '#7c3aed', borderColor: '#7c3aed' });
+		expect(screen.getByText('AS')).toBeVisible();
+	});
+
+	it.each(['control', 'none'] as const)('ignores photo border %s without src', (photoBorder) => {
+		const { container } = render(<AdsAvatar fallback="AS" photoBorder={photoBorder} />);
+		const avatar = container.querySelector('.ads-avatar');
+
+		expect(avatar).not.toHaveAttribute('data-photo-border');
+		expect(avatar).toHaveClass('border', 'border-border');
+		expect(avatar).not.toHaveClass('border-0');
+		expect(screen.queryByRole('img')).not.toBeInTheDocument();
+		expect(screen.getByText('AS')).toBeVisible();
+	});
+
 	it('keeps its box with an empty fallback and no image', () => {
 		const { container } = render(<AdsAvatar fallback="" />);
 

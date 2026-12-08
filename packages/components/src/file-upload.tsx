@@ -1,6 +1,7 @@
 'use client';
 
 import { forwardRef, useId, useRef, useState, type ChangeEvent, type HTMLAttributes } from 'react';
+import { useNativeFormReset } from './use-native-form-reset.js';
 import { AdsButton } from './button.js';
 import { classNames } from './class-names.js';
 
@@ -13,6 +14,16 @@ export interface AdsFileRejection {
 	message: string;
 }
 
+/** Result of local validation for one native selection, before any state change. */
+export interface AdsFileSelection {
+	files: readonly File[];
+	accepted: readonly File[];
+	/** Defensive snapshot; safe to read, avoid mutating in callbacks. */
+	rejections: readonly AdsFileRejection[];
+}
+
+const DEFAULT_SELECTION_VETO_MESSAGE = 'Seleção não aceita.';
+
 export interface AdsFileUploadProps extends Omit<
 	HTMLAttributes<HTMLDivElement>,
 	'onChange' | 'defaultValue'
@@ -21,6 +32,11 @@ export interface AdsFileUploadProps extends Omit<
 	defaultFiles?: readonly File[];
 	onFilesChange?: (files: File[], reason: AdsFileChangeReason) => void;
 	onReject?: (rejections: AdsFileRejection[]) => void;
+	/**
+	 * Return `false` synchronously to keep the previous selection instead of accepting a partial batch.
+	 * Callbacks receive defensive copies; `selection.rejections` and `onReject` share the same array instance.
+	 */
+	shouldAcceptSelection?: (selection: AdsFileSelection) => boolean | void;
 	accept?: string;
 	multiple?: boolean;
 	maxFiles?: number;
@@ -56,7 +72,20 @@ function formatBytes(bytes: number): string {
 	return (bytes / (1024 * 1024)).toFixed(1).replace('.', ',') + ' MB';
 }
 
-/** File selection and validation only. Transport and security checks belong to the consumer. */
+/** Defensive copies for consumer callbacks; the same array objects are shared between them. */
+function selectionForCallbacks(
+	incoming: File[],
+	accepted: File[],
+	rejected: AdsFileRejection[],
+): AdsFileSelection {
+	const rejections = rejected.map((item) => ({ ...item }));
+	return { files: [...incoming], accepted: [...accepted], rejections };
+}
+
+/**
+ * File selection and validation only. Transport and security checks belong to the consumer.
+ * Native form reset reconciles the local list without calling `onFilesChange`; mirror state in the form `onReset` when needed.
+ */
 export const AdsFileUpload = forwardRef<HTMLInputElement, AdsFileUploadProps>(
 	function AdsFileUpload(
 		{
@@ -64,6 +93,7 @@ export const AdsFileUpload = forwardRef<HTMLInputElement, AdsFileUploadProps>(
 			defaultFiles = [],
 			onFilesChange,
 			onReject,
+			shouldAcceptSelection,
 			accept,
 			multiple = false,
 			maxFiles,
@@ -82,18 +112,27 @@ export const AdsFileUpload = forwardRef<HTMLInputElement, AdsFileUploadProps>(
 	) {
 		const [internalFiles, setInternalFiles] = useState<File[]>(() => [...defaultFiles]);
 		const [rejections, setRejections] = useState<AdsFileRejection[]>([]);
+		const [selectionVeto, setSelectionVeto] = useState(false);
 		const inputRef = useRef<HTMLInputElement | null>(null);
 		const triggerRef = useRef<HTMLButtonElement>(null);
 		const inputId = useId();
 		const feedbackId = useId();
 		const selected = files === undefined ? internalFiles : files;
 		const blocked = disabled || isLoading;
-		const visibleError = error || rejections.map((item) => item.message).join(' ');
+		const vetoMessage = selectionVeto && !error ? DEFAULT_SELECTION_VETO_MESSAGE : '';
+		const visibleError = error || vetoMessage || rejections.map((item) => item.message).join(' ');
 		const selectionLabel = selectLabel ?? (multiple ? 'Selecionar arquivos' : 'Selecionar arquivo');
+
+		useNativeFormReset(inputRef, () => {
+			if (files === undefined) setInternalFiles([...defaultFiles]);
+			setRejections([]);
+			setSelectionVeto(false);
+		});
 
 		function commit(next: File[], reason: AdsFileChangeReason) {
 			if (files === undefined) setInternalFiles(next);
 			setRejections([]);
+			setSelectionVeto(false);
 			onFilesChange?.(next, reason);
 		}
 
@@ -125,9 +164,13 @@ export const AdsFileUpload = forwardRef<HTMLInputElement, AdsFileUploadProps>(
 				else accepted.push(file);
 			}
 
-			if (accepted.length) commit(accepted, 'select');
+			const selection = selectionForCallbacks(incoming, accepted, rejected);
+			const allowSelection = shouldAcceptSelection?.(selection) !== false;
+
+			setSelectionVeto(!allowSelection && accepted.length > 0 && rejected.length === 0);
+			if (allowSelection && accepted.length) commit(accepted, 'select');
 			setRejections(rejected);
-			if (rejected.length) onReject?.(rejected);
+			if (rejected.length) onReject?.(selection.rejections as AdsFileRejection[]);
 		}
 
 		function removeAt(index: number) {

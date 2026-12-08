@@ -10,6 +10,7 @@ import {
 	REGISTRY_CONFIRMATION,
 	makePlan,
 	publishPlan,
+	registryFailureReason,
 	registryVersion,
 	verifyPlan,
 } from './npm-publication.mjs';
@@ -116,7 +117,7 @@ function fakeRegistry(plan, initiallyPublished = []) {
 	return { registry, calls, getVersion, publishTarball, sleep: async () => {} };
 }
 
-test('confirma publicação propagada depois de mais de 30 segundos sem republicar', async () => {
+test('confirma publicação propagada depois de mais de 150 segundos sem republicar', async () => {
 	const fx = await fixture();
 	try {
 		const plan = await fx.plan();
@@ -127,7 +128,7 @@ test('confirma publicação propagada depois de mais de 30 segundos sem republic
 		const getVersion = async (name, version) => {
 			if (name === tokens && fake.registry.has(tokens)) {
 				tokenReads += 1;
-				if (tokenReads <= 6) return null;
+				if (clock <= 150_000) return null;
 			}
 			return fake.getVersion(name, version);
 		};
@@ -139,8 +140,8 @@ test('confirma publicação propagada depois de mais de 30 segundos sem republic
 				clock += ms;
 			},
 		});
-		assert.equal(tokenReads, 8, '7 consultas de confirmação e 1 verificação final');
-		assert.ok(clock > 30_000, 'a versão somente deve aparecer depois da janela antiga');
+		assert.equal(tokenReads, 15, 'leituras de publicação e verificação final após 150 s');
+		assert.ok(clock > 150_000, 'a versão somente aparece depois da janela anterior');
 		assert.ok(clock < REGISTRY_CONFIRMATION.maxDurationMs);
 		assert.deepEqual(fake.calls, PACKAGE_ORDER.map(packageName));
 	} finally {
@@ -422,6 +423,41 @@ test('registryVersion diferencia HTTP 429/5xx de erros HTTP permanentes', async 
 	}
 });
 
+test('registryFailureReason classifica erros sem expor a mensagem bruta', () => {
+	assert.equal(registryFailureReason({ registryStatus: 403 }), 'HTTP 403');
+	assert.equal(registryFailureReason({ name: 'TimeoutError' }), 'timeout HTTP');
+	assert.equal(registryFailureReason({ code: 'ENOTFOUND' }), 'falha de rede (ENOTFOUND)');
+	assert.equal(registryFailureReason(new SyntaxError('parse')), 'JSON inválido');
+	assert.equal(
+		registryFailureReason(new Error('credenciais ou stack internos')),
+		'erro permanente do registry',
+	);
+});
+
+test('erro permanente do registry preserva a causa original no throw', async () => {
+	const fx = await fixture();
+	try {
+		const plan = await fx.plan();
+		const fake = fakeRegistry(plan);
+		const root = new Error('diagnóstico interno sensível');
+		const getVersion = async (name, version) => {
+			if (fake.registry.has(name)) {
+				throw root;
+			}
+			return fake.getVersion(name, version);
+		};
+		await assert.rejects(publishPlan(plan, { ...fake, getVersion }), (error) => {
+			assert.match(error.message, /motivo: erro permanente do registry/);
+			assert.doesNotMatch(error.message, /diagnóstico interno sensível/);
+			assert.equal(error.cause, root);
+			return true;
+		});
+		assert.deepEqual(fake.calls, [packageName('tokens')]);
+	} finally {
+		await fx.dispose();
+	}
+});
+
 test('registryVersion diferencia falha de rede de erro permanente', async () => {
 	const originalFetch = globalThis.fetch;
 	try {
@@ -430,7 +466,8 @@ test('registryVersion diferencia falha de rede de erro permanente', async () => 
 		};
 		await assert.rejects(
 			registryVersion(packageName('tokens'), '0.2.0'),
-			(error) => error.retryableRegistry === true && error.message.includes('fetch failed'),
+			(error) =>
+				error.retryableRegistry === true && error.message.includes('Falha temporária de rede'),
 		);
 		globalThis.fetch = async () => {
 			throw new Error('falha inesperada');
@@ -438,6 +475,45 @@ test('registryVersion diferencia falha de rede de erro permanente', async () => 
 		await assert.rejects(
 			registryVersion(packageName('tokens'), '0.2.0'),
 			(error) => error.retryableRegistry !== true && error.message === 'falha inesperada',
+		);
+	} finally {
+		globalThis.fetch = originalFetch;
+	}
+});
+
+test('registryVersion rejeita JSON inválido ou resposta 200 sem objeto', async () => {
+	const originalFetch = globalThis.fetch;
+	try {
+		for (const body of ['null', 'false', '[]', 'segredo-ficticio']) {
+			globalThis.fetch = async () => new globalThis.Response(body, { status: 200 });
+			await assert.rejects(
+				registryVersion(packageName('tokens'), '0.2.0'),
+				(error) =>
+					error instanceof SyntaxError &&
+					error.retryableRegistry !== true &&
+					error.message === 'JSON inválido do registry npm.',
+			);
+		}
+	} finally {
+		globalThis.fetch = originalFetch;
+	}
+});
+
+test('registryVersion classifica timeout durante leitura do corpo como transitório', async () => {
+	const originalFetch = globalThis.fetch;
+	try {
+		globalThis.fetch = async () => ({
+			status: 200,
+			ok: true,
+			json: async () => {
+				const error = new Error('tempo de leitura esgotado');
+				error.name = 'TimeoutError';
+				throw error;
+			},
+		});
+		await assert.rejects(
+			registryVersion(packageName('tokens'), '0.2.0'),
+			(error) => error.retryableRegistry === true && error.name === 'TimeoutError',
 		);
 	} finally {
 		globalThis.fetch = originalFetch;
@@ -453,6 +529,7 @@ test('falhas transitórias até o deadline informam o último motivo e não avan
 		const getVersion = async (name, version) => {
 			if (fake.registry.has(name)) {
 				const error = new Error('HTTP 503 temporário');
+				error.registryStatus = 503;
 				error.retryableRegistry = true;
 				throw error;
 			}
@@ -470,7 +547,7 @@ test('falhas transitórias até o deadline informam o último motivo e não avan
 			(error) =>
 				/Publicação não confirmada/.test(error.message) &&
 				error.message.includes(packageName('tokens') + '@' + plan.version) &&
-				error.message.includes('motivo: HTTP 503 temporário'),
+				error.message.includes('motivo: HTTP 503'),
 		);
 		assert.equal(clock, REGISTRY_CONFIRMATION.maxDurationMs);
 		assert.deepEqual(fake.calls, [packageName('tokens')]);
@@ -488,13 +565,99 @@ test('erro HTTP permanente interrompe polling na primeira leitura', async () => 
 		const getVersion = async (name, version) => {
 			if (fake.registry.has(name)) {
 				reads += 1;
-				throw new Error('Falha ao consultar registry npm: HTTP 403');
+				const error = new Error('Falha ao consultar registry npm: HTTP 403');
+				error.registryStatus = 403;
+				throw error;
 			}
 			return fake.getVersion(name, version);
 		};
 		await assert.rejects(publishPlan(plan, { ...fake, getVersion }), /HTTP 403/);
 		assert.equal(reads, 1);
 		assert.deepEqual(fake.calls, [packageName('tokens')]);
+	} finally {
+		await fx.dispose();
+	}
+});
+
+test('retoma após timeout de propagação sem republicar o terceiro pacote aceito', async () => {
+	const fx = await fixture();
+	try {
+		const plan = await fx.plan();
+		const fake = fakeRegistry(plan);
+		const third = packageName('highlighted-code');
+		let clock = 0;
+		await assert.rejects(
+			publishPlan(plan, {
+				...fake,
+				getVersion: async (name, version) =>
+					name === third ? null : fake.getVersion(name, version),
+				now: () => clock,
+				sleep: async (ms) => {
+					clock += ms;
+				},
+			}),
+			/Publicação não confirmada/,
+		);
+		assert.equal(clock, REGISTRY_CONFIRMATION.maxDurationMs);
+		assert.deepEqual(fake.calls, PACKAGE_ORDER.slice(0, 3).map(packageName));
+		await publishPlan(plan, fake);
+		assert.deepEqual(fake.calls, PACKAGE_ORDER.map(packageName));
+	} finally {
+		await fx.dispose();
+	}
+});
+
+test('não confirma resposta que chega depois do deadline', async () => {
+	const fx = await fixture();
+	try {
+		const plan = await fx.plan();
+		const fake = fakeRegistry(plan);
+		let clock = 0;
+		await assert.rejects(
+			publishPlan(plan, {
+				...fake,
+				getVersion: async (name, version) => {
+					if (fake.registry.has(name)) clock += REGISTRY_CONFIRMATION.maxDurationMs + 1;
+					return fake.getVersion(name, version);
+				},
+				now: () => clock,
+			}),
+			/resposta recebida após o deadline/,
+		);
+		assert.deepEqual(fake.calls, [packageName('tokens')]);
+	} finally {
+		await fx.dispose();
+	}
+});
+
+test('diagnóstico não imprime mensagens arbitrárias de transporte', async (context) => {
+	const fx = await fixture();
+	try {
+		const plan = await fx.plan();
+		const fake = fakeRegistry(plan);
+		const logs = context.mock.method(console, 'log', () => {});
+		let clock = 0;
+		let failed = false;
+		await publishPlan(plan, {
+			...fake,
+			getVersion: async (name, version) => {
+				if (fake.registry.has(name) && !failed) {
+					failed = true;
+					const error = new Error('segredo-ficticio');
+					error.code = 'ECONNRESET';
+					throw error;
+				}
+				return fake.getVersion(name, version);
+			},
+			now: () => clock,
+			sleep: async (ms) => {
+				clock += ms;
+			},
+		});
+		const output = logs.mock.calls.map((call) => call.arguments.join(' ')).join('\n');
+		assert.match(output, /tentativa 1\/60.*0 ms decorridos.*ECONNRESET/);
+		assert.match(output, /tentativa 2\/60.*2500 ms decorridos.*confirmadas/);
+		assert.doesNotMatch(output, /segredo-ficticio/);
 	} finally {
 		await fx.dispose();
 	}

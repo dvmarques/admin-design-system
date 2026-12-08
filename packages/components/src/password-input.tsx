@@ -10,6 +10,7 @@ import {
 	type MouseEvent,
 	type ReactNode,
 } from 'react';
+import { useNativeFormReset } from './use-native-form-reset.js';
 import { AdsInput, type AdsInputProps } from './input.js';
 import { classNames } from './class-names.js';
 
@@ -120,6 +121,15 @@ export const AdsPasswordInput = forwardRef<HTMLInputElement, AdsPasswordInputPro
 		const rulesId = hasRules ? `${feedbackId}-rules` : undefined;
 		const describedBy =
 			[ariaDescribedBy, strengthId, rulesId].filter(Boolean).join(' ') || undefined;
+
+		useNativeFormReset(
+			inputRef,
+			(input) => {
+				if (value === undefined) setUncontrolledValue(input.value);
+				else if (input.value !== String(value)) input.value = String(value);
+			},
+			props.form,
+		);
 
 		function setRefs(node: HTMLInputElement | null) {
 			inputRef.current = node;

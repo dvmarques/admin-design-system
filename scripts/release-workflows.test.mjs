@@ -85,6 +85,19 @@ test('registry smoke retries install only in registry mode', async () => {
 	assert.match(script, /audit', 'signatures'/);
 });
 
+test('registry smoke applies React 19 peers only from the first post-change release', async () => {
+	const { REACT_19_PEER_FROM_VERSION, expectedReactPeerRange } =
+		await import('./verify-public-tarballs.mjs');
+	assert.equal(REACT_19_PEER_FROM_VERSION, '0.1.6');
+	assert.equal(expectedReactPeerRange('tokens', '0.1.5'), undefined);
+	assert.equal(expectedReactPeerRange('components', undefined), '^19.0.0');
+	assert.equal(expectedReactPeerRange('components', '0.1.5'), '>=18.2.0');
+	assert.equal(expectedReactPeerRange('admin', '0.1.5'), '>=18.2.0');
+	assert.equal(expectedReactPeerRange('highlighted-code', '0.1.6'), '^19.0.0');
+	assert.equal(expectedReactPeerRange('components', '0.1.10'), '^19.0.0');
+	assert.throws(() => expectedReactPeerRange('components', '0.1.10-rc.1'), /Versão inválida/);
+});
+
 test('npm publication is OIDC-only, sequential and precedes GitHub tags', () => {
 	assert.match(preparation, /prepare-npm:[\s\S]*?verify:distribution/);
 	assert.match(preparation, /prepare-npm:[\s\S]*?release-artifact\.mjs plan/);
@@ -236,6 +249,19 @@ test('release preparation validates its guards before staging and restores on ap
 	assert.match(prepareRelease, /const backups = new Map/);
 	assert.match(prepareRelease, /await fs\.writeFile\(path\.join\(root, relative\), content\)/);
 	assert.match(prepareRelease, /await fs\.rm\(tempRoot/);
+});
+
+test('release preparation checks and uses the same npm CLI on all platforms', () => {
+	assert.match(prepareRelease, /process\.env\.npm_execpath/);
+	assert.match(prepareRelease, /npmCli \? process\.execPath : 'npm'/);
+	assert.match(prepareRelease, /npmCli \? \[npmCli, \.\.\.argumentsList\] : argumentsList/);
+	assert.match(prepareRelease, /runNpm\(\['--version'\]/);
+	assert.match(prepareRelease, /assertSupportedReleaseNpm\(npmVersion\)/);
+	assert.ok(
+		prepareRelease.indexOf('assertSupportedReleaseNpm(npmVersion)') <
+			prepareRelease.indexOf('await fs.mkdtemp'),
+	);
+	assert.doesNotMatch(prepareRelease, /PINNED_NPM/);
 });
 
 test('release preparation regenerates only the lockfile with isolated offline npm', () => {

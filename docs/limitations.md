@@ -5,6 +5,10 @@ As restrições estão identificadas por componente ou área. Consulte também [
 Os limites abaixo descrevem o suporte atual dos pacotes, da demonstração e
 das validações automatizadas.
 
+## Compatibilidade React
+
+Somente React 19 é suportado pelos pacotes `components`, `admin` e `highlighted-code` (`react` e `react-dom` com peers `^19.0.0`). React 18 e majors futuras estão fora do contrato; a CI exercita versões 19.x específicas, não cada minor. O pacote `tokens` não exige React. Consulte o [guia de integração](integration.md) para migração.
+
 ## Consulta rápida antes de adotar
 
 As limitações abaixo são classificadas por área/componente e complementam o [guia de integração](integration.md), o [histórico](component-changelog.md) e a [referência técnica do Storybook](https://dvmarques.github.io/admin-design-system/storybook/).
@@ -74,6 +78,14 @@ As limitações abaixo são classificadas por área/componente e complementam o 
   automatizado cobre os pares de tokens listados em
   `packages/tokens/tests/contrast-pairs.mjs`, não combinações arbitrárias de
   sobrescritas da aplicação.
+
+## Autofill em campos textuais
+
+- O CSS público de `@dvmarques/admin-ds-components` alinha texto e cursor no
+  autofill do navegador com `var(--ads-color-text)`. Uma cor de texto definida
+  pelo consumidor em `className`, estilos inline ou utilitários próprios é
+  sobrescrita nesse estado; para controlar a aparência, ajuste `--ads-color-text`
+  (ou o token semântico de texto do tema), não apenas o controle isolado.
 
 ## CSS e Tailwind
 
@@ -149,15 +161,19 @@ As limitações abaixo são classificadas por área/componente e complementam o 
   enviam dados e não usam o roteador. `AdsStepForm` não tem etapas condicionais
   e mantém todas as etapas montadas. O indicador só navega para etapas
   anteriores ou já validadas ao avançar; a marca de "validada" é removida por
-  eventos `change` borbulhantes, então campos que não os disparam não a
-  invalidam. A validação assíncrona trata rejeição como etapa inválida e não
-  cancela a requisição do consumidor (só descarta o resultado obsoleto). Durante
-  a espera os campos ficam inertes e um evento `change` cancela a validação
-  pendente. Mudanças feitas por código nos valores dos campos nativos
-  (`input`, `select`, `textarea`) da etapa também descartam o resultado, por
-  comparação dos valores no início e no fim; estado do consumidor que não aparece
-  nesses campos (widgets sem campo nativo) não é detectado, e um `true` ainda avança
-  com esses dados alterados.
+  eventos `change` borbulhantes ou mudanças em `validationRevision` da etapa,
+  que também invalidam as etapas posteriores. A validação assíncrona trata
+  rejeição como etapa inválida e não cancela a requisição do consumidor (só
+  descarta o resultado obsoleto). Durante a espera os campos ficam inertes e um
+  evento `change` cancela a validação pendente. Mudanças feitas por código nos
+  valores dos campos nativos (`input`, `select`, `textarea`) da etapa também
+  descartam o resultado, por comparação dos valores no início e no fim. Para
+  dados externos ou widgets sem campo nativo, altere `validationRevision` na
+  mesma atualização de estado dos dados; sem esse sinal, alterações continuam
+  invisíveis. A revisão descarta resultados pendentes, inclusive na confirmação
+  final, mas não impede efeitos colaterais da requisição do consumidor. Avançar
+  ou confirmar solicita retorno à primeira etapa anterior
+  explicitamente invalidada, quando houver.
   `AdsConfirmDialog` usa `role="alertdialog"` quando `destructive` (padrão) e
   `dialog` caso contrário; `AdsDrawer` não expõe `role`. Em `AdsListFlow` o
   slot `filters` da tabela é ocupado pelo fluxo. Sem snapshot visual
@@ -168,3 +184,7 @@ As limitações abaixo são classificadas por área/componente e complementam o 
 - A pesquisa filtra as opções fornecidas localmente; o componente não busca dados remotamente, não cria opções novas nem virtualiza listas grandes. A aplicação gerencia estados e respostas assíncronas.
 - A lista fica ancorada ao controle no fluxo de posicionamento local: recipientes com `overflow: hidden` podem recortar o popup. Requer avaliação específica antes de utilização em todos os overlays aninhados; não altera a issue #91.
 - `maxSelections` restringe novas interações, mas não altera silenciosamente `value` recebido de fora. Forneça uma lista de opções com valores únicos.
+
+## Reset de formulários
+
+O [contrato de reset](integration.md#reset-nativo-de-formulários) distingue os controles nativos dos compostos. O reset dos compostos é reconciliado após a ação padrão do navegador; não há garantia de leitura síncrona de FormData dentro do evento reset. O helper interno `useNativeFormReset` registra o listener no nó raiz capturado na montagem do controle; se o elemento sair e voltar a outra árvore sem remontar o componente, o reset pode deixar de ser observado. DatePicker, TimePicker e FileUpload não oferecem associação externa via `form`. FileUpload não serializa os arquivos automaticamente; validação de negócio e envio continuam com o consumidor.

@@ -2,7 +2,7 @@
 
 ## Instalação externa pelo npm
 
-Os quatro pacotes `@dvmarques/admin-ds-*` estão publicados no npm. Para uma aplicação React/Next.js App Router, escolha os pacotes necessários e os respectivos peers; os manifests pedem React e React DOM `>=18.2.0`. A aplicação de demonstração usa Next.js 16/React 19; **isso é uma combinação testada no projeto, não garantia de suporte para todas as versões de Next.js**.
+Os quatro pacotes `@dvmarques/admin-ds-*` estão publicados no npm. Para uma aplicação React/Next.js App Router, escolha os pacotes necessários e os respectivos peers; os manifests dos pacotes React exigem React e React DOM `^19.0.0` (somente React 19; React 18 e majors futuras não são suportadas). Atualize React e React DOM juntos antes de migrar para uma versão do ADS com esse contrato; se não puder migrar, mantenha uma versão anterior compatível do ADS. A aplicação de demonstração usa Next.js 16/React 19; **isso é uma combinação testada no projeto, não garantia de suporte para todas as versões de Next.js**.
 
 ```bash
 # UI básica: tokens + components
@@ -2165,7 +2165,7 @@ export function Equipe() {
 
 O texto da opção selecionada é truncado com reticências dentro da caixa do controle, sem invadir a seta (o recuo de `2,25rem` é preservado, inclusive em RTL) e sem alargar o contêiner; o rótulo completo continua como texto da opção, exposto pela semântica nativa. O estilo é escopado a `select.ads-select` simples (não afeta `multiple` nem os demais controles de `formControlClasses()`). O placeholder aparece com a cor `--ads-color-text-muted` e texto explícito; a atenuação é só reforço visual (no tema escuro e com `prefers-contrast: more` ela quase não difere do texto selecionado), e o diferencial é o texto explícito da ausência. Em `forced-colors` valem as cores do sistema. A atenuação usa `:has()` (navegadores modernos); sem suporte, só ela se perde, e o restante segue igual.
 
-Limitações: a aparência da lista aberta é do navegador; as validações automatizadas do `placeholder` usam React 19.2; o mesmo cenário de prova (45 verificações em Chromium: required, FormData, reset, controlado/não controlado, SSR e hidratação) foi executado uma vez, fora do repositório, com React 18.3.1, sem falhas nem avisos (o intervalo de peer `>=18.2` não tem teste automatizado recorrente) e Firefox e WebKit são verificados pela CI do repositório. Veja as stories `Forms/Select` e o catálogo `/catalogo/select`.
+Limitações: a aparência da lista aberta é do navegador; as validações automatizadas do `placeholder` usam React 19; Firefox e WebKit são verificados pela CI do repositório. A prova histórica com React 18 não constitui suporte no contrato atual. Veja as stories `Forms/Select` e o catálogo `/catalogo/select`.
 
 ## Seleção e validação de arquivos — AdsFileUpload (#232)
 

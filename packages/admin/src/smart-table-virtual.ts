@@ -3,9 +3,14 @@ export interface AdsSmartTableVirtualization {
 	rowHeight: number;
 	/** Altura máxima da região rolável, em pixels. */
 	height: number;
-	/** Linhas extras renderizadas acima e abaixo da janela visível. Padrão: 6. */
+	/**
+	 * Linhas extras acima e abaixo da janela visível. Padrão: 6 (também para NaN e infinitos).
+	 * Valores finitos são arredondados para baixo e limitados ao mínimo de zero.
+	 */
 	overscan?: number;
 }
+
+const defaultOverscan = 6;
 
 export type VirtualSlice = { type: 'row'; index: number } | { type: 'spacer'; height: number };
 
@@ -29,20 +34,20 @@ export function getVirtualSlices({
 	count,
 	focusedIndex,
 	height,
-	overscan,
+	overscan = defaultOverscan,
 	rowHeight,
 	scrollTop,
 }: {
 	count: number;
 	focusedIndex: number | null;
 	height: number;
-	overscan: number;
+	overscan: number | undefined;
 	rowHeight: number;
 	scrollTop: number;
 }): VirtualSlice[] {
 	if (count <= 0) return [];
 	const top = Math.max(0, Number.isFinite(scrollTop) ? scrollTop : 0);
-	const extra = Math.max(0, Math.floor(overscan));
+	const extra = Number.isFinite(overscan) ? Math.max(0, Math.floor(overscan)) : defaultOverscan;
 	const start = Math.min(count - 1, Math.max(0, Math.floor(top / rowHeight) - extra));
 	const end = Math.min(count, Math.ceil((top + height) / rowHeight) + extra);
 	const wanted = new Set<number>();

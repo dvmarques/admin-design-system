@@ -6,13 +6,13 @@
 ## 2. Biblioteca e regressão
 
 - [ ] 2.1 Adicionar regressões no helper e no componente público; confirmar falha anterior à correção.
-- [ ] 2.2 Centralizar default e normalizar overscan, preservando alturas, foco, seleção, índices ARIA e espaçadores.
+- [x] 2.2 Centralizar default e normalizar overscan, preservando alturas, foco, seleção, índices ARIA e espaçadores.
 - [ ] 2.3 Cobrir listas vazias, rolagem inicial/intermediária/final e parâmetros inválidos; verificar testes unitários React 19.
 
 ## 3. Consumidores e documentação
 
-- [ ] 3.1 Documentar o contrato público, Storybook e changelog; manter estilos e API.
-- [ ] 3.2 Demonstrar overscan inválido na demo Next.js e adicionar regressão E2E, incluindo foco e seleção.
+- [x] 3.1 Documentar o contrato público, Storybook e changelog; manter estilos e API.
+- [x] 3.2 Demonstrar overscan inválido na demo Next.js e adicionar regressão E2E, incluindo foco e seleção.
 
 ## 4. Validação
 

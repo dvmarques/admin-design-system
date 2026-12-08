@@ -9,9 +9,10 @@ test.beforeEach(async ({ page }) => {
 	await waitForHydration(page.getByLabel('Virtualizar linhas'));
 });
 
-test('virtualiza 10 mil linhas, mantém o total para leitores de tela e rola', async ({ page }) => {
+test('virtualiza 10 mil linhas com overscan NaN, mantém o total para leitores de tela e rola', async ({ page }) => {
 	const table = page.getByRole('table', { name: 'Pessoas' });
 	await expect(table).toHaveAttribute('aria-rowcount', '10001');
+	await expect(table.getByRole('cell', { name: 'Pessoa 1', exact: true })).toBeVisible();
 	expect(await table.locator('tbody tr[aria-rowindex]').count()).toBeLessThan(30);
 	const region = page.getByRole('region', { name: 'Pessoas' });
 	await region.evaluate((node) => {
@@ -21,6 +22,12 @@ test('virtualiza 10 mil linhas, mantém o total para leitores de tela e rola', a
 	await expect(table.getByRole('cell', { name: 'Pessoa 1', exact: true })).toHaveCount(0);
 	const height = await region.evaluate((node) => node.clientHeight);
 	expect(height).toBeLessThanOrEqual(361);
+	await region.evaluate((node) => {
+		node.scrollTop = node.scrollHeight;
+	});
+	await expect(table.getByRole('cell', { name: 'Pessoa 10000', exact: true })).toBeVisible();
+	await expect(table.getByRole('cell', { name: 'Pessoa 5001', exact: true })).toHaveCount(0);
+	expect(await table.locator('tbody tr[aria-rowindex]').count()).toBeLessThan(30);
 });
 
 test('mantém o foco e a seleção ao rolar', async ({ page }) => {

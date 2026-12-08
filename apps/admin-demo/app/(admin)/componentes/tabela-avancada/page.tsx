@@ -137,7 +137,8 @@ export default function AdvancedTablePage() {
 				sort={sort}
 				striped={striped}
 				wrap={wrap}
-				{...(virtualized && { virtualization: { rowHeight: 44, height: 360 } })}
+				{/* Exercita o fallback público de overscan sem mudar a aparência padrão. */}
+				{...(virtualized && { virtualization: { rowHeight: 44, height: 360, overscan: NaN } })}
 			/>
 			<p>
 				<output aria-label="Seleção atual">

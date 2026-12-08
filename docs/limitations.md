@@ -150,16 +150,15 @@ As limitações abaixo são classificadas por área/componente e complementam o 
   e mantém todas as etapas montadas. O indicador só navega para etapas
   anteriores ou já validadas ao avançar; a marca de "validada" é removida por
   eventos `change` borbulhantes ou mudanças em `validationRevision` da etapa,
-  que também invalidam as etapas posteriores. A validação assíncrona trata rejeição
-  como etapa inválida e não cancela a requisição do consumidor (só descarta o
-  resultado obsoleto). Durante
-  a espera os campos ficam inertes e um evento `change` cancela a validação
-  pendente. Mudanças feitas por código nos valores dos campos nativos
-  (`input`, `select`, `textarea`) da etapa também descartam o resultado, por
-  comparação dos valores no início e no fim. Para dados externos ou widgets sem
-  campo nativo, altere `validationRevision` na mesma atualização de estado dos
-  dados; sem esse sinal,
-  alterações continuam invisíveis. A revisão descarta resultados pendentes,
+  que também invalidam as etapas posteriores. A validação assíncrona trata
+  rejeição como etapa inválida e não cancela a requisição do consumidor (só
+  descarta o resultado obsoleto). Durante a espera os campos ficam inertes e um
+  evento `change` cancela a validação pendente. Mudanças feitas por código nos
+  valores dos campos nativos (`input`, `select`, `textarea`) da etapa também
+  descartam o resultado, por comparação dos valores no início e no fim. Para
+  dados externos ou widgets sem campo nativo, altere `validationRevision` na
+  mesma atualização de estado dos dados; sem esse sinal, alterações continuam
+  invisíveis. A revisão descarta resultados pendentes,
   inclusive na confirmação final, mas não impede efeitos colaterais da requisição
   do consumidor. Avançar ou confirmar solicita retorno à primeira etapa anterior
   explicitamente invalidada, quando houver.

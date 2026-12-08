@@ -158,9 +158,29 @@ describe('AdsStepForm explicit validation revision', () => {
 		rerender(<Wizard {...props(1)} />);
 		submit();
 		expect(onActiveStepChange).toHaveBeenCalledWith('a');
+		rerender(<Wizard {...props(1)} />);
+		expect(screen.getByRole('status')).toHaveTextContent(
+			'Revise a etapa Dados antes de continuar. Etapa 1 de 3: Dados',
+		);
+		expect(onSubmit).not.toHaveBeenCalled();
+	});
+
+	it('keeps the revalidate announcement when activeStepId does not change yet', () => {
+		const onActiveStepChange = vi.fn();
+		const onSubmit = vi.fn();
+		const base = { onSubmit, onActiveStepChange };
+		const { rerender } = render(<Wizard {...base} activeStepId="a" />);
+		next();
+		rerender(<Wizard {...base} activeStepId="b" />);
+		next();
+		rerender(<Wizard {...base} activeStepId="c" />);
+		rerender(<Wizard {...base} activeStepId="c" revision={1} />);
+		submit();
+		expect(onActiveStepChange).toHaveBeenCalledWith('a');
 		expect(screen.getByRole('status')).toHaveTextContent(
 			'Revise a etapa Dados antes de continuar.',
 		);
+		expect(screen.getByRole('heading', { name: 'Revisão' })).toBeVisible();
 		expect(onSubmit).not.toHaveBeenCalled();
 	});
 

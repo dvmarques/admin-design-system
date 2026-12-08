@@ -1864,10 +1864,10 @@ const steps = [
 #### Revisão explícita para widgets e dados externos
 
 Cada `AdsStepDefinition` aceita `validationRevision?: string | number`. Use um
-contador ou chave semântica estável; altere a revisão na mesma atualização de estado
-dos dados relevantes. A primeira observação estabelece a base e renders com a mesma
-revisão não invalidam. Adicionar ou remover a revisão de um id existente também
-conta como mudança.
+contador ou chave semântica estável; altere a revisão na mesma atualização de
+estado dos dados relevantes. A primeira observação estabelece a base e renders com
+a mesma revisão não invalidam. Adicionar ou remover a revisão de um id existente
+também conta como mudança.
 
 ```tsx
 const [selection, setSelection] = useState({ value: 'editor', revision: 0 });
@@ -1887,10 +1887,11 @@ const accessStep: AdsStepDefinition = {
 ```
 
 A revisão invalida a etapa e todas as posteriores, mesmo quando ela está oculta.
-Se uma anterior estiver pendente, Próxima/Confirmar anuncia `labels.revalidate` e
-solicita retorno à primeira pendente por `onActiveStepChange`; o consumidor continua
-controlando a navegação. Etapas explicitamente invalidadas usam `labels.requiresRevision`
-no indicador em vez de `labels.upcoming`.
+Se uma anterior estiver pendente, Próxima/Confirmar anuncia `labels.revalidate`,
+solicita retorno à primeira pendente por `onActiveStepChange` e combina esse texto
+com o anúncio da etapa de destino quando o consumidor aplica o id. Etapas
+explicitamente invalidadas usam `labels.requiresRevision` e
+`data-state="needs-revision"` no indicador em vez de `labels.upcoming`.
 Qualquer revisão alterada durante validação assíncrona descarta o resultado,
 inclusive na confirmação final, e libera o carregamento. A Promise do
 consumidor não é abortada; gerencie cancelamento ou efeitos colaterais na

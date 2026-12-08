@@ -44,7 +44,7 @@ export interface AdsStepFormLabels {
 	completed: string;
 	current: string;
 	upcoming: string;
-	/** Etapas explicitamente invalidadas (por edição ou `validationRevision`). */
+	/** Etapas explicitamente invalidadas por mudança em `validationRevision`. */
 	requiresRevision: string;
 	back: string;
 	next: string;
@@ -157,13 +157,17 @@ export function AdsStepForm({
 	const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
 	const headingRefs = useRef<Record<string, HTMLHeadingElement | null>>({});
 	const previousId = useRef<string | undefined>(active?.id);
+	/** Anúncio de revalidação pendente de combinar com o da etapa de destino no próximo layout. */
+	const pendingRevalidateAnnouncement = useRef<{ stepId: string; message: string } | null>(null);
 	const handledFailures = useRef(0);
 	/** Incrementa quando um campo da etapa inválida muda; a etapa é revalidada depois do render. */
 	const [edits, setEdits] = useState(0);
 	const stepAnnouncement = labels.stepAnnouncement;
 
-	// `useLayoutEffect` garante foco e anúncio após o commit do DOM (antes da pintura), para o
-	// título da etapa já estar montado quando recebe foco.
+	// Efeito de layout da etapa ativa: roda após o commit (antes da pintura), na mesma ordem em que
+	// o de revisão incrementa `silentToken` e descarta validações. O título já está montado para
+	// receber foco; combina `labels.revalidate` pendente com `stepAnnouncement` quando o consumidor
+	// aplica `onActiveStepChange`.
 	// Dependências completas: as guardas (`previousId`, `handledFailures`) evitam repetir o foco
 	// quando só a identidade de `steps` ou dos textos muda.
 	useLayoutEffect(() => {
@@ -175,7 +179,18 @@ export function AdsStepForm({
 		setValidating(null);
 		setInvalid(false);
 		if (!active) return;
-		setAnnouncement(fill(stepAnnouncement, { current: index + 1, total, label: active.label }));
+		const stepMessage = fill(stepAnnouncement, {
+			current: index + 1,
+			total,
+			label: active.label,
+		});
+		const pending = pendingRevalidateAnnouncement.current;
+		if (pending?.stepId === active.id) {
+			setAnnouncement(`${pending.message} ${stepMessage}`);
+			pendingRevalidateAnnouncement.current = null;
+		} else {
+			setAnnouncement(stepMessage);
+		}
 		headingRefs.current[active.id]?.focus();
 	}, [active, index, total, stepAnnouncement]);
 
@@ -292,7 +307,9 @@ export function AdsStepForm({
 		if (!active || submitting || validatingRef.current) return;
 		const earlier = steps.slice(0, index).find((step) => needsRevalidation.current.has(step.id));
 		if (earlier) {
-			setAnnouncement(fill(labels.revalidate, { label: earlier.label }));
+			const message = fill(labels.revalidate, { label: earlier.label });
+			pendingRevalidateAnnouncement.current = { stepId: earlier.id, message };
+			setAnnouncement(message);
 			onActiveStepChange(earlier.id);
 			return;
 		}

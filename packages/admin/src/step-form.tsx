@@ -73,28 +73,6 @@ const defaultLabels: Required<AdsStepFormLabels> = {
 	revalidate: 'Revise a etapa {label} antes de continuar.',
 };
 
-function resolveStepFormLabels(
-	overrides?: Partial<AdsStepFormLabels>,
-): Required<AdsStepFormLabels> {
-	if (!overrides) return defaultLabels;
-	return {
-		stepsLabel: overrides.stepsLabel ?? defaultLabels.stepsLabel,
-		stepOf: overrides.stepOf ?? defaultLabels.stepOf,
-		stepAnnouncement: overrides.stepAnnouncement ?? defaultLabels.stepAnnouncement,
-		completed: overrides.completed ?? defaultLabels.completed,
-		current: overrides.current ?? defaultLabels.current,
-		upcoming: overrides.upcoming ?? defaultLabels.upcoming,
-		requiresRevision: overrides.requiresRevision ?? defaultLabels.requiresRevision,
-		back: overrides.back ?? defaultLabels.back,
-		next: overrides.next ?? defaultLabels.next,
-		submit: overrides.submit ?? defaultLabels.submit,
-		cancel: overrides.cancel ?? defaultLabels.cancel,
-		invalidStep: overrides.invalidStep ?? defaultLabels.invalidStep,
-		validating: overrides.validating ?? defaultLabels.validating,
-		revalidate: overrides.revalidate ?? defaultLabels.revalidate,
-	};
-}
-
 export interface AdsStepFormProps extends Omit<
 	FormHTMLAttributes<HTMLFormElement>,
 	'children' | 'onSubmit'
@@ -155,7 +133,9 @@ export function AdsStepForm({
 	submitting = false,
 	...props
 }: AdsStepFormProps) {
-	const labels = resolveStepFormLabels(labelOverrides);
+	const labels = { ...defaultLabels, ...labelOverrides };
+	labels.requiresRevision ??= defaultLabels.requiresRevision;
+	labels.revalidate ??= defaultLabels.revalidate;
 	const baseId = useId().replace(/[^\w-]/g, '');
 	const total = steps.length;
 	const found = steps.findIndex((step) => step.id === activeStepId);

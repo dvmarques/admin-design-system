@@ -55,10 +55,16 @@ for (const packageName of packageNames) {
 	const workspace = packageName.replace('@dvmarques/admin-ds-', '');
 	for (const dependency of ['react', 'react-dom']) {
 		const expected = workspace === 'tokens' ? undefined : '^19.0.0';
-		if (manifest.peerDependencies?.[dependency] !== expected)
-			throw new Error(`${packageName}: unexpected peer range for ${dependency}`);
-		if (lock.packages[`packages/${workspace}`]?.peerDependencies?.[dependency] !== expected)
-			throw new Error(`${packageName}: inconsistent lockfile peer for ${dependency}`);
+		const actual = manifest.peerDependencies?.[dependency];
+		if (actual !== expected)
+			throw new Error(
+				`${packageName}: unexpected peer range for ${dependency} (expected ${expected}, found ${actual})`,
+			);
+		const lockActual = lock.packages[`packages/${workspace}`]?.peerDependencies?.[dependency];
+		if (lockActual !== expected)
+			throw new Error(
+				`${packageName}: inconsistent lockfile peer for ${dependency} (expected ${expected}, found ${lockActual})`,
+			);
 	}
 
 	const files = await filesIn(resolve(directory, 'dist'));

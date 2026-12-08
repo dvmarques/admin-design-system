@@ -85,6 +85,17 @@ test('registry smoke retries install only in registry mode', async () => {
 	assert.match(script, /audit', 'signatures'/);
 });
 
+test('registry smoke applies React 19 peers only from the first post-change release', async () => {
+	const { REACT_19_PEER_FROM_VERSION, expectedReactPeerRange } =
+		await import('./verify-public-tarballs.mjs');
+	assert.equal(REACT_19_PEER_FROM_VERSION, '0.1.6');
+	assert.equal(expectedReactPeerRange('tokens', '0.1.5'), undefined);
+	assert.equal(expectedReactPeerRange('components', undefined), '^19.0.0');
+	assert.equal(expectedReactPeerRange('components', '0.1.5'), '>=18.2.0');
+	assert.equal(expectedReactPeerRange('admin', '0.1.5'), '>=18.2.0');
+	assert.equal(expectedReactPeerRange('highlighted-code', '0.1.6'), '^19.0.0');
+});
+
 test('npm publication is OIDC-only, sequential and precedes GitHub tags', () => {
 	assert.match(preparation, /prepare-npm:[\s\S]*?verify:distribution/);
 	assert.match(preparation, /prepare-npm:[\s\S]*?release-artifact\.mjs plan/);

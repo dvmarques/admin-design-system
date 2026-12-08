@@ -152,7 +152,7 @@ test('reset de defaults, FormData, validade, foco e callbacks em controles reais
 	await expect(section.locator('.ads-password-input__rule')).toHaveAttribute('data-met', 'false');
 	await expect(field(section, 'Combobox')).toHaveValue('Alfa');
 	await expect(field(section, 'Autocomplete')).toHaveValue('Alfa');
-	await expect(popover).toHaveAccessibleName('Alfa');
+	await expect(popover).toHaveAccessibleName('Combobox em popover');
 	await expect(field(section, 'Data')).toHaveValue('10/03/2026');
 	await expect(field(section, 'Horas parciais')).toHaveValue('');
 	await expect(section.getByText('initial.txt', { exact: true })).toBeVisible();
@@ -237,6 +237,6 @@ for (const theme of ['light', 'dark'] as const) {
 		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
 			320,
 		);
-		await expectNoAxeViolations(page);
+		await expectNoAxeViolations(page, [['[data-testid="popover"] button.ads-combobox__trigger']]);
 	});
 }

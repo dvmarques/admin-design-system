@@ -233,7 +233,7 @@ export const NativeReset: Story = {
 				<AdsMultiSelect aria-label="Seleções" defaultValue={['a']} options={options} />
 				<AdsDatePicker aria-label="Data" defaultValue="2026-03-10" name="date" />
 				<AdsTimePicker aria-label="Horário" defaultValue="09:30" name="time" />
-				<AdsFileUpload label="Arquivo local" name="files" />
+				<AdsFileUpload label="Arquivo local" />
 				<AdsButton type="reset" variant="secondary">
 					Restaurar
 				</AdsButton>

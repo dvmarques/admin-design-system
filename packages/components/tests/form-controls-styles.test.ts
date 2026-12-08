@@ -63,8 +63,9 @@ describe('native autofill in the distributed CSS', () => {
 	it('keeps the themed fill and the composed focus shadow', () => {
 		// The CSS optimizer normalizes :-webkit-autofill to the standard :autofill.
 		const rule = css.match(/\.ads-form-control[^{}]*:autofill[^{}]*\{([^}]*)\}/)?.[1] ?? '';
-		expect(rule).toContain('-webkit-text-fill-color:var(--ads-color-text)');
-		expect(rule).toContain('caret-color:var(--ads-color-text)');
+		expect(rule).toContain('color:var(--ads-color-text)');
+		expect(rule).toContain('-webkit-text-fill-color:currentColor');
+		expect(rule).toContain('caret-color:currentColor');
 		expect(rule).toContain('var(--_ads-af-bg,var(--ads-color-form-background))');
 		expect(css).toContain('var(--ads-color-form-background-disabled)');
 		expect(css).toContain('var(--ads-color-surface-muted)');

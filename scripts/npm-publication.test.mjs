@@ -139,7 +139,7 @@ test('confirma publicação propagada depois de mais de 150 segundos sem republi
 				clock += ms;
 			},
 		});
-		assert.ok(tokenReads > 13, 'ultrapassa as consultas da execução que falhou');
+		assert.equal(tokenReads, 15, 'leituras de publicação e verificação final após 150 s');
 		assert.ok(clock > 150_000, 'a versão somente aparece depois da janela anterior');
 		assert.ok(clock < REGISTRY_CONFIRMATION.maxDurationMs);
 		assert.deepEqual(fake.calls, PACKAGE_ORDER.map(packageName));

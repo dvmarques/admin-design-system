@@ -189,13 +189,20 @@ describe('AdsFileUpload', () => {
 		]);
 	});
 
-	it('vetoes a valid selection without fabricating rejections', () => {
+	it.each([
+		{
+			label: 'error customizado',
+			error: 'Lote recusado pela aplicação.',
+			message: 'Lote recusado pela aplicação.',
+		},
+		{ label: 'mensagem padrão', error: undefined, message: 'Seleção não aceita.' },
+	])('vetoes a valid selection without fabricating rejections ($label)', ({ error, message }) => {
 		const onFilesChange = vi.fn();
 		const onReject = vi.fn();
 		const onValidateSelection = vi.fn(() => false);
 		render(
 			<AdsFileUpload
-				error="Lote recusado pela aplicação."
+				{...(error ? { error } : {})}
 				label="Arquivo de dados"
 				onFilesChange={onFilesChange}
 				onReject={onReject}
@@ -211,8 +218,28 @@ describe('AdsFileUpload', () => {
 		});
 		expect(onFilesChange).not.toHaveBeenCalled();
 		expect(onReject).not.toHaveBeenCalled();
-		expect(screen.getByRole('alert')).toHaveTextContent('Lote recusado pela aplicação.');
+		expect(screen.getByRole('alert')).toHaveTextContent(message);
 		expect(screen.getByText('Nenhum arquivo selecionado')).toBeInTheDocument();
+	});
+
+	it('shares rejection array identity between validation and onReject', () => {
+		const onReject = vi.fn();
+		const onValidateSelection = vi.fn((selection: AdsFileSelection) => {
+			expect(selection.rejections).toEqual([expect.objectContaining({ reason: 'type' })]);
+			return false;
+		});
+		render(
+			<AdsFileUpload
+				accept=".csv"
+				label="Arquivo de dados"
+				onReject={onReject}
+				onValidateSelection={onValidateSelection}
+			/>,
+		);
+		const invalid = file('dados.txt', 'text/plain');
+		fireEvent.change(input(), { target: { files: [invalid] } });
+		const validationRejections = onValidateSelection.mock.lastCall?.[0].rejections;
+		expect(onReject).toHaveBeenCalledExactlyOnceWith(validationRejections);
 	});
 
 	it('keeps controlled value until consumer updates it', () => {

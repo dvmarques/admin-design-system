@@ -20,6 +20,8 @@ export interface AdsFileSelection {
 	rejections: readonly AdsFileRejection[];
 }
 
+const DEFAULT_SELECTION_VETO_MESSAGE = 'Seleção não aceita.';
+
 export interface AdsFileUploadProps extends Omit<
 	HTMLAttributes<HTMLDivElement>,
 	'onChange' | 'defaultValue'
@@ -28,7 +30,10 @@ export interface AdsFileUploadProps extends Omit<
 	defaultFiles?: readonly File[];
 	onFilesChange?: (files: File[], reason: AdsFileChangeReason) => void;
 	onReject?: (rejections: AdsFileRejection[]) => void;
-	/** Return false synchronously to keep the previous selection instead of accepting a partial batch. */
+	/**
+	 * Return `false` synchronously to keep the previous selection instead of accepting a partial batch.
+	 * `selection.rejections` shares the same array instance later passed to `onReject` when local rejections exist.
+	 */
 	onValidateSelection?: (selection: AdsFileSelection) => boolean | void;
 	accept?: string;
 	multiple?: boolean;
@@ -92,18 +97,21 @@ export const AdsFileUpload = forwardRef<HTMLInputElement, AdsFileUploadProps>(
 	) {
 		const [internalFiles, setInternalFiles] = useState<File[]>(() => [...defaultFiles]);
 		const [rejections, setRejections] = useState<AdsFileRejection[]>([]);
+		const [selectionVeto, setSelectionVeto] = useState(false);
 		const inputRef = useRef<HTMLInputElement | null>(null);
 		const triggerRef = useRef<HTMLButtonElement>(null);
 		const inputId = useId();
 		const feedbackId = useId();
 		const selected = files === undefined ? internalFiles : files;
 		const blocked = disabled || isLoading;
-		const visibleError = error || rejections.map((item) => item.message).join(' ');
+		const vetoMessage = selectionVeto && !error ? DEFAULT_SELECTION_VETO_MESSAGE : '';
+		const visibleError = error || vetoMessage || rejections.map((item) => item.message).join(' ');
 		const selectionLabel = selectLabel ?? (multiple ? 'Selecionar arquivos' : 'Selecionar arquivo');
 
 		function commit(next: File[], reason: AdsFileChangeReason) {
 			if (files === undefined) setInternalFiles(next);
 			setRejections([]);
+			setSelectionVeto(false);
 			onFilesChange?.(next, reason);
 		}
 
@@ -135,14 +143,18 @@ export const AdsFileUpload = forwardRef<HTMLInputElement, AdsFileUploadProps>(
 				else accepted.push(file);
 			}
 
-			const allowSelection =
-				onValidateSelection?.({
-					files: [...incoming],
-					accepted: [...accepted],
-					rejections: rejected.map((item) => ({ ...item })),
-				}) !== false;
+			const selection: AdsFileSelection = {
+				files: incoming,
+				accepted,
+				rejections: rejected,
+			};
+			const allowSelection = onValidateSelection?.(selection) !== false;
 
-			if (allowSelection && accepted.length) commit(accepted, 'select');
+			setSelectionVeto(!allowSelection && accepted.length > 0 && rejected.length === 0);
+			if (allowSelection && accepted.length) {
+				setSelectionVeto(false);
+				commit(accepted, 'select');
+			}
 			setRejections(rejected);
 			if (rejected.length) onReject?.(rejected);
 		}

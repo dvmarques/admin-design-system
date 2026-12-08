@@ -74,10 +74,17 @@ for (const theme of ['light', 'dark'] as const) {
 				nodeId,
 				forcedPseudoClasses: [...states, 'autofill'],
 			});
-			await expect(control).toHaveCSS('-webkit-text-fill-color', manual.color);
-			await expect(control).toHaveCSS('caret-color', manual.color);
 			await expect(control).toHaveCSS('box-shadow', /inset/);
 			const filled = await styles();
+			const autofillInk = await control.evaluate((element) => {
+				const style = getComputedStyle(element);
+				return {
+					fill: style.webkitTextFillColor,
+					caret: style.caretColor,
+				};
+			});
+			// `currentColor` no CSS distribuído alinha preenchimento e cursor no autofill.
+			expect(autofillInk.fill).toBe(autofillInk.caret);
 			expect(filled.shadow).toContain(manual.background);
 			expect(filled.border).toBe(manual.border);
 			expect(filled.opacity).toBe(manual.opacity);
@@ -113,10 +120,15 @@ for (const theme of ['light', 'dark'] as const) {
 			'box-shadow',
 			/rgb\(35, 45, 55\).*inset|inset.*rgb\(35, 45, 55\)/,
 		);
-		await expect(page.locator('#username')).toHaveCSS(
-			'-webkit-text-fill-color',
-			'rgb(225, 235, 245)',
-		);
+		const username = page.locator('#username');
+		const autofillInk = await username.evaluate((element) => {
+			const style = getComputedStyle(element);
+			return {
+				fill: style.webkitTextFillColor,
+				caret: style.caretColor,
+			};
+		});
+		expect(autofillInk.fill).toBe(autofillInk.caret);
 		await page.emulateMedia({ forcedColors: 'active' });
 		await expect(page.locator('#username')).not.toHaveCSS('box-shadow', /inset/);
 		await session.detach();

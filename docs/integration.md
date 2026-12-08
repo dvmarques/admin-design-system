@@ -2006,7 +2006,8 @@ const [widths, setWidths] = useState<Record<string, number>>({});
   cabeçalho) e `aria-rowindex` em cada linha montada. A linha que contém o foco
   não é desmontada ao rolar. "Selecionar todas" e a contagem de selecionadas
   consideram todas as linhas recebidas, não só as montadas. O HTML inicial é a
-  primeira janela, igual no servidor e no cliente.
+  primeira janela, igual no servidor e no cliente. `overscan` omitido, `NaN` e
+  infinitos usam 6; negativos viram 0; fracionários são arredondados para baixo.
 - **Redimensionamento.** `onColumnWidthsChange` exibe uma alça por coluna
   (`role="separator"`, com `aria-valuenow`, `aria-valuemin` e `aria-valuemax`).
   Com o ponteiro, arraste; com o teclado, foque a alça e use ←/→ (10 px; Shift,

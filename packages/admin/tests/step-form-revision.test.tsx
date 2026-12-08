@@ -127,13 +127,84 @@ describe('AdsStepForm explicit validation revision', () => {
 		await act(async () => gate.resolve(true));
 		expect(onSubmit).not.toHaveBeenCalled();
 		expect(onActiveStepChange).not.toHaveBeenCalled();
-		expect(indicator().getByRole('button', { name: /Dados.*pendente/ })).toBeVisible();
+		expect(indicator().getByRole('button', { name: /Dados.*requer revisão/ })).toBeVisible();
 		submit();
 		expect(onActiveStepChange).toHaveBeenCalledTimes(1);
 		expect(onActiveStepChange).toHaveBeenCalledWith('a');
 		expect(validateC).toHaveBeenCalledTimes(1);
 		expect(screen.getByRole('heading', { name: 'Revisão' })).toBeVisible();
 		expect(onSubmit).not.toHaveBeenCalled();
+	});
+
+	it('announces revalidation when confirm redirects to an invalidated earlier step', () => {
+		const onActiveStepChange = vi.fn();
+		const onSubmit = vi.fn();
+		let activeStepId = 'a';
+		const change = (id: string) => {
+			activeStepId = id;
+			onActiveStepChange(id);
+		};
+		const props = (revision = 0) => ({
+			activeStepId,
+			onActiveStepChange: change,
+			onSubmit,
+			revision,
+		});
+		const { rerender } = render(<Wizard {...props()} />);
+		next();
+		rerender(<Wizard {...props()} />);
+		next();
+		rerender(<Wizard {...props()} />);
+		rerender(<Wizard {...props(1)} />);
+		submit();
+		expect(onActiveStepChange).toHaveBeenCalledWith('a');
+		expect(screen.getByRole('status')).toHaveTextContent(
+			'Revise a etapa Dados antes de continuar.',
+		);
+		expect(onSubmit).not.toHaveBeenCalled();
+	});
+
+	it('silently revalidates an invalid step when its revision changes, without moving focus', async () => {
+		let valid = false;
+		const validateA = () => valid;
+		const onActiveStepChange = vi.fn();
+		const base = { onActiveStepChange, validateA };
+		const { rerender } = render(<Wizard {...base} revision={0} />);
+		next();
+		expect(screen.getByRole('alert')).toBeVisible();
+		const button = screen.getByRole('button', { name: 'Próxima' });
+		button.focus();
+		valid = true;
+		rerender(<Wizard {...base} revision={1} />);
+		expect(screen.queryByRole('alert')).toBeNull();
+		expect(button).toHaveFocus();
+		expect(onActiveStepChange).not.toHaveBeenCalled();
+	});
+
+	it('discards stale silent revalidations when revision changes again before resolve', async () => {
+		const first = deferred();
+		const second = deferred();
+		let attempt = 0;
+		let valid = false;
+		const validateA = () => {
+			if (!valid) return false;
+			return (attempt++ === 0 ? first : second).promise;
+		};
+		const onActiveStepChange = vi.fn();
+		const base = { onActiveStepChange, validateA };
+		const { rerender } = render(<Wizard {...base} revision={0} />);
+		next();
+		expect(screen.getByRole('alert')).toBeVisible();
+		const button = screen.getByRole('button', { name: 'Próxima' });
+		button.focus();
+		valid = true;
+		rerender(<Wizard {...base} revision={1} />);
+		rerender(<Wizard {...base} revision={2} />);
+		await act(async () => first.resolve(true));
+		expect(screen.getByRole('alert')).toBeVisible();
+		await act(async () => second.resolve(true));
+		expect(screen.queryByRole('alert')).toBeNull();
+		expect(button).toHaveFocus();
 	});
 
 	it('preserves focus and accessible controls when an external revision cancels busy', async () => {

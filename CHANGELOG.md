@@ -12,8 +12,7 @@ para distinguir mudanças públicas de manutenção interna.
 
 #### Added
 
-- `AdsStepForm` aceita `validationRevision` por etapa para invalidar dados externos, revalidar etapas dependentes e descartar resultados assíncronos obsoletos, inclusive na confirmação final. (#399, OpenSpec `issue-399-step-form-validation-revision`)
-
+- `AdsStepForm` aceita `validationRevision` por etapa para invalidar dados externos, revalidar etapas dependentes e descartar resultados assíncronos obsoletos, inclusive na confirmação final; `labels.requiresRevision` e `labels.revalidate` personalizam etapas explicitamente invalidadas e o anúncio ao solicitar retorno para revalidação. (#399, OpenSpec `issue-399-step-form-validation-revision`)
 - `AdsFileUpload` aceita `onValidateSelection` para inspecionar a seleção integral e vetar o lote antes de aceitar arquivos parcialmente, mantendo as rejeições e o comportamento padrão. Arquivos XML com MIME vazio podem usar o filtro explícito `.xml`. (#389, OpenSpec `issue-389-file-upload-batch-validation`)
 - `AdsAvatar` aceita `photoBorder="control"` ou `"none"` para fotos e `size="profile"` (192 px), preservando iniciais e defaults; `AdsAccountMenu` repassa `user.avatarPhotoBorder` aos seus avatares. (#376, OpenSpec `issue-376-avatar-profile`)
 - `AdsAdminShell.Main` aceita `breadcrumb` opcional para manter uma trilha de navegação visível abaixo do header, com sombra na faixa e sem alterar o shell sem trilha. A variável pública `--ads-admin-shell-content-padding` personaliza o espaçamento do conteúdo e o alinhamento da faixa. (#378, OpenSpec `add-admin-shell-breadcrumb`)

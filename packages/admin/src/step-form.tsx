@@ -44,12 +44,16 @@ export interface AdsStepFormLabels {
 	completed: string;
 	current: string;
 	upcoming: string;
+	/** Etapas explicitamente invalidadas (por edição ou `validationRevision`). */
+	requiresRevision: string;
 	back: string;
 	next: string;
 	submit: string;
 	cancel: string;
 	invalidStep: string;
 	validating: string;
+	/** Anunciado em `role="status"` ao solicitar retorno a uma etapa que precisa ser revalidada. `{label}` é substituído. */
+	revalidate: string;
 }
 
 const defaultLabels: AdsStepFormLabels = {
@@ -59,12 +63,14 @@ const defaultLabels: AdsStepFormLabels = {
 	completed: 'concluída',
 	current: 'etapa atual',
 	upcoming: 'pendente',
+	requiresRevision: 'requer revisão',
 	back: 'Voltar',
 	next: 'Próxima',
 	submit: 'Confirmar',
 	cancel: 'Cancelar',
 	invalidStep: 'Corrija os campos desta etapa para continuar.',
 	validating: 'Validando a etapa…',
+	revalidate: 'Revise a etapa {label} antes de continuar.',
 };
 
 export interface AdsStepFormProps extends Omit<
@@ -156,6 +162,8 @@ export function AdsStepForm({
 	const [edits, setEdits] = useState(0);
 	const stepAnnouncement = labels.stepAnnouncement;
 
+	// `useLayoutEffect` garante foco e anúncio após o commit do DOM (antes da pintura), para o
+	// título da etapa já estar montado quando recebe foco.
 	// Dependências completas: as guardas (`previousId`, `handledFailures`) evitam repetir o foco
 	// quando só a identidade de `steps` ou dos textos muda.
 	useLayoutEffect(() => {
@@ -205,11 +213,7 @@ export function AdsStepForm({
 		setValidatedVersion((n) => n + 1);
 		runToken.current += 1;
 		silentToken.current += 1;
-		if (validatingRef.current) {
-			validatingRef.current = false;
-			setValidating(null);
-			setAnnouncement('');
-		}
+		cancelValidation();
 		if (first <= index) setEdits((n) => n + 1);
 	}, [steps, index]);
 
@@ -288,6 +292,7 @@ export function AdsStepForm({
 		if (!active || submitting || validatingRef.current) return;
 		const earlier = steps.slice(0, index).find((step) => needsRevalidation.current.has(step.id));
 		if (earlier) {
+			setAnnouncement(fill(labels.revalidate, { label: earlier.label }));
 			onActiveStepChange(earlier.id);
 			return;
 		}
@@ -365,14 +370,22 @@ export function AdsStepForm({
 			<ol aria-label={labels.stepsLabel} className="ads-step-form-steps">
 				{steps.map((step, position) => {
 					const completed = position < index && !needsRevalidation.current.has(step.id);
-					const state = position === index ? 'current' : completed ? 'completed' : 'upcoming';
+					const state =
+						position === index
+							? 'current'
+							: completed
+								? 'completed'
+								: needsRevalidation.current.has(step.id)
+									? 'needs-revision'
+									: 'upcoming';
+					const stateLabel = state === 'needs-revision' ? labels.requiresRevision : labels[state];
 					const content = (
 						<>
 							<span aria-hidden="true" className="ads-step-form-marker">
 								{position + 1}
 							</span>
 							<span className="ads-step-form-step-label">{step.label}</span>
-							<span className="ads-step-form-visually-hidden">({labels[state]})</span>
+							<span className="ads-step-form-visually-hidden">({stateLabel})</span>
 						</>
 					);
 					return (

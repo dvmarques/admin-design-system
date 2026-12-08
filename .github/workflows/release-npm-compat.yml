@@ -10,11 +10,11 @@ on:
       - reopened
       - ready_for_review
     paths:
-      - 'scripts/*release*.mjs'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'packages/*/package.json'
-      - 'apps/*/package.json'
+      - 'scripts/prepare-release.mjs'
+      - 'scripts/release-utils.mjs'
+      - 'scripts/release-changelog.mjs'
+      - 'scripts/validate-release.mjs'
+      - 'scripts/release-npm-compat.mjs'
       - '.github/workflows/release-npm-compat.yml'
   workflow_dispatch:
 
@@ -39,6 +39,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm install --global npm@${{ matrix.npm }}
-      - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: npm run test:release:npm-compat
+      - run: npx --yes --package=npm@${{ matrix.npm }} -- npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx --yes --package=npm@${{ matrix.npm }} -- npm run test:release:npm-compat
+        env:
+          EXPECTED_NPM_VERSION: ${{ matrix.npm }}

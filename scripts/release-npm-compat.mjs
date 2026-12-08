@@ -52,7 +52,11 @@ try {
 		'-m',
 		'Fixture de teste',
 	]);
-	npm(['--version']);
+	const selectedVersion = npm(['--version'], { encoding: 'utf8', stdio: 'pipe' }).trim();
+	if (process.env.EXPECTED_NPM_VERSION) {
+		assert.equal(selectedVersion, process.env.EXPECTED_NPM_VERSION);
+	}
+	console.log('npm de preparação: ' + selectedVersion);
 	node([path.join(source, 'scripts/prepare-release.mjs'), target]);
 	node([path.join(source, 'scripts/validate-release.mjs'), target]);
 

@@ -118,7 +118,6 @@ export default function AdvancedTablePage() {
 					Quebrar texto
 				</label>
 			</div>
-			{/* Exercita o fallback público de overscan sem mudar a aparência padrão. */}
 			<AdsSmartTable<Person>
 				caption="Pessoas"
 				{...(resizable && { columnWidths: widths, onColumnWidthsChange: setWidths })}

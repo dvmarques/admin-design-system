@@ -34,9 +34,9 @@ export function getVirtualSlices({
 	count,
 	focusedIndex,
 	height,
+	overscan,
 	rowHeight,
 	scrollTop,
-	overscan,
 }: {
 	count: number;
 	focusedIndex: number | null;

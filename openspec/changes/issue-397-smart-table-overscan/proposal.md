@@ -8,7 +8,7 @@ Perfil Critical: correção de comportamento público de `AdsSmartTable`, sem al
 
 - Normalizar o overscan no helper de virtualização, preservando o padrão 6, zero e inteiros válidos.
 - Cobrir regressão no helper, componente público e navegador React 19.
-- Documentar o contrato na API, Storybook e changelog; a demo exercita NaN sem alterar a apresentação padrão.
+- Documentar o contrato na API, Storybook e changelog; demo no padrão; NaN coberto em unitário, componente e SSR.
 
 Fora do escopo: novas props públicas, mudanças de CSS/tokens, outras tabelas e suporte adicional a React 18.
 

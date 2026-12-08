@@ -13,7 +13,7 @@
 ## 3. Consumidores e documentação
 
 - [x] 3.1 Documentar o contrato público, Storybook e changelog; manter estilos e API.
-- [x] 3.2 Exercitar overscan inválido na demo Next.js e adicionar regressão E2E, incluindo foco e seleção.
+- [x] 3.2 Demo no padrão; NaN coberto em unitário, componente e SSR; regressão E2E, incluindo foco e seleção.
 
 ## 4. Validação
 
@@ -27,6 +27,6 @@
 - Helper original: NaN monta 0 linhas, Infinity monta 100; corrigido: ambos montam 11. Verificação isolada de 27 combinações aprovada. Vitest: 90 arquivos, incluindo 53 testes avançados e 5 de SSR.
 - CI do SHA `eaedcad`: [CI](https://github.com/dvmarques/admin-design-system/actions/runs/47962778188), [segurança](https://github.com/dvmarques/admin-design-system/actions/runs/47962778210) e [build do site](https://github.com/dvmarques/admin-design-system/actions/runs/47962778021) aprovados.
 - Evidência RED: [PR temporária #406](https://github.com/dvmarques/admin-design-system/pull/406), [job Vitest](https://github.com/dvmarques/admin-design-system/actions/runs/47963733011/job/147132326641), SHA `e548ca2`: restaurados somente os dois arquivos de runtime ao código anterior; 12 testes falharam conforme esperado, incluindo helper, componente público (NaN: zero linhas; Infinity: 100; -Infinity: cinco em vez de 11), foco, seleção e SSR. Os mesmos testes passaram na PR #402.
-- Limitação: sem checkout local por falha de rede; o comando agregado `npm run validate` foi substituído pelos jobs equivalentes de CI, aprovados. Esta atualização exclusivamente documental dispara nova CI no SHA final.
+- Limitação: sem checkout local por falha de rede nas primeiras rodadas; o comando agregado `npm run validate` foi substituído pelos jobs equivalentes de CI, aprovados. O run da CI do SHA final de archive será registrado no commit de archive/sync (ainda não realizado nesta branch).
 - Ajustes de revisão (I1–I4, S1–S4): `.openspec.yaml`, changelog, demo sem `overscan: NaN`, `integration.md`, literais nos testes, título E2E e README. Validação local no HEAD `cf2c223`: `npm run format`, `npm run lint`, `npm run build`, `npm run typecheck`, `npm run test:quality` (90 arquivos, 1682 testes), `npm run test:e2e -- e2e/smart-table-advanced.spec.ts` (9/9), `npx --yes @fission-ai/openspec@2.2.0 validate --all --strict --no-interactive` (74/74).
 - CI no SHA `cf2c223`: [CI](https://github.com/dvmarques/admin-design-system/actions/runs/47966406311), [Security Gate](https://github.com/dvmarques/admin-design-system/actions/runs/47966406324), [Pages](https://github.com/dvmarques/admin-design-system/actions/runs/47966406262).

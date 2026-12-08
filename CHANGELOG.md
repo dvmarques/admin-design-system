@@ -27,7 +27,6 @@ para distinguir mudanças públicas de manutenção interna.
 - Campos textuais do ADS, incluindo `AdsInput` e `AdsPasswordInput`, respeitam as cores do tema no autofill do navegador, preservando foco e estados sem classes extras no consumidor. (#385, OpenSpec `issue-385-form-autofill-theme`)
 
 - `AdsAdminShell` com `layout="sidebar-header"` mantém o fundo da sidebar contínuo ao lado do footer, inclusive recolhida e com cor personalizada, sem alterar a rolagem. (#390, OpenSpec `issue-390-sidebar-footer-background`)
-
 - `AdsSmartTable` mantém a virtualização, o foco e as linhas visíveis com overscan não finito (`NaN` ou infinitos), usando o padrão 6; valores finitos continuam arredondados para baixo e limitados a zero. (#397, OpenSpec `issue-397-smart-table-overscan`)
 
 ### [0.1.5] - 01-dez-2026

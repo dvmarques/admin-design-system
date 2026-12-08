@@ -2018,10 +2018,8 @@
 			width: var(--ads-sidebar-toggle-size);
 			height: var(--ads-sidebar-toggle-size);
 			border-radius: 50%;
-			background-color: var(
-				--ads-sidebar-header-background,
-				var(--ads-sidebar-background, var(--ads-color-surface-raised))
-			);
+			background-color: var(--ads-sidebar-toggle-background, var(--ads-color-surface-raised));
+			color: var(--ads-sidebar-toggle-text, var(--ads-color-text));
 		}
 		.ads-admin-shell--sidebar-header
 			.ads-admin-shell-sidebar-header
@@ -2033,13 +2031,55 @@
 		.ads-admin-shell--sidebar-header
 			.ads-admin-shell-sidebar-header
 			> .ads-admin-shell-sidebar-toggle:hover:not(:disabled) {
-			background-color: var(--ads-sidebar-hover-background, var(--ads-color-surface-hover));
+			background-color: var(
+				--ads-sidebar-toggle-hover-background,
+				var(--ads-sidebar-toggle-background, var(--ads-color-surface-hover))
+			);
 		}
 		.ads-admin-shell--sidebar-header
 			.ads-admin-shell-sidebar-desktop[data-collapsed='true']
 			> .ads-admin-shell-sidebar-header {
 			justify-content: center;
 			padding-inline: var(--ads-spacing-2);
+		}
+	}
+}
+
+/* Keep native scrolling and scope optional styling to the desktop shell. */
+@layer components {
+	@media (min-width: 48rem) {
+		.ads-admin-shell-sidebar-desktop > .ads-admin-shell-sidebar {
+			scrollbar-color: var(--ads-sidebar-scrollbar-color, auto);
+			scrollbar-width: var(--ads-sidebar-scrollbar-width, auto);
+		}
+
+		.ads-admin-shell-main {
+			scrollbar-color: var(--ads-admin-shell-main-scrollbar-color, auto);
+		}
+	}
+
+	@media (min-width: 48rem) and (prefers-contrast: more),
+		(min-width: 48rem) and (forced-colors: active) {
+		.ads-admin-shell-sidebar-desktop > .ads-admin-shell-sidebar {
+			scrollbar-color: auto;
+			scrollbar-width: auto;
+		}
+
+		.ads-admin-shell-main {
+			scrollbar-color: auto;
+		}
+
+		.ads-admin-shell--sidebar-header
+			.ads-admin-shell-sidebar-header
+			> .ads-admin-shell-sidebar-toggle {
+			background-color: var(--ads-color-surface-raised);
+			color: var(--ads-color-text);
+		}
+
+		.ads-admin-shell--sidebar-header
+			.ads-admin-shell-sidebar-header
+			> .ads-admin-shell-sidebar-toggle:hover:not(:disabled) {
+			background-color: var(--ads-color-surface-hover);
 		}
 	}
 }

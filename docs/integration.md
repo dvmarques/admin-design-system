@@ -248,8 +248,8 @@ Ao personalizar, valide contraste, hover, seleção e foco nos dois temas.
 
 Detalhes do contrato:
 
-- Esses doze nomes são os únicos tokens públicos de cor do shell. Outras
-  variáveis `--ads-sidebar-*` (`-header-min-height`, `-toggle-size`,
+- Além dos nomes acima, o controle lateral e as barras de rolagem possuem
+  tokens próprios (veja a seção seguinte). Outras variáveis `--ads-sidebar-*` (`-header-min-height`, `-toggle-size`,
   `-selection-size`, `-compact-content-width`, `-scrollbar-size`) são internas
   de layout e não devem ser sobrescritas.
 - `--ads-header-text` define a cor herdada pelo header principal; filhos com cor
@@ -261,6 +261,51 @@ Detalhes do contrato:
   contraste. Um override específico definido pela aplicação prevalece sobre
   eles; a aplicação responde pelo contraste das cores escolhidas.
 - Em `forced-colors: active`, as cores do sistema substituem os tokens.
+
+### Controle lateral e barras de rolagem do shell
+
+No desktop com `layout="sidebar-header"`, o botão de recolher usa por padrão
+`--ads-color-surface-raised` e `--ads-color-text`, mesmo se apenas o fundo da
+sidebar for personalizado. No hover usa `--ads-color-surface-hover`.
+
+As variáveis públicas opcionais são:
+
+- `--ads-sidebar-toggle-background`: fundo do botão.
+- `--ads-sidebar-toggle-text`: cor da seta.
+- `--ads-sidebar-toggle-hover-background`: fundo no hover; se omitido, usa o
+  fundo personalizado do botão ou a superfície de hover do tema.
+- `--ads-sidebar-scrollbar-color`: par CSS de cores (indicador, trilho) da navegação.
+- `--ads-admin-shell-main-scrollbar-color`: par CSS de cores do conteúdo principal.
+- `--ads-sidebar-scrollbar-width`: `auto` (padrão) ou `thin` (opcional).
+
+Exemplo de sidebar escura com conteúdo claro, escopado a um shell:
+
+```css
+[data-theme='light'] .meu-shell {
+	--ads-sidebar-background: #223344;
+	--ads-sidebar-text: #f8fafc;
+	--ads-sidebar-text-muted: #e2e8f0;
+	--ads-sidebar-toggle-background: #223344;
+	--ads-sidebar-toggle-text: #f8fafc;
+	--ads-sidebar-toggle-hover-background: #354b65;
+	--ads-sidebar-scrollbar-color: #a0aec0 #223344;
+	--ads-admin-shell-main-scrollbar-color: #64748b #f8fafc;
+}
+```
+
+Configure pares com contraste mínimo de 3:1 entre seta e fundo (inclusive
+hover) e entre indicador e trilho. Confira também o foco sobre as superfícies
+personalizadas. Prefira largura `auto`: `thin` reduz a área de interação de
+acordo com o navegador/SO; nunca use `none` para esconder o indicador.
+
+Sem overrides, a aparência e largura das barras permanecem nativas. Em
+`forced-colors: active` ou `prefers-contrast: more`, o shell volta às barras
+nativas e ao par semântico do botão. A personalização usa propriedades CSS
+nativas, sem pseudo-elementos proprietários; navegadores sem suporte mantêm
+o comportamento nativo. O SO pode usar barras sobrepostas ou escondê-las
+quando inativas. A cor pode ser herdada por regiões roláveis internas; se
+necessário, defina `scrollbar-color: auto` nessas regiões. O Drawer móvel e a
+rolagem da página não são modificados.
 
 ### Controle de preferência: Claro, Escuro e Sistema
 

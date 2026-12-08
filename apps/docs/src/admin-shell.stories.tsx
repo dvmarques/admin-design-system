@@ -392,9 +392,11 @@ function SidebarBrand() {
 function SidebarBrandShell({
 	organization = false,
 	collapsed = false,
+	long = false,
 }: {
 	organization?: boolean;
 	collapsed?: boolean;
+	long?: boolean;
 }) {
 	return (
 		<AdsAdminShell layout="sidebar-header" defaultCollapsed={collapsed}>
@@ -436,10 +438,27 @@ function SidebarBrandShell({
 								<span className="ads-admin-shell-sidebar-label">Catálogo</span>
 							</a>
 						</AdsAdminShell.NavigationItem>
+						{long &&
+							Array.from({ length: 30 }, (_, index) => (
+								<AdsAdminShell.NavigationItem key={index}>
+									<a href={`#section-${index}`}>
+										<span aria-hidden="true" className="ads-sidebar-icon">
+											<AdsIcon name="search" />
+										</span>
+										<span className="ads-admin-shell-sidebar-label">Seção {index + 1}</span>
+									</a>
+								</AdsAdminShell.NavigationItem>
+							))}
 					</AdsAdminShell.Navigation>
 				</AdsAdminShell.Sidebar>
 				<AdsAdminShell.Main>
 					<PageContent />
+					{long &&
+						Array.from({ length: 30 }, (_, index) => (
+							<p id={`section-${index}`} key={index}>
+								Conteúdo da seção {index + 1}
+							</p>
+						))}
 				</AdsAdminShell.Main>
 			</AdsAdminShell.Body>
 		</AdsAdminShell>
@@ -510,6 +529,29 @@ export const SidebarColorsLight: Story = {
 export const SidebarColorsDark: Story = {
 	name: 'Tokens isolados de sidebar e header — escuro',
 	render: () => <ScopedShellColorExample theme="dark" />,
+};
+
+export const ScrollbarCustomization: Story = {
+	name: 'Sidebar escura no tema claro e barras personalizadas',
+	render: () => (
+		<div
+			data-theme="light"
+			style={
+				{
+					'--ads-sidebar-background': '#223344',
+					'--ads-sidebar-text': '#f8fafc',
+					'--ads-sidebar-text-muted': '#e2e8f0',
+					'--ads-sidebar-toggle-background': '#223344',
+					'--ads-sidebar-toggle-text': '#f8fafc',
+					'--ads-sidebar-toggle-hover-background': '#354b65',
+					'--ads-sidebar-scrollbar-color': '#a0aec0 #223344',
+					'--ads-admin-shell-main-scrollbar-color': '#64748b #f8fafc',
+				} as CSSProperties
+			}
+		>
+			<SidebarBrandShell long />
+		</div>
+	),
 };
 
 /** Footer lives outside the scrolling main; consumers can switch it on or off. */

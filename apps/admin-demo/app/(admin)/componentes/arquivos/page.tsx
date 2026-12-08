@@ -23,9 +23,8 @@ export default function FileImportPage() {
 	};
 
 	const simulate = () => {
-		const [first] = files;
-		if (busy || files.length !== 1 || !first) return;
-		const name = first.name;
+		if (busy || files.length === 0) return;
+		const name = files.map((file) => file.name).join(', ');
 		setBusy(true);
 		window.setTimeout(() => {
 			setBusy(false);
@@ -41,7 +40,7 @@ export default function FileImportPage() {
 				<AdsTypography as="h1" variant="heading1">
 					Importação de arquivos
 				</AdsTypography>
-				<p>Exemplo fictício de importação CSV/JSON, sem rede ou backend.</p>
+				<p>Exemplo fictício de importação CSV/JSON/XML, sem rede ou backend.</p>
 				<Link className="demo-action-link" href="/componentes">
 					Voltar ao catálogo
 				</Link>
@@ -63,7 +62,7 @@ export default function FileImportPage() {
 				<AdsDialog
 					closeOnBackdrop={!busy}
 					closeOnEscape={!busy}
-					description="Selecione um arquivo de dados fictício para simular a importação."
+					description="Selecione até três arquivos de dados fictícios para simular a importação."
 					onOpenChange={(next) => {
 						if (!next) close();
 					}}
@@ -73,18 +72,21 @@ export default function FileImportPage() {
 				>
 					<div className="demo-file-upload-form">
 						<AdsFileUpload
-							accept=".csv,.json,application/json,text/csv"
+							accept=".csv,.json,.xml,application/json,text/csv,application/xml,text/xml"
 							files={files}
 							isLoading={busy}
 							label="Arquivo de dados"
+							maxFiles={3}
 							maxSizeBytes={2_000_000}
+							multiple
 							onFilesChange={setFiles}
+							onValidateSelection={({ rejections }) => rejections.length === 0}
 						/>
 						<div className="demo-actions demo-file-upload-actions">
 							<AdsButton disabled={busy} onClick={close} variant="secondary">
 								Cancelar
 							</AdsButton>
-							<AdsButton disabled={files.length !== 1} isLoading={busy} onClick={simulate}>
+							<AdsButton disabled={files.length === 0} isLoading={busy} onClick={simulate}>
 								Simular importação
 							</AdsButton>
 						</div>

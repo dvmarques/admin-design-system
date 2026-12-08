@@ -27,3 +27,7 @@ O controle de borda recebe o fundo do cabeçalho da sidebar e a cor do texto ger
 ## Orçamento de distribuição
 
 A CI inicial #48154651117 mediu dist admin de 367467 bytes (limite 366520), CSS do cenário de 110017 bytes (limite 109100) e gzip de 17026 bytes (limite 17000). A nova API CSS justifica revisão explícita e localizada: baseline admin 334100 (teto 367510), cenário CSS 110100/17100 bytes. Os demais limites, margem de 10% e verificação continuam intactos. Não há mudança em JavaScript publicado.
+
+### Limitação da validação em Firefox headless
+
+A matriz Firefox pode suprimir as barras nativas e reportar `scrollbar-width: none` mesmo para um elemento independente com largura explícita. O E2E compara o shell com um elemento de controle no mesmo navegador, sem dispensar as verificações de cor, contraste ou rolagem. A inspeção física da área de arraste depende do navegador e do sistema operacional com interface gráfica.

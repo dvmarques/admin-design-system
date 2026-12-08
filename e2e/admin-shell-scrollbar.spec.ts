@@ -22,7 +22,7 @@ async function contrast(button: Locator) {
 }
 
 for (const theme of ['light', 'dark'] as const) {
-	test(`contraste e rolagem nativa do shell (${theme})`, async ({ page }) => {
+	test(`contraste e rolagem nativa do shell (${theme})`, async ({ page, browserName }) => {
 		await page
 			.context()
 			.addCookies([{ name: 'ads-theme', value: theme, url: 'http://127.0.0.1:3000' }]);
@@ -72,17 +72,34 @@ for (const theme of ['light', 'dark'] as const) {
 		await expect(toggle).toHaveCSS('background-color', 'rgb(53, 75, 101)');
 		await expect.poll(() => contrast(toggle)).toBeGreaterThanOrEqual(3);
 
-		const support = await page.evaluate(() => ({
-			color: CSS.supports('scrollbar-color', 'red blue'),
-			width: CSS.supports('scrollbar-width', 'thin'),
-		}));
+		const support = await page.evaluate(() => {
+			const probe = document.createElement('div');
+			probe.style.cssText = 'position: absolute; height: 20px; overflow: scroll;';
+			document.body.append(probe);
+			probe.style.setProperty('scrollbar-width', 'thin');
+			const thin = getComputedStyle(probe).getPropertyValue('scrollbar-width');
+			probe.style.setProperty('scrollbar-width', 'auto');
+			const auto = getComputedStyle(probe).getPropertyValue('scrollbar-width');
+			probe.remove();
+			return {
+				color: CSS.supports('scrollbar-color', 'red blue'),
+				width: CSS.supports('scrollbar-width', 'thin'),
+				thin,
+				auto,
+			};
+		});
 		if (support.color) {
 			await expect(nav).toHaveCSS('scrollbar-color', 'rgb(160, 174, 192) rgb(34, 51, 68)');
 			await expect(main).toHaveCSS('scrollbar-color', 'rgb(100, 116, 139) rgb(248, 250, 252)');
 		}
 		if (support.width) {
-			await expect(nav).toHaveCSS('scrollbar-width', 'thin');
-			await expect(main).toHaveCSS('scrollbar-width', 'auto');
+			// Firefox headless can suppress native scrollbars even on an independent element.
+			if (browserName !== 'firefox' || support.thin !== 'none' || support.auto !== 'none') {
+				expect(support.thin).toBe('thin');
+				expect(support.auto).toBe('auto');
+			}
+			await expect(nav).toHaveCSS('scrollbar-width', support.thin);
+			await expect(main).toHaveCSS('scrollbar-width', support.auto);
 		}
 
 		await nav.evaluate((el) => {

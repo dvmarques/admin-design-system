@@ -193,10 +193,9 @@ export function AdsStepForm({
 		const previous = revisions.current;
 		revisions.current = new Map(steps.map((step) => [step.id, step.validationRevision]));
 		if (!previous) return;
-		const first = steps.findIndex(
-			(step) =>
-				previous.has(step.id) && !Object.is(previous.get(step.id), step.validationRevision),
-		);
+		const first = steps.findIndex((step) => {
+			return previous.has(step.id) && !Object.is(previous.get(step.id), step.validationRevision);
+		});
 		if (first === -1) return;
 
 		for (const step of steps.slice(first)) {
@@ -365,12 +364,8 @@ export function AdsStepForm({
 		>
 			<ol aria-label={labels.stepsLabel} className="ads-step-form-steps">
 				{steps.map((step, position) => {
-					const state =
-						position === index
-							? 'current'
-							: position < index && !needsRevalidation.current.has(step.id)
-								? 'completed'
-								: 'upcoming';
+					const completed = position < index && !needsRevalidation.current.has(step.id);
+					const state = position === index ? 'current' : completed ? 'completed' : 'upcoming';
 					const content = (
 						<>
 							<span aria-hidden="true" className="ads-step-form-marker">

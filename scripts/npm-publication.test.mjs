@@ -445,6 +445,45 @@ test('registryVersion diferencia falha de rede de erro permanente', async () => 
 	}
 });
 
+test('registryVersion rejeita JSON inválido ou resposta 200 sem objeto', async () => {
+	const originalFetch = globalThis.fetch;
+	try {
+		for (const body of ['null', 'false', '[]', 'segredo-ficticio']) {
+			globalThis.fetch = async () => new globalThis.Response(body, { status: 200 });
+			await assert.rejects(
+				registryVersion(packageName('tokens'), '0.2.0'),
+				(error) =>
+					error instanceof SyntaxError &&
+					error.retryableRegistry !== true &&
+					error.message === 'JSON inválido do registry npm.',
+			);
+		}
+	} finally {
+		globalThis.fetch = originalFetch;
+	}
+});
+
+test('registryVersion classifica timeout durante leitura do corpo como transitório', async () => {
+	const originalFetch = globalThis.fetch;
+	try {
+		globalThis.fetch = async () => ({
+			status: 200,
+			ok: true,
+			json: async () => {
+				const error = new Error('tempo de leitura esgotado');
+				error.name = 'TimeoutError';
+				throw error;
+			},
+		});
+		await assert.rejects(
+			registryVersion(packageName('tokens'), '0.2.0'),
+			(error) => error.retryableRegistry === true && error.name === 'TimeoutError',
+		);
+	} finally {
+		globalThis.fetch = originalFetch;
+	}
+});
+
 test('falhas transitórias até o deadline informam o último motivo e não avançam', async () => {
 	const fx = await fixture();
 	try {

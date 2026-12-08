@@ -37,3 +37,15 @@ Fontes: [CI da develop, SHA 8ff38e1](https://github.com/dvmarques/admin-design-s
 - JavaScript dos cenários permanece idêntico: `components-public` 33.417 B, `admin-public` 71.439 B, sem novos exports JS ou dependências.
 
 **Limites ajustados somente após falhas mensuradas:** JS/CSS publicados de `components`: **305.000 → 305.200 B** (real 305.176 B); `admin-public` CSS gzip: **15.400 → 15.450 B** (real 15.434 B). Todos os demais limites preservados, inclusive o gzip do pacote e CSS dos outros cenários. O limite não é uma medição. A referência histórica da #317 de 304.271 B não equivale à base `develop` reconstruída (304.361 B); o comparativo acima usa o mesmo runner/toolchain.
+
+## Issue #407 — revisão pós-merge #391–#395 (08/12/2026)
+
+Medição local após `npm run build`, Linux, Node 24.22.1, `inspect:packages` / script equivalente em `packages/components/dist` (59 artefatos `.js`/`.mjs`/`.css`, gzip nível 9 por arquivo).
+
+| Etapa                                                                           | JS/CSS publicados (B) | Gzip por arquivo (B) |
+| ------------------------------------------------------------------------------- | --------------------: | -------------------: |
+| HEAD `d721e9c` (PR #401, rodada 1)                                              |               315 777 |               94 333 |
+| Working tree (rodada 2: `shouldAcceptSelection`, cópias defensivas, testes npm) |               316 151 |               94 440 |
+| **Delta**                                                                       |              **+374** |             **+107** |
+
+Limites em `docs/browser-budget.json` para `@dvmarques/admin-ds-components`: **315 800 → 316 400 B** (real 316 151 B, folga ~249 B) e **94 400 → 94 640 B** gzip (real 94 440 B, folga ~200 B).

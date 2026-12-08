@@ -117,7 +117,7 @@ for (const theme of ['light', 'dark'] as const) {
 			selector: '#username',
 		});
 		await session.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: ['autofill'] });
-		const formBackground = await resolveTokenColor(page, '--ads-color-form-background');
+		const formBackground = await resolveTokenColor(page, '--ads-color-form-background', 'html');
 		await expect(page.locator('#username')).toHaveCSS(
 			'box-shadow',
 			new RegExp(

@@ -10,6 +10,7 @@ import {
 	REGISTRY_CONFIRMATION,
 	makePlan,
 	publishPlan,
+	registryFailureReason,
 	registryVersion,
 	verifyPlan,
 } from './npm-publication.mjs';
@@ -419,6 +420,41 @@ test('registryVersion diferencia HTTP 429/5xx de erros HTTP permanentes', async 
 		}
 	} finally {
 		globalThis.fetch = originalFetch;
+	}
+});
+
+test('registryFailureReason classifica erros sem expor a mensagem bruta', () => {
+	assert.equal(registryFailureReason({ registryStatus: 403 }), 'HTTP 403');
+	assert.equal(registryFailureReason({ name: 'TimeoutError' }), 'timeout HTTP');
+	assert.equal(registryFailureReason({ code: 'ENOTFOUND' }), 'falha de rede (ENOTFOUND)');
+	assert.equal(registryFailureReason(new SyntaxError('parse')), 'JSON inválido');
+	assert.equal(
+		registryFailureReason(new Error('credenciais ou stack internos')),
+		'erro permanente do registry',
+	);
+});
+
+test('erro permanente do registry preserva a causa original no throw', async () => {
+	const fx = await fixture();
+	try {
+		const plan = await fx.plan();
+		const fake = fakeRegistry(plan);
+		const root = new Error('diagnóstico interno sensível');
+		const getVersion = async (name, version) => {
+			if (fake.registry.has(name)) {
+				throw root;
+			}
+			return fake.getVersion(name, version);
+		};
+		await assert.rejects(publishPlan(plan, { ...fake, getVersion }), (error) => {
+			assert.match(error.message, /motivo: erro permanente do registry/);
+			assert.doesNotMatch(error.message, /diagnóstico interno sensível/);
+			assert.equal(error.cause, root);
+			return true;
+		});
+		assert.deepEqual(fake.calls, [packageName('tokens')]);
+	} finally {
+		await fx.dispose();
 	}
 });
 

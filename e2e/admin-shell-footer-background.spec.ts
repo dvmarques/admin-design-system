@@ -1,10 +1,8 @@
 import { expect, test } from '@playwright/test';
+import { resolveTokenColor } from './css-token-utils.js';
 import { waitForHydration } from './hydration';
 
-const colors = {
-	light: { default: 'rgb(255, 255, 255)', custom: 'rgb(234, 242, 255)' },
-	dark: { default: 'rgb(43, 45, 49)', custom: 'rgb(34, 51, 68)' },
-} as const;
+const customSidebarToken = '--ads-e2e-sidebar-custom';
 
 for (const theme of ['light', 'dark'] as const) {
 	test(`superfície da sidebar junto ao footer (${theme})`, async ({ page }) => {
@@ -27,28 +25,38 @@ for (const theme of ['light', 'dark'] as const) {
 				};
 			});
 
+		const defaultSidebar = await resolveTokenColor(page, '--ads-color-surface-raised');
 		const footerColor = await footer.evaluate(
 			(element) => getComputedStyle(element).backgroundColor,
 		);
-		await expect(nav).toHaveCSS('background-color', colors[theme].default);
-		await expect.poll(async () => (await band()).background).toBe(colors[theme].default);
+		await expect(nav).toHaveCSS('background-color', defaultSidebar);
+		await expect.poll(async () => (await band()).background).toBe(defaultSidebar);
 		await expect.poll(async () => (await band()).row).toBe('3');
 
 		await shell.evaluate((element) => {
 			element.style.setProperty('--ads-sidebar-background', 'initial');
 			element.style.setProperty('--ads-color-surface-raised', '#abcdef');
 		});
-		await expect(nav).toHaveCSS('background-color', 'rgb(171, 205, 239)');
-		await expect.poll(async () => (await band()).background).toBe('rgb(171, 205, 239)');
+		const raisedOverride = await resolveTokenColor(
+			page,
+			'--ads-color-surface-raised',
+			'.ads-admin-shell',
+		);
+		await expect(nav).toHaveCSS('background-color', raisedOverride);
+		await expect.poll(async () => (await band()).background).toBe(raisedOverride);
 		await shell.evaluate((element) => {
 			element.style.removeProperty('--ads-color-surface-raised');
 		});
 
-		await shell.evaluate((element, color) => {
-			element.style.setProperty('--ads-sidebar-background', color);
-		}, colors[theme].custom);
-		await expect(nav).toHaveCSS('background-color', colors[theme].custom);
-		await expect.poll(async () => (await band()).background).toBe(colors[theme].custom);
+		await page.locator('html').evaluate((element, token) => {
+			element.style.setProperty(token, theme === 'light' ? '#eaf2ff' : '#223344');
+		}, customSidebarToken);
+		const customSidebar = await resolveTokenColor(page, customSidebarToken);
+		await shell.evaluate((element, token) => {
+			element.style.setProperty('--ads-sidebar-background', `var(${token})`);
+		}, customSidebarToken);
+		await expect(nav).toHaveCSS('background-color', customSidebar);
+		await expect.poll(async () => (await band()).background).toBe(customSidebar);
 		await expect(footer).toHaveCSS('background-color', footerColor);
 
 		const checkGeometry = async () => {
@@ -66,7 +74,7 @@ for (const theme of ['light', 'dark'] as const) {
 		await waitForHydration(toggle);
 		await toggle.click();
 		await expect(aside).toHaveAttribute('data-collapsed', 'true');
-		await expect.poll(async () => (await band()).background).toBe(colors[theme].custom);
+		await expect.poll(async () => (await band()).background).toBe(customSidebar);
 		await checkGeometry();
 
 		await page.getByRole('button', { name: 'Conteúdo longo' }).click();
@@ -82,7 +90,7 @@ for (const theme of ['light', 'dark'] as const) {
 		await expect.poll(async () => (await band()).content).toBe('none');
 		await page.getByRole('button', { name: 'Mostrar footer' }).click();
 		await expect(footer).toBeVisible();
-		await expect.poll(async () => (await band()).background).toBe(colors[theme].custom);
+		await expect.poll(async () => (await band()).background).toBe(customSidebar);
 
 		await page.setViewportSize({ width: 390, height: 844 });
 		await expect(aside).toHaveCount(0);

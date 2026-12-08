@@ -52,7 +52,7 @@ function asTransientRegistryError(error, { timedOut = false } = {}) {
 	return transient;
 }
 
-function registryFailureReason(error) {
+export function registryFailureReason(error) {
 	if (Number.isInteger(error?.registryStatus)) return 'HTTP ' + error.registryStatus;
 	if (error?.name === 'TimeoutError') return 'timeout HTTP';
 	const code = [error?.code, error?.cause?.code].find((value) =>
@@ -61,7 +61,6 @@ function registryFailureReason(error) {
 	if (code) return 'falha de rede (' + code + ')';
 	if (isTransientRegistryError(error)) return 'falha transitória de rede';
 	if (error instanceof SyntaxError) return 'JSON inválido';
-	if (typeof error?.message === 'string' && error.message.trim()) return error.message;
 	return 'erro permanente do registry';
 }
 

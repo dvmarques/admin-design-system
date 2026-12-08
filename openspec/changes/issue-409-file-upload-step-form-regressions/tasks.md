@@ -24,4 +24,4 @@
 
 ## Evidências e pendências
 
-Validação remota no HEAD `f06cb23`: [CI 48050883273](https://github.com/dvmarques/admin-design-system/actions/runs/48050883273) (success), [Security Gate 48050883157](https://github.com/dvmarques/admin-design-system/actions/runs/48050883157) (success) e [Pages 48050883261](https://github.com/dvmarques/admin-design-system/actions/runs/48050883261) (success). Run anterior da revisão: [48047170165](https://github.com/dvmarques/admin-design-system/actions/runs/48047170165).
+Validação remota no HEAD `a6d1d1f`: [CI 48051880255](https://github.com/dvmarques/admin-design-system/actions/runs/48051880255) (success), [Security Gate 48051880468](https://github.com/dvmarques/admin-design-system/actions/runs/48051880468) (success) e [Pages 48051880356](https://github.com/dvmarques/admin-design-system/actions/runs/48051880356) (success). Run anterior da revisão: [48047170165](https://github.com/dvmarques/admin-design-system/actions/runs/48047170165).

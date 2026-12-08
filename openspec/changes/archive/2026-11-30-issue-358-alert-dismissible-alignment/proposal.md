@@ -11,7 +11,7 @@ Perfil **Critical**: altera o layout do CSS distribuído de um componente públi
 - Demonstrar mensagem curta com e sem link e regressão de descrição longa com título no Storybook e no Admin Demo.
 - Preservar classes públicas, tokens, fechamento, foco, semântica e API TypeScript; registrar a correção no changelog.
 
-Fora do escopo: publicar versão, mudar outros componentes, alterar o back-admin ou introduzir dependências.
+Fora do escopo: publicar versão, mudar outros componentes, alterar aplicações consumidoras ou introduzir dependências.
 
 ## Capabilities
 

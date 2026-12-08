@@ -22,6 +22,18 @@ especificações com OpenSpec.
 Não implemente regras de negócio, dependência direta do roteamento do Next.js
 ou imports de caminhos internos dos pacotes em componentes reutilizáveis.
 
+## Independência de aplicações consumidoras
+
+O ADS deve permanecer independente de aplicações e organizações consumidoras.
+Use cenários fictícios ou genéricos em código, documentação, OpenSpec, exemplos,
+testes, fixtures, imagens, issues, PRs e comentários. Não inclua nomes,
+identificadores, rotas internas, domínios, links privados ou referências a tickets
+corporativos que permitam identificar consumidores privados. Preserve os
+requisitos técnicos, substituindo o contexto específico por descrições neutras.
+Referências públicas pertinentes e termos técnicos legítimos podem ser mantidos.
+Antes de publicar alterações, revise também os metadados e recursos visuais
+quanto a referências identificáveis.
+
 ## Contratos públicos
 
 - Consumidores devem importar apenas caminhos declarados em `exports` dos pacotes.

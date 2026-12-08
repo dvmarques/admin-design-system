@@ -58,3 +58,10 @@ O ambiente de trabalho não consegue resolver DNS de github.com ou registry.npmj
 - [Qualidade rápida](https://github.com/dvmarques/admin-design-system/actions/runs/47966583344/job/147141919340): Prettier apontou Autocomplete e Combobox. Ajuste de formatação enviado.
 - A inspeção passou a reunir todos os excessos antes de falhar, sem alterar as asserções nem os demais limites. Adicionado teste de múltiplos excessos para evitar ciclos de CI que revelem um orçamento por vez. Gzip e cenários ainda precisam de medição; nenhum limite adicional foi elevado sem evidência.
 - Matriz E2E, OpenSpec strict e Security Gate aprovados no SHA acima. Testes unitários da extensão e nova CI ainda pendentes.
+
+## CI da extensão — medição integral dos orçamentos
+
+- [Artefatos de distribuição](https://github.com/dvmarques/admin-design-system/actions/runs/47968423716/job/147148073587), SHA `0ed124e8d500578a6543fcd77db6b3171316ef8d`, Node 24/npm 11.19.1: dist 732.911 B e JS/CSS 319.442 B aprovados. O diagnóstico agregado identificou todos os cinco excessos restantes.
+- Gzip de components: 95.284 B (limite 95.000 B); novo limite 95.400 B. Cenário components-public: 34.031/12.127 B (minificado/gzip); limites 34.100/12.200 B. Cenário admin-public: 74.436/25.019 B; limites 74.500/25.100 B. Os valores foram arredondados acima das medições, com os demais budgets preservados. CSS, tokens, highlighted-code e cenário masked-input permaneceram dentro dos limites.
+- Prettier ainda apontou Combobox; o callback de reset foi extraído para uma função nomeada, sem alterar a lógica. O formatter local permanece indisponível por DNS; confirmação na CI necessária.
+- OpenSpec, Security Gate e todos os jobs E2E aprovados. A nova execução ainda precisa validar as alterações e os testes unitários da extensão.

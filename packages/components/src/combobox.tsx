@@ -213,24 +213,22 @@ const ComboboxInput = forwardRef<HTMLInputElement, AdsComboboxProps>(function Co
 		);
 	}, [committedValue, required]);
 
-	useNativeFormReset(
-		inputRef,
-		(input) => {
-			const next = value === undefined ? defaultValue : value;
-			const supplied = selectedOption?.value === next ? selectedOption : null;
-			const cached = selected?.value === next ? selected : null;
-			const option = options.find((item) => item.value === next) ?? supplied ?? cached;
-			if (value === undefined) setUncontrolledValue(next);
-			setCachedOption(option);
-			setDraftInput(defaultInputValue ?? '');
-			setEditing(next === null && defaultInputValue !== undefined);
-			setActiveIndex(-1);
-			keyboardNavigationRef.current = false;
-			if (controlledOpen === undefined) setUncontrolledOpen(false);
-			input.value = inputValue ?? (option?.label ?? defaultInputValue ?? '');
-		},
-		inputProps.form,
-	);
+	function resetSelection(input: HTMLInputElement) {
+		const next = value === undefined ? defaultValue : value;
+		const supplied = selectedOption?.value === next ? selectedOption : null;
+		const cached = selected?.value === next ? selected : null;
+		const option = options.find((item) => item.value === next) ?? supplied ?? cached;
+		if (value === undefined) setUncontrolledValue(next);
+		setCachedOption(option);
+		setDraftInput(defaultInputValue ?? '');
+		setEditing(next === null && defaultInputValue !== undefined);
+		setActiveIndex(-1);
+		keyboardNavigationRef.current = false;
+		if (controlledOpen === undefined) setUncontrolledOpen(false);
+		input.value = inputValue ?? (option?.label ?? defaultInputValue ?? '');
+	}
+
+	useNativeFormReset(inputRef, resetSelection, inputProps.form);
 
 	const move = (direction: 'next' | 'previous') => {
 		if (!open) setOpen(true);

@@ -49,3 +49,15 @@ Medição de `@dvmarques/admin-ds-components` (JS/CSS publicados, gzip por arqui
 | **Delta** (`develop` → PR #401)  |            |              **+637** |             **+202** |
 
 Limites em `docs/browser-budget.json` para o pacote: **315 800 → 316 400 B** e **94 400 → 94 640 B** gzip (calibrados na rodada 2; medição final **316 013 / 94 410 B** permanece abaixo dos tetos). Conferir o mesmo par na CI do HEAD da PR #401 no job `inspect:packages`.
+
+## Issue #398 — reset nativo pós-merge develop (08/12/2026)
+
+Medição de `@dvmarques/admin-ds-components` (JS/CSS publicados, gzip por arquivo) após `npm run build` e `npm run inspect:packages`, Linux, Node 24.22.1, npm 11.19.1.
+
+| Referência                              | SHA        | JS/CSS publicados (B) | Gzip por arquivo (B) |
+| --------------------------------------- | ---------- | --------------------: | -------------------: |
+| Base `develop` (inclui #401 e #404)     | `62956ab1` |               316 400 |               94 640 |
+| PR #398 pós-merge e calibração          | ver HEAD   |               323 072 |               96 429 |
+| **Delta** (limites `develop` → medição) |            |            **+6 672** |           **+1 789** |
+
+Cenários que exigiram folga: `components-public` **34 095 B** (limite **34 300 B**); `admin-public` **75 308 B** (limite **75 500 B**). Limites do pacote em `docs/browser-budget.json`: **316 400 → 323 400 B** e **94 640 → 96 700 B** gzip (+200 B mínimos sobre a medição, arredondados). Conferir na CI do HEAD final da PR #403 no job `inspect:packages`.

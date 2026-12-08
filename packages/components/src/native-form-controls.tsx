@@ -1,14 +1,14 @@
 'use client';
 
-import { useRef, type InputHTMLAttributes, type SelectHTMLAttributes } from 'react';
+import { useRef, type InputHTMLAttributes, type Ref, type SelectHTMLAttributes } from 'react';
 import { assignRef } from './combobox-shared.js';
 import { useNativeFormReset } from './use-native-form-reset.js';
 
 /** Internal client leaf. Uncontrolled selects remain native server-compatible elements. */
-export function NativeControlledSelect({
-	ref: consumerRef,
-	...props
-}: SelectHTMLAttributes<HTMLSelectElement>) {
+type SelectProps = SelectHTMLAttributes<HTMLSelectElement> & { ref?: Ref<HTMLSelectElement> };
+type CheckedProps = InputHTMLAttributes<HTMLInputElement> & { ref?: Ref<HTMLInputElement> };
+
+export function NativeControlledSelect({ ref: consumerRef, ...props }: SelectProps) {
 	const ref = useRef<HTMLSelectElement>(null);
 	function restoreSelection(select: HTMLSelectElement) {
 		const { multiple, value } = props;
@@ -37,10 +37,7 @@ export function NativeControlledSelect({
 }
 
 /** Internal client leaf for controlled checkbox, radio and switch inputs. */
-export function NativeCheckedInput({
-	ref: consumerRef,
-	...props
-}: InputHTMLAttributes<HTMLInputElement>) {
+export function NativeCheckedInput({ ref: consumerRef, ...props }: CheckedProps) {
 	const ref = useRef<HTMLInputElement>(null);
 	useNativeFormReset(
 		ref,

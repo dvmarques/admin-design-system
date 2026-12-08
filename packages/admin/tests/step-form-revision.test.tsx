@@ -55,7 +55,7 @@ const form = () => screen.getByRole('form', { name: 'Fluxo externo' });
 const indicator = () => within(screen.getByRole('list', { name: 'Etapas' }));
 
 describe('AdsStepForm explicit validation revision', () => {
-	it('accepts legacy complete labels and allows optional revision text overrides', async () => {
+	it('accepts legacy labels and custom revision text', async () => {
 		const labels: AdsStepFormLabels = {
 			stepsLabel: 'Etapas',
 			stepOf: 'Etapa {current} de {total}',
@@ -73,13 +73,8 @@ describe('AdsStepForm explicit validation revision', () => {
 		const { rerender } = render(<Wizard activeStepId="c" labels={labels} />);
 		rerender(<Wizard activeStepId="c" labels={labels} revision={1} />);
 		expect(indicator().getByRole('button', { name: /Dados.*requer revisão/ })).toBeVisible();
-		rerender(
-			<Wizard
-				activeStepId="c"
-				labels={{ ...labels, requiresRevision: 'revalidar', revalidate: 'Revise {label}.' }}
-				revision={1}
-			/>
-		);
+		const customLabels = { ...labels, requiresRevision: 'revalidar', revalidate: 'Revise {label}.' };
+		rerender(<Wizard activeStepId="c" labels={customLabels} revision={1} />);
 		expect(indicator().getByRole('button', { name: /Dados.*revalidar/ })).toBeVisible();
 		submit();
 		await flushStatus();

@@ -328,6 +328,35 @@ describe('AdsCombobox', () => {
 });
 
 describe('AdsAutocomplete', () => {
+	it('invalidates pending search responses on native reset without notifying consumers', async () => {
+		let resolveSearch: ((options: typeof states) => void) | undefined;
+		const loadOptions = vi.fn(
+			() => new Promise<typeof states>((resolve) => (resolveSearch = resolve)),
+		);
+		const change = vi.fn();
+		const { container } = render(
+			<form>
+				<AdsAutocomplete
+					aria-label="Busca"
+					debounceMs={0}
+					loadOptions={loadOptions}
+					onInputValueChange={change}
+				/>
+			</form>,
+		);
+		const input = screen.getByRole('combobox');
+		fireEvent.change(input, { target: { value: 'Rio' } });
+		await waitFor(() => expect(loadOptions).toHaveBeenCalledTimes(1));
+		change.mockClear();
+		container.querySelector('form')!.reset();
+		await waitFor(() => expect(input).toHaveValue(''));
+		await act(async () => resolveSearch?.(states));
+		expect(input).toHaveAttribute('aria-expanded', 'false');
+		expect(screen.queryByRole('option')).not.toBeInTheDocument();
+		expect(change).not.toHaveBeenCalled();
+		expect(loadOptions).toHaveBeenCalledTimes(1);
+	});
+
 	it('filters local values synchronously', () => {
 		render(
 			<AdsField label="Estado">

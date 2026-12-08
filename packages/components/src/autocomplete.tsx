@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useNativeFormReset } from './use-native-form-reset.js';
 import { AdsCombobox, type AdsComboboxOption, type AdsComboboxProps } from './combobox.js';
 
 export interface AdsAutocompleteProps extends Omit<
@@ -56,6 +57,7 @@ export function AdsAutocomplete({
 		message: string;
 	} | null>(null);
 	const generation = useRef(0);
+	const resetRef = useRef<HTMLInputElement>(null);
 	const loadOptionsRef = useRef(loadOptions);
 	const onLoadErrorRef = useRef(onLoadError);
 	useEffect(() => {
@@ -109,6 +111,27 @@ export function AdsAutocomplete({
 			controller.abort();
 		};
 	}, [debounceMs, disabled, minQueryLength, query, requestKey, retryKey, remote, suppressRemote]);
+	useNativeFormReset(
+		resetRef,
+		() => {
+			generation.current += 1;
+			const selected = props.value !== undefined ? props.value : props.defaultValue;
+			const text = inputValue ?? defaultInputValue ?? '';
+			const option =
+				props.selectedOption ?? options.find((item) => item.value === selected);
+			setTypedQuery(defaultInputValue ?? '');
+			setSuppressedQuery(
+				selected != null && (inputValue === undefined || !option || option.label === text)
+					? text
+					: null,
+			);
+			setLoading(false);
+			setRemoteResult(null);
+			setRequestError(null);
+			setRetryKey((previous) => previous + 1);
+		},
+		props.form,
+	);
 	const ready = !disabled && !suppressRemote && query.trim().length >= minQueryLength;
 	const visibleOptions =
 		remoteResult?.query === query && remoteResult.key === requestKey ? remoteResult.options : [];
@@ -136,6 +159,7 @@ export function AdsAutocomplete({
 	return (
 		<AdsCombobox
 			{...props}
+			ref={resetRef}
 			{...(defaultInputValue !== undefined ? { defaultInputValue } : {})}
 			{...(disabled !== undefined ? { disabled } : {})}
 			emptyText={

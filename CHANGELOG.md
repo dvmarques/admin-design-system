@@ -8,7 +8,9 @@ por versão e pelas changes correspondentes do OpenSpec. Consulte a
 [política editorial](docs/release-process.md#política-editorial-do-changelog-issue-286)
 para distinguir mudanças públicas de manutenção interna.
 
-### [0.1.6] - Em andamento
+### [0.1.7] - Em andamento
+
+### [0.1.6] - 08-dez-2026
 
 #### Added
 

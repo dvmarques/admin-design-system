@@ -376,6 +376,14 @@ export function OTPInputDemo() {
 					Limpar PIN
 				</AdsButton>
 			</div>
+			<form>
+				<AdsField label="Código para restaurar">
+					<AdsOTPInput defaultValue="0012" length={4} name="reset-otp" />
+				</AdsField>
+				<AdsButton type="reset" variant="secondary">
+					Restaurar código
+				</AdsButton>
+			</form>
 			<AdsField error="Código incorreto" label="Código inválido" validationState="error">
 				<AdsOTPInput defaultValue="12" length={4} />
 			</AdsField>

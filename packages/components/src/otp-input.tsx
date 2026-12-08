@@ -12,6 +12,7 @@ import {
 	type InputHTMLAttributes,
 	type SyntheticEvent,
 } from 'react';
+import { useNativeFormReset } from './use-native-form-reset.js';
 import { classNames } from './class-names.js';
 import type { AdsFormControlBase, AdsFormSize } from './form-types.js';
 
@@ -98,6 +99,18 @@ export const AdsOTPInput = forwardRef<HTMLInputElement, AdsOTPInputProps>(functi
 			setUncontrolledValue((previous) => normalize(previous, count));
 		}
 	}, [count, value]);
+
+	useNativeFormReset(
+		inputRef,
+		(node) => {
+			const next = normalize(value ?? defaultValue, count);
+			composing.current = false;
+			if (value === undefined) setUncontrolledValue(next);
+			if (node.value !== next) node.value = next;
+			setCaret(Math.min(node.selectionStart ?? next.length, next.length));
+		},
+		props.form,
+	);
 
 	function setRef(node: HTMLInputElement | null) {
 		inputRef.current = node;

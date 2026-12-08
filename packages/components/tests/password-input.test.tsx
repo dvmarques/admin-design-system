@@ -1,10 +1,33 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createRef } from 'react';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { AdsField, AdsPasswordInput } from '../src/index.js';
 
 describe('AdsPasswordInput', () => {
+	it('restores advisory rules with the native uncontrolled value', async () => {
+		const onChange = vi.fn();
+		const { container } = render(
+			<form>
+				<AdsPasswordInput
+					aria-label="Senha"
+					defaultValue="abc"
+					onChange={onChange}
+					rules={[{ id: 'length', label: 'Comprimento', test: (value) => value.length >= 6 }]}
+				/>
+			</form>,
+		);
+		const input = screen.getByLabelText('Senha');
+		fireEvent.change(input, { target: { value: 'abcdef' } });
+		const rule = container.querySelector('.ads-password-input__rule');
+		expect(rule).toHaveAttribute('data-met', 'true');
+		onChange.mockClear();
+		container.querySelector('form')!.reset();
+		await waitFor(() => expect(rule).toHaveAttribute('data-met', 'false'));
+		expect(input).toHaveValue('abc');
+		expect(onChange).not.toHaveBeenCalled();
+	});
+
 	it('masks by default and toggles without submitting forms', () => {
 		const onSubmit = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
 		render(

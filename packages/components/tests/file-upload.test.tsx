@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import axe from 'axe-core';
 import { createRef } from 'react';
 import { renderToString } from 'react-dom/server';
@@ -11,6 +11,22 @@ const file = (name: string, type = 'text/csv', bytes = 4) =>
 const input = () => screen.getByLabelText('Arquivo de dados') as HTMLInputElement;
 
 describe('AdsFileUpload', () => {
+	it('restores the default file list on native reset without notifying edits', async () => {
+		const initial = new File(['a'], 'initial.txt', { type: 'text/plain' });
+		const onFilesChange = vi.fn();
+		const { container } = render(
+			<form>
+				<AdsFileUpload defaultFiles={[initial]} onFilesChange={onFilesChange} />
+			</form>,
+		);
+		fireEvent.click(screen.getByRole('button', { name: 'Remover initial.txt' }));
+		expect(screen.queryByText('initial.txt')).not.toBeInTheDocument();
+		onFilesChange.mockClear();
+		container.querySelector('form')!.reset();
+		await waitFor(() => expect(screen.getByText('initial.txt')).toBeInTheDocument());
+		expect(onFilesChange).not.toHaveBeenCalled();
+	});
+
 	it('selects, displays metadata, removes, clears and reselects the same file', () => {
 		const onFilesChange = vi.fn();
 		render(<AdsFileUpload label="Arquivo de dados" onFilesChange={onFilesChange} />);

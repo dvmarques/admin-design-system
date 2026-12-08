@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import axe from 'axe-core';
 import { createRef, StrictMode, useState } from 'react';
 import { renderToString } from 'react-dom/server';
@@ -94,6 +94,60 @@ describe('AdsOTPInput', () => {
 		expect(input.value).toBe('124');
 		expect(ref.current).toBe(input);
 		expect(new FormData(input.form!).get('code')).toBe('124');
+	});
+
+	it('restores the external form default without emitting edit or completion callbacks', async () => {
+		const onChange = vi.fn();
+		const onComplete = vi.fn();
+		const { container } = render(
+			<>
+				<form id="otp-reset">
+					<button type="reset">Restaurar</button>
+				</form>
+				<AdsOTPInput
+					aria-label="OTP"
+					defaultValue="0012"
+					form="otp-reset"
+					length={4}
+					name="otp"
+					onChange={onChange}
+					onComplete={onComplete}
+				/>
+			</>,
+		);
+		const form = container.querySelector('form')!;
+		const input = screen.getByRole('textbox', { name: 'OTP' });
+		fireEvent.change(input, { target: { value: '9876' } });
+		onChange.mockClear();
+		onComplete.mockClear();
+		fireEvent.click(screen.getByRole('button', { name: 'Restaurar' }));
+		await waitFor(() => expect(input).toHaveValue('0012'));
+		expect(new FormData(form).get('otp')).toBe('0012');
+		expect(
+			Array.from(container.querySelectorAll('.ads-otp-input__slot'))
+				.map((slot) => slot.textContent)
+				.join(''),
+		).toBe('0012');
+		expect(onChange).not.toHaveBeenCalled();
+		expect(onComplete).not.toHaveBeenCalled();
+	});
+
+	it('does not change a controlled value or apply a canceled reset', async () => {
+		const onChange = vi.fn();
+		const { container } = render(
+			<form onReset={(event) => event.preventDefault()}>
+				<AdsOTPInput aria-label="Livre" defaultValue="12" name="free" />
+				<AdsOTPInput aria-label="Controlado" onChange={onChange} value="34" />
+			</form>,
+		);
+		const input = screen.getByRole('textbox', { name: 'Livre' });
+		fireEvent.change(input, { target: { value: '99' } });
+		const form = container.querySelector('form')!;
+		form.reset();
+		await new Promise((resolve) => setTimeout(resolve, 20));
+		expect(input).toHaveValue('99');
+		expect(screen.getByRole('textbox', { name: 'Controlado' })).toHaveValue('34');
+		expect(onChange).not.toHaveBeenCalled();
 	});
 
 	it('supports disabled, readOnly, error and different sizes', () => {

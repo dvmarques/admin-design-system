@@ -1,6 +1,7 @@
 'use client';
 
 import { forwardRef, useId, useRef, useState, type ChangeEvent, type HTMLAttributes } from 'react';
+import { useNativeFormReset } from './use-native-form-reset.js';
 import { AdsButton } from './button.js';
 import { classNames } from './class-names.js';
 
@@ -100,6 +101,11 @@ export const AdsFileUpload = forwardRef<HTMLInputElement, AdsFileUploadProps>(
 		const blocked = disabled || isLoading;
 		const visibleError = error || rejections.map((item) => item.message).join(' ');
 		const selectionLabel = selectLabel ?? (multiple ? 'Selecionar arquivos' : 'Selecionar arquivo');
+
+		useNativeFormReset(inputRef, () => {
+			if (files === undefined) setInternalFiles([...defaultFiles]);
+			setRejections([]);
+		});
 
 		function commit(next: File[], reason: AdsFileChangeReason) {
 			if (files === undefined) setInternalFiles(next);

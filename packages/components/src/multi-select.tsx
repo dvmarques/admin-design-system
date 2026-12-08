@@ -9,6 +9,7 @@ import {
 	type InputHTMLAttributes,
 	type MouseEvent as ReactMouseEvent,
 } from 'react';
+import { useNativeFormReset } from './use-native-form-reset.js';
 import { classNames } from './class-names.js';
 import type { AdsFormControlBase, AdsFormSize } from './form-types.js';
 
@@ -90,8 +91,6 @@ export const AdsMultiSelect = forwardRef<HTMLInputElement, AdsMultiSelectProps>(
 	) {
 		const [uncontrolled, setUncontrolled] = useState(() => unique(defaultValue));
 		const selected = unique(value === undefined ? uncontrolled : value);
-		const defaultRef = useRef(defaultValue);
-		defaultRef.current = defaultValue;
 		const [query, setQuery] = useState('');
 		const [expanded, setExpanded] = useState(false);
 		const [activeIndex, setActiveIndex] = useState(-1);
@@ -155,18 +154,17 @@ export const AdsMultiSelect = forwardRef<HTMLInputElement, AdsMultiSelectProps>(
 			);
 		}, [required, selected.length]);
 
-		useEffect(() => {
-			const form = inputRef.current?.form;
-			if (!form) return;
-			const reset = () => {
-				if (value === undefined) setUncontrolled(unique(defaultRef.current));
+		useNativeFormReset(
+			inputRef,
+			(input) => {
+				if (value === undefined) setUncontrolled(unique(defaultValue));
+				input.value = '';
 				setQuery('');
 				setExpanded(false);
 				setActiveIndex(-1);
-			};
-			form.addEventListener('reset', reset);
-			return () => form.removeEventListener('reset', reset);
-		}, [value]);
+			},
+			inputProps.form,
+		);
 
 		useEffect(() => {
 			if (!open) return;

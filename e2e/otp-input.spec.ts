@@ -51,3 +51,16 @@ for (const theme of ['light', 'dark'] as const) {
 		await expectNoAxeViolations(page);
 	});
 }
+
+test('reset nativo restaura código, caixas e FormData', async ({ page }) => {
+	await openDemo(page);
+	const input = page.getByRole('textbox', { name: 'Código para restaurar' });
+	await input.fill('9876');
+	await page.getByRole('button', { name: 'Restaurar código' }).click();
+	await expect(input).toHaveValue('0012');
+	await expect(input.locator('..').locator('.ads-otp-input__slot')).toHaveText(['0', '0', '1', '2']);
+	expect(await input.evaluate((node: HTMLInputElement) => new FormData(node.form!).get('reset-otp'))).toBe('0012');
+	await input.fill('1234');
+	await input.evaluate((node: HTMLInputElement) => node.form!.reset());
+	await expect(input).toHaveValue('0012');
+});

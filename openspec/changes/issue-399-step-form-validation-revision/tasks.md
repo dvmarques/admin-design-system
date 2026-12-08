@@ -21,7 +21,7 @@
 
 ## Evidências de validação
 
-- Local no SHA `4211e65`: `npm run format`, `npm run lint`, `npm run build`, `npm run typecheck` e `npm run test:quality` (Vitest 91 arquivos, **1661** testes; release 162 pass, 2 skipped) aprovados; `npx --yes @fission-ai/openspec@2.2.0 validate --all --strict --no-interactive` (**74/74**); E2E `interações de abas, campos, tabela e etapas` (Chromium, inclui `/catalogo/step-form`) aprovado. O comando agregado `npm run validate` e o E2E multi-navegador completo não foram executados localmente.
-- [CI no SHA `4211e65`](https://github.com/dvmarques/admin-design-system/actions/runs/47968555713): Qualidade rápida, Artefatos, Política de develop e Fluxos no navegador (Chromium 1/2, Chromium 2/2, Firefox, WebKit) aprovados; Validação de release ignorada (fora de release).
-- [Security Gate](https://github.com/dvmarques/admin-design-system/actions/runs/47968555699) e [Pages](https://github.com/dvmarques/admin-design-system/actions/runs/47968555679) aprovados no SHA `4211e65`.
-- Sem alterações em snapshots nesta rodada de revisão.
+- Local no SHA `6651e85`: `npm run format`, `npm run lint`, `npm run build`, `npm run typecheck` e `npm run test:quality` (Vitest 91 arquivos, **1664** testes; release 162 pass, 2 skipped); `npx --yes @fission-ai/openspec@2.2.0 validate --all --strict --no-interactive` (**74/74**); `packages/admin/tests/step-form-revision.test.tsx` (**12** testes); E2E `interações de abas, campos, tabela e etapas` (Chromium, `/catalogo/step-form`). O comando agregado `npm run validate` e o E2E multi-navegador completo não foram executados localmente.
+- [CI no SHA `6651e85`](https://github.com/dvmarques/admin-design-system/actions/runs/47971319616): Qualidade rápida, Artefatos, Política de develop e Fluxos no navegador (Chromium 1/2, Chromium 2/2, Firefox, WebKit) aprovados; Validação de release ignorada (fora de release).
+- [Security Gate](https://github.com/dvmarques/admin-design-system/actions/runs/47971319624) e [Pages](https://github.com/dvmarques/admin-design-system/actions/runs/47971319614) aprovados no SHA `6651e85`.
+- Commits posteriores que alterarem apenas `tasks.md` devem registrar o run da CI do HEAD final (este bloco referencia o commit de código `6651e85`).

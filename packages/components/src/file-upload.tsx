@@ -30,7 +30,7 @@ export interface AdsFileUploadProps extends Omit<
 	files?: readonly File[];
 	defaultFiles?: readonly File[];
 	onFilesChange?: (files: File[], reason: AdsFileChangeReason) => void;
-	onReject?: (rejections: readonly AdsFileRejection[]) => void;
+	onReject?: (rejections: AdsFileRejection[]) => void;
 	/**
 	 * Return `false` synchronously to keep the previous selection instead of accepting a partial batch.
 	 * Callbacks receive defensive copies; `selection.rejections` and `onReject` share the same array instance.
@@ -160,7 +160,7 @@ export const AdsFileUpload = forwardRef<HTMLInputElement, AdsFileUploadProps>(
 			setSelectionVeto(!allowSelection && accepted.length > 0 && rejected.length === 0);
 			if (allowSelection && accepted.length) commit(accepted, 'select');
 			setRejections(rejected);
-			if (rejected.length) onReject?.(selection.rejections);
+			if (rejected.length) onReject?.(selection.rejections as AdsFileRejection[]);
 		}
 
 		function removeAt(index: number) {

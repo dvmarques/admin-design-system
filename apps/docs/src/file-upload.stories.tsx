@@ -37,7 +37,7 @@ export const MultipleControlled: Story = {
 					maxSizeBytes={2_000_000}
 					multiple
 					onFilesChange={setFiles}
-					onReject={(rejections) => setRejected([...rejections])}
+					onReject={setRejected}
 				/>
 				<p className="text-sm text-text-muted">Rejeições: {rejected.length}</p>
 			</div>

@@ -35,3 +35,11 @@ O ambiente de trabalho não consegue resolver DNS de github.com ou registry.npmj
 
 - [Artefatos de distribuição](https://github.com/dvmarques/admin-design-system/actions/runs/47964135890/job/147133750582) aprovados no SHA `e6cd4fb64626789d2c62c19149e83b32f91cad6f`, incluindo os orçamentos e peer opcional.
 - [Qualidade rápida](https://github.com/dvmarques/admin-design-system/actions/runs/47964135890/job/147133751110): os testes Node passaram; Vitest registrou 1.658 testes aprovados e uma falha de rastreabilidade do catálogo. O snippet versionado de OTP não incluía o formulário de reset já presente na função TSX. Atualizado somente esse snippet com o corpo exato da função, preservando a asserção de igualdade; nova execução pendente.
+
+## Evidência de CI — quarta execução Ready
+
+- [CI verde](https://github.com/dvmarques/admin-design-system/actions/runs/47964908131), SHA `38ec326b6d410ab2d54e09d8b985149e9999317b`: todos os jobs aplicáveis aprovados; validação de release não aplicável à PR.
+- [Qualidade rápida](https://github.com/dvmarques/admin-design-system/actions/runs/47964908131/job/147136311610): formato, lint, tipos, builds, geração, testes Node e release, skills, cobertura e 1.659 testes Vitest (90 arquivos) aprovados.
+- [Política develop e OpenSpec strict](https://github.com/dvmarques/admin-design-system/actions/runs/47964908131/job/147136311167) aprovados. [Distribuição](https://github.com/dvmarques/admin-design-system/actions/runs/47964908131/job/147136311368) aprovada, incluindo builds das aplicações, output de docs, budgets e peer opcional.
+- Matriz E2E integral aprovada: Chromium 310 + 293, Firefox 33 e WebKit 32 testes (668 no total); smoke Next.js externo aprovado no shard Chromium 1/2. [Gate E2E](https://github.com/dvmarques/admin-design-system/actions/runs/47964908131/job/147139161471) aprovado. [Security Gate](https://github.com/dvmarques/admin-design-system/actions/runs/47964908105) aprovado.
+- As etapas de CI cobrem as validações agregadas da task 4.1; não houve execução local dos comandos agregadores por indisponibilidade de rede. Revisão do diff e das evidências da entrega parcial realizada. A CI verde comprova os testes existentes e as regressões adicionadas, não a auditoria completa de reset. Tasks 1.2, 2.1–2.3, 3.1–3.2 continuam abertas; critérios de aceite da issue não integralmente atendidos.

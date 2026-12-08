@@ -316,7 +316,8 @@ export async function publishPlan(
 
 export async function registryVersion(name, version, timeoutMs = 30_000) {
 	const url = REGISTRY + '/' + encodeURIComponent(name) + '/' + encodeURIComponent(version);
-	const signal = globalThis.AbortSignal.timeout(Math.max(1, Math.min(30_000, Math.ceil(timeoutMs))));
+	const requestTimeoutMs = Math.max(1, Math.min(30_000, Math.ceil(timeoutMs)));
+	const signal = globalThis.AbortSignal.timeout(requestTimeoutMs);
 	let response;
 	try {
 		response = await globalThis.fetch(url, {
@@ -358,7 +359,9 @@ export async function registryVersion(name, version, timeoutMs = 30_000) {
 			throw new SyntaxError('JSON inválido do registry npm.', { cause: error });
 		}
 		const timedOut = signal.aborted && signal.reason?.name === 'TimeoutError';
-		if (!timedOut && !isTransientRegistryError(error) && !(error instanceof TypeError)) throw error;
+		if (!timedOut && !isTransientRegistryError(error) && !(error instanceof TypeError)) {
+			throw error;
+		}
 		const transient = new Error('Falha temporária de rede no registry npm.', { cause: error });
 		if (timedOut || error?.name === 'TimeoutError') transient.name = 'TimeoutError';
 		transient.retryableRegistry = true;

@@ -163,17 +163,19 @@ function ResetMatrix({ controlled }: { controlled: boolean }) {
 				onValueChange={edit}
 				{...valueProps('a', 'b')}
 			/>
-			<AdsCombobox
-				aria-label="Popover"
-				form={id}
-				name="popover"
-				options={options}
-				panelLabel={id + ' opções'}
-				presentation="popover"
-				onInputValueChange={edit}
-				onValueChange={edit}
-				{...valueProps('a', 'b')}
-			/>
+			<div data-testid="popover">
+				<p>Seleção em popover</p>
+				<AdsCombobox
+					form={id}
+					name="popover"
+					options={options}
+					panelLabel={id + ' opções'}
+					presentation="popover"
+					onInputValueChange={edit}
+					onValueChange={edit}
+					{...valueProps('a', 'b')}
+				/>
+			</div>
 			<AdsAutocomplete
 				aria-label="Autocomplete"
 				form={id}

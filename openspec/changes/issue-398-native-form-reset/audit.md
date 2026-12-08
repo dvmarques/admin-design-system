@@ -91,3 +91,9 @@ O ambiente de trabalho não consegue resolver DNS de github.com ou registry.npmj
 
 - A CI 47972342781 detectou a fronteira server de Select: preservados os módulos de servidor Select e selection-control. A lógica de reset controlado fica nas folhas client internas, e o build verifica ambas as fronteiras. Controles não controlados mantêm elementos HTML nativos, sem JavaScript adicional.
 - Requisito OpenSpec reduzido a uma declaração objetiva; cenários separados registram reconciliação assíncrona e notificação histórica do MaskedInput. Aplicado o diff de formatação da CI e revisadas as novas linhas. A matriz de navegador aguarda build e execução.
+
+## CI da matriz final — primeira execução com build aprovado
+
+- [CI 47972746292](https://github.com/dvmarques/admin-design-system/actions/runs/47972746292), SHA `88dad236ab58b49859c9d3945ccbff329ab0b60e`: OpenSpec strict, build, Pages e Security Gate passaram. Prettier indicou apenas Select; aplicado o diff exato do formatter.
+- Distribuição: 321.871 B JS/CSS e 96.075 B gzip; admin-public 75.113 B minificado e 25.249 B gzip. Limites correspondentes ajustados para 322.100, 96.200, 75.200 e 25.350 B com base nessas medições. Demais limites preservados.
+- Firefox e WebKit: a matriz controlada passou, mas testes de defaults/cancelamento bloquearam em interação direta com inputs visualmente ocultos e axe detectou nome acessível divergente do texto no gatilho de popover do exemplo. A matriz passa a usar teclado (Space) e verifica o estado marcado, além de usar o nome acessível nativo do gatilho. Nenhuma asserção de reset, FormData ou axe foi removida. Aguardar execução integral da matriz e testes unitários antes de marcar aceite.

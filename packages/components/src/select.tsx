@@ -57,17 +57,7 @@ export function AdsSelect({
 	}
 	const empty = props.multiple ? [] : '';
 	if (value !== undefined) {
-		return (
-			<NativeControlledSelect
-				{...nativeProps}
-				value={value === null ? empty : value}
-			/>
-		);
+		return <NativeControlledSelect {...nativeProps} value={value === null ? empty : value} />;
 	}
-	return (
-		<select
-			{...nativeProps}
-			defaultValue={defaultValue === null ? empty : defaultValue}
-		/>
-	);
+	return <select {...nativeProps} defaultValue={defaultValue === null ? empty : defaultValue} />;
 }

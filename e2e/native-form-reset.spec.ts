@@ -67,9 +67,15 @@ test('reset de defaults, FormData, validade, foco e callbacks em controles reais
 	await expect.poll(() => data(section)).toEqual(defaults);
 	await field(section, 'Texto').fill('editado');
 	await field(section, 'Descrição').fill('editado');
-	await section.getByRole('checkbox', { name: 'Checkbox', exact: true }).uncheck();
-	await section.getByRole('checkbox', { name: 'Switch', exact: true }).uncheck();
-	await section.getByRole('radio', { name: 'Rádio B' }).check();
+	const checkbox = section.getByRole('checkbox', { name: 'Checkbox', exact: true });
+	await checkbox.press('Space');
+	await expect(checkbox).not.toBeChecked();
+	const toggle = section.getByRole('checkbox', { name: 'Switch', exact: true });
+	await toggle.press('Space');
+	await expect(toggle).not.toBeChecked();
+	const radio = section.getByRole('radio', { name: 'Rádio B' });
+	await radio.press('Space');
+	await expect(radio).toBeChecked();
 	await field(section, 'Select').selectOption('b');
 	await field(section, 'Select múltiplo').selectOption(['b']);
 	await field(section, 'Data').fill('15/03/2026');
@@ -102,7 +108,8 @@ test('reset de defaults, FormData, validade, foco e callbacks em controles reais
 		.getByRole('listbox', { name: 'Sugestões' })
 		.getByRole('option', { name: 'Beta' })
 		.click();
-	await section.getByRole('button', { name: 'Popover' }).click();
+	const popover = section.getByTestId('popover').getByRole('button');
+	await popover.click();
 	await page
 		.getByRole('dialog', { name: 'uncontrolled opções' })
 		.getByRole('option', { name: 'Beta' })
@@ -146,7 +153,7 @@ test('reset de defaults, FormData, validade, foco e callbacks em controles reais
 	await expect(section.locator('.ads-password-input__rule')).toHaveAttribute('data-met', 'false');
 	await expect(field(section, 'Combobox')).toHaveValue('Alfa');
 	await expect(field(section, 'Autocomplete')).toHaveValue('Alfa');
-	await expect(section.getByRole('button', { name: 'Popover' })).toContainText('Alfa');
+	await expect(popover).toHaveAccessibleName('Alfa');
 	await expect(field(section, 'Data')).toHaveValue('10/03/2026');
 	await expect(field(section, 'Horas parciais')).toHaveValue('');
 	await expect(section.getByText('initial.txt', { exact: true })).toBeVisible();
@@ -172,7 +179,9 @@ test('reset cancelado preserva mudanças; botão reset restaura os defaults', as
 		.click();
 	await field(section, 'Máscara').fill('');
 	await field(section, 'Máscara').pressSequentially('987654');
-	await section.getByRole('checkbox', { name: 'Cancelar reset' }).check();
+	const cancel = section.getByRole('checkbox', { name: 'Cancelar reset' });
+	await cancel.press('Space');
+	await expect(cancel).toBeChecked();
 	const before = await data(section);
 	await section.getByRole('button', { name: 'Restaurar' }).click();
 	// Let any incorrectly scheduled reconciliation run before checking the unchanged state.
@@ -180,7 +189,8 @@ test('reset cancelado preserva mudanças; botão reset restaura os defaults', as
 	expect(await data(section)).toEqual(before);
 	await expect(field(section, 'Data')).toHaveValue('inválido');
 	await expect(field(section, 'Horas parciais')).toHaveValue('15');
-	await section.getByRole('checkbox', { name: 'Cancelar reset' }).uncheck();
+	await cancel.press('Space');
+	await expect(cancel).not.toBeChecked();
 	await section.getByRole('button', { name: 'Restaurar' }).click();
 	await expect.poll(() => data(section)).toEqual(defaults);
 	await expect(field(section, 'Data')).toHaveValue('10/03/2026');

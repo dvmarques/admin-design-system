@@ -133,12 +133,7 @@ export function AdsStepForm({
 	submitting = false,
 	...props
 }: AdsStepFormProps) {
-	const labels = {
-		...defaultLabels,
-		...labelOverrides,
-		requiresRevision: labelOverrides?.requiresRevision ?? defaultLabels.requiresRevision,
-		revalidate: labelOverrides?.revalidate ?? defaultLabels.revalidate,
-	};
+	const labels = { ...defaultLabels, ...labelOverrides };
 	const baseId = useId().replace(/[^\w-]/g, '');
 	const total = steps.length;
 	const found = steps.findIndex((step) => step.id === activeStepId);

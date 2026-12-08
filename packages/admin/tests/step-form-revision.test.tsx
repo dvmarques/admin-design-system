@@ -73,7 +73,11 @@ describe('AdsStepForm explicit validation revision', () => {
 		const { rerender } = render(<Wizard activeStepId="c" labels={labels} />);
 		rerender(<Wizard activeStepId="c" labels={labels} revision={1} />);
 		expect(indicator().getByRole('button', { name: /Dados.*requer revisão/ })).toBeVisible();
-		const customLabels = { ...labels, requiresRevision: 'revalidar', revalidate: 'Revise {label}.' };
+		const customLabels = {
+			...labels,
+			requiresRevision: 'revalidar',
+			revalidate: 'Revise {label}.',
+		};
 		rerender(<Wizard activeStepId="c" labels={customLabels} revision={1} />);
 		expect(indicator().getByRole('button', { name: /Dados.*revalidar/ })).toBeVisible();
 		submit();

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import axe from 'axe-core';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
@@ -6,6 +6,24 @@ import { AdsTimePicker } from '../src/time-picker';
 import { AdsField } from '../src/field';
 
 describe('AdsTimePicker', () => {
+	it('restores the initial time without emitting a change on reset', async () => {
+		const change = vi.fn();
+		const { container } = render(
+			<form>
+				<AdsTimePicker defaultValue="09:30" name="hora" onValueChange={change} />
+			</form>,
+		);
+		const hour = screen.getByRole('combobox', { name: 'Horas' });
+		fireEvent.change(hour, { target: { value: '15' } });
+		change.mockClear();
+		const form = container.querySelector('form')!;
+		form.reset();
+		await waitFor(() => expect(new FormData(form).get('hora')).toBe('09:30'));
+		expect(hour).toHaveValue('09');
+		expect(screen.getByRole('combobox', { name: 'Minutos' })).toHaveValue('30');
+		expect(change).not.toHaveBeenCalled();
+	});
+
 	it('edita valor HH:mm em 24h e serializa exatamente um campo', () => {
 		const change = vi.fn();
 		const { container } = render(

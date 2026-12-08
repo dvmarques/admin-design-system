@@ -12,6 +12,36 @@ const states = [
 ];
 
 describe('AdsCombobox', () => {
+	it('restores the selected default and clears the draft on external form reset', async () => {
+		const change = vi.fn();
+		const typing = vi.fn();
+		const { container } = render(
+			<>
+				<form id="reset-combobox" />
+				<AdsCombobox
+					aria-label="Estado"
+					defaultValue="SP"
+					form="reset-combobox"
+					name="uf"
+					onInputValueChange={typing}
+					onValueChange={change}
+					options={states}
+				/>
+			</>,
+		);
+		const input = screen.getByRole('combobox');
+		fireEvent.change(input, { target: { value: 'Rio' } });
+		const form = container.querySelector('form')!;
+		change.mockClear();
+		typing.mockClear();
+		form.reset();
+		await waitFor(() => expect(new FormData(form).get('uf')).toBe('SP'));
+		expect(input).toHaveValue('São Paulo');
+		expect(input).toHaveAttribute('aria-expanded', 'false');
+		expect(change).not.toHaveBeenCalled();
+		expect(typing).not.toHaveBeenCalled();
+	});
+
 	it('exibe e atualiza a descrição confirmada sem substituir a descrição do campo', () => {
 		const options = [
 			{ value: 'a', label: 'A', description: '12 itens' },

@@ -42,6 +42,25 @@ function Basic(props: Partial<React.ComponentProps<typeof AdsCombobox>> = {}) {
 const trigger = () => screen.getByRole('button', { name: triggerName });
 
 describe('AdsCombobox presentation="popover"', () => {
+	it('preserves the selection when the external reset is canceled', async () => {
+		const events = userEvent.setup();
+		const { container } = render(
+			<>
+				<form id="cancel-reset" onReset={(event) => event.preventDefault()} />
+				<Basic defaultValue="sp" form="cancel-reset" name="uf" />
+			</>,
+		);
+		await events.click(trigger());
+		await events.click(await screen.findByRole('option', { name: 'Bahia' }));
+		const form = container.querySelector('form')!;
+		await act(async () => {
+			form.reset();
+			await new Promise((resolve) => setTimeout(resolve, 0));
+		});
+		expect(new FormData(form).get('uf')).toBe('ba');
+		expect(trigger()).toHaveTextContent('Bahia');
+	});
+
 	it('exibe a descrição atualizada no gatilho, sem alterar o nome acessível', () => {
 		const field = (description: string, value: string | null, enabled = true) => (
 			<AdsField label="Item" description="Escolha um item.">

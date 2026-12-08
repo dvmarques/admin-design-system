@@ -9,6 +9,7 @@ import {
 	type CSSProperties,
 	type KeyboardEvent,
 } from 'react';
+import { useNativeFormReset } from './use-native-form-reset.js';
 import { classNames } from './class-names.js';
 import { formControlClasses } from './form-control-classes.js';
 import { AdsIcon } from './icon.js';
@@ -109,7 +110,6 @@ export function ComboboxPopover({
 		selectedOption,
 		value,
 	});
-	const initialValueRef = useRef(defaultValue);
 	const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
 	const open = !disabled && !readOnly && (controlledOpen ?? uncontrolledOpen);
 	const [draftQuery, setDraftQuery] = useState(defaultInputValue ?? '');
@@ -248,18 +248,24 @@ export function ComboboxPopover({
 			document.getElementById(listId + '-option-' + active)?.scrollIntoView?.({ block: 'nearest' });
 	}, [active, listId, open]);
 
-	// Reset do formulário: restaura o valor inicial quando não controlado.
-	useEffect(() => {
-		const owner = validityRef.current?.form;
-		if (!owner || value !== undefined) return;
-		const onReset = () => {
-			setUncontrolledValue(initialValueRef.current);
-			setCachedOption(null);
+	useNativeFormReset(
+		validityRef,
+		() => {
+			if (value === undefined) {
+				setUncontrolledValue(defaultValue);
+				setCachedOption(null);
+			}
 			setInvalidReported(false);
-		};
-		owner.addEventListener('reset', onReset);
-		return () => owner.removeEventListener('reset', onReset);
-	}, [setCachedOption, setUncontrolledValue, value, name, required, form]);
+			setDraftQuery(defaultInputValue ?? '');
+			setActiveIndex(-1);
+			keyboardNavigationRef.current = false;
+			if (controlledOpen === undefined) {
+				previousOpen.current = false;
+				setUncontrolledOpen(false);
+			}
+		},
+		form,
+	);
 
 	const move = (direction: 'next' | 'previous') => {
 		if (!listVisible || enabled.length === 0) return;

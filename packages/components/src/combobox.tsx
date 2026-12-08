@@ -9,6 +9,7 @@ import {
 	type ReactElement,
 	type RefAttributes,
 } from 'react';
+import { useNativeFormReset } from './use-native-form-reset.js';
 import { classNames } from './class-names.js';
 import { formControlClasses } from './form-control-classes.js';
 import { AdsIcon } from './icon.js';
@@ -211,6 +212,26 @@ const ComboboxInput = forwardRef<HTMLInputElement, AdsComboboxProps>(function Co
 			required && committedValue === null ? 'Selecione uma opção' : '',
 		);
 	}, [committedValue, required]);
+
+	useNativeFormReset(
+		inputRef,
+		(input) => {
+			const next = value === undefined ? defaultValue : value;
+			const option =
+				options.find((item) => item.value === next) ??
+				(selectedOption?.value === next ? selectedOption : null) ??
+				(selected?.value === next ? selected : null);
+			if (value === undefined) setUncontrolledValue(next);
+			setCachedOption(option);
+			setDraftInput(defaultInputValue ?? '');
+			setEditing(next === null && defaultInputValue !== undefined);
+			setActiveIndex(-1);
+			keyboardNavigationRef.current = false;
+			if (controlledOpen === undefined) setUncontrolledOpen(false);
+			input.value = inputValue ?? (option?.label ?? defaultInputValue ?? '');
+		},
+		inputProps.form,
+	);
 
 	const move = (direction: 'next' | 'previous') => {
 		if (!open) setOpen(true);

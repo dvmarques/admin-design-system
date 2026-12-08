@@ -1840,13 +1840,13 @@ const steps = [
   depois de a etapa mudar ou do desmonte é descartado. Os campos ficam inertes
   durante a espera e editar um campo cancela a validação pendente (acione
   "Próxima" de novo), e alterar por código o valor de um campo nativo da etapa
-  durante a espera descarta o resultado; estado sem campo nativo correspondente
-  não é detectado, então evite alterá-lo enquanto valida.
-  Retorno síncrono continua sendo tratado de forma síncrona.
+  durante a espera descarta o resultado. Para mudanças sem campo nativo, use
+  `validationRevision` conforme abaixo. Retorno síncrono continua sendo tratado
+  de forma síncrona.
 - O indicador de etapas navega para etapas anteriores e, adiante, apenas para as
   que já foram validadas ao avançar (a atual e as intermediárias incluídas). Editar
   uma etapa remove essa marca, e "Próxima" a revalida. A marca depende de eventos
-  `change` borbulhantes nos campos da etapa.
+  `change` borbulhantes nos campos da etapa ou da revisão explícita.
 - `validate` roda ao avançar e ao confirmar; com `false`, a etapa não
   muda, um alerta é exibido e o foco vai ao primeiro campo `aria-invalid="true"`
   (ou ao título da etapa). Os erros de campo são do consumidor e devem ser
@@ -1860,6 +1860,43 @@ const steps = [
 - A última etapa mostra "Confirmar" (`labels.submit`), que valida e chama
   `onSubmit`. Inclua nela um resumo para revisão. `submitting` desabilita as
   ações e define `aria-busy`. `Enter` em um campo não envia nem avança.
+
+#### Revisão explícita para widgets e dados externos
+
+Cada `AdsStepDefinition` aceita `validationRevision?: string | number`. Use um
+contador ou chave semântica estável; altere a revisão na mesma atualização de
+estado dos dados relevantes. A primeira observação estabelece a base e renders com
+a mesma revisão não invalidam. Adicionar ou remover a revisão de um id existente
+também conta como mudança.
+
+```tsx
+const [selection, setSelection] = useState({ value: 'editor', revision: 0 });
+
+const changeSelection = (value: string) =>
+	setSelection((current) =>
+		current.value === value ? current : { value, revision: current.revision + 1 },
+	);
+
+const accessStep: AdsStepDefinition = {
+	id: 'access',
+	label: 'Acesso',
+	content: <CustomWidget value={selection.value} onValueChange={changeSelection} />,
+	validate: () => validateAccess(selection.value),
+	validationRevision: selection.revision,
+};
+```
+
+A revisão invalida a etapa e todas as posteriores, mesmo quando ela está oculta.
+Se uma anterior estiver pendente, Próxima/Confirmar anuncia `labels.revalidate`,
+solicita retorno à primeira pendente por `onActiveStepChange` e combina esse texto
+com o anúncio da etapa de destino quando o consumidor aplica o id. Etapas
+explicitamente invalidadas usam `labels.requiresRevision` e
+`data-state="needs-revision"` no indicador em vez de `labels.upcoming`.
+Qualquer revisão alterada durante validação assíncrona descarta o resultado,
+inclusive na confirmação final, e libera o carregamento. A Promise do
+consumidor não é abortada; gerencie cancelamento ou efeitos colaterais na
+aplicação. Sem a revisão, dados externos não são detectados automaticamente.
+Consulte a story `StepFormWithExternalRevision` para um exemplo executável.
 
 ## Paginação adaptativa e rodapé opcional
 
@@ -2205,14 +2242,7 @@ export function ImportarArquivo() {
 }
 ```
 
-Para aceitar ou vetar a seleção integral antes de atualizar os arquivos, use
-`onValidateSelection(selection)`. O tipo público `AdsFileSelection` contém
-`files` (todos os arquivos na ordem original), `accepted` (os que passaram nos
-filtros locais) e `rejections` (rejeições tipadas). Retornar `false` mantém a
-seleção anterior e não chama `onFilesChange`; `onReject` e o feedback local
-continuam funcionando. Sem veto, a aceitação parcial padrão é preservada.
-Para rejeições por regra própria, forneça a mensagem pela prop `error`.
-O callback é síncrono e não é chamado em cancelamento, remoção ou limpeza.
+Para aceitar ou vetar a seleção integral antes de atualizar os arquivos, use `shouldAcceptSelection(selection)`. O tipo público `AdsFileSelection` contém `files` (todos os arquivos na ordem original), `accepted` (os que passaram nos filtros locais) e `rejections` (rejeições tipadas). O componente repassa cópias defensivas aos callbacks: `shouldAcceptSelection` e `onReject` recebem a mesma instância de `rejections` entre si, mas mutações nessa cópia não alteram o estado interno. Retornar `false` mantém a seleção anterior e não chama `onFilesChange`; `onReject` e o feedback local continuam funcionando. Sem veto, a aceitação parcial padrão é preservada. Para rejeições por regra própria, forneça a mensagem pela prop `error`; um veto sem rejeições locais anuncia mensagem padrão ou a de `error` pelo mecanismo acessível existente. O callback é síncrono e não é chamado em cancelamento, remoção ou limpeza. Migração: troque a prop removida `onValidateSelection` por `shouldAcceptSelection` com o mesmo contrato.
 
 ```tsx
 <AdsFileUpload
@@ -2220,14 +2250,11 @@ O callback é síncrono e não é chamado em cancelamento, remoção ou limpeza.
 	accept=".xml,application/xml,text/xml"
 	multiple
 	maxFiles={3}
-	onValidateSelection={({ rejections }) => rejections.length === 0}
+	shouldAcceptSelection={({ rejections }) => rejections.length === 0}
 />
 ```
 
-A extensão explícita `.xml` permite selecionar arquivos XML com MIME vazio,
-inclusive extensão maiúscula. Um filtro somente MIME continua exigindo um
-MIME correspondente. Isso não valida o conteúdo XML nem substitui verificações
-de segurança no servidor.
+A extensão explícita `.xml` permite selecionar arquivos XML com MIME vazio, inclusive extensão maiúscula. Um filtro somente MIME continua exigindo um MIME correspondente. Isso não valida o conteúdo XML nem substitui verificações de segurança no servidor.
 
 Para um fluxo modal, componha `AdsDialog` e `AdsButton` na aplicação. Consulte a rota de demonstração `/componentes/arquivos` para um envio simulado sem backend. Drag-and-drop não integra o MVP: o botão nativo acessível é o caminho de seleção obrigatório. O componente deve ser usado em uma fronteira Client Component no App Router; não requer Next.js dentro da biblioteca.
 

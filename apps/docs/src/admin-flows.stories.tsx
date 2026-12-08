@@ -220,6 +220,56 @@ export const StepFormWithAsyncValidation: Story = {
 	render: () => <StepFormDemo asyncValidation />,
 };
 
+function ExternalRevisionDemo() {
+	const [step, setStep] = useState('access');
+	const [revision, setRevision] = useState(0);
+	const [done, setDone] = useState(false);
+	const role = revision % 2 === 0 ? 'Editor' : 'Leitor';
+	const validate = () => new Promise<boolean>((resolve) => setTimeout(() => resolve(true), 800));
+	return (
+		<>
+			<AdsButton onClick={() => setRevision((n) => n + 1)} variant="secondary">
+				Alterar perfil externamente
+			</AdsButton>
+			<p>Perfil selecionado: {role}</p>
+			<AdsStepForm
+				activeStepId={step}
+				aria-label="Acesso com revisão externa"
+				onActiveStepChange={setStep}
+				onSubmit={() => setDone(true)}
+				steps={[
+					{
+						id: 'access',
+						label: 'Acesso',
+						content: <p>Perfil: {role}</p>,
+						validationRevision: revision,
+						validate,
+					},
+					{
+						id: 'review',
+						label: 'Confirmação',
+						content: <p>Revise o perfil {role}.</p>,
+						validate,
+					},
+				]}
+			/>
+			{done ? <p role="status">Acesso confirmado.</p> : null}
+		</>
+	);
+}
+
+export const StepFormWithExternalRevision: Story = {
+	parameters: {
+		docs: {
+			description: {
+				story:
+					'Mude o perfil pelo botão externo durante a validação ou após avançar. A revisão invalida as etapas dependentes, descarta resultados pendentes e exige nova validação antes da confirmação.',
+			},
+		},
+	},
+	render: () => <ExternalRevisionDemo />,
+};
+
 function ConfirmDialogDemo({ destructive }: { destructive: boolean }) {
 	const [open, setOpen] = useState(false);
 	return (

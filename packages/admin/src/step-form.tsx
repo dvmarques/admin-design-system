@@ -4,6 +4,7 @@ import { AdsButton, AdsLoadingIndicator, AdsProgress } from '@dvmarques/admin-ds
 import {
 	useEffect,
 	useId,
+	useLayoutEffect,
 	useRef,
 	useState,
 	type FormEvent,
@@ -27,6 +28,12 @@ export interface AdsStepDefinition {
 	 * Um retorno síncrono é tratado de forma síncrona.
 	 */
 	validate?: () => boolean | Promise<boolean>;
+	/**
+	 * Revisão dos dados relevantes à validação, inclusive fora dos campos nativos.
+	 * Ao mudar para o mesmo id, invalida esta etapa e as posteriores e descarta validações
+	 * pendentes. O valor inicial não invalida; mantenha-o estável enquanto os dados não mudarem.
+	 */
+	validationRevision?: string | number;
 }
 
 /** Textos da interface; os padrões estão em pt-BR. `{current}`, `{total}` e `{label}` são substituídos. */
@@ -37,12 +44,16 @@ export interface AdsStepFormLabels {
 	completed: string;
 	current: string;
 	upcoming: string;
+	/** Etapas explicitamente invalidadas por mudança em `validationRevision`. */
+	requiresRevision: string;
 	back: string;
 	next: string;
 	submit: string;
 	cancel: string;
 	invalidStep: string;
 	validating: string;
+	/** Anunciado em `role="status"` ao solicitar retorno a uma etapa que precisa ser revalidada. `{label}` é substituído. */
+	revalidate: string;
 }
 
 const defaultLabels: AdsStepFormLabels = {
@@ -52,12 +63,14 @@ const defaultLabels: AdsStepFormLabels = {
 	completed: 'concluída',
 	current: 'etapa atual',
 	upcoming: 'pendente',
+	requiresRevision: 'requer revisão',
 	back: 'Voltar',
 	next: 'Próxima',
 	submit: 'Confirmar',
 	cancel: 'Cancelar',
 	invalidStep: 'Corrija os campos desta etapa para continuar.',
 	validating: 'Validando a etapa…',
+	revalidate: 'Revise a etapa {label} antes de continuar.',
 };
 
 export interface AdsStepFormProps extends Omit<
@@ -130,6 +143,8 @@ export function AdsStepForm({
 	/** Incrementa a cada falha de validação; o foco é movido depois da renderização do consumidor. */
 	const [failures, setFailures] = useState(0);
 	const [announcement, setAnnouncement] = useState('');
+	/** Descarta reanúncios idênticos em live region (`aria-live="polite"`). */
+	const announcementEpoch = useRef(0);
 	/** Validação assíncrona em andamento; a ação que a iniciou mostra o carregamento. */
 	const [validating, setValidating] = useState<'next' | 'submit' | null>(null);
 	const validatingRef = useRef(false);
@@ -138,26 +153,55 @@ export function AdsStepForm({
 	const silentToken = useRef(0);
 	/** Etapas que passaram por `validate` ao avançar; editar a etapa remove a marca. */
 	const validated = useRef(new Set<string>());
+	const revisions = useRef<Map<string, AdsStepDefinition['validationRevision']> | null>(null);
+	const needsRevalidation = useRef(new Set<string>());
 	const [, setValidatedVersion] = useState(0);
 	const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
 	const headingRefs = useRef<Record<string, HTMLHeadingElement | null>>({});
 	const previousId = useRef<string | undefined>(active?.id);
+	/** Anúncio de revalidação pendente de combinar com o da etapa de destino no próximo layout. */
+	const pendingRevalidateAnnouncement = useRef<{ stepId: string; message: string } | null>(null);
 	const handledFailures = useRef(0);
 	/** Incrementa quando um campo da etapa inválida muda; a etapa é revalidada depois do render. */
 	const [edits, setEdits] = useState(0);
 	const stepAnnouncement = labels.stepAnnouncement;
 
+	function announceToStatus(next: string) {
+		setAnnouncement('');
+		const epoch = ++announcementEpoch.current;
+		queueMicrotask(() => {
+			if (epoch === announcementEpoch.current) setAnnouncement(next);
+		});
+	}
+
+	// Efeito de layout da etapa ativa: roda após o commit (antes da pintura), na mesma ordem em que
+	// o de revisão incrementa `silentToken` e descarta validações. O título já está montado para
+	// receber foco; combina `labels.revalidate` pendente com `stepAnnouncement` quando o consumidor
+	// aplica `onActiveStepChange`.
 	// Dependências completas: as guardas (`previousId`, `handledFailures`) evitam repetir o foco
 	// quando só a identidade de `steps` ou dos textos muda.
-	useEffect(() => {
-		if (!active || previousId.current === active.id) return;
-		previousId.current = active.id;
+	useLayoutEffect(() => {
+		if (previousId.current === active?.id) return;
+		const pendingBeforeStepChange = pendingRevalidateAnnouncement.current;
+		pendingRevalidateAnnouncement.current = null;
+		previousId.current = active?.id;
 		runToken.current += 1;
 		silentToken.current += 1;
 		validatingRef.current = false;
 		setValidating(null);
 		setInvalid(false);
-		setAnnouncement(fill(stepAnnouncement, { current: index + 1, total, label: active.label }));
+		if (!active) return;
+		const stepMessage = fill(stepAnnouncement, {
+			current: index + 1,
+			total,
+			label: active.label,
+		});
+		const pending =
+			pendingBeforeStepChange?.stepId === active.id && needsRevalidation.current.has(active.id)
+				? pendingBeforeStepChange
+				: null;
+		announcementEpoch.current += 1;
+		setAnnouncement(pending ? `${pending.message} ${stepMessage}` : stepMessage);
 		headingRefs.current[active.id]?.focus();
 	}, [active, index, total, stepAnnouncement]);
 
@@ -169,13 +213,35 @@ export function AdsStepForm({
 		(field ?? headingRefs.current[active.id])?.focus();
 	}, [failures, active]);
 
-	useEffect(
+	useLayoutEffect(
 		() => () => {
 			runToken.current += 1;
 			silentToken.current += 1;
 		},
 		[],
 	);
+
+	// Observe apenas revisões efetivamente commitadas; a primeira observação é a base.
+	// O efeito de layout invalida tokens antes de uma Promise pendente poder concluir.
+	useLayoutEffect(() => {
+		const previous = revisions.current;
+		revisions.current = new Map(steps.map((step) => [step.id, step.validationRevision]));
+		if (!previous) return;
+		const first = steps.findIndex((step) => {
+			return previous.has(step.id) && !Object.is(previous.get(step.id), step.validationRevision);
+		});
+		if (first === -1) return;
+
+		for (const step of steps.slice(first)) {
+			validated.current.delete(step.id);
+			needsRevalidation.current.add(step.id);
+		}
+		setValidatedVersion((n) => n + 1);
+		runToken.current += 1;
+		silentToken.current += 1;
+		cancelValidation();
+		if (first <= index) setEdits((n) => n + 1);
+	}, [steps, index]);
 
 	// Os campos não podem ser editados enquanto a validação assíncrona decide sobre os dados que
 	// ela recebeu. `inert` por atributo (e não pela prop) para funcionar também no React 18.
@@ -197,12 +263,12 @@ export function AdsStepForm({
 		if (edits === handledEdits.current) return;
 		handledEdits.current = edits;
 		if (!invalid || !active) return;
+		const token = ++silentToken.current;
 		const result = active.validate ? active.validate() : true;
 		if (!isThenable(result)) {
 			if (result) setInvalid(false);
 			return;
 		}
-		const token = ++silentToken.current;
 		const id = active.id;
 		result.then(
 			(ok) => {
@@ -216,12 +282,14 @@ export function AdsStepForm({
 	const last = index === total - 1;
 
 	function markValid(id: string) {
+		needsRevalidation.current.delete(id);
 		if (validated.current.has(id)) return;
 		validated.current.add(id);
 		setValidatedVersion((n) => n + 1);
 	}
 
 	function markEdited(id: string) {
+		silentToken.current += 1;
 		if (validated.current.delete(id)) setValidatedVersion((n) => n + 1);
 	}
 
@@ -247,7 +315,16 @@ export function AdsStepForm({
 
 	/** Valida a etapa atual e chama `then` se válida; senão, avisa e move o foco. */
 	function checkCurrent(action: 'next' | 'submit', then: () => void) {
-		if (!active || validatingRef.current) return;
+		if (!active || submitting || validatingRef.current) return;
+		const earlier = steps.slice(0, index).find((step) => needsRevalidation.current.has(step.id));
+		if (earlier) {
+			const message = fill(labels.revalidate, { label: earlier.label });
+			pendingRevalidateAnnouncement.current = { stepId: earlier.id, message };
+			announceToStatus(message);
+			onActiveStepChange(earlier.id);
+			return;
+		}
+		silentToken.current += 1;
 		const result = active.validate ? active.validate() : true;
 		if (!isThenable(result)) {
 			finish(result, then);
@@ -270,7 +347,10 @@ export function AdsStepForm({
 				setValidating(null);
 				setAnnouncement('');
 				// Valores alterados por código durante a espera: o resultado vale para dados antigos.
-				if (fieldSnapshot(sectionRefs.current[stepId]) !== before) return;
+				if (fieldSnapshot(sectionRefs.current[stepId]) !== before) {
+					markEdited(stepId);
+					return;
+				}
 				finish(ok, then);
 			});
 	}
@@ -293,6 +373,7 @@ export function AdsStepForm({
 	function canNavigate(position: number) {
 		if (submitting || validating || position === index) return false;
 		if (position < index) return true;
+		if (steps.slice(0, index).some((step) => needsRevalidation.current.has(step.id))) return false;
 		for (let i = index; i < position; i += 1) {
 			const step = steps[i];
 			if (!step || !validated.current.has(step.id)) return false;
@@ -316,15 +397,23 @@ export function AdsStepForm({
 		>
 			<ol aria-label={labels.stepsLabel} className="ads-step-form-steps">
 				{steps.map((step, position) => {
+					const completed = position < index && !needsRevalidation.current.has(step.id);
 					const state =
-						position < index ? 'completed' : position === index ? 'current' : 'upcoming';
+						position === index
+							? 'current'
+							: completed
+								? 'completed'
+								: needsRevalidation.current.has(step.id)
+									? 'needs-revision'
+									: 'upcoming';
+					const stateLabel = state === 'needs-revision' ? labels.requiresRevision : labels[state];
 					const content = (
 						<>
 							<span aria-hidden="true" className="ads-step-form-marker">
 								{position + 1}
 							</span>
 							<span className="ads-step-form-step-label">{step.label}</span>
-							<span className="ads-step-form-visually-hidden">({labels[state]})</span>
+							<span className="ads-step-form-visually-hidden">({stateLabel})</span>
 						</>
 					);
 					return (

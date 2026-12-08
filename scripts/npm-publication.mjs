@@ -45,7 +45,14 @@ function isTransientRegistryError(error) {
 	);
 }
 
-function registryFailureReason(error) {
+function asTransientRegistryError(error, { timedOut = false } = {}) {
+	const transient = new Error('Falha temporária de rede no registry npm.', { cause: error });
+	if (timedOut || error?.name === 'TimeoutError') transient.name = 'TimeoutError';
+	transient.retryableRegistry = true;
+	return transient;
+}
+
+export function registryFailureReason(error) {
 	if (Number.isInteger(error?.registryStatus)) return 'HTTP ' + error.registryStatus;
 	if (error?.name === 'TimeoutError') return 'timeout HTTP';
 	const code = [error?.code, error?.cause?.code].find((value) =>
@@ -334,10 +341,7 @@ export async function registryVersion(name, version, timeoutMs = 30_000) {
 		) {
 			throw error;
 		}
-		const transient = new Error('Falha temporária de rede no registry npm.', { cause: error });
-		if (error?.name === 'TimeoutError') transient.name = 'TimeoutError';
-		transient.retryableRegistry = true;
-		throw transient;
+		throw asTransientRegistryError(error, { timedOut: error?.name === 'TimeoutError' });
 	}
 	if (response.status === 404) return null;
 	if (!response.ok) {
@@ -362,10 +366,9 @@ export async function registryVersion(name, version, timeoutMs = 30_000) {
 		if (!timedOut && !isTransientRegistryError(error) && !(error instanceof TypeError)) {
 			throw error;
 		}
-		const transient = new Error('Falha temporária de rede no registry npm.', { cause: error });
-		if (timedOut || error?.name === 'TimeoutError') transient.name = 'TimeoutError';
-		transient.retryableRegistry = true;
-		throw transient;
+		throw asTransientRegistryError(error, {
+			timedOut: timedOut || error?.name === 'TimeoutError',
+		});
 	}
 }
 

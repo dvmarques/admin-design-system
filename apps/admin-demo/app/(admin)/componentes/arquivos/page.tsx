@@ -80,7 +80,7 @@ export default function FileImportPage() {
 							maxSizeBytes={2_000_000}
 							multiple
 							onFilesChange={setFiles}
-							onValidateSelection={({ rejections }) => rejections.length === 0}
+							shouldAcceptSelection={({ rejections }) => rejections.length === 0}
 						/>
 						<div className="demo-actions demo-file-upload-actions">
 							<AdsButton disabled={busy} onClick={close} variant="secondary">

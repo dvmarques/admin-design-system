@@ -25,6 +25,7 @@ function Flows() {
 					{
 						id: 'a',
 						label: 'Dados',
+						validationRevision: 0,
 						content: <input aria-label="Nome" />,
 						validate: () => Promise.resolve(true),
 					},

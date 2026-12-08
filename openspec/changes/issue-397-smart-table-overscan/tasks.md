@@ -6,7 +6,7 @@
 ## 2. Biblioteca e regressão
 
 - [x] 2.1 Adicionar regressões no helper e no componente público; confirmar falha do helper anterior à correção.
-- [ ] 2.1.1 Executar a regressão do componente público também contra o código anterior à correção.
+- [x] 2.1.1 Executar a regressão do componente público também contra o código anterior à correção.
 - [x] 2.2 Centralizar default e normalizar overscan, preservando alturas, foco, seleção, índices ARIA e espaçadores.
 - [x] 2.3 Cobrir listas vazias, rolagem inicial/intermediária/final e parâmetros inválidos; verificar testes unitários React 19.
 
@@ -25,4 +25,6 @@
 
 - SHA de implementação `c9dee6f`: [CI](https://github.com/dvmarques/admin-design-system/actions/runs/47962062462) verde (format, lint, build, tipos, quality, distribuição, OpenSpec strict e matriz E2E completa), [segurança](https://github.com/dvmarques/admin-design-system/actions/runs/47962062305) e [build do site](https://github.com/dvmarques/admin-design-system/actions/runs/47962062247) aprovados. Nenhum snapshot alterado.
 - Helper original: NaN monta 0 linhas, Infinity monta 100; corrigido: ambos montam 11. Verificação isolada de 27 combinações aprovada. Vitest: 90 arquivos, incluindo 53 testes avançados e 5 de SSR.
-- Limitação: sem checkout local por falha de rede; não foi possível executar o comando agregado `npm run validate` nem a regressão do componente contra o código anterior. Os jobs equivalentes passaram no SHA de implementação; a atualização documental exige nova CI no SHA final.
+- CI do SHA `eaedcad`: [CI](https://github.com/dvmarques/admin-design-system/actions/runs/47962778188), [segurança](https://github.com/dvmarques/admin-design-system/actions/runs/47962778210) e [build do site](https://github.com/dvmarques/admin-design-system/actions/runs/47962778021) aprovados.
+- Evidência RED: [PR temporária #406](https://github.com/dvmarques/admin-design-system/pull/406), [job Vitest](https://github.com/dvmarques/admin-design-system/actions/runs/47963733011/job/147132326641), SHA `e548ca2`: restaurados somente os dois arquivos de runtime ao código anterior; 12 testes falharam conforme esperado, incluindo helper, componente público (NaN: zero linhas; Infinity: 100; -Infinity: cinco em vez de 11), foco, seleção e SSR. Os mesmos testes passaram na PR #402.
+- Limitação: sem checkout local por falha de rede; o comando agregado `npm run validate` foi substituído pelos jobs equivalentes de CI, aprovados. Esta atualização exclusivamente documental dispara nova CI no SHA final.

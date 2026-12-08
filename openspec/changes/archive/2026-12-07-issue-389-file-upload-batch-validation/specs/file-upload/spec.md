@@ -23,7 +23,7 @@ O controle MUST aplicar `accept`, limite de tamanho e de quantidade à seleção
 
 ### Requirement: Validação integral opcional da seleção
 
-`AdsFileUpload` MUST oferecer `onValidateSelection` para inspecionar a seleção integral e vetar sua aceitação antes de emitir mudanças de arquivos, preservando os callbacks de rejeição e o comportamento existente quando a prop não é usada.
+`AdsFileUpload` MUST oferecer `shouldAcceptSelection` para inspecionar a seleção integral e vetar sua aceitação antes de emitir mudanças de arquivos, preservando os callbacks de rejeição e o comportamento existente quando a prop não é usada.
 
 #### Scenario: Lote misto com veto
 

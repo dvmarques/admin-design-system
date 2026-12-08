@@ -173,7 +173,7 @@
 @media (forced-colors: none) {
 	:is(input, textarea).ads-form-control:is(:autofill, :-webkit-autofill) {
 		@apply shadow-[inset_0_0_0_1000px_var(--_ads-af-bg,var(--ads-color-form-background))];
-		color: var(--ads-color-text);
+		color: inherit;
 		-webkit-text-fill-color: currentColor;
 		caret-color: currentColor;
 	}

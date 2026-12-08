@@ -224,7 +224,7 @@ describe('AdsFileUpload', () => {
 
 	it('shares rejection array identity between validation and onReject', () => {
 		const onReject = vi.fn();
-		const onValidateSelection = vi.fn((selection: AdsFileSelection) => {
+		const shouldAcceptSelection = vi.fn((selection: AdsFileSelection) => {
 			expect(selection.rejections).toEqual([expect.objectContaining({ reason: 'type' })]);
 			return false;
 		});
@@ -233,13 +233,40 @@ describe('AdsFileUpload', () => {
 				accept=".csv"
 				label="Arquivo de dados"
 				onReject={onReject}
-				onValidateSelection={onValidateSelection}
+				shouldAcceptSelection={shouldAcceptSelection}
 			/>,
 		);
 		const invalid = file('dados.txt', 'text/plain');
 		fireEvent.change(input(), { target: { files: [invalid] } });
-		const validationRejections = onValidateSelection.mock.lastCall?.[0].rejections;
+		const validationRejections = shouldAcceptSelection.mock.lastCall?.[0].rejections;
 		expect(onReject).toHaveBeenCalledExactlyOnceWith(validationRejections);
+		expect(onReject.mock.lastCall?.[0]).toBe(validationRejections);
+	});
+
+	it('passes defensive copies that isolate consumer mutation', () => {
+		const onReject = vi.fn();
+		const shouldAcceptSelection = vi.fn((selection: AdsFileSelection) => {
+			selection.rejections.length = 0;
+			selection.files.pop();
+			return true;
+		});
+		render(
+			<AdsFileUpload
+				accept=".csv"
+				label="Arquivo de dados"
+				multiple
+				onReject={onReject}
+				shouldAcceptSelection={shouldAcceptSelection}
+			/>,
+		);
+		const good = file('dados.csv');
+		const bad = file('dados.txt', 'text/plain');
+		fireEvent.change(input(), { target: { files: [good, bad] } });
+		expect(onReject).toHaveBeenCalledTimes(1);
+		expect(onReject.mock.lastCall?.[0]).toHaveLength(0);
+		expect(onReject.mock.lastCall?.[0]).toBe(shouldAcceptSelection.mock.lastCall?.[0].rejections);
+		expect(screen.getByText('dados.csv')).toBeInTheDocument();
+		expect(screen.getByRole('alert')).toHaveTextContent('dados.txt');
 	});
 
 	it('keeps controlled value until consumer updates it', () => {

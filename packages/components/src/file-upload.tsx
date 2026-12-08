@@ -17,7 +17,8 @@ export interface AdsFileRejection {
 export interface AdsFileSelection {
 	files: readonly File[];
 	accepted: readonly File[];
-	rejections: readonly AdsFileRejection[];
+	/** Defensive snapshot; safe to read, avoid mutating in callbacks. */
+	rejections: AdsFileRejection[];
 }
 
 const DEFAULT_SELECTION_VETO_MESSAGE = 'Seleção não aceita.';
@@ -32,8 +33,10 @@ export interface AdsFileUploadProps extends Omit<
 	onReject?: (rejections: AdsFileRejection[]) => void;
 	/**
 	 * Return `false` synchronously to keep the previous selection instead of accepting a partial batch.
-	 * `selection.rejections` shares the same array instance later passed to `onReject` when local rejections exist.
+	 * Callbacks receive defensive copies; `selection.rejections` and `onReject` share the same array instance.
 	 */
+	shouldAcceptSelection?: (selection: AdsFileSelection) => boolean | void;
+	/** @deprecated Use `shouldAcceptSelection` instead. */
 	onValidateSelection?: (selection: AdsFileSelection) => boolean | void;
 	accept?: string;
 	multiple?: boolean;
@@ -70,6 +73,16 @@ function formatBytes(bytes: number): string {
 	return (bytes / (1024 * 1024)).toFixed(1).replace('.', ',') + ' MB';
 }
 
+/** Defensive copies for consumer callbacks; the same array objects are shared between them. */
+function selectionForCallbacks(
+	incoming: File[],
+	accepted: File[],
+	rejected: AdsFileRejection[],
+): AdsFileSelection {
+	const rejections = rejected.map((item) => ({ ...item }));
+	return { files: [...incoming], accepted: [...accepted], rejections };
+}
+
 /** File selection and validation only. Transport and security checks belong to the consumer. */
 export const AdsFileUpload = forwardRef<HTMLInputElement, AdsFileUploadProps>(
 	function AdsFileUpload(
@@ -78,6 +91,7 @@ export const AdsFileUpload = forwardRef<HTMLInputElement, AdsFileUploadProps>(
 			defaultFiles = [],
 			onFilesChange,
 			onReject,
+			shouldAcceptSelection,
 			onValidateSelection,
 			accept,
 			multiple = false,
@@ -100,6 +114,7 @@ export const AdsFileUpload = forwardRef<HTMLInputElement, AdsFileUploadProps>(
 		const [selectionVeto, setSelectionVeto] = useState(false);
 		const inputRef = useRef<HTMLInputElement | null>(null);
 		const triggerRef = useRef<HTMLButtonElement>(null);
+		const validateSelection = shouldAcceptSelection ?? onValidateSelection;
 		const inputId = useId();
 		const feedbackId = useId();
 		const selected = files === undefined ? internalFiles : files;
@@ -143,12 +158,8 @@ export const AdsFileUpload = forwardRef<HTMLInputElement, AdsFileUploadProps>(
 				else accepted.push(file);
 			}
 
-			const selection: AdsFileSelection = {
-				files: incoming,
-				accepted,
-				rejections: rejected,
-			};
-			const allowSelection = onValidateSelection?.(selection) !== false;
+			const selection = selectionForCallbacks(incoming, accepted, rejected);
+			const allowSelection = validateSelection?.(selection) !== false;
 
 			setSelectionVeto(!allowSelection && accepted.length > 0 && rejected.length === 0);
 			if (allowSelection && accepted.length) {
@@ -156,7 +167,7 @@ export const AdsFileUpload = forwardRef<HTMLInputElement, AdsFileUploadProps>(
 				commit(accepted, 'select');
 			}
 			setRejections(rejected);
-			if (rejected.length) onReject?.(rejected);
+			if (rejected.length) onReject?.(selection.rejections);
 		}
 
 		function removeAt(index: number) {

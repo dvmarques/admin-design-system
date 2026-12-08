@@ -20,6 +20,7 @@ para distinguir mudanças públicas de manutenção interna.
 
 #### Changed
 
+- BREAKING: `components`, `admin` e `highlighted-code` passam a exigir React e React DOM `^19.0.0`. Migre ambos para React 19 antes de atualizar o ADS; React 18 e majors futuras não são suportadas. (#396, OpenSpec `issue-396-react-19-only`)
 - Tooling: OpenSpec 2.2.0 na CI e nas skills dos agentes (symlinks em `.claude/skills`; no Windows, clone com `core.symlinks=true`) e Playwright 1.65.2 na imagem E2E. Pacotes publicados inalterados; contribuidores devem reinstalar dependências e navegadores. (#383, OpenSpec `update-openspec-2-2`)
 
 #### Removed

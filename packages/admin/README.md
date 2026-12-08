@@ -8,7 +8,7 @@ Composições administrativas do **Admin Design System**: `AdsAdminShell`, dashb
 npm install @dvmarques/admin-ds-tokens @dvmarques/admin-ds-components @dvmarques/admin-ds-admin
 ```
 
-`@dvmarques/admin-ds-components` é peer obrigatório do pacote admin; React e React DOM exigem versões `>=18.2.0`. O componente de realce de código **não é obrigatório**.
+`@dvmarques/admin-ds-components` é peer obrigatório do pacote admin; React e React DOM exigem versões `^19.0.0` (somente React 19). O componente de realce de código **não é obrigatório**.
 
 ## Usar no App Router
 

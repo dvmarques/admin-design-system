@@ -19,6 +19,7 @@ const budgetDirectory = process.env.INSPECT_BUDGET_DIR
 	: resolve(root, 'docs');
 const readBudget = async (name) =>
 	JSON.parse(await readFile(resolve(budgetDirectory, name), 'utf8'));
+const lock = JSON.parse(await readFile(resolve(root, 'package-lock.json'), 'utf8'));
 const baseline = await readBudget('bundle-baseline.json');
 const browserBudget = await readBudget('browser-budget.json');
 const scenarioBudget = await readBudget('scenario-budget.json');
@@ -51,11 +52,19 @@ for (const packageName of packageNames) {
 		await stat(resolve(directory, target));
 	}
 
-	if (packageName !== '@dvmarques/admin-ds-tokens') {
-		for (const dependency of ['react', 'react-dom']) {
-			if (!manifest.peerDependencies?.[dependency])
-				throw new Error(`${packageName} must declare ${dependency} as a peer dependency`);
-		}
+	const workspace = packageName.replace('@dvmarques/admin-ds-', '');
+	for (const dependency of ['react', 'react-dom']) {
+		const expected = workspace === 'tokens' ? undefined : '^19.0.0';
+		const actual = manifest.peerDependencies?.[dependency];
+		if (actual !== expected)
+			throw new Error(
+				`${packageName}: unexpected peer range for ${dependency} (expected ${expected}, found ${actual})`,
+			);
+		const lockActual = lock.packages[`packages/${workspace}`]?.peerDependencies?.[dependency];
+		if (lockActual !== expected)
+			throw new Error(
+				`${packageName}: inconsistent lockfile peer for ${dependency} (expected ${expected}, found ${lockActual})`,
+			);
 	}
 
 	const files = await filesIn(resolve(directory, 'dist'));

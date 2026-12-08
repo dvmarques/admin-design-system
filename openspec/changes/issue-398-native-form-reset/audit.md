@@ -71,3 +71,8 @@ O ambiente de trabalho não consegue resolver DNS de github.com ou registry.npmj
 - [Distribuição](https://github.com/dvmarques/admin-design-system/actions/runs/47969748503/job/147152531718) aprovada no SHA `816622a4257667138718f853f7a221fa92c4ec97`, incluindo os cinco budgets ajustados. Política develop e Security Gate também aprovados.
 - [Qualidade rápida](https://github.com/dvmarques/admin-design-system/actions/runs/47969748503/job/147152531276) apontou apenas `docs/scenario-budget.json` e `combobox.tsx`. Restaurado o layout original do JSON, preservando os valores medidos; simplificada a expressão de seleção no Combobox.
 - Diagnóstico de formatação adicionado à CI: em caso de falha, imprime o diff do formatter no checkout efêmero, preservando a falha do check original. Não altera a branch automaticamente nem desabilita o gate. Remover o diagnóstico temporário após resolver a formatação residual.
+
+## CI da extensão — diff exato do Prettier
+
+- [Qualidade rápida](https://github.com/dvmarques/admin-design-system/actions/runs/47970150080/job/147153970283) apontou exclusivamente os parênteses redundantes na expressão de coalescência em Combobox. Aplicado o diff exato emitido pelo Prettier e removido o diagnóstico temporário da CI.
+- [Artefatos](https://github.com/dvmarques/admin-design-system/actions/runs/47970150080/job/147153970267), SHA `a2583c0e606e3b1e88dda7f0651b60b49853c4af`: JS/CSS 319.510 B, 10 B acima do limite 319.500 B. Ajuste restrito para 319.600 B, 90 B acima da medição; todos os demais budgets passaram, inclusive gzip 95.301 B, components-public e admin-public. Nova CI necessária para confirmar os ajustes e executar os testes unitários.

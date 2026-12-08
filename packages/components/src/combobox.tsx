@@ -226,7 +226,7 @@ const ComboboxInput = forwardRef<HTMLInputElement, AdsComboboxProps>(function Co
 		setActiveIndex(-1);
 		keyboardNavigationRef.current = false;
 		if (controlledOpen === undefined) setUncontrolledOpen(false);
-		input.value = inputValue ?? (option?.label ?? defaultInputValue ?? '');
+		input.value = inputValue ?? option?.label ?? defaultInputValue ?? '';
 	}
 
 	useNativeFormReset(inputRef, resetSelection, inputProps.form);

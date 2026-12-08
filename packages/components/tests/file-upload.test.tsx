@@ -3,7 +3,7 @@ import axe from 'axe-core';
 import { createRef } from 'react';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { AdsFileUpload, type AdsFileSelection } from '../src/index.js';
+import { AdsFileUpload, type AdsFileRejection, type AdsFileSelection } from '../src/index.js';
 
 const file = (name: string, type = 'text/csv', bytes = 4) =>
 	new File([new Uint8Array(bytes)], name, { type });
@@ -81,7 +81,7 @@ describe('AdsFileUpload', () => {
 		const extra = file('extra.xml', '');
 		const onFilesChange = vi.fn();
 		const onReject = vi.fn();
-		const onValidateSelection = vi.fn((selection: AdsFileSelection) => {
+		const shouldAcceptSelection = vi.fn((selection: AdsFileSelection) => {
 			expect(onFilesChange).not.toHaveBeenCalled();
 			expect(onReject).toHaveBeenCalledTimes(selection.rejections.length ? 0 : 1);
 			return selection.rejections.length === 0;
@@ -96,11 +96,11 @@ describe('AdsFileUpload', () => {
 				multiple
 				onFilesChange={onFilesChange}
 				onReject={onReject}
-				onValidateSelection={onValidateSelection}
+				shouldAcceptSelection={shouldAcceptSelection}
 			/>,
 		);
 		fireEvent.change(input(), { target: { files: [wrong, good, large, extra] } });
-		expect(onValidateSelection).toHaveBeenCalledExactlyOnceWith({
+		expect(shouldAcceptSelection).toHaveBeenCalledExactlyOnceWith({
 			files: [wrong, good, large, extra],
 			accepted: [good],
 			rejections: [
@@ -110,7 +110,7 @@ describe('AdsFileUpload', () => {
 			],
 		});
 		expect(onFilesChange).not.toHaveBeenCalled();
-		const selection = onValidateSelection.mock.lastCall?.[0];
+		const selection = shouldAcceptSelection.mock.lastCall?.[0];
 		expect(onReject).toHaveBeenCalledExactlyOnceWith(selection?.rejections);
 		expect(screen.getByText('anterior.xml')).toBeInTheDocument();
 		expect(screen.queryByText('novo.xml')).not.toBeInTheDocument();
@@ -124,7 +124,7 @@ describe('AdsFileUpload', () => {
 	});
 
 	it('notifies validation for a fully rejected batch and keeps rejection feedback', () => {
-		const onValidateSelection = vi.fn();
+		const shouldAcceptSelection = vi.fn();
 		const onFilesChange = vi.fn();
 		const onReject = vi.fn();
 		render(
@@ -133,12 +133,12 @@ describe('AdsFileUpload', () => {
 				label="Arquivo de dados"
 				onFilesChange={onFilesChange}
 				onReject={onReject}
-				onValidateSelection={onValidateSelection}
+				shouldAcceptSelection={shouldAcceptSelection}
 			/>,
 		);
 		const invalid = file('dados.txt', '');
 		fireEvent.change(input(), { target: { files: [invalid] } });
-		expect(onValidateSelection).toHaveBeenCalledExactlyOnceWith({
+		expect(shouldAcceptSelection).toHaveBeenCalledExactlyOnceWith({
 			files: [invalid],
 			accepted: [],
 			rejections: [expect.objectContaining({ file: invalid, reason: 'type' })],
@@ -153,7 +153,7 @@ describe('AdsFileUpload', () => {
 		const invalid = file('dados.txt', '');
 		const onFilesChange = vi.fn();
 		const onReject = vi.fn();
-		const onValidateSelection = vi.fn(() => result);
+		const shouldAcceptSelection = vi.fn(() => result);
 		render(
 			<AdsFileUpload
 				accept=".xml,application/xml,text/xml"
@@ -161,7 +161,7 @@ describe('AdsFileUpload', () => {
 				multiple
 				onFilesChange={onFilesChange}
 				onReject={onReject}
-				onValidateSelection={onValidateSelection}
+				shouldAcceptSelection={shouldAcceptSelection}
 			/>,
 		);
 		fireEvent.change(input(), { target: { files: [good, invalid] } });
@@ -189,30 +189,82 @@ describe('AdsFileUpload', () => {
 		]);
 	});
 
-	it('vetoes a valid selection without fabricating rejections', () => {
+	it.each([
+		{
+			label: 'error customizado',
+			error: 'Lote recusado pela aplicação.',
+			message: 'Lote recusado pela aplicação.',
+		},
+		{ label: 'mensagem padrão', error: undefined, message: 'Seleção não aceita.' },
+	])('vetoes a valid selection without fabricating rejections ($label)', ({ error, message }) => {
 		const onFilesChange = vi.fn();
 		const onReject = vi.fn();
-		const onValidateSelection = vi.fn(() => false);
+		const shouldAcceptSelection = vi.fn(() => false);
 		render(
 			<AdsFileUpload
-				error="Lote recusado pela aplicação."
+				{...(error ? { error } : {})}
 				label="Arquivo de dados"
 				onFilesChange={onFilesChange}
 				onReject={onReject}
-				onValidateSelection={onValidateSelection}
+				shouldAcceptSelection={shouldAcceptSelection}
 			/>,
 		);
 		const sample = file('dados.csv');
 		fireEvent.change(input(), { target: { files: [sample] } });
-		expect(onValidateSelection).toHaveBeenCalledExactlyOnceWith({
+		expect(shouldAcceptSelection).toHaveBeenCalledExactlyOnceWith({
 			files: [sample],
 			accepted: [sample],
 			rejections: [],
 		});
 		expect(onFilesChange).not.toHaveBeenCalled();
 		expect(onReject).not.toHaveBeenCalled();
-		expect(screen.getByRole('alert')).toHaveTextContent('Lote recusado pela aplicação.');
+		expect(screen.getByRole('alert')).toHaveTextContent(message);
 		expect(screen.getByText('Nenhum arquivo selecionado')).toBeInTheDocument();
+	});
+
+	it('shares rejection array identity between validation and onReject', () => {
+		const onReject = vi.fn();
+		const shouldAcceptSelection = vi.fn((selection: AdsFileSelection) => {
+			expect(selection.rejections).toEqual([expect.objectContaining({ reason: 'type' })]);
+			return false;
+		});
+		render(
+			<AdsFileUpload
+				accept=".csv"
+				label="Arquivo de dados"
+				onReject={onReject}
+				shouldAcceptSelection={shouldAcceptSelection}
+			/>,
+		);
+		const invalid = file('dados.txt', 'text/plain');
+		fireEvent.change(input(), { target: { files: [invalid] } });
+		const validationRejections = shouldAcceptSelection.mock.lastCall?.[0].rejections;
+		expect(onReject).toHaveBeenCalledExactlyOnceWith(validationRejections);
+		expect(onReject.mock.lastCall?.[0]).toBe(validationRejections);
+	});
+
+	it('passes defensive copies that isolate consumer mutation', () => {
+		const shouldAcceptSelection = vi.fn((selection: AdsFileSelection) => {
+			if (selection.rejections[0]) {
+				(selection.rejections[0] as AdsFileRejection).message = 'mensagem alterada';
+			}
+			return true;
+		});
+		render(
+			<AdsFileUpload
+				accept=".csv"
+				label="Arquivo de dados"
+				multiple
+				onFilesChange={vi.fn()}
+				shouldAcceptSelection={shouldAcceptSelection}
+			/>,
+		);
+		const good = file('dados.csv');
+		const bad = file('dados.txt', 'text/plain');
+		fireEvent.change(input(), { target: { files: [good, bad] } });
+		expect(screen.getByText('dados.csv')).toBeInTheDocument();
+		expect(screen.getByRole('alert')).toHaveTextContent('dados.txt');
+		expect(screen.getByRole('alert')).not.toHaveTextContent('mensagem alterada');
 	});
 
 	it('keeps controlled value until consumer updates it', () => {
@@ -233,18 +285,18 @@ describe('AdsFileUpload', () => {
 	it('does not change state when picker is cancelled', () => {
 		const sample = file('dados.csv');
 		const onFilesChange = vi.fn();
-		const onValidateSelection = vi.fn();
+		const shouldAcceptSelection = vi.fn();
 		render(
 			<AdsFileUpload
 				defaultFiles={[sample]}
 				label="Arquivo de dados"
 				onFilesChange={onFilesChange}
-				onValidateSelection={onValidateSelection}
+				shouldAcceptSelection={shouldAcceptSelection}
 			/>,
 		);
 		fireEvent.change(input(), { target: { files: [] } });
 		expect(onFilesChange).not.toHaveBeenCalled();
-		expect(onValidateSelection).not.toHaveBeenCalled();
+		expect(shouldAcceptSelection).not.toHaveBeenCalled();
 		expect(screen.getByText('dados.csv')).toBeInTheDocument();
 	});
 
@@ -252,14 +304,14 @@ describe('AdsFileUpload', () => {
 		'blocks selection and removal for %o',
 		(props) => {
 			const onFilesChange = vi.fn();
-			const onValidateSelection = vi.fn();
+			const shouldAcceptSelection = vi.fn();
 			render(
 				<AdsFileUpload
 					{...props}
 					defaultFiles={[file('dados.csv')]}
 					label="Arquivo de dados"
 					onFilesChange={onFilesChange}
-					onValidateSelection={onValidateSelection}
+					shouldAcceptSelection={shouldAcceptSelection}
 				/>,
 			);
 			expect(input()).toBeDisabled();
@@ -267,7 +319,7 @@ describe('AdsFileUpload', () => {
 			expect(screen.getByRole('button', { name: 'Remover dados.csv' })).toBeDisabled();
 			fireEvent.change(input(), { target: { files: [file('outro.csv')] } });
 			expect(onFilesChange).not.toHaveBeenCalled();
-			expect(onValidateSelection).not.toHaveBeenCalled();
+			expect(shouldAcceptSelection).not.toHaveBeenCalled();
 			if (props.isLoading) expect(screen.getByText('Enviando arquivos...')).toBeInTheDocument();
 		},
 	);

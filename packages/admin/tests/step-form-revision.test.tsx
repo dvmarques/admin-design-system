@@ -54,22 +54,40 @@ const flushStatus = () => act(() => new Promise<void>((resolve) => queueMicrotas
 const form = () => screen.getByRole('form', { name: 'Fluxo externo' });
 const indicator = () => within(screen.getByRole('list', { name: 'Etapas' }));
 
+const legacyLabels = (): AdsStepFormLabels => ({
+	stepsLabel: 'Etapas',
+	stepOf: 'Etapa {current} de {total}',
+	stepAnnouncement: 'Etapa {current}: {label}',
+	completed: 'concluída',
+	current: 'etapa atual',
+	upcoming: 'pendente',
+	back: 'Voltar',
+	next: 'Próxima',
+	submit: 'Confirmar',
+	cancel: 'Cancelar',
+	invalidStep: 'Corrija os campos.',
+	validating: 'Validando…',
+});
+
 describe('AdsStepForm explicit validation revision', () => {
-	it('accepts legacy labels and custom revision text', async () => {
-		const labels: AdsStepFormLabels = {
-			stepsLabel: 'Etapas',
-			stepOf: 'Etapa {current} de {total}',
-			stepAnnouncement: 'Etapa {current}: {label}',
-			completed: 'concluída',
-			current: 'etapa atual',
-			upcoming: 'pendente',
-			back: 'Voltar',
-			next: 'Próxima',
-			submit: 'Confirmar',
-			cancel: 'Cancelar',
-			invalidStep: 'Corrija os campos.',
-			validating: 'Validando…',
+	it('uses default revision labels when requiresRevision and revalidate are undefined', async () => {
+		const labels = {
+			...legacyLabels(),
+			requiresRevision: undefined,
+			revalidate: undefined,
 		};
+		const { rerender } = render(<Wizard activeStepId="c" labels={labels} />);
+		rerender(<Wizard activeStepId="c" labels={labels} revision={1} />);
+		expect(indicator().getByRole('button', { name: /Dados.*requer revisão/ })).toBeVisible();
+		submit();
+		await flushStatus();
+		expect(screen.getByRole('status')).toHaveTextContent(
+			'Revise a etapa Dados antes de continuar.',
+		);
+	});
+
+	it('accepts legacy labels and custom revision text', async () => {
+		const labels = legacyLabels();
 		const { rerender } = render(<Wizard activeStepId="c" labels={labels} />);
 		rerender(<Wizard activeStepId="c" labels={labels} revision={1} />);
 		expect(indicator().getByRole('button', { name: /Dados.*requer revisão/ })).toBeVisible();

@@ -117,8 +117,7 @@ export function AdsAutocomplete({
 			generation.current += 1;
 			const selected = props.value !== undefined ? props.value : props.defaultValue;
 			const text = inputValue ?? defaultInputValue ?? '';
-			const option =
-				props.selectedOption ?? options.find((item) => item.value === selected);
+			const option = props.selectedOption ?? options.find((item) => item.value === selected);
 			setTypedQuery(defaultInputValue ?? '');
 			setSuppressedQuery(
 				selected != null && (inputValue === undefined || !option || option.label === text)

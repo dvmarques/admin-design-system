@@ -51,3 +51,10 @@ O ambiente de trabalho não consegue resolver DNS de github.com ou registry.npmj
 - MaskedInput e Select com placeholder passam a usar o helper compartilhado, respeitando cancelamento e associação externa. MaskedInput preserva a notificação de reset não controlado já coberta pelos testes existentes; não equivale a callback de edição indevido.
 - Foram escritos testes direcionados para datas, horas, Combobox input/popover, MaskedInput e Autocomplete. Validação da extensão ainda pendente; os budgets serão reavaliados apenas com medições da nova CI.
 - Ainda faltam a matriz integral em navegador, cobertura de cancelamento e controle para todos os componentes, controles nativos e atualização completa de documentação e exemplos. Nenhum critério de aceite integral foi marcado.
+
+## CI da extensão — falhas de formatação e orçamento
+
+- [Artefatos](https://github.com/dvmarques/admin-design-system/actions/runs/47966583344/job/147141918891), SHA `0ce5b1fcdb1cc630b90313f5f8a030111b8a9c70`: dist 732.833 B (limite 762.897 B), JS/CSS 319.404 B (+1.980 B sobre a primeira entrega, +4.028 B sobre develop). Limite JS/CSS ajustado para 319.500 B, 96 B acima da medição.
+- [Qualidade rápida](https://github.com/dvmarques/admin-design-system/actions/runs/47966583344/job/147141919340): Prettier apontou Autocomplete e Combobox. Ajuste de formatação enviado.
+- A inspeção passou a reunir todos os excessos antes de falhar, sem alterar as asserções nem os demais limites. Adicionado teste de múltiplos excessos para evitar ciclos de CI que revelem um orçamento por vez. Gzip e cenários ainda precisam de medição; nenhum limite adicional foi elevado sem evidência.
+- Matriz E2E, OpenSpec strict e Security Gate aprovados no SHA acima. Testes unitários da extensão e nova CI ainda pendentes.

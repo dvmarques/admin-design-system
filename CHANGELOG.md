@@ -12,10 +12,11 @@ para distinguir mudanças públicas de manutenção interna.
 
 #### Added
 
+- `AdsStepForm` aceita `validationRevision` para invalidar dados externos e dependentes e descartar validações assíncronas obsoletas; `labels.requiresRevision`, `labels.revalidate` e `data-state="needs-revision"` sinalizam revalidação. (#399, OpenSpec `issue-399-step-form-validation-revision`)
 - `AdsFileUpload` aceita `shouldAcceptSelection` para inspecionar a seleção integral e vetar o lote antes de aceitar arquivos parcialmente, mantendo rejeições e comportamento padrão. XML com MIME vazio pode usar `.xml`. (#389, OpenSpec `issue-389-file-upload-batch-validation`)
 - `AdsAvatar` aceita `photoBorder="control"` ou `"none"` para fotos e `size="profile"` (192 px), preservando iniciais e defaults; `AdsAccountMenu` repassa `user.avatarPhotoBorder` aos seus avatares. (#376, OpenSpec `issue-376-avatar-profile`)
 - `AdsAdminShell.Main` aceita `breadcrumb` opcional abaixo do header, com sombra na faixa e sem alterar o shell sem trilha. A variável `--ads-admin-shell-content-padding` personaliza o espaçamento do conteúdo e o alinhamento da faixa. (#378, OpenSpec `add-admin-shell-breadcrumb`)
-- `AdsAdminShell.Navigation` aceita `collapsedDensity="compact"` na sidebar desktop recolhida; `NavigationGroup` aceita `active` para o grupo da página atual, sem alterar navegação expandida ou móvel. O CSS publicado em `@dvmarques/admin-ds-admin/styles.css` passa a ser minificado, sem alterar classes, variáveis ou comportamento público. (#377, OpenSpec `issue-377-sidebar-density-active-group`)
+- `AdsAdminShell.Navigation` aceita `collapsedDensity="compact"` e `NavigationGroup` aceita `active` na sidebar recolhida. O CSS em `@dvmarques/admin-ds-admin/styles.css` é minificado sem alterar APIs públicas. (#377, OpenSpec `issue-377-sidebar-density-active-group`)
 
 #### Changed
 

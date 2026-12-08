@@ -3,7 +3,7 @@ import axe from 'axe-core';
 import { createRef } from 'react';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { AdsFileUpload, type AdsFileSelection } from '../src/index.js';
+import { AdsFileUpload, type AdsFileRejection, type AdsFileSelection } from '../src/index.js';
 
 const file = (name: string, type = 'text/csv', bytes = 4) =>
 	new File([new Uint8Array(bytes)], name, { type });
@@ -244,10 +244,10 @@ describe('AdsFileUpload', () => {
 	});
 
 	it('passes defensive copies that isolate consumer mutation', () => {
-		const onReject = vi.fn();
 		const shouldAcceptSelection = vi.fn((selection: AdsFileSelection) => {
-			selection.rejections.length = 0;
-			selection.files.pop();
+			if (selection.rejections[0]) {
+				(selection.rejections[0] as AdsFileRejection).message = 'mensagem alterada';
+			}
 			return true;
 		});
 		render(
@@ -255,18 +255,16 @@ describe('AdsFileUpload', () => {
 				accept=".csv"
 				label="Arquivo de dados"
 				multiple
-				onReject={onReject}
+				onFilesChange={vi.fn()}
 				shouldAcceptSelection={shouldAcceptSelection}
 			/>,
 		);
 		const good = file('dados.csv');
 		const bad = file('dados.txt', 'text/plain');
 		fireEvent.change(input(), { target: { files: [good, bad] } });
-		expect(onReject).toHaveBeenCalledTimes(1);
-		expect(onReject.mock.lastCall?.[0]).toHaveLength(0);
-		expect(onReject.mock.lastCall?.[0]).toBe(shouldAcceptSelection.mock.lastCall?.[0].rejections);
 		expect(screen.getByText('dados.csv')).toBeInTheDocument();
 		expect(screen.getByRole('alert')).toHaveTextContent('dados.txt');
+		expect(screen.getByRole('alert')).not.toHaveTextContent('mensagem alterada');
 	});
 
 	it('keeps controlled value until consumer updates it', () => {

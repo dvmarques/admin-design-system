@@ -18,7 +18,7 @@ export interface AdsFileSelection {
 	files: readonly File[];
 	accepted: readonly File[];
 	/** Defensive snapshot; safe to read, avoid mutating in callbacks. */
-	rejections: AdsFileRejection[];
+	rejections: readonly AdsFileRejection[];
 }
 
 const DEFAULT_SELECTION_VETO_MESSAGE = 'Seleção não aceita.';
@@ -30,10 +30,11 @@ export interface AdsFileUploadProps extends Omit<
 	files?: readonly File[];
 	defaultFiles?: readonly File[];
 	onFilesChange?: (files: File[], reason: AdsFileChangeReason) => void;
-	onReject?: (rejections: AdsFileRejection[]) => void;
+	onReject?: (rejections: readonly AdsFileRejection[]) => void;
 	/**
 	 * Return `false` synchronously to keep the previous selection instead of accepting a partial batch.
 	 * Callbacks receive defensive copies; `selection.rejections` and `onReject` share the same array instance.
+	 * When both this prop and `onValidateSelection` are set, this callback takes precedence.
 	 */
 	shouldAcceptSelection?: (selection: AdsFileSelection) => boolean | void;
 	/** @deprecated Use `shouldAcceptSelection` instead. */
@@ -162,10 +163,7 @@ export const AdsFileUpload = forwardRef<HTMLInputElement, AdsFileUploadProps>(
 			const allowSelection = validateSelection?.(selection) !== false;
 
 			setSelectionVeto(!allowSelection && accepted.length > 0 && rejected.length === 0);
-			if (allowSelection && accepted.length) {
-				setSelectionVeto(false);
-				commit(accepted, 'select');
-			}
+			if (allowSelection && accepted.length) commit(accepted, 'select');
 			setRejections(rejected);
 			if (rejected.length) onReject?.(selection.rejections);
 		}

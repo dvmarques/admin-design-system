@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from '@playwright/test';
+import { resolveTokenColor } from './css-token-utils.js';
 
 const css = ['@dvmarques/admin-ds-tokens/styles.css', '@dvmarques/admin-ds-components/styles.css']
 	.map((path) => readFileSync(require.resolve(path), 'utf8'))
@@ -74,17 +75,10 @@ for (const theme of ['light', 'dark'] as const) {
 				nodeId,
 				forcedPseudoClasses: [...states, 'autofill'],
 			});
+			await expect(control).toHaveCSS('-webkit-text-fill-color', manual.color);
+			await expect(control).toHaveCSS('caret-color', manual.color);
 			await expect(control).toHaveCSS('box-shadow', /inset/);
 			const filled = await styles();
-			const autofillInk = await control.evaluate((element) => {
-				const style = getComputedStyle(element);
-				return {
-					fill: style.webkitTextFillColor,
-					caret: style.caretColor,
-				};
-			});
-			// `currentColor` no CSS distribuído alinha preenchimento e cursor no autofill.
-			expect(autofillInk.fill).toBe(autofillInk.caret);
 			expect(filled.shadow).toContain(manual.background);
 			expect(filled.border).toBe(manual.border);
 			expect(filled.opacity).toBe(manual.opacity);
@@ -116,19 +110,16 @@ for (const theme of ['light', 'dark'] as const) {
 			selector: '#username',
 		});
 		await session.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: ['autofill'] });
+		const formBackground = await resolveTokenColor(page, '--ads-color-form-background', 'html');
+		const overrideText = await resolveTokenColor(page, '--ads-color-text', 'html');
 		await expect(page.locator('#username')).toHaveCSS(
 			'box-shadow',
-			/rgb\(35, 45, 55\).*inset|inset.*rgb\(35, 45, 55\)/,
+			new RegExp(
+				`${formBackground.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}.*inset|inset.*${formBackground.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`,
+			),
 		);
-		const username = page.locator('#username');
-		const autofillInk = await username.evaluate((element) => {
-			const style = getComputedStyle(element);
-			return {
-				fill: style.webkitTextFillColor,
-				caret: style.caretColor,
-			};
-		});
-		expect(autofillInk.fill).toBe(autofillInk.caret);
+		await expect(page.locator('#username')).toHaveCSS('-webkit-text-fill-color', overrideText);
+		await expect(page.locator('#username')).toHaveCSS('caret-color', overrideText);
 		await page.emulateMedia({ forcedColors: 'active' });
 		await expect(page.locator('#username')).not.toHaveCSS('box-shadow', /inset/);
 		await session.detach();

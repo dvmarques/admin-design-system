@@ -40,13 +40,12 @@ Fontes: [CI da develop, SHA 8ff38e1](https://github.com/dvmarques/admin-design-s
 
 ## Issue #407 — revisão pós-merge #391–#395 (08/12/2026)
 
-Medição local após `npm run build`, Linux, Node 24.22.1, `inspect:packages` / script equivalente em `packages/components/dist` (59 artefatos `.js`/`.mjs`/`.css`, gzip nível 9 por arquivo).
+Medição de `@dvmarques/admin-ds-components` (JS/CSS publicados, gzip por arquivo) após `npm run build` e `npm run inspect:packages`, Linux, Node 24.22.1, npm 11.19.1.
 
-| Etapa                                                                                    | JS/CSS publicados (B) | Gzip por arquivo (B) |
-| ---------------------------------------------------------------------------------------- | --------------------: | -------------------: |
-| SHA `d721e9c` (PR #401, rodada 1)                                                        |               315 777 |               94 333 |
-| SHA `8a17c4a` (PR #401, rodada 2; medição local pós-`npm run build`, Linux Node 24.22.1) |               316 151 |               94 440 |
-| SHA `c6b72be` (PR #401, rodada 3; mesma toolchain)                                       |               316 106 |               94 430 |
-| **Delta** (d721e9c → c6b72be)                                                            |              **+329** |              **+97** |
+| Referência                       | SHA        | JS/CSS publicados (B) | Gzip por arquivo (B) |
+| -------------------------------- | ---------- | --------------------: | -------------------: |
+| Base `develop`                   | `0237c33e` |               315 376 |               94 208 |
+| PR #401 (HEAD final pós-revisão) | `abe5604`  |               316 013 |               94 410 |
+| **Delta** (`develop` → PR #401)  |            |              **+637** |             **+202** |
 
-Limites em `docs/browser-budget.json` para `@dvmarques/admin-ds-components`: **315 800 → 316 400 B** (real 316 106 B no SHA `c6b72be`, folga ~294 B) e **94 400 → 94 640 B** gzip (real 94 430 B, folga ~210 B). Rodada 2 verificada na [CI #47966700866](https://github.com/dvmarques/admin-design-system/actions/runs/47966700866) (SHA `8a17c4a`).
+Limites em `docs/browser-budget.json` para o pacote: **315 800 → 316 400 B** e **94 400 → 94 640 B** gzip (calibrados na rodada 2; medição final **316 013 / 94 410 B** permanece abaixo dos tetos). Conferir o mesmo par na CI do HEAD da PR #401 no job `inspect:packages`.

@@ -15,22 +15,20 @@ para distinguir mudanças públicas de manutenção interna.
 - `AdsFileUpload` aceita `shouldAcceptSelection` para inspecionar a seleção integral e vetar o lote antes de aceitar arquivos parcialmente, mantendo rejeições e comportamento padrão. XML com MIME vazio pode usar `.xml`. (#389, OpenSpec `issue-389-file-upload-batch-validation`)
 - `AdsAvatar` aceita `photoBorder="control"` ou `"none"` para fotos e `size="profile"` (192 px), preservando iniciais e defaults; `AdsAccountMenu` repassa `user.avatarPhotoBorder` aos seus avatares. (#376, OpenSpec `issue-376-avatar-profile`)
 - `AdsAdminShell.Main` aceita `breadcrumb` opcional abaixo do header, com sombra na faixa e sem alterar o shell sem trilha. A variável `--ads-admin-shell-content-padding` personaliza o espaçamento do conteúdo e o alinhamento da faixa. (#378, OpenSpec `add-admin-shell-breadcrumb`)
-- `AdsAdminShell.Navigation` aceita `collapsedDensity="compact"` na sidebar desktop recolhida; `NavigationGroup` aceita `active` para o grupo da página atual, sem alterar navegação expandida ou móvel. (#377, OpenSpec `issue-377-sidebar-density-active-group`)
+- `AdsAdminShell.Navigation` aceita `collapsedDensity="compact"` na sidebar desktop recolhida; `NavigationGroup` aceita `active` para o grupo da página atual, sem alterar navegação expandida ou móvel. O CSS publicado em `@dvmarques/admin-ds-admin/styles.css` passa a ser minificado, sem alterar classes, variáveis ou comportamento público. (#377, OpenSpec `issue-377-sidebar-density-active-group`)
 
 #### Changed
 
 - Tooling: OpenSpec 2.2.0 na CI e nas skills dos agentes (symlinks em `.claude/skills`; no Windows, clone com `core.symlinks=true`) e Playwright 1.65.2 na imagem E2E. Pacotes publicados inalterados; contribuidores devem reinstalar dependências e navegadores. (#383, OpenSpec `update-openspec-2-2`)
-- O CSS publicado em `@dvmarques/admin-ds-admin/styles.css` passa a ser minificado, sem alterar classes, variáveis ou comportamento. (#377, OpenSpec `issue-377-sidebar-density-active-group`)
-- Autofill e `AdsFileUpload` na 0.1.6: texto do autofill segue o token de tema; veto de lote sem rejeições locais usa o feedback acessível existente; validação recebe cópias defensivas da seleção. (#407)
 
 #### Removed
 
-- BREAKING: removida a prop `onValidateSelection` de `AdsFileUpload`; renomeie usos para `shouldAcceptSelection` com o mesmo contrato de veto síncrono. (#407)
+- BREAKING (#407): removida `onValidateSelection` de `AdsFileUpload`; renomeie para `shouldAcceptSelection`. Veto sem rejeições locais anuncia "Seleção não aceita." pelo feedback acessível existente.
 
 #### Fixed
 
 - Campos textuais do ADS, incluindo `AdsInput` e `AdsPasswordInput`, respeitam as cores do tema no autofill do navegador, preservando foco e estados sem classes extras no consumidor. (#385, OpenSpec `issue-385-form-autofill-theme`)
-- `AdsAdminShell` com `layout="sidebar-header"` mantém o fundo da sidebar contínuo ao lado do footer, inclusive recolhida e com cor personalizada, sem alterar a rolagem. (#390, OpenSpec `issue-390-sidebar-footer-background`)
+- `AdsAdminShell` com `layout="sidebar-header"` mantém o fundo da sidebar contínuo ao lado do footer, inclusive recolhida e com cor personalizada, sem alterar a rolagem. O diff de CSS foi revisado estaticamente. (#390, OpenSpec `issue-390-sidebar-footer-background`)
 
 ### [0.1.5] - 01-dez-2026
 

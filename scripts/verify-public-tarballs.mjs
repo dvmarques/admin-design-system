@@ -21,8 +21,8 @@ export function expectedReactPeerRange(packageKey, registryVersion) {
 		? LEGACY_REACT_PEER_RANGE
 		: REACT_19_PEER_RANGE;
 }
-const npm = process.env.npm_execpath;
-assert.ok(npm, 'Run this script through npm so npm_execpath is available');
+/** Set in `main()` only; avoids asserting `npm_execpath` on import (e.g. unit tests). */
+let npm;
 const packageOrder = ['tokens', 'components', 'highlighted-code', 'admin'];
 const REGISTRY_RETRY_ATTEMPTS = 8;
 const REGISTRY_RETRY_DELAY_MS = 15_000;
@@ -100,6 +100,8 @@ async function ready(url, server) {
 }
 
 async function main() {
+	npm = process.env.npm_execpath;
+	assert.ok(npm, 'Run this script through npm so npm_execpath is available');
 	const registryVersion = process.env.PUBLIC_REGISTRY_VERSION;
 	if (
 		registryVersion &&

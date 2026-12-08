@@ -94,6 +94,8 @@ test('registry smoke applies React 19 peers only from the first post-change rele
 	assert.equal(expectedReactPeerRange('components', '0.1.5'), '>=18.2.0');
 	assert.equal(expectedReactPeerRange('admin', '0.1.5'), '>=18.2.0');
 	assert.equal(expectedReactPeerRange('highlighted-code', '0.1.6'), '^19.0.0');
+	assert.equal(expectedReactPeerRange('components', '0.1.10'), '^19.0.0');
+	assert.throws(() => expectedReactPeerRange('components', '0.1.10-rc.1'), /Versão inválida/);
 });
 
 test('npm publication is OIDC-only, sequential and precedes GitHub tags', () => {

@@ -42,10 +42,11 @@ Fontes: [CI da develop, SHA 8ff38e1](https://github.com/dvmarques/admin-design-s
 
 Medição local após `npm run build`, Linux, Node 24.22.1, `inspect:packages` / script equivalente em `packages/components/dist` (59 artefatos `.js`/`.mjs`/`.css`, gzip nível 9 por arquivo).
 
-| Etapa                                                                           | JS/CSS publicados (B) | Gzip por arquivo (B) |
-| ------------------------------------------------------------------------------- | --------------------: | -------------------: |
-| HEAD `d721e9c` (PR #401, rodada 1)                                              |               315 777 |               94 333 |
-| Working tree (rodada 2: `shouldAcceptSelection`, cópias defensivas, testes npm) |               316 151 |               94 440 |
-| **Delta**                                                                       |              **+374** |             **+107** |
+| Etapa                                                                                    | JS/CSS publicados (B) | Gzip por arquivo (B) |
+| ---------------------------------------------------------------------------------------- | --------------------: | -------------------: |
+| SHA `d721e9c` (PR #401, rodada 1)                                                        |               315 777 |               94 333 |
+| SHA `8a17c4a` (PR #401, rodada 2; medição local pós-`npm run build`, Linux Node 24.22.1) |               316 151 |               94 440 |
+| SHA `c6b72be` (PR #401, rodada 3; mesma toolchain)                                       |               316 106 |               94 430 |
+| **Delta** (d721e9c → c6b72be)                                                            |              **+329** |              **+97** |
 
-Limites em `docs/browser-budget.json` para `@dvmarques/admin-ds-components`: **315 800 → 316 400 B** (real 316 151 B, folga ~249 B) e **94 400 → 94 640 B** gzip (real 94 440 B, folga ~200 B).
+Limites em `docs/browser-budget.json` para `@dvmarques/admin-ds-components`: **315 800 → 316 400 B** (real 316 106 B no SHA `c6b72be`, folga ~294 B) e **94 400 → 94 640 B** gzip (real 94 430 B, folga ~210 B). Rodada 2 verificada na [CI #47966700866](https://github.com/dvmarques/admin-design-system/actions/runs/47966700866) (SHA `8a17c4a`).

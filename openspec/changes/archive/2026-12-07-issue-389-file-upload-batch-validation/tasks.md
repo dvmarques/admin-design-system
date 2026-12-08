@@ -18,5 +18,5 @@
 ## Evidências
 
 - [CI #47947312261](https://github.com/dvmarques/admin-design-system/actions/runs/47947312261), SHA `e514ab0`: todos os jobs obrigatórios concluídos com sucesso, incluindo OpenSpec 2.2.0 em modo strict, Prettier, lint, builds, tipos, testes Node, Vitest (1.652 testes, 15 de AdsFileUpload), cobertura, inspeção de pacotes, verificação de peer opcional e Playwright (602 Chromium, 33 Firefox e 32 WebKit). A suíte de AdsFileUpload, incluindo veto, teclado, axe e viewport de 320px nos temas claro/escuro, integra o projeto Chromium; Firefox/WebKit executam os smokes previstos na configuração.
-- A CI executou as etapas equivalentes a `npm run validate` em jobs separados. Revisão do diff da PR #393 e dos cenários da spec concluída.
+- A CI executou as etapas equivalentes a `npm run validate` em jobs separados; o comando agregado não foi executado literalmente no ambiente que redigiu este registro. Revisão do diff da PR #393 e dos cenários da spec concluída.
 - [Security Gate](https://github.com/dvmarques/admin-design-system/actions/runs/47947312297) e [build do site](https://github.com/dvmarques/admin-design-system/actions/runs/47947312301) aprovados.

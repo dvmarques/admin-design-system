@@ -79,6 +79,14 @@ As limitações abaixo são classificadas por área/componente e complementam o 
   `packages/tokens/tests/contrast-pairs.mjs`, não combinações arbitrárias de
   sobrescritas da aplicação.
 
+## Autofill em campos textuais
+
+- O CSS público de `@dvmarques/admin-ds-components` alinha texto e cursor no
+  autofill do navegador com `var(--ads-color-text)`. Uma cor de texto definida
+  pelo consumidor em `className`, estilos inline ou utilitários próprios é
+  sobrescrita nesse estado; para controlar a aparência, ajuste `--ads-color-text`
+  (ou o token semântico de texto do tema), não apenas o controle isolado.
+
 ## CSS e Tailwind
 
 - Os utilitários Tailwind só existem no CSS distribuído se aparecerem nas

@@ -48,6 +48,7 @@ function Wizard({
 
 const next = () => fireEvent.click(screen.getByRole('button', { name: 'Próxima' }));
 const submit = () => fireEvent.click(screen.getByRole('button', { name: 'Confirmar' }));
+const flushStatus = () => act(() => new Promise<void>((resolve) => queueMicrotask(resolve)));
 const form = () => screen.getByRole('form', { name: 'Fluxo externo' });
 const indicator = () => within(screen.getByRole('list', { name: 'Etapas' }));
 
@@ -165,7 +166,7 @@ describe('AdsStepForm explicit validation revision', () => {
 		expect(onSubmit).not.toHaveBeenCalled();
 	});
 
-	it('keeps the revalidate announcement when activeStepId does not change yet', () => {
+	it('keeps the revalidate announcement when activeStepId does not change yet', async () => {
 		const onActiveStepChange = vi.fn();
 		const onSubmit = vi.fn();
 		const base = { onSubmit, onActiveStepChange };
@@ -176,12 +177,73 @@ describe('AdsStepForm explicit validation revision', () => {
 		rerender(<Wizard {...base} activeStepId="c" />);
 		rerender(<Wizard {...base} activeStepId="c" revision={1} />);
 		submit();
+		rerender(<Wizard {...base} activeStepId="c" revision={1} />);
+		await flushStatus();
 		expect(onActiveStepChange).toHaveBeenCalledWith('a');
 		expect(screen.getByRole('status')).toHaveTextContent(
 			'Revise a etapa Dados antes de continuar.',
 		);
 		expect(screen.getByRole('heading', { name: 'Revisão' })).toBeVisible();
 		expect(onSubmit).not.toHaveBeenCalled();
+	});
+
+	it('re-announces revalidate on repeated submit while the step is unchanged', async () => {
+		const onActiveStepChange = vi.fn();
+		const onSubmit = vi.fn();
+		const base = { onSubmit, onActiveStepChange };
+		const { rerender } = render(<Wizard {...base} activeStepId="a" />);
+		next();
+		rerender(<Wizard {...base} activeStepId="b" />);
+		next();
+		rerender(<Wizard {...base} activeStepId="c" />);
+		rerender(<Wizard {...base} activeStepId="c" revision={1} />);
+		submit();
+		await flushStatus();
+		expect(screen.getByRole('status')).toHaveTextContent(
+			'Revise a etapa Dados antes de continuar.',
+		);
+		submit();
+		rerender(<Wizard {...base} activeStepId="c" revision={1} />);
+		await flushStatus();
+		expect(onActiveStepChange.mock.calls.filter(([id]) => id === 'a')).toHaveLength(2);
+		expect(screen.getByRole('status')).toHaveTextContent(
+			'Revise a etapa Dados antes de continuar.',
+		);
+	});
+
+	it('drops a stale revalidate prompt when navigation lands on another step', () => {
+		const onActiveStepChange = vi.fn();
+		const onSubmit = vi.fn();
+		const base = { onSubmit, onActiveStepChange, revision: 1 as const };
+		const { rerender } = render(<Wizard {...base} activeStepId="a" />);
+		next();
+		rerender(<Wizard {...base} activeStepId="b" />);
+		next();
+		rerender(<Wizard {...base} activeStepId="c" />);
+		submit();
+		rerender(<Wizard {...base} activeStepId="b" />);
+		expect(screen.getByRole('status')).toHaveTextContent('Etapa 2 de 3: Notas');
+		expect(screen.getByRole('status')).not.toHaveTextContent('Revise a etapa Dados');
+	});
+
+	it('does not prepend revalidate when the target step no longer needs it', () => {
+		const onActiveStepChange = vi.fn();
+		const onSubmit = vi.fn();
+		const base = { onSubmit, onActiveStepChange };
+		const { rerender } = render(<Wizard {...base} activeStepId="a" />);
+		next();
+		rerender(<Wizard {...base} activeStepId="b" />);
+		next();
+		rerender(<Wizard {...base} activeStepId="c" />);
+		rerender(<Wizard {...base} activeStepId="c" revision={1} />);
+		submit();
+		rerender(<Wizard {...base} activeStepId="a" revision={1} />);
+		expect(screen.getByRole('status')).toHaveTextContent('Revise a etapa Dados');
+		next();
+		rerender(<Wizard {...base} activeStepId="b" revision={1} />);
+		rerender(<Wizard {...base} activeStepId="a" revision={1} />);
+		expect(screen.getByRole('status')).toHaveTextContent('Etapa 1 de 3: Dados');
+		expect(screen.getByRole('status')).not.toHaveTextContent('Revise a etapa Dados');
 	});
 
 	it('silently revalidates an invalid step when its revision changes, without moving focus', async () => {

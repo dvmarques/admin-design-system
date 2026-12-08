@@ -143,6 +143,8 @@ export function AdsStepForm({
 	/** Incrementa a cada falha de validação; o foco é movido depois da renderização do consumidor. */
 	const [failures, setFailures] = useState(0);
 	const [announcement, setAnnouncement] = useState('');
+	/** Descarta reanúncios idênticos em live region (`aria-live="polite"`). */
+	const announcementEpoch = useRef(0);
 	/** Validação assíncrona em andamento; a ação que a iniciou mostra o carregamento. */
 	const [validating, setValidating] = useState<'next' | 'submit' | null>(null);
 	const validatingRef = useRef(false);
@@ -164,6 +166,14 @@ export function AdsStepForm({
 	const [edits, setEdits] = useState(0);
 	const stepAnnouncement = labels.stepAnnouncement;
 
+	function announceToStatus(next: string) {
+		setAnnouncement('');
+		const epoch = ++announcementEpoch.current;
+		queueMicrotask(() => {
+			if (epoch === announcementEpoch.current) setAnnouncement(next);
+		});
+	}
+
 	// Efeito de layout da etapa ativa: roda após o commit (antes da pintura), na mesma ordem em que
 	// o de revisão incrementa `silentToken` e descarta validações. O título já está montado para
 	// receber foco; combina `labels.revalidate` pendente com `stepAnnouncement` quando o consumidor
@@ -172,6 +182,8 @@ export function AdsStepForm({
 	// quando só a identidade de `steps` ou dos textos muda.
 	useLayoutEffect(() => {
 		if (previousId.current === active?.id) return;
+		const pendingBeforeStepChange = pendingRevalidateAnnouncement.current;
+		pendingRevalidateAnnouncement.current = null;
 		previousId.current = active?.id;
 		runToken.current += 1;
 		silentToken.current += 1;
@@ -184,13 +196,12 @@ export function AdsStepForm({
 			total,
 			label: active.label,
 		});
-		const pending = pendingRevalidateAnnouncement.current;
-		if (pending?.stepId === active.id) {
-			setAnnouncement(`${pending.message} ${stepMessage}`);
-			pendingRevalidateAnnouncement.current = null;
-		} else {
-			setAnnouncement(stepMessage);
-		}
+		const pending =
+			pendingBeforeStepChange?.stepId === active.id && needsRevalidation.current.has(active.id)
+				? pendingBeforeStepChange
+				: null;
+		announcementEpoch.current += 1;
+		setAnnouncement(pending ? `${pending.message} ${stepMessage}` : stepMessage);
 		headingRefs.current[active.id]?.focus();
 	}, [active, index, total, stepAnnouncement]);
 
@@ -309,7 +320,7 @@ export function AdsStepForm({
 		if (earlier) {
 			const message = fill(labels.revalidate, { label: earlier.label });
 			pendingRevalidateAnnouncement.current = { stepId: earlier.id, message };
-			setAnnouncement(message);
+			announceToStatus(message);
 			onActiveStepChange(earlier.id);
 			return;
 		}

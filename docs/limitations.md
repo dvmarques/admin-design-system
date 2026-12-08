@@ -158,9 +158,9 @@ As limitações abaixo são classificadas por área/componente e complementam o 
   descartam o resultado, por comparação dos valores no início e no fim. Para
   dados externos ou widgets sem campo nativo, altere `validationRevision` na
   mesma atualização de estado dos dados; sem esse sinal, alterações continuam
-  invisíveis. A revisão descarta resultados pendentes,
-  inclusive na confirmação final, mas não impede efeitos colaterais da requisição
-  do consumidor. Avançar ou confirmar solicita retorno à primeira etapa anterior
+  invisíveis. A revisão descarta resultados pendentes, inclusive na confirmação
+  final, mas não impede efeitos colaterais da requisição do consumidor. Avançar
+  ou confirmar solicita retorno à primeira etapa anterior
   explicitamente invalidada, quando houver.
   `AdsConfirmDialog` usa `role="alertdialog"` quando `destructive` (padrão) e
   `dialog` caso contrário; `AdsDrawer` não expõe `role`. Em `AdsListFlow` o

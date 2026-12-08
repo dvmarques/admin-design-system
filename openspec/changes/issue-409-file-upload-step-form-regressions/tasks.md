@@ -24,4 +24,4 @@
 
 ## Evidências e pendências
 
-Validação remota referenciada no [run 48047170165](https://github.com/dvmarques/admin-design-system/actions/runs/48047170165) da CI. Atualizar após cada push com os runs do HEAD publicado.
+Validação remota no HEAD `f06cb23`: [CI 48050883273](https://github.com/dvmarques/admin-design-system/actions/runs/48050883273) (success), [Security Gate 48050883157](https://github.com/dvmarques/admin-design-system/actions/runs/48050883157) (success) e [Pages 48050883261](https://github.com/dvmarques/admin-design-system/actions/runs/48050883261) (success). Run anterior da revisão: [48047170165](https://github.com/dvmarques/admin-design-system/actions/runs/48047170165).

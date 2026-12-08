@@ -249,7 +249,7 @@ export function ComboboxPopover({
 	}, [active, listId, open]);
 
 	useNativeFormReset(
-		validityRef,
+		triggerElRef,
 		() => {
 			if (value === undefined) {
 				setUncontrolledValue(defaultValue);
@@ -260,6 +260,7 @@ export function ComboboxPopover({
 			setActiveIndex(-1);
 			keyboardNavigationRef.current = false;
 			if (controlledOpen === undefined) {
+				if (panelRef.current?.contains(document.activeElement)) focusTrigger();
 				previousOpen.current = false;
 				setUncontrolledOpen(false);
 			}
@@ -320,6 +321,7 @@ export function ComboboxPopover({
 		'aria-label': ariaLabel,
 		'aria-labelledby': ariaLabelledBy,
 		disabled,
+		form,
 		id: triggerId,
 		onClick: () => {
 			if (readOnly) return;

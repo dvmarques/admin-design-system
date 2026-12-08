@@ -266,8 +266,13 @@ export const AdsMaskedInput = forwardRef<HTMLInputElement, AdsMaskedInputProps>(
 			(node) => {
 				const engine = implRef.current?.maskRef;
 				if (engine) {
-					engine.updateValue();
-					engine.updateControl();
+					syncingRef.current = true;
+					try {
+						engine.updateValue();
+						engine.updateControl();
+					} finally {
+						syncingRef.current = false;
+					}
 				}
 				const { controlled: isControlled, value: current } = latest.current;
 				if (isControlled) {

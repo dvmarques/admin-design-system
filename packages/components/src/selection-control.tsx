@@ -1,4 +1,7 @@
-import type { InputHTMLAttributes, ReactNode } from 'react';
+'use client';
+
+import { useRef, type InputHTMLAttributes, type ReactNode } from 'react';
+import { useNativeFormReset } from './use-native-form-reset.js';
 import { classNames } from './class-names.js';
 import type { AdsFormControlBase, AdsFormSize } from './form-types.js';
 
@@ -31,7 +34,13 @@ export interface AdsSelectionControlProps
 	size?: AdsFormSize;
 }
 
-function selectionControl(type: 'checkbox' | 'radio', props: AdsSelectionControlProps) {
+function SelectionControl({
+	type,
+	props,
+}: {
+	type: 'checkbox' | 'radio';
+	props: AdsSelectionControlProps;
+}) {
 	const {
 		['aria-invalid']: ariaInvalid,
 		className,
@@ -40,6 +49,7 @@ function selectionControl(type: 'checkbox' | 'radio', props: AdsSelectionControl
 		validationState = 'default',
 		...inputProps
 	} = props;
+	const ref = useCheckedReset(inputProps);
 	const indicatorClass =
 		type === 'checkbox'
 			? 'rounded-sm peer-checked:after:absolute peer-checked:after:left-1/2 peer-checked:after:top-1/2 peer-checked:after:h-2 peer-checked:after:w-1 peer-checked:after:-translate-x-1/2 peer-checked:after:-translate-y-[60%] peer-checked:after:rotate-45 peer-checked:after:border-b-2 peer-checked:after:border-r-2 peer-checked:after:border-surface'
@@ -53,6 +63,7 @@ function selectionControl(type: 'checkbox' | 'radio', props: AdsSelectionControl
 		>
 			<input
 				{...inputProps}
+				ref={ref}
 				aria-invalid={validationState === 'error' ? true : ariaInvalid}
 				className={classNames('ads-selection-control__input peer sr-only')}
 				type={type}
@@ -73,11 +84,23 @@ function selectionControl(type: 'checkbox' | 'radio', props: AdsSelectionControl
 }
 
 export function AdsCheckbox(props: AdsSelectionControlProps) {
-	return selectionControl('checkbox', props);
+	return <SelectionControl type="checkbox" props={props} />;
 }
 
 export function AdsRadio(props: AdsSelectionControlProps) {
-	return selectionControl('radio', props);
+	return <SelectionControl type="radio" props={props} />;
+}
+
+function useCheckedReset(props: AdsSelectionControlProps) {
+	const ref = useRef<HTMLInputElement>(null);
+	useNativeFormReset(
+		ref,
+		(input) => {
+			if (props.checked !== undefined) input.checked = props.checked;
+		},
+		props.form,
+	);
+	return ref;
 }
 
 export function AdsSwitch(props: AdsSelectionControlProps) {
@@ -89,11 +112,13 @@ export function AdsSwitch(props: AdsSelectionControlProps) {
 		validationState = 'default',
 		...inputProps
 	} = props;
+	const ref = useCheckedReset(inputProps);
 	return (
 		<label className={classNames('ads-switch inline-flex items-center gap-2 text-text', className)}>
 			<span className="relative inline-flex">
 				<input
 					{...inputProps}
+					ref={ref}
 					aria-invalid={validationState === 'error' ? true : ariaInvalid}
 					className="peer absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
 					type="checkbox"

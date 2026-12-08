@@ -2,12 +2,14 @@
 
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 
-/** Reconcile composed controls after the browser's cancelable reset action. */
-function ownerOf(node: HTMLInputElement | HTMLSelectElement | HTMLDivElement) {
+type ResetAnchor = HTMLInputElement | HTMLSelectElement | HTMLButtonElement | HTMLDivElement;
+
+function ownerOf(node: ResetAnchor) {
 	return 'form' in node ? node.form : node.closest('form');
 }
 
-export function useNativeFormReset<T extends HTMLInputElement | HTMLSelectElement | HTMLDivElement>(
+/** Reconcile composed controls after the browser's cancelable reset action. */
+export function useNativeFormReset<T extends ResetAnchor>(
 	ref: RefObject<T | null>,
 	onReset: (input: T) => void,
 	formId?: string,
@@ -18,13 +20,14 @@ export function useNativeFormReset<T extends HTMLInputElement | HTMLSelectElemen
 	});
 
 	useLayoutEffect(() => {
-		const input = ref.current;
-		const form = input && ownerOf(input);
-		if (!input || !form) return;
+		const root = ref.current?.getRootNode();
+		if (!root) return;
 		const pending = new Set<ReturnType<typeof setTimeout>>();
 		const handleReset = (event: Event) => {
-			// A later listener can still cancel the reset. A task also runs after the
-			// native default action, unlike a microtask during browser event dispatch.
+			const input = ref.current;
+			const form = input && ownerOf(input);
+			if (!input || !form || event.target !== form) return;
+			// A later listener can still cancel the reset. Reconcile after the native default action.
 			const timer = setTimeout(() => {
 				pending.delete(timer);
 				if (!event.defaultPrevented && ref.current === input && ownerOf(input) === form) {
@@ -33,9 +36,10 @@ export function useNativeFormReset<T extends HTMLInputElement | HTMLSelectElemen
 			}, 0);
 			pending.add(timer);
 		};
-		form.addEventListener('reset', handleReset);
+		// Observe the actual owner at event time, including a form inserted or reassigned later.
+		root.addEventListener('reset', handleReset, true);
 		return () => {
-			form.removeEventListener('reset', handleReset);
+			root.removeEventListener('reset', handleReset, true);
 			for (const timer of pending) clearTimeout(timer);
 		};
 	}, [ref, formId]);

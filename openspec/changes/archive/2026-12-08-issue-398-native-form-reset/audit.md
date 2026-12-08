@@ -1,6 +1,6 @@
 # Auditoria final — reset nativo (#398)
 
-Base de comparação de orçamento: `develop` `62956ab1` (pós #401/#404). Evidência de comportamento: matriz `e2e/native-form-reset.spec.ts` nos três navegadores, regressões Vitest e CI do SHA final registrado em `tasks.md`.
+Base de comparação de orçamento: `develop` `62956ab1` (pós #401/#404). Evidência de comportamento: matriz `e2e/native-form-reset.spec.ts` (15/15 local nos três navegadores), regressões Vitest e CI do HEAD pós-archive registrado em `tasks.md`.
 
 | Controle                  | Evidência final aprovada                                                                                                               |
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |

@@ -57,7 +57,7 @@ Medição de `@dvmarques/admin-ds-components` (JS/CSS publicados, gzip por arqui
 | Referência                              | SHA        | JS/CSS publicados (B) | Gzip por arquivo (B) |
 | --------------------------------------- | ---------- | --------------------: | -------------------: |
 | Base `develop` (inclui #401 e #404)     | `62956ab1` |               316 400 |               94 640 |
-| PR #398 pós-merge e calibração          | ver HEAD   |               323 072 |               96 429 |
+| PR #398 pós-merge e calibração          | `fabfc00`  |               323 072 |               96 429 |
 | **Delta** (limites `develop` → medição) |            |            **+6 672** |           **+1 789** |
 
 Cenários que exigiram folga: `components-public` **34 095 B** (limite **34 300 B**); `admin-public` **75 308 B** (limite **75 500 B**). Limites do pacote em `docs/browser-budget.json`: **316 400 → 323 400 B** e **94 640 → 96 700 B** gzip (+200 B mínimos sobre a medição, arredondados). Conferir na CI do HEAD final da PR #403 no job `inspect:packages`.

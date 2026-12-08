@@ -25,4 +25,4 @@
 
 ## Evidências
 
-- SHA de código final da implementação: `fabfc00`; HEAD com archive: `b17b854` (somente OpenSpec/specs, sem mudança de comportamento). Archive: `openspec/changes/archive/2026-12-08-issue-398-native-form-reset/`. Validação local: `npm run format`, lint, build, typecheck, test:quality, `inspect:packages`, `native-form-reset` E2E (15/15 nos três navegadores), OpenSpec strict 73/73. Aguardar CI, Security Gate e Pages no HEAD `b17b854`.
+- SHA de código final da implementação: `fabfc00`; HEAD da PR: `7c6ac3c` (commits posteriores só evidências OpenSpec/docs). Archive: `openspec/changes/archive/2026-12-08-issue-398-native-form-reset/`. Validação local: `npm run format`, lint, build, typecheck, test:quality, `inspect:packages`, `native-form-reset` E2E (15/15 nos três navegadores), OpenSpec strict 73/73. CI: runs em andamento para `7c6ac3c`.

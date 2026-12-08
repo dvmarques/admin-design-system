@@ -20,6 +20,8 @@ para o Graphite; confirme os pares de contraste
 semânticas na aplicação. Para personalizar o botão primário, ajuste também `--ads-color-action-primary`, `--ads-color-action-primary-hover` e `--ads-color-on-action-primary`. A escala de referência não é
 emitida como variável CSS.
 
+Variáveis CSS com prefixo `--_ads-*` (por exemplo `--_ads-af-bg` no autofill de controles de formulário) são **internas ao pacote de componentes**: aparecem apenas no CSS distribuído para compor estados e não fazem parte do contrato público `--ads-*`. Consumidores não devem depender delas; personalização continua pelos tokens públicos.
+
 ## Logotipo
 
 A identidade oficial é o símbolo "A" minimalista, com recorte lilás sobre roxo

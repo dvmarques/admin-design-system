@@ -35,6 +35,8 @@ para distinguir mudanças públicas de manutenção interna.
 - `AdsSmartTable` mantém a virtualização, o foco e as linhas visíveis com overscan não finito (`NaN` ou infinitos), usando o padrão 6; valores finitos continuam arredondados para baixo e limitados a zero. (#397, OpenSpec `issue-397-smart-table-overscan`)
 - Controles de formulário (OTP, PasswordInput, MaskedInput, Combobox, Autocomplete, MultiSelect, DatePicker, TimePicker, FileUpload e Select) reconciliam valor e estado após reset nativo não cancelado, respeitando defaults e props controladas. (#398, OpenSpec `issue-398-native-form-reset`)
 
+<!-- release-changelog-approved sha256:f4441a7abce93df0c4aacd643326d7e5a23ea82acfe3e19f85478695ef52cea4 -->
+
 ### [0.1.5] - 01-dez-2026
 
 #### Added

@@ -430,7 +430,8 @@ test('registryVersion diferencia falha de rede de erro permanente', async () => 
 		};
 		await assert.rejects(
 			registryVersion(packageName('tokens'), '0.2.0'),
-			(error) => error.retryableRegistry === true && error.message.includes('Falha temporária de rede'),
+			(error) =>
+				error.retryableRegistry === true && error.message.includes('Falha temporária de rede'),
 		);
 		globalThis.fetch = async () => {
 			throw new Error('falha inesperada');

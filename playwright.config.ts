@@ -28,12 +28,14 @@ export default defineConfig({
 		// Firefox e WebKit executam smoke, foco do dropdown, tema e select com placeholder: sem snapshots, que são baselines do Chromium/Linux.
 		{
 			name: 'firefox',
-			testMatch: /(smoke|dropdown-focus|theme-control|select-placeholder|native-form-reset)\.spec\.ts$/,
+			testMatch:
+				/(smoke|dropdown-focus|theme-control|select-placeholder|native-form-reset)\.spec\.ts$/,
 			use: { ...devices['Desktop Firefox'] },
 		},
 		{
 			name: 'webkit',
-			testMatch: /(smoke|dropdown-focus|theme-control|select-placeholder|native-form-reset)\.spec\.ts$/,
+			testMatch:
+				/(smoke|dropdown-focus|theme-control|select-placeholder|native-form-reset)\.spec\.ts$/,
 			use: { ...devices['Desktop Safari'] },
 		},
 	],

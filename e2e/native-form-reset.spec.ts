@@ -54,10 +54,14 @@ const changed = [
 
 test.beforeEach(async ({ page }) => {
 	await page.goto('/reset-form');
-	await waitForHydration(page.getByTestId('uncontrolled').getByRole('button', { name: 'Restaurar' }));
+	await waitForHydration(
+		page.getByTestId('uncontrolled').getByRole('button', { name: 'Restaurar' }),
+	);
 });
 
-test('reset de defaults, FormData, validade, foco e callbacks em controles reais', async ({ page }) => {
+test('reset de defaults, FormData, validade, foco e callbacks em controles reais', async ({
+	page,
+}) => {
 	const section = page.getByTestId('uncontrolled');
 	const other = page.getByTestId('controlled');
 	await expect.poll(() => data(section)).toEqual(defaults);
@@ -94,18 +98,31 @@ test('reset de defaults, FormData, validade, foco e callbacks em controles reais
 	await expect(field(section, 'Máscara')).toHaveValue('987-654');
 	await field(section, 'Select placeholder').selectOption('b');
 	await field(section, 'Combobox').fill('Beta');
-	await page.getByRole('listbox', { name: 'Sugestões' }).getByRole('option', { name: 'Beta' }).click();
+	await page
+		.getByRole('listbox', { name: 'Sugestões' })
+		.getByRole('option', { name: 'Beta' })
+		.click();
 	await section.getByRole('button', { name: 'Popover' }).click();
-	await page.getByRole('dialog', { name: 'uncontrolled opções' }).getByRole('option', { name: 'Beta' }).click();
+	await page
+		.getByRole('dialog', { name: 'uncontrolled opções' })
+		.getByRole('option', { name: 'Beta' })
+		.click();
 	await field(section, 'Autocomplete').fill('Beta');
-	await page.getByRole('listbox', { name: 'Sugestões' }).getByRole('option', { name: 'Beta' }).click();
+	await page
+		.getByRole('listbox', { name: 'Sugestões' })
+		.getByRole('option', { name: 'Beta' })
+		.click();
 	await section.getByRole('button', { name: 'Remover Alfa' }).click();
 	await field(section, 'MultiSelect').fill('Beta');
 	await expect(field(section, 'MultiSelect')).toBeFocused();
-	expect(await field(section, 'MultiSelect').evaluate((node: HTMLInputElement) => node.validity.valid)).toBe(false);
+	expect(
+		await field(section, 'MultiSelect').evaluate((node: HTMLInputElement) => node.validity.valid),
+	).toBe(false);
 
 	const edits = await section.getByTestId('edits').textContent();
-	const maskBefore = Number((await section.getByTestId('masked-changes').textContent())!.split(': ')[1]);
+	const maskBefore = Number(
+		(await section.getByTestId('masked-changes').textContent())!.split(': ')[1],
+	);
 	const before = await data(section);
 	await reset(other);
 	expect(await data(section)).toEqual(before);
@@ -136,7 +153,9 @@ test('reset de defaults, FormData, validade, foco e callbacks em controles reais
 	await expect(section.getByText(/tipo de arquivo não permitido/)).toHaveCount(0);
 	await expect(section.getByTestId('edits')).toHaveText(edits!);
 	await expect(section.getByTestId('masked-changes')).toHaveText('Máscara: ' + (maskBefore + 1));
-	expect(await field(section, 'MultiSelect').evaluate((node: HTMLInputElement) => node.validity.valid)).toBe(true);
+	expect(
+		await field(section, 'MultiSelect').evaluate((node: HTMLInputElement) => node.validity.valid),
+	).toBe(true);
 });
 
 test('reset cancelado preserva mudanças; botão reset restaura os defaults', async ({ page }) => {
@@ -147,7 +166,10 @@ test('reset cancelado preserva mudanças; botão reset restaura os defaults', as
 	await field(section, 'Data').press('Tab');
 	await field(section, 'Horas parciais').selectOption('15');
 	await field(section, 'Combobox').fill('Beta');
-	await page.getByRole('listbox', { name: 'Sugestões' }).getByRole('option', { name: 'Beta' }).click();
+	await page
+		.getByRole('listbox', { name: 'Sugestões' })
+		.getByRole('option', { name: 'Beta' })
+		.click();
 	await field(section, 'Máscara').fill('');
 	await field(section, 'Máscara').pressSequentially('987654');
 	await section.getByRole('checkbox', { name: 'Cancelar reset' }).check();
@@ -196,7 +218,9 @@ test('props controladas atualizadas prevalecem sobre os defaults nativos', async
 for (const theme of ['light', 'dark'] as const) {
 	test('reset permanece acessível em 320px no tema ' + theme, async ({ page }) => {
 		await page.setViewportSize({ width: 320, height: 720 });
-		await page.context().addCookies([{ name: 'ads-theme', value: theme, url: 'http://127.0.0.1:3000' }]);
+		await page
+			.context()
+			.addCookies([{ name: 'ads-theme', value: theme, url: 'http://127.0.0.1:3000' }]);
 		await page.reload();
 		const section = page.getByTestId('uncontrolled');
 		await waitForHydration(section.getByRole('button', { name: 'Restaurar' }));
@@ -204,7 +228,9 @@ for (const theme of ['light', 'dark'] as const) {
 		await reset(section);
 		await expect(field(section, 'OTP')).toHaveValue('0012');
 		await expect.poll(() => data(section)).toEqual(defaults);
-		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+			320,
+		);
 		await expectNoAxeViolations(page);
 	});
 }

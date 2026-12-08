@@ -1,10 +1,8 @@
-'use client';
-
-import { useRef, type SelectHTMLAttributes } from 'react';
-import { useNativeFormReset } from './use-native-form-reset.js';
+import type { SelectHTMLAttributes } from 'react';
 import { classNames } from './class-names.js';
 import { formControlClasses } from './form-control-classes.js';
 import type { AdsFormControlBase, AdsFormSize } from './form-types.js';
+import { NativeControlledSelect } from './native-form-controls.js';
 import { AdsSelectPlaceholder, type AdsSelectValue } from './select-placeholder.js';
 
 export type { AdsSelectValue } from './select-placeholder.js';
@@ -47,27 +45,6 @@ export function AdsSelect({
 		'aria-invalid': validationState === 'error' ? true : ariaInvalid,
 		className: formControlClasses(size, validationState, classNames('ads-select', className)),
 	};
-	const ref = useRef<HTMLSelectElement>(null);
-	function restoreSelection(select: HTMLSelectElement) {
-		if (value === undefined) return;
-		if (props.multiple) {
-			const values = new Set(Array.isArray(value) ? value.map(String) : [String(value ?? '')]);
-			if (value === null) values.clear();
-			for (const option of Array.from(select.options)) option.selected = values.has(option.value);
-		} else {
-			const options = Array.from(select.options);
-			const target =
-				options.find((option) => option.value === String(value ?? '')) ??
-				options.find((option) => !option.disabled);
-			if (target) target.selected = true;
-		}
-	}
-	useNativeFormReset(
-		ref,
-		restoreSelection,
-		props.form,
-		value !== undefined && (placeholder === undefined || Boolean(props.multiple)),
-	);
 	if (placeholder !== undefined && !props.multiple) {
 		return (
 			<AdsSelectPlaceholder
@@ -79,12 +56,18 @@ export function AdsSelect({
 		);
 	}
 	const empty = props.multiple ? [] : '';
+	if (value !== undefined) {
+		return (
+			<NativeControlledSelect
+				{...nativeProps}
+				value={value === null ? empty : value}
+			/>
+		);
+	}
 	return (
 		<select
 			{...nativeProps}
-			ref={ref}
 			defaultValue={defaultValue === null ? empty : defaultValue}
-			value={value === null ? empty : value}
 		/>
 	);
 }

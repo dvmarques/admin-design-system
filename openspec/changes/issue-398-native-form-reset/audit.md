@@ -86,3 +86,8 @@ O ambiente de trabalho não consegue resolver DNS de github.com ou registry.npmj
 - Evidência de execução por navegador e validação final permanecem pendentes; não há atualização de snapshots. Não marcar aceite integral sem confirmar a matriz.
 
 - A matriz também verifica cancelamento em modo controlado e usa a lista ARIA de sugestões para selecionar opções sem confundir os Select nativos. Teste unitário adicional cobre defaults, mudanças de props, associação externa, cancelamento e ausência de callbacks dos controles nativos.
+
+## Revisão de fronteiras RSC e validação estrita
+
+- A CI 47972342781 detectou a fronteira server de Select: preservados os módulos de servidor Select e selection-control. A lógica de reset controlado fica nas folhas client internas, e o build verifica ambas as fronteiras. Controles não controlados mantêm elementos HTML nativos, sem JavaScript adicional.
+- Requisito OpenSpec reduzido a uma declaração objetiva; cenários separados registram reconciliação assíncrona e notificação histórica do MaskedInput. Aplicado o diff de formatação da CI e revisadas as novas linhas. A matriz de navegador aguarda build e execução.

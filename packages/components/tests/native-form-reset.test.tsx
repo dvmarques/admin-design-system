@@ -8,12 +8,38 @@ describe('Reset native form controls in React 19', () => {
 		const fields = (changed: boolean) => (
 			<>
 				<form id="owner" />
-				<AdsInput aria-label="Text" form="owner" name="text" onChange={change} value={changed ? 'b' : 'a'} />
-				<AdsTextarea aria-label="Area" form="owner" name="area" onChange={change} value={changed ? 'b' : 'a'} />
+				<AdsInput
+					aria-label="Text"
+					form="owner"
+					name="text"
+					onChange={change}
+					value={changed ? 'b' : 'a'}
+				/>
+				<AdsTextarea
+					aria-label="Area"
+					form="owner"
+					name="area"
+					onChange={change}
+					value={changed ? 'b' : 'a'}
+				/>
 				<AdsCheckbox label="Check" form="owner" name="check" onChange={change} checked={changed} />
 				<AdsSwitch label="Switch" form="owner" name="switch" onChange={change} checked={changed} />
-				<AdsRadio label="A" form="owner" name="radio" onChange={change} checked={!changed} value="a" />
-				<AdsRadio label="B" form="owner" name="radio" onChange={change} checked={changed} value="b" />
+				<AdsRadio
+					label="A"
+					form="owner"
+					name="radio"
+					onChange={change}
+					checked={!changed}
+					value="a"
+				/>
+				<AdsRadio
+					label="B"
+					form="owner"
+					name="radio"
+					onChange={change}
+					checked={changed}
+					value="b"
+				/>
 			</>
 		);
 		const { container, rerender } = render(fields(false));

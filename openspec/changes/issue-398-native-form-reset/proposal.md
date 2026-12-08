@@ -20,3 +20,4 @@ A issue #398 identifica risco de divergência entre o reset HTML e o estado Reac
 - `packages/components`: controles nativos e compostos, testes e contratos de formulário.
 - `apps/admin-demo` e `apps/docs`: exemplos de consumo público e Storybook; E2E em navegador.
 - Changelog público para correções comprovadas; sem alteração de tokens, CSS ou exports prevista.
+- Tooling de distribuição: `inspect:packages` passa a agregar falhas de orçamento com `AggregateError`; teste Node cobre múltiplos excessos na mesma execução.

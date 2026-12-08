@@ -2,22 +2,22 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
 	AdsAutocomplete,
 	AdsButton,
+	AdsCheckbox,
 	AdsCombobox,
 	AdsDatePicker,
+	AdsField,
 	AdsFileUpload,
+	AdsInput,
+	AdsInputGroup,
 	AdsMultiSelect,
 	AdsOTPInput,
-	AdsTimePicker,
-	AdsCheckbox,
-	AdsField,
-	AdsInput,
 	AdsPasswordInput,
-	AdsInputGroup,
 	AdsRadio,
 	AdsSelect,
 	AdsSelectionGroup,
 	AdsSwitch,
 	AdsTextarea,
+	AdsTimePicker,
 } from '@dvmarques/admin-ds-components';
 import { AdsMaskedInput } from '@dvmarques/admin-ds-components/masked-input';
 
@@ -231,9 +231,9 @@ export const NativeReset: Story = {
 				<AdsCombobox aria-label="Seleção" defaultValue="a" options={options} />
 				<AdsAutocomplete aria-label="Busca" defaultValue="a" options={options} />
 				<AdsMultiSelect aria-label="Seleções" defaultValue={['a']} options={options} />
-				<AdsDatePicker aria-label="Data" defaultValue="2026-03-10" />
-				<AdsTimePicker defaultValue="09:30" />
-				<AdsFileUpload label="Arquivo local" />
+				<AdsDatePicker aria-label="Data" defaultValue="2026-03-10" name="date" />
+				<AdsTimePicker aria-label="Horário" defaultValue="09:30" name="time" />
+				<AdsFileUpload label="Arquivo local" name="files" />
 				<AdsButton type="reset" variant="secondary">
 					Restaurar
 				</AdsButton>

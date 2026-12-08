@@ -138,8 +138,7 @@ test('reset de defaults, FormData, validade, foco e callbacks em controles reais
 		node.addEventListener('reset', (event) => event.preventDefault(), { once: true });
 	});
 	await reset(section);
-	await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 50)));
-	expect(await data(section)).toEqual(before);
+	await expect.poll(() => data(section)).toEqual(before);
 	await expect(field(section, 'MultiSelect')).toHaveValue('Beta');
 	await expect(section.getByText('edited.txt', { exact: true })).toBeVisible();
 
@@ -184,9 +183,7 @@ test('reset cancelado preserva mudanças; botão reset restaura os defaults', as
 	await expect(cancel).toBeChecked();
 	const before = await data(section);
 	await section.getByRole('button', { name: 'Restaurar' }).click();
-	// Let any incorrectly scheduled reconciliation run before checking the unchanged state.
-	await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 50)));
-	expect(await data(section)).toEqual(before);
+	await expect.poll(() => data(section)).toEqual(before);
 	await expect(field(section, 'Data')).toHaveValue('inválido');
 	await expect(field(section, 'Horas parciais')).toHaveValue('15');
 	await cancel.press('Space');
@@ -211,7 +208,6 @@ test('props controladas atualizadas prevalecem sobre os defaults nativos', async
 		node.addEventListener('reset', (event) => event.preventDefault(), { once: true });
 	});
 	await reset(section);
-	await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 50)));
 	await expect(field(section, 'Data')).toHaveValue('inválido');
 	await expect(field(section, 'MultiSelect')).toHaveValue('Alfa');
 	await reset(section);

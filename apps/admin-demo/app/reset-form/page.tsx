@@ -166,6 +166,7 @@ function ResetMatrix({ controlled }: { controlled: boolean }) {
 			<div data-testid="popover">
 				<p>Seleção em popover</p>
 				<AdsCombobox
+					aria-label="Combobox em popover"
 					form={id}
 					name="popover"
 					options={options}

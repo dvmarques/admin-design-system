@@ -27,10 +27,9 @@ para distinguir mudanças públicas de manutenção interna.
 
 #### Fixed
 
-- Os controles de formulário, incluindo OTP, PasswordInput, MaskedInput, Combobox, Autocomplete, MultiSelect, DatePicker, TimePicker, FileUpload, Select e seleções nativas controladas, reconciliam estado visual e valores após reset não cancelado, respeitando defaults, props controladas e associação HTML quando suportada. A notificação histórica de reset do MaskedInput não controlado é preservada. (#398, OpenSpec `issue-398-native-form-reset`)
-
 - Campos textuais do ADS, incluindo `AdsInput` e `AdsPasswordInput`, respeitam as cores do tema no autofill do navegador, preservando foco e estados sem classes extras no consumidor. (#385, OpenSpec `issue-385-form-autofill-theme`)
 - `AdsAdminShell` com `layout="sidebar-header"` mantém o fundo da sidebar contínuo ao lado do footer, inclusive recolhida e com cor personalizada, sem alterar a rolagem. O diff de CSS foi revisado estaticamente. (#390, OpenSpec `issue-390-sidebar-footer-background`)
+- Controles de formulário (OTP, PasswordInput, MaskedInput, Combobox, Autocomplete, MultiSelect, DatePicker, TimePicker, FileUpload e Select) reconciliam valor e estado após reset nativo não cancelado, respeitando defaults e props controladas. (#398, OpenSpec `issue-398-native-form-reset`)
 
 ### [0.1.5] - 01-dez-2026
 

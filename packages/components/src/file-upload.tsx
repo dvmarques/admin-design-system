@@ -82,7 +82,10 @@ function selectionForCallbacks(
 	return { files: [...incoming], accepted: [...accepted], rejections };
 }
 
-/** File selection and validation only. Transport and security checks belong to the consumer. */
+/**
+ * File selection and validation only. Transport and security checks belong to the consumer.
+ * Native form reset reconciles the local list without calling `onFilesChange`; mirror state in the form `onReset` when needed.
+ */
 export const AdsFileUpload = forwardRef<HTMLInputElement, AdsFileUploadProps>(
 	function AdsFileUpload(
 		{

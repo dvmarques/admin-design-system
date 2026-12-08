@@ -41,6 +41,7 @@ function selectionControl(type: 'checkbox' | 'radio', props: AdsSelectionControl
 		validationState = 'default',
 		...inputProps
 	} = props;
+	// Alternar entre checked indefinido e definido troca o elemento nativo por NativeCheckedInput e remonta o input.
 	const Input = inputProps.checked === undefined ? 'input' : NativeCheckedInput;
 	const indicatorClass =
 		type === 'checkbox'
@@ -91,6 +92,7 @@ export function AdsSwitch(props: AdsSelectionControlProps) {
 		validationState = 'default',
 		...inputProps
 	} = props;
+	// Alternar entre checked indefinido e definido troca o elemento nativo por NativeCheckedInput e remonta o input.
 	const Input = inputProps.checked === undefined ? 'input' : NativeCheckedInput;
 	return (
 		<label className={classNames('ads-switch inline-flex items-center gap-2 text-text', className)}>

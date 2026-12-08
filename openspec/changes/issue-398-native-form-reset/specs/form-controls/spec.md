@@ -24,10 +24,13 @@ Os controles ADS que participam de formulários HTML MUST manter coerência entr
 - **WHEN** o formulário sofre reset e o consumidor mantém ou altera a prop controlada
 - **THEN** o valor efetivo respeita a prop do consumidor, sem callback sintético de edição
 
-#### Scenario: Cancelamento e formulário externo
+#### Scenario: Cancelamento de reset
 
 - **WHEN** o reset é cancelado ou pertence a outro formulário
 - **THEN** o controle não sofre alteração decorrente desse reset
+
+#### Scenario: Formulário externo associado
+
 - **WHEN** o controle suporta associação externa por atributo HTML form
 - **THEN** o reset do formulário associado segue o mesmo contrato do formulário ancestral
 

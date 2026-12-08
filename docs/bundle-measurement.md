@@ -5,7 +5,7 @@ Execute `npm run build` e `npm run inspect:packages`. A inspeção mantém dois 
 - **Distribuição**: todos os arquivos em `dist/`, incluindo mapas e declarações, com tolerância de 10% sobre `docs/bundle-baseline.json`.
 - **JS/CSS publicados**: somente arquivos `.js`, `.mjs` e `.css` de `dist/`; exclui `.map` e `.d.ts`. O gzip soma cada arquivo compactado separadamente (nível 9), sem simular o carregamento de todos os arquivos.
 
-Os limites de JS/CSS em `docs/browser-budget.json` foram calibrados a partir de um build limpo, com folga de cerca de 10% arredondada para cima. Quando a medição fica a poucos centenas de bytes do teto (por exemplo, após correções pequenas em JS publicado), aumente o limite apenas o necessário para cobrir o valor medido mais uma folga absoluta mínima de cerca de 200 B (arredondando dezenas/centenas), nunca para “ganhar margem” sem medição no SHA da PR. Registre na PR o delta observado em `inspect:packages`, o limite anterior e o novo. Medições históricas de referência (não substituem uma execução no commit atual; consulte o histórico em [bundle-baseline.md](bundle-baseline.md)): tokens 18632 B (3187 gzip), components 170367 B (51649 gzip), admin 108057 B (31647 gzip). Não representam desempenho de aplicações consumidoras.
+Os limites de JS/CSS em `docs/browser-budget.json` foram calibrados a partir de um build limpo, com folga de cerca de 10% arredondada para cima. Quando a medição fica a poucas centenas de bytes do teto (por exemplo, após correções pequenas em JS publicado), aumente o limite apenas o necessário para cobrir o valor medido mais uma folga absoluta mínima de cerca de 200 B (arredondando dezenas/centenas), nunca para “ganhar margem” sem medição no SHA da PR. Registre na PR o delta observado em `inspect:packages`, o limite anterior e o novo. Medições históricas de referência (não substituem uma execução no commit atual; consulte o histórico em [bundle-baseline.md](bundle-baseline.md)): tokens 18632 B (3187 gzip), components 170367 B (51649 gzip), admin 108057 B (31647 gzip). Não representam desempenho de aplicações consumidoras.
 
 Essas métricas **não representam tamanho minificado de uma aplicação nem bytes realmente carregados**: dependências externas, tree shaking, divisão de chunks, cache e imports do consumidor alteram os resultados. O CSS publicado é compilado; o JavaScript publicado não é necessariamente minificado.
 
@@ -45,7 +45,7 @@ Medição de `@dvmarques/admin-ds-components` (JS/CSS publicados, gzip por arqui
 | Referência                       | SHA        | JS/CSS publicados (B) | Gzip por arquivo (B) |
 | -------------------------------- | ---------- | --------------------: | -------------------: |
 | Base `develop`                   | `0237c33e` |               315 376 |               94 208 |
-| PR #401 (HEAD final pós-revisão) | `abe5604`  |               316 013 |               94 410 |
+| PR #401 (HEAD final pós-revisão) | `22f9d78`  |               316 013 |               94 410 |
 | **Delta** (`develop` → PR #401)  |            |              **+637** |             **+202** |
 
 Limites em `docs/browser-budget.json` para o pacote: **315 800 → 316 400 B** e **94 400 → 94 640 B** gzip (calibrados na rodada 2; medição final **316 013 / 94 410 B** permanece abaixo dos tetos). Conferir o mesmo par na CI do HEAD da PR #401 no job `inspect:packages`.

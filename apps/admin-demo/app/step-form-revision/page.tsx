@@ -39,9 +39,9 @@ export default function StepFormRevisionPage() {
 	}
 
 	return (
-		<main className="ads-layout-stack">
+		<main className="ads-layout-container ads-layout-page ads-layout-stack">
 			<h1>Revisão externa de etapas</h1>
-			<AdsButton onClick={() => setRevision((count) => count + 1)}>
+			<AdsButton type="button" onClick={() => setRevision((count) => count + 1)}>
 				Alterar dados externos
 			</AdsButton>
 			<AdsButton onClick={resolveOldest}>Resolver validação</AdsButton>

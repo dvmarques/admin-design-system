@@ -55,7 +55,7 @@ const form = () => screen.getByRole('form', { name: 'Fluxo externo' });
 const indicator = () => within(screen.getByRole('list', { name: 'Etapas' }));
 
 describe('AdsStepForm explicit validation revision', () => {
-	it('accepts legacy complete labels and allows optional revision text overrides', () => {
+	it('accepts legacy complete labels and allows optional revision text overrides', async () => {
 		const labels: AdsStepFormLabels = {
 			stepsLabel: 'Etapas',
 			stepOf: 'Etapa {current} de {total}',
@@ -82,8 +82,11 @@ describe('AdsStepForm explicit validation revision', () => {
 		);
 		expect(indicator().getByRole('button', { name: /Dados.*revalidar/ })).toBeVisible();
 		submit();
+		await flushStatus();
+		expect(screen.getByRole('status')).toHaveTextContent('Revise Dados.');
 		expect(form()).not.toHaveAttribute('aria-busy');
 	});
+
 	it('invalidates an already validated step and its downstream marks', () => {
 		const onActiveStepChange = vi.fn();
 		const { rerender } = render(<Wizard onActiveStepChange={onActiveStepChange} />);

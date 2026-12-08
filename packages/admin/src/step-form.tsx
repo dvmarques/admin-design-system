@@ -249,7 +249,7 @@ export function AdsStepForm({
 	}, [steps, index]);
 
 	// Os campos não podem ser editados enquanto a validação assíncrona decide sobre os dados que
-	// ela recebeu. `inert` por atributo (e não pela prop) para funcionar também no React 18.
+	// ela recebeu. `inert` é aplicado diretamente às seções montadas durante a validação.
 	useEffect(() => {
 		if (validating === null) return;
 		const sections = Object.values(sectionRefs.current).filter(

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import axe from 'axe-core';
 import { createRef } from 'react';
 import { renderToString } from 'react-dom/server';
@@ -50,9 +50,12 @@ describe('AdsFileUpload', () => {
 		const form = container.querySelector('form')!;
 		fireEvent.change(input(), { target: { files: [sample] } });
 		expect(screen.getByRole('alert')).toHaveTextContent('Seleção não aceita.');
+		expect(input()).toHaveAttribute('aria-invalid', 'true');
 		form.addEventListener('reset', (event) => event.preventDefault(), { once: true });
-		form.reset();
-		await new Promise((resolve) => setTimeout(resolve, 0));
+		await act(async () => {
+			form.reset();
+			await new Promise((resolve) => setTimeout(resolve, 0));
+		});
 		expect(screen.getByRole('alert')).toHaveTextContent('Seleção não aceita.');
 		fireEvent.click(screen.getByRole('button', { name: 'Restaurar' }));
 		await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
@@ -60,8 +63,10 @@ describe('AdsFileUpload', () => {
 		expect(screen.getByText('initial.csv')).toBeInTheDocument();
 		fireEvent.change(input(), { target: { files: [sample] } });
 		rerender(fields('Erro externo'));
-		form.reset();
-		await new Promise((resolve) => setTimeout(resolve, 0));
+		await act(async () => {
+			form.reset();
+			await new Promise((resolve) => setTimeout(resolve, 0));
+		});
 		expect(screen.getByRole('alert')).toHaveTextContent('Erro externo');
 		rerender(fields());
 		await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());

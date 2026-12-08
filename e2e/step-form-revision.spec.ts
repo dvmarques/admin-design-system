@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { expectNoAxeViolations } from './axe';
 import { waitForHydration } from './hydration';
 
 test('revisão externa invalida etapas e descarta confirmação obsoleta', async ({ page }) => {
@@ -12,7 +13,8 @@ test('revisão externa invalida etapas e descarta confirmação obsoleta', async
 	await next.click();
 	await expect(form.getByRole('heading', { name: 'Notas' })).toBeFocused();
 	await next.click();
-	const final = form.getByRole('region', { name: 'Confirmação' });
+	// Inert panels are excluded from the accessibility tree during validation.
+	const final = form.locator('.ads-step-form-panel').filter({ hasText: 'Confirmação' });
 	await expect(final).toBeVisible();
 	await confirm.click();
 	await expect(form).toHaveAttribute('aria-busy', 'true');
@@ -26,9 +28,11 @@ test('revisão externa invalida etapas e descarta confirmação obsoleta', async
 	await resolve.click();
 	await expect(page.getByText('Validações resolvidas: 1')).toBeVisible();
 	await expect(page.getByText('Confirmações: 0')).toBeVisible();
+	await expect(form).not.toHaveAttribute('aria-busy');
 	await confirm.click();
 	await expect(form.getByRole('heading', { name: 'Dados' })).toBeFocused();
 	await expect(form.getByRole('status')).toContainText('Revise a etapa Dados');
+	await expectNoAxeViolations(page);
 	await expect(indicator.getByRole('button', { name: /Confirmação/ })).toHaveCount(0);
 	await next.click();
 	await expect(form.getByRole('heading', { name: 'Notas' })).toBeFocused();

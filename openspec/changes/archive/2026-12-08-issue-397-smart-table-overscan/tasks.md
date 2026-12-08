@@ -33,3 +33,7 @@
 - CI no SHA `cf2c223`: [CI](https://github.com/dvmarques/admin-design-system/actions/runs/47966406311), [Security Gate](https://github.com/dvmarques/admin-design-system/actions/runs/47966406324), [Pages](https://github.com/dvmarques/admin-design-system/actions/runs/47966406262).
 - Rodada 2 (`6d36ff3`): changelog sem linha entre #390 e #397 (simulação de merge com `cursor/review-followups-pr-b-0504` confirma colagem), demo/docs alinhadas. Validação local: `npm run format`, `npm run lint`, `npm run build`, `npm run typecheck`, `npm run test:quality` (90 arquivos, 1682 testes), `npm run test:e2e -- e2e/smart-table-advanced.spec.ts` (9/9), OpenSpec strict (74/74). CI do código: [CI](https://github.com/dvmarques/admin-design-system/actions/runs/47969351238), [Security Gate](https://github.com/dvmarques/admin-design-system/actions/runs/47969351394), [Pages](https://github.com/dvmarques/admin-design-system/actions/runs/47969351189).
 - HEAD final `786aba7`: [CI](https://github.com/dvmarques/admin-design-system/actions/runs/47974663365), [Security Gate](https://github.com/dvmarques/admin-design-system/actions/runs/47974663334), [Pages](https://github.com/dvmarques/admin-design-system/actions/runs/47974663321).
+
+## Archive
+
+- Change movida para `openspec/changes/archive/2026-12-08-issue-397-smart-table-overscan`; spec principal `openspec/specs/smart-table/spec.md` sincronizada (virtualização e normalização de overscan). `npx --yes @fission-ai/openspec@2.2.0 validate --all --strict --no-interactive`: 73/73 após o sync.

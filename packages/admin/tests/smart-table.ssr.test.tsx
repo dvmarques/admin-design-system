@@ -39,7 +39,7 @@ describe('AdsSmartTable SSR and hydration', () => {
 });
 
 describe('AdsSmartTable advanced options SSR', () => {
-	it.each([NaN, Infinity, -Infinity])('hydrates the first window with overscan %s', async (overscan) => {
+	it.each([6, NaN, Infinity, -Infinity])('hydrates with overscan %s', async (overscan) => {
 		const rows = Array.from({ length: 500 }, (_, i) => ({ id: `r${i}` }));
 		const element = (
 			<AdsSmartTable

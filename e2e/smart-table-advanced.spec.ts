@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
 	await waitForHydration(page.getByLabel('Virtualizar linhas'));
 });
 
-test('virtualiza 10 mil linhas com overscan NaN, mantém o total para leitores de tela e rola', async ({ page }) => {
+test('virtualiza 10 mil linhas com overscan NaN, mantém o total ARIA e rola', async ({ page }) => {
 	const table = page.getByRole('table', { name: 'Pessoas' });
 	await expect(table).toHaveAttribute('aria-rowcount', '10001');
 	await expect(table.getByRole('cell', { name: 'Pessoa 1', exact: true })).toBeVisible();

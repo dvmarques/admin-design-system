@@ -12,7 +12,7 @@
 ## 3. Consumidores e documentação
 
 - [x] 3.1 Documentar o contrato público, Storybook e changelog; manter estilos e API.
-- [x] 3.2 Demonstrar overscan inválido na demo Next.js e adicionar regressão E2E, incluindo foco e seleção.
+- [x] 3.2 Exercitar overscan inválido na demo Next.js e adicionar regressão E2E, incluindo foco e seleção.
 
 ## 4. Validação
 

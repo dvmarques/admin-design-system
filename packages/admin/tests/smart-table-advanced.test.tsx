@@ -69,7 +69,7 @@ const overscanCases = [
 ];
 
 describe('getVirtualSlices', () => {
-	it.each(overscanCases)('normalizes overscan $overscan to $expected', ({ overscan, expected }) => {
+	it.each(overscanCases)('normalizes $overscan to $expected', ({ overscan, expected }) => {
 		for (const scrollTop of [0, 410, 3800]) {
 			const base = { count: 100, focusedIndex: null, height: 200, rowHeight: 40, scrollTop };
 			const slices = getVirtualSlices({ ...base, overscan });
@@ -79,9 +79,8 @@ describe('getVirtualSlices', () => {
 			expect(rows.map((row) => row.index)).toEqual(
 				Array.from({ length: end - start }, (_, index) => start + index),
 			);
-			expect(slices.reduce((sum, slice) => sum + (slice.type === 'spacer' ? slice.height : 40), 0)).toBe(
-				4000,
-			);
+			const total = slices.reduce((sum, s) => sum + (s.type === 'spacer' ? s.height : 40), 0);
+			expect(total).toBe(4000);
 			expect(getVirtualSlices({ ...base, count: 0, overscan })).toEqual([]);
 		}
 	});
@@ -125,7 +124,7 @@ describe('getVirtualSlices', () => {
 });
 
 describe('AdsSmartTable virtualization', () => {
-	it.each(overscanCases)('preserves the window with overscan $overscan', ({ overscan, expected }) => {
+	it.each(overscanCases)('windows overscan $overscan', ({ overscan, expected }) => {
 		const config = { rowHeight: 40, height: 200, ...(overscan !== undefined && { overscan }) };
 		render(<Table rows={items.slice(0, 100)} virtualization={config} />);
 		const region = screen.getByRole('region', { name: 'Itens' });
@@ -143,7 +142,7 @@ describe('AdsSmartTable virtualization', () => {
 		}
 	});
 
-	it.each([NaN, Infinity, -Infinity])('preserves focus and selection with overscan %s', (overscan) => {
+	it.each([NaN, Infinity, -Infinity])('keeps focus and selection with %s', (overscan) => {
 		const onSelectionChange = vi.fn();
 		render(
 			<Table

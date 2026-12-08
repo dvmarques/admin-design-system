@@ -1,0 +1,45 @@
+name: Compatibilidade npm de release
+
+on:
+  pull_request:
+    branches:
+      - develop
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
+    paths:
+      - 'scripts/prepare-release.mjs'
+      - 'scripts/release-utils.mjs'
+      - 'scripts/release-changelog.mjs'
+      - 'scripts/validate-release.mjs'
+      - 'scripts/release-npm-compat.mjs'
+      - '.github/workflows/release-npm-compat.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compatibility:
+    name: npm ${{ matrix.npm }} / ${{ matrix.os }}
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        npm: ['11.19.1', '12.2.3']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npx --yes --package=npm@${{ matrix.npm }} -- npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx --yes --package=npm@${{ matrix.npm }} -- npm run test:release:npm-compat
+        env:
+          EXPECTED_NPM_VERSION: ${{ matrix.npm }}

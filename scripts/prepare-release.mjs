@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {
 	assertStableSemver,
+	assertSupportedReleaseNpm,
 	discoverManifests,
 	formatJson,
 	parseChangelog,
@@ -16,17 +17,17 @@ import {
 } from './release-utils.mjs';
 import { validateChangelogReview } from './release-changelog.mjs';
 
-const PINNED_NPM = '11.19.1';
 const npmCli =
 	process.env.npm_execpath ??
-	path.join(path.dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js');
+	(process.platform === 'win32'
+		? path.join(path.dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js')
+		: null);
 const npmEnvironment = { ...process.env };
 delete npmEnvironment.npm_config_allow_scripts;
 delete npmEnvironment.NPM_CONFIG_ALLOW_SCRIPTS;
 const runNpm = (argumentsList, { env, ...options } = {}) => {
-	const command = process.platform === 'win32' ? process.execPath : 'npm';
-	const commandArguments =
-		process.platform === 'win32' ? [npmCli, ...argumentsList] : argumentsList;
+	const command = npmCli ? process.execPath : 'npm';
+	const commandArguments = npmCli ? [npmCli, ...argumentsList] : argumentsList;
 	return execFileSync(command, commandArguments, {
 		...options,
 		env: { ...npmEnvironment, ...env },
@@ -37,9 +38,7 @@ if (!target) throw new Error('Uso: npm run release:prepare -- X.Y.Z');
 assertStableSemver(target);
 
 const npmVersion = runNpm(['--version'], { encoding: 'utf8' }).trim();
-if (npmVersion !== PINNED_NPM) {
-	throw new Error(`Use npm ${PINNED_NPM} para preparar releases; atual: ${npmVersion}.`);
-}
+assertSupportedReleaseNpm(npmVersion);
 
 const root = process.cwd();
 const branch = execFileSync('git', ['branch', '--show-current'], { encoding: 'utf8' }).trim();

@@ -5,7 +5,10 @@ async function contrast(button: Locator) {
 	return button.evaluate((el) => {
 		const icon = el.querySelector('.ads-admin-shell-sidebar-toggle-icon')!;
 		const luminance = (color: string) => {
-			const channels = color.match(/\d+(?:\.\d+)?/g)!.slice(0, 3).map(Number);
+			const channels = color
+				.match(/\d+(?:\.\d+)?/g)!
+				.slice(0, 3)
+				.map(Number);
 			const linear = channels.map((value) => {
 				const s = value / 255;
 				return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;

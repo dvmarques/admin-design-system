@@ -100,3 +100,16 @@ export const Sizes: Story = {
 		</div>
 	),
 };
+
+export const NativeReset: Story = {
+	render: () => (
+		<form className="flex max-w-sm flex-col gap-3">
+			<AdsField label="Código para restaurar">
+				<AdsOTPInput defaultValue="0012" length={4} name="otp" />
+			</AdsField>
+			<AdsButton type="reset" variant="secondary">
+				Restaurar código
+			</AdsButton>
+		</form>
+	),
+};

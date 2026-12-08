@@ -9,6 +9,7 @@ import {
 	useState,
 	type KeyboardEvent,
 } from 'react';
+import { useNativeFormReset } from './use-native-form-reset.js';
 import { AdsButton } from './button.js';
 import { classNames } from './class-names.js';
 import {
@@ -396,6 +397,21 @@ export function AdsDatePicker(props: AdsDatePickerProps) {
 	]);
 	const [invalid, setInvalid] = useState<[boolean, boolean]>([false, false]);
 	const popoverLabel = labels.calendar;
+	const startRef = useRef<HTMLInputElement>(null);
+	const endRef = useRef<HTMLInputElement>(null);
+
+	useNativeFormReset(startRef, (input) => {
+		const next = isControlled ? current : normalizeRange(props.defaultValue ?? emptyRange);
+		const start = formatDate(locale, parseIso(next.start));
+		const end = formatDate(locale, parseIso(next.end));
+		if (!isControlled) setInnerValue(next);
+		input.value = start;
+		if (endRef.current) endRef.current.value = end;
+		setDrafts([start, end]);
+		setInvalid([false, false]);
+		setAnchor(null);
+		setOpen(false);
+	});
 
 	useEffect(() => {
 		setDrafts([
@@ -528,13 +544,13 @@ export function AdsDatePicker(props: AdsDatePickerProps) {
 			)}
 			data-mode={isRange ? 'range' : 'single'}
 		>
-			<AdsInput {...inputProps(0)} />
+			<AdsInput {...inputProps(0)} ref={startRef} />
 			{isRange ? (
 				<>
 					<span aria-hidden="true" className="ads-date-picker__separator text-text-muted">
 						–
 					</span>
-					<AdsInput {...inputProps(1)} />
+					<AdsInput {...inputProps(1)} ref={endRef} />
 				</>
 			) : null}
 			<AdsPopover

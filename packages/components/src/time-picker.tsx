@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useNativeFormReset } from './use-native-form-reset.js';
 import { classNames } from './class-names.js';
 import { AdsSelect } from './select.js';
 import type { AdsFormSize, AdsValidationState } from './form-types.js';
@@ -132,6 +133,12 @@ export function AdsTimePicker({
 	const [innerValue, setInnerValue] = useState<string | null>(defaultValue);
 	const current = controlled ? value : innerValue;
 	const [draft, setDraft] = useState<TimeParts>(() => splitTime(current, format));
+	const rootRef = useRef<HTMLDivElement>(null);
+	useNativeFormReset(rootRef, () => {
+		const next = controlled ? current : defaultValue;
+		if (!controlled) setInnerValue(next);
+		setDraft(splitTime(next, format));
+	});
 	const prevValueRef = useRef(value);
 	const prevFormatRef = useRef(format);
 	useEffect(() => {
@@ -230,6 +237,7 @@ export function AdsTimePicker({
 				'ads-time-picker flex w-full min-w-0 flex-wrap items-center gap-2',
 				className,
 			)}
+			ref={rootRef}
 		>
 			<AdsSelect
 				{...shared}

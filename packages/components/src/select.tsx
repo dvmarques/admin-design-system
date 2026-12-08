@@ -2,6 +2,7 @@ import type { SelectHTMLAttributes } from 'react';
 import { classNames } from './class-names.js';
 import { formControlClasses } from './form-control-classes.js';
 import type { AdsFormControlBase, AdsFormSize } from './form-types.js';
+import { NativeControlledSelect } from './native-form-controls.js';
 import { AdsSelectPlaceholder, type AdsSelectValue } from './select-placeholder.js';
 
 export type { AdsSelectValue } from './select-placeholder.js';
@@ -55,11 +56,8 @@ export function AdsSelect({
 		);
 	}
 	const empty = props.multiple ? [] : '';
-	return (
-		<select
-			{...nativeProps}
-			defaultValue={defaultValue === null ? empty : defaultValue}
-			value={value === null ? empty : value}
-		/>
-	);
+	if (value !== undefined) {
+		return <NativeControlledSelect {...nativeProps} value={value === null ? empty : value} />;
+	}
+	return <select {...nativeProps} defaultValue={defaultValue === null ? empty : defaultValue} />;
 }

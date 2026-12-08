@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import axe from 'axe-core';
 import { useState } from 'react';
 import { renderToString } from 'react-dom/server';
@@ -98,7 +98,7 @@ describe('AdsMultiSelect', () => {
 		expect(screen.getByRole('button', { name: 'Remover Paraná' })).toBeInTheDocument();
 	});
 
-	it('required valida o input visível, não a consulta, e reset restaura valor inicial', () => {
+	it('required valida o input visível, não a consulta, e reset restaura valor inicial', async () => {
 		const { container } = render(
 			<form>
 				<AdsField label="Estados">
@@ -114,7 +114,7 @@ describe('AdsMultiSelect', () => {
 		fireEvent.change(input, { target: { value: 'Rio' } });
 		expect(input.validity.valid).toBe(false);
 		fireEvent.reset(form);
-		expect(new FormData(form).getAll('uf')).toEqual(['sp']);
+		await waitFor(() => expect(new FormData(form).getAll('uf')).toEqual(['sp']));
 		expect(input).toHaveValue('');
 		expect(input.validity.valid).toBe(true);
 	});

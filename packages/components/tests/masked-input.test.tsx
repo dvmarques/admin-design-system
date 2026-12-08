@@ -43,6 +43,31 @@ function field(label = 'Campo') {
 }
 
 describe('AdsMaskedInput with a static mask', () => {
+	it('does not restore or notify when an external form reset is canceled', async () => {
+		const onValueChange = vi.fn();
+		const { container } = render(
+			<>
+				<form id="cancel-mask" onReset={(event) => event.preventDefault()} />
+				<AdsMaskedInput
+					aria-label="Campo"
+					defaultValue="123456"
+					form="cancel-mask"
+					mask="000-000"
+					onValueChange={onValueChange}
+				/>
+			</>,
+		);
+		const input = field();
+		typeText(input, '', 0, input.value.length);
+		onValueChange.mockClear();
+		await act(async () => {
+			container.querySelector('form')!.reset();
+			await new Promise((resolve) => setTimeout(resolve, 0));
+		});
+		expect(input).toHaveValue('');
+		expect(onValueChange).not.toHaveBeenCalled();
+	});
+
 	it('formats typing and reports masked, unmasked and completeness', () => {
 		const onValueChange = vi.fn();
 		render(<AdsMaskedInput aria-label="Campo" mask="000-000" onValueChange={onValueChange} />);

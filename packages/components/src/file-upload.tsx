@@ -1,6 +1,7 @@
 'use client';
 
 import { forwardRef, useId, useRef, useState, type ChangeEvent, type HTMLAttributes } from 'react';
+import { useNativeFormReset } from './use-native-form-reset.js';
 import { AdsButton } from './button.js';
 import { classNames } from './class-names.js';
 
@@ -81,7 +82,10 @@ function selectionForCallbacks(
 	return { files: [...incoming], accepted: [...accepted], rejections };
 }
 
-/** File selection and validation only. Transport and security checks belong to the consumer. */
+/**
+ * File selection and validation only. Transport and security checks belong to the consumer.
+ * Native form reset reconciles the local list without calling `onFilesChange`; mirror state in the form `onReset` when needed.
+ */
 export const AdsFileUpload = forwardRef<HTMLInputElement, AdsFileUploadProps>(
 	function AdsFileUpload(
 		{
@@ -118,6 +122,11 @@ export const AdsFileUpload = forwardRef<HTMLInputElement, AdsFileUploadProps>(
 		const vetoMessage = selectionVeto && !error ? DEFAULT_SELECTION_VETO_MESSAGE : '';
 		const visibleError = error || vetoMessage || rejections.map((item) => item.message).join(' ');
 		const selectionLabel = selectLabel ?? (multiple ? 'Selecionar arquivos' : 'Selecionar arquivo');
+
+		useNativeFormReset(inputRef, () => {
+			if (files === undefined) setInternalFiles([...defaultFiles]);
+			setRejections([]);
+		});
 
 		function commit(next: File[], reason: AdsFileChangeReason) {
 			if (files === undefined) setInternalFiles(next);

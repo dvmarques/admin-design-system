@@ -30,10 +30,11 @@ const clientModules = [
 	'accordion',
 	'breadcrumb-collapse',
 	'select-placeholder',
+	'native-form-controls',
 	'masked-input',
 	'file-upload',
 ];
-const serverModules = ['navigation', 'select', 'link'];
+const serverModules = ['navigation', 'select', 'selection-control', 'link'];
 for (const name of clientModules) {
 	const source = await readFile(new URL(`../dist/${name}.js`, import.meta.url), 'utf8');
 	if (!source.startsWith("'use client'"))

@@ -33,6 +33,7 @@ Importe `@dvmarques/admin-ds-tokens/styles.css` e `@dvmarques/admin-ds-component
 
 - `length`: inteiro positivo, 6 por padrão; `value`/`defaultValue` representam texto de dígitos e preservam zeros à esquerda.
 - `onChange(codigo)`: chamado somente quando uma edição muda o código; `onComplete(codigo)`: quando uma edição completa o comprimento, sem disparo em mount ou atualização externa.
+- Reset HTML não cancelado restaura `defaultValue` no modo não controlado; no modo controlado, a aplicação decide o valor em `onReset`. O reset não dispara `onChange` nem `onComplete`.
 - `size`: `sm`/`md`/`lg`; `validationState`: `default`/`success`/`error`; `disabled`, `readOnly`, `required`, `name`, `ref` e atributos ARIA nativos.
 - `AdsField` vincula rótulo, descrição e erro por `id` e `aria-describedby`. Não exija tabulação em cada caixa visual: elas não são controles separados.
 - Este componente **não** gera, envia, valida ou armazena códigos; a aplicação é responsável por autenticação, expiração, antifraude, throttling e privacidade. O exemplo ilustra apenas o tamanho do valor, não registre códigos reais em logs.

@@ -11,6 +11,7 @@ import {
 	type Ref,
 	type RefAttributes,
 } from 'react';
+import { useNativeFormReset } from './use-native-form-reset.js';
 import { IMaskInput } from 'react-imask';
 import { classNames } from './class-names.js';
 import { formControlClasses } from './form-control-classes.js';
@@ -98,7 +99,7 @@ export interface AdsMaskedInputProps
 	value?: string;
 	/** Initial displayed (formatted) text of an uncontrolled field. */
 	defaultValue?: string;
-	/** Called once for every change accepted from the user; never for mount or external `value` updates. */
+	/** Called for accepted edits or an uncontrolled reset that changes the value; not for mount or controlled value updates. */
 	onValueChange?: (values: AdsMaskedInputValues) => void;
 	/** Same element as `ref`: the underlying HTML input. */
 	inputRef?: Ref<HTMLInputElement>;
@@ -260,37 +261,37 @@ export const AdsMaskedInput = forwardRef<HTMLInputElement, AdsMaskedInputProps>(
 		}
 
 		// `reset` restores the `defaultValue` attribute behind the engine's back; bring both back in sync.
-		useLayoutEffect(() => {
-			const form = nodeRef.current?.form;
-			if (!form) return;
-			const handleReset = () => {
-				setTimeout(() => {
-					const engine = implRef.current?.maskRef;
-					const node = nodeRef.current;
-					if (!node) return;
-					if (engine) {
+		useNativeFormReset(
+			nodeRef,
+			(node) => {
+				const engine = implRef.current?.maskRef;
+				if (engine) {
+					syncingRef.current = true;
+					try {
 						engine.updateValue();
 						engine.updateControl();
+					} finally {
+						syncingRef.current = false;
 					}
-					const { controlled: isControlled, value: current } = latest.current;
-					if (isControlled) {
-						writeText(current ?? '');
-						return;
-					}
-					const shown = engine ? engine.value : node.value;
-					if (shown === lastKnownRef.current) return;
-					lastKnownRef.current = shown;
-					latest.current.onValueChange?.({
-						maskedValue: shown,
-						unmaskedValue: engine ? engine.unmaskedValue : shown,
-						typedValue: engine ? engine.typedValue : shown,
-						complete: engine ? engine.masked.isComplete : true,
-					});
-				}, 0);
-			};
-			form.addEventListener('reset', handleReset);
-			return () => form.removeEventListener('reset', handleReset);
-		}, [writeText]);
+				}
+				const { controlled: isControlled, value: current } = latest.current;
+				if (isControlled) {
+					writeText(current ?? '');
+					return;
+				}
+				const shown = engine ? engine.value : node.value;
+				if (shown === lastKnownRef.current) return;
+				lastKnownRef.current = shown;
+				// Preserve the documented uncontrolled reset notification.
+				latest.current.onValueChange?.({
+					maskedValue: shown,
+					unmaskedValue: engine ? engine.unmaskedValue : shown,
+					typedValue: engine ? engine.typedValue : shown,
+					complete: engine ? engine.masked.isComplete : true,
+				});
+			},
+			props.form,
+		);
 
 		const maskProps = !maskActive
 			? {}

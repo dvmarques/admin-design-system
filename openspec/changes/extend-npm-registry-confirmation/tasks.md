@@ -1,8 +1,8 @@
 ## 1. Implementação e testes
 
-- [ ] Ampliar limites e registrar diagnóstico seguro; preservar validação e idempotência.
-- [ ] Ajustar limite global do job e documentação de recuperação.
-- [ ] Cobrir atraso superior a 150 s, deadline, erros transitórios/permanentes, divergência e retomada parcial sem esperas reais.
+- [x] Ampliar limites e registrar diagnóstico seguro; preservar validação e idempotência.
+- [x] Ajustar limite global do job e documentação de recuperação.
+- [x] Cobrir atraso superior a 150 s, deadline, erros transitórios/permanentes, divergência e retomada parcial sem esperas reais.
 
 ## 2. Validação
 

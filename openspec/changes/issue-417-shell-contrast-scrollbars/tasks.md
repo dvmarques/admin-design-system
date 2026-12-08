@@ -14,9 +14,11 @@
 
 - [ ] 3.1 Formatar arquivos com Prettier e confirmar `npm run format`.
 - [ ] 3.2 Executar `npm run validate` (lint, build, tipos, quality, E2E) e confirmar que nenhum E2E falha; diagnosticar com `npm run test:e2e:verbose`.
-- [ ] 3.3 Executar `openspec.cmd validate --all --strict` ou equivalente fixado 2.2.0; revisar diff e registrar evidências.
+- [x] 3.3 Executar `openspec.cmd validate --all --strict` ou equivalente fixado 2.2.0; revisar diff e registrar evidências.
 
 ## Evidências e pendências
 
 - Implementação e regressões adicionadas nos commits `936f370` e `fa98c35`; revisão estática de CSS, documentação e escopo realizada.
 - Checkout local indisponível (DNS do GitHub); a execução de format, lint, build, tipos, quality, E2E e OpenSpec não foi confirmada localmente. A PR Ready solicitada permite executar a CI; não equivale a aprovação. Tasks de validação permanecem abertas até evidência real.
+
+- CI inicial #48154651117: política develop e OpenSpec 2.2.0 strict aprovados; builds dos pacotes, Storybook e Demo aprovados. Formatação E2E e orçamento de distribuição falharam; ajuste localizado no próximo commit, revalidação pendente.

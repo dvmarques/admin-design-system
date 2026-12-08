@@ -96,10 +96,7 @@ for (const theme of ['light', 'dark'] as const) {
 	});
 }
 
-test('preferências de contraste restauram a aparência nativa das barras', async ({
-	page,
-	browserName,
-}) => {
+test('alto contraste restaura barras nativas', async ({ page, browserName }) => {
 	test.skip(browserName !== 'chromium', 'Emulação de forced-colors na matriz Chromium');
 	await page.setViewportSize({ width: 1280, height: 800 });
 	await page.goto('/');

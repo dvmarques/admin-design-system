@@ -61,3 +61,15 @@ Medição de `@dvmarques/admin-ds-components` (JS/CSS publicados, gzip por arqui
 | **Delta** (limites `develop` → medição) |            |            **+6 672** |           **+1 789** |
 
 Cenários que exigiram folga: `components-public` **34 095 B** (limite **34 300 B**); `admin-public` **75 308 B** (limite **75 500 B**). Limites do pacote em `docs/browser-budget.json`: **316 400 → 323 400 B** e **94 640 → 96 700 B** gzip (+200 B mínimos sobre a medição, arredondados). Conferir na CI do HEAD final da PR #403 no job `inspect:packages`.
+
+## Issue #398 — segundo merge develop (#400/#402/#405), 08/12/2026
+
+Medição de `@dvmarques/admin-ds-components` após `npm run build` e `npm run inspect:packages`, Linux, Node 24.22.1, npm 11.19.1. Base medida em worktree limpo de `develop` no mesmo ambiente.
+
+| Referência                                   | SHA        | JS/CSS publicados (B) | Gzip por arquivo (B) |
+| -------------------------------------------- | ---------- | --------------------: | -------------------: |
+| `develop` medido (#400/#402/#405 integrados) | `b921cfe`  |               316 009 |               94 404 |
+| PR #398 após merge                           | HEAD da PR |               323 068 |               96 423 |
+| **Delta**                                    |            |  **+7 059** (~+2,23%) | **+2 019** (~+2,14%) |
+
+Cenário `admin-public` gzip **25 356 B** exigiu **25 350 → 25 400 B** após SmartTable/overscan no admin. Limites do pacote `components` inalterados (**323 400 / 96 700 B**); medição permanece abaixo dos tetos.

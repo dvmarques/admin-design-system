@@ -25,4 +25,4 @@
 
 ## Evidências
 
-- SHA de implementação e medições: atualizar após validação local e CI do HEAD final desta entrega de revisão.
+- SHA de código final antes do commit de archive: `fabfc00`. OpenSpec archived em `openspec/changes/archive/2026-12-08-issue-398-native-form-reset/`. Validação local: `npm run format`, lint, build, typecheck, test:quality, `inspect:packages`, `native-form-reset` E2E (15/15 nos três navegadores), OpenSpec strict 73/73. Aguardar CI, Security Gate e Pages no HEAD pós-archive.

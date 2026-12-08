@@ -97,3 +97,26 @@ O ambiente de trabalho não consegue resolver DNS de github.com ou registry.npmj
 - [CI 47972746292](https://github.com/dvmarques/admin-design-system/actions/runs/47972746292), SHA `88dad236ab58b49859c9d3945ccbff329ab0b60e`: OpenSpec strict, build, Pages e Security Gate passaram. Prettier indicou apenas Select; aplicado o diff exato do formatter.
 - Distribuição: 321.871 B JS/CSS e 96.075 B gzip; admin-public 75.113 B minificado e 25.249 B gzip. Limites correspondentes ajustados para 322.100, 96.200, 75.200 e 25.350 B com base nessas medições. Demais limites preservados.
 - Firefox e WebKit: a matriz controlada passou, mas testes de defaults/cancelamento bloquearam em interação direta com inputs visualmente ocultos e axe detectou nome acessível divergente do texto no gatilho de popover do exemplo. A matriz passa a usar teclado (Space) e verifica o estado marcado, além de usar o nome acessível nativo do gatilho. Nenhuma asserção de reset, FormData ou axe foi removida. Aguardar execução integral da matriz e testes unitários antes de marcar aceite.
+
+## Evidência final por família — CI aprovada
+
+SHA de implementação: `c5c936971789333ed37175eb54a7c72f4d7481ec`. [CI 47973213956](https://github.com/dvmarques/admin-design-system/actions/runs/47973213956) concluída com sucesso. A matriz `e2e/native-form-reset.spec.ts` foi executada no Next.js com React 19 e CSS publicado, nos três navegadores; todos os cinco testes da matriz passaram em cada navegador. A evidência abaixo complementa o inventário estático inicial e as regressões unitárias.
+
+| Família | Evidência aprovada de reset |
+| --- | --- |
+| OTP | Código, caixas, FormData, callback de conclusão, cancelamento, associação externa e proprietário tardio; E2E específico e matriz. |
+| PasswordInput | Valor, regra visual, callback, default e prop controlada, associação externa na matriz. |
+| MaskedInput | Valor formatado, FormData, cancelamento, associação externa, notificação histórica somente no reset não controlado que altera o valor. |
+| MultiSelect | Chips/valores submetidos, consulta, expansão, validade, foco e callbacks após reset. |
+| Combobox input/popover | Seleção, texto, FormData e cancelamento; teste unitário de popover sem name e retorno do foco. |
+| Autocomplete | Seleção, texto e FormData na matriz; teste unitário invalida resposta remota pendente. |
+| DatePicker | Data e intervalo canônicos, rascunho inválido e cancelamento no formulário ancestral. |
+| TimePicker | Horário canônico, rascunho parcial, defaults e props controladas. |
+| Select | Simples, múltiplo e placeholder; valores controlados, defaults e associação externa da variante placeholder. |
+| FileUpload | Lista local, rejeição, defaultFiles e files controlados; sem submissão implícita. |
+| Input, Textarea, Checkbox, Radio e Switch | Defaults, valores/checked controlados, associação externa em teste unitário, cancelamento e FormData. |
+
+- [Qualidade rápida](https://github.com/dvmarques/admin-design-system/actions/runs/47973213956/job/147164253691): 91 arquivos e 1.672 testes Vitest aprovados; testes Node, formatação, lint, build, tipos, release e agentes aprovados.
+- [Chromium 1/2](https://github.com/dvmarques/admin-design-system/actions/runs/47973213956/job/147164253633): 310 testes aprovados e smoke externo Next.js aprovado. [Chromium 2/2](https://github.com/dvmarques/admin-design-system/actions/runs/47973213956/job/147164253653): 298 aprovados. [Firefox](https://github.com/dvmarques/admin-design-system/actions/runs/47973213956/job/147164253837): 38 aprovados. [WebKit](https://github.com/dvmarques/admin-design-system/actions/runs/47973213956/job/147164253662): 37 aprovados, um skip preexistente de forced-colors não suportado pelo Playwright/WebKit em select-placeholder.spec.ts. Total: 683 E2E aprovados, incluindo 15 execuções da nova matriz. Gate E2E integral aprovado.
+- [Distribuição](https://github.com/dvmarques/admin-design-system/actions/runs/47973213956/job/147164253755): Storybook, output, build Next.js, peer opcional e budgets aprovados; components JS/CSS 321.867 B e gzip 96.078 B; admin-public 75.113 B minificado e 25.249 B gzip. [OpenSpec strict](https://github.com/dvmarques/admin-design-system/actions/runs/47973213956/job/147164253213): 74 itens aprovados, zero falhas. Security Gate e Pages também aprovados.
+- Revisão do diff: fronteiras RSC verificadas pelo build, nenhum snapshot alterado, sem expansão para React 18. Limites de reconciliação, associação e upload documentados. O diagnóstico temporário de Prettier foi removido após a aprovação; gate original de formatação preservado. A execução agregada local permanece indisponível; as etapas correspondentes da CI foram executadas. Tasks concluídas com evidência da implementação acima; este registro e a retirada do diagnóstico ainda serão submetidos aos checks do novo SHA. Sem archive ou merge.

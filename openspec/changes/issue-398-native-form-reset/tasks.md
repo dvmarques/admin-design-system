@@ -1,8 +1,11 @@
 ## 1. Auditoria
 
-- [ ] 1.1 Inventariar controles e registrar contratos, hipóteses e evidências de reset em navegador React 19.
+- [x] 1.1 Inventariar controles e registrar hipóteses estáticas por família em `audit.md`.
+- [ ] 1.2 Reproduzir as hipóteses em navegador React 19 e registrar evidências por controle.
 
 ## 2. Implementação por família
+
+- [x] 2.0 Escrever a primeira implementação para OTP, PasswordInput, MultiSelect e FileUpload com helper interno de reset; adicionar cobertura inicial e exemplos OTP. Correções ainda não verificadas em navegador.
 
 - [ ] 2.1 Corrigir divergências comprovadas em OTP, PasswordInput e MaskedInput; testar cancelamento, defaults, controle e associação externa.
 - [ ] 2.2 Corrigir divergências comprovadas em MultiSelect, Combobox e Autocomplete; testar estado transitório, callbacks e FormData.

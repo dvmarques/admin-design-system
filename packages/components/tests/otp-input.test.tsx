@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import axe from 'axe-core';
 import { createRef, StrictMode, useState } from 'react';
 import { renderToString } from 'react-dom/server';
@@ -132,7 +132,7 @@ describe('AdsOTPInput', () => {
 		expect(onComplete).not.toHaveBeenCalled();
 	});
 
-	it('does not change a controlled value or apply a canceled reset', async () => {
+	it('does not apply a canceled reset to either mode', async () => {
 		const onChange = vi.fn();
 		const { container } = render(
 			<form onReset={(event) => event.preventDefault()}>
@@ -143,10 +143,29 @@ describe('AdsOTPInput', () => {
 		const input = screen.getByRole('textbox', { name: 'Livre' });
 		fireEvent.change(input, { target: { value: '99' } });
 		const form = container.querySelector('form')!;
-		form.reset();
-		await new Promise((resolve) => setTimeout(resolve, 20));
+		await act(async () => {
+			form.reset();
+			await new Promise((resolve) => setTimeout(resolve, 0));
+		});
 		expect(input).toHaveValue('99');
 		expect(screen.getByRole('textbox', { name: 'Controlado' })).toHaveValue('34');
+		expect(onChange).not.toHaveBeenCalled();
+	});
+
+	it('preserves the controlled value on an accepted reset', async () => {
+		const onChange = vi.fn();
+		const { container } = render(
+			<form>
+				<AdsOTPInput aria-label="OTP" name="otp" onChange={onChange} value="0034" />
+			</form>,
+		);
+		const form = container.querySelector('form')!;
+		await act(async () => {
+			form.reset();
+			await new Promise((resolve) => setTimeout(resolve, 0));
+		});
+		expect(screen.getByRole('textbox', { name: 'OTP' })).toHaveValue('0034');
+		expect(new FormData(form).get('otp')).toBe('0034');
 		expect(onChange).not.toHaveBeenCalled();
 	});
 

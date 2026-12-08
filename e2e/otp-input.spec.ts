@@ -58,10 +58,12 @@ test('reset nativo restaura código, caixas e FormData', async ({ page }) => {
 	await input.fill('9876');
 	await page.getByRole('button', { name: 'Restaurar código' }).click();
 	await expect(input).toHaveValue('0012');
-	await expect(input.locator('..').locator('.ads-otp-input__slot')).toHaveText(['0', '0', '1', '2']);
-	expect(
-		await input.evaluate((node: HTMLInputElement) => new FormData(node.form!).get('reset-otp')),
-	).toBe('0012');
+	const slots = input.locator('..').locator('.ads-otp-input__slot');
+	await expect(slots).toHaveText(['0', '0', '1', '2']);
+	const submitted = await input.evaluate((node: HTMLInputElement) => {
+		return new FormData(node.form!).get('reset-otp');
+	});
+	expect(submitted).toBe('0012');
 	await input.fill('1234');
 	await input.evaluate((node: HTMLInputElement) => node.form!.reset());
 	await expect(input).toHaveValue('0012');

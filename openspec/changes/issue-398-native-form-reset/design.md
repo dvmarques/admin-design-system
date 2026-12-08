@@ -19,3 +19,5 @@ Controles HTML nativos delegam reset ao navegador; controles compostos podem man
 
 - Reset cancelado depois de um listener, associação externa, mudança de defaults, reset repetido e estado React/DOM concorrente exigem testes. Máscara e autocomplete assíncrono precisam reconciliar seus próprios mecanismos.
 - Evitar prometer reset de controles sem contrato de formulário; explicitar limites. Rollback por reversão da mudança isolada, sem migração de dados.
+
+- A primeira CI mediu crescimento de 2.048 B em JS/CSS publicados (+0,65%) sobre develop para o helper e os controles corrigidos. A medição e o ajuste restrito do orçamento estão registrados em `audit.md`; os demais limites continuam sujeitos à inspeção.

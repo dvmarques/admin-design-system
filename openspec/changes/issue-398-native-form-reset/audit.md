@@ -17,3 +17,10 @@ Base: `0237c33e381772c25e56825e487b1f87435f6cfb`. Evidência exclusivamente est�
 | Input / Textarea / Checkbox / Radio / Switch | Elementos HTML e estilos derivados de estados nativos                    | Verificar defaults e controle em navegador                                                              |
 
 O ambiente de trabalho não consegue resolver DNS de github.com ou registry.npmjs.org. O checkout, a execução do CLI OpenSpec 2.2.0 e os testes locais estão bloqueados. Nenhuma hipótese estática equivale a reprodução em navegador.
+
+## Evidência de CI — primeira execução Ready
+
+- [CI da develop](https://github.com/dvmarques/admin-design-system/actions/runs/47956039240/job/147106128432), SHA `0237c33e381772c25e56825e487b1f87435f6cfb`: JS/CSS publicados 315.376 B, gzip 94.208 B e dist 723.700 B.
+- [CI da PR](https://github.com/dvmarques/admin-design-system/actions/runs/47962830370/job/147129284269), SHA `c47ea032c5319f4e9427e6651dd7ea41eb0cf206`: JS/CSS 317.424 B (+2.048 B, +0,65%) e dist 728.400 B (+4.700 B), após build Linux com Node 24/npm 11.19.1.
+- O helper interno e a reconciliação nos quatro controles adicionam comportamento público; o limite anterior tinha apenas 24 B de margem. Ajuste exclusivo de JS/CSS para 317.500 B (76 B acima da medição), mantendo os demais budgets até eventual medição de excesso. O gzip da PR ainda não foi impresso por causa da falha anterior.
+- [Política develop](https://github.com/dvmarques/admin-design-system/actions/runs/47962830370/job/147129284205): OpenSpec 2.2.0 strict aprovado no SHA acima. [Qualidade rápida](https://github.com/dvmarques/admin-design-system/actions/runs/47962830370/job/147129283991): Prettier apontou somente o E2E de OTP; formatação ajustada, confirmação no próximo SHA pendente.

@@ -118,7 +118,6 @@ export const AdsFileUpload = forwardRef<HTMLInputElement, AdsFileUploadProps>(
 		const inputId = useId();
 		const feedbackId = useId();
 		const selected = files === undefined ? internalFiles : files;
-		const validateSelection = shouldAcceptSelection ?? onValidateSelection;
 		const blocked = disabled || isLoading;
 		const vetoMessage = selectionVeto && !error ? DEFAULT_SELECTION_VETO_MESSAGE : '';
 		const visibleError = error || vetoMessage || rejections.map((item) => item.message).join(' ');

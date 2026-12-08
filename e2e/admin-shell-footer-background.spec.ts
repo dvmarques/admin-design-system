@@ -48,9 +48,12 @@ for (const theme of ['light', 'dark'] as const) {
 			element.style.removeProperty('--ads-color-surface-raised');
 		});
 
-		await page.locator('html').evaluate((element, token) => {
-			element.style.setProperty(token, theme === 'light' ? '#eaf2ff' : '#223344');
-		}, customSidebarToken);
+		await page.locator('html').evaluate(
+			(element, { token, theme: currentTheme }) => {
+				element.style.setProperty(token, currentTheme === 'light' ? '#eaf2ff' : '#223344');
+			},
+			{ token: customSidebarToken, theme },
+		);
 		const customSidebar = await resolveTokenColor(page, customSidebarToken);
 		await shell.evaluate((element, token) => {
 			element.style.setProperty('--ads-sidebar-background', `var(${token})`);

@@ -37,4 +37,4 @@
 ## Archive
 
 - Change movida para `openspec/changes/archive/2026-12-08-issue-397-smart-table-overscan`; spec principal `openspec/specs/smart-table/spec.md` sincronizada (virtualização e normalização de overscan). Commit do archive: `2960a94bd14c4e1323cd7224d8b39fc1b6c9ed6c`. `npx --yes @fission-ai/openspec@2.2.0 validate --all --strict --no-interactive`: 73/73 após o sync.
-- Pós-merge `develop` (squashes #405 e React 19 #400; baseline admin em `docs/bundle-baseline.json`): [CI](https://github.com/dvmarques/admin-design-system/actions/runs/47986929930), [Security Gate](https://github.com/dvmarques/admin-design-system/actions/runs/47986930046), [Pages](https://github.com/dvmarques/admin-design-system/actions/runs/47986929824).
+- Pós-merge `develop` (squashes #405 e React 19 #400; baseline admin em `docs/bundle-baseline.json`): [CI](https://github.com/dvmarques/admin-design-system/actions/runs/47987736163), [Security Gate](https://github.com/dvmarques/admin-design-system/actions/runs/47987736279), [Pages](https://github.com/dvmarques/admin-design-system/actions/runs/47987736160).

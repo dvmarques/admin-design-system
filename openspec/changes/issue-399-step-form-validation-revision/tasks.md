@@ -21,8 +21,7 @@
 
 ## Evidências de validação
 
-- [CI no commit funcional `1d58e5f`](https://github.com/dvmarques/admin-design-system/actions/runs/47962771514): format, lint, build, typecheck, testes Node/CI e Vitest (91 arquivos, 1657 testes, incluindo os 5 novos testes e SSR) aprovados. Artefatos, Storybook e demo Next.js aprovados.
-- OpenSpec 2.2.0 strict: 74 itens aprovados, zero falhas.
-- E2E Playwright: Chromium 1/2 (310), Chromium 2/2 (292), Firefox (33), WebKit (32, 1 skipped); nenhum teste falhou. Validação de release não aplicável.
-- [Security Gate](https://github.com/dvmarques/admin-design-system/actions/runs/47962771469) e [Pages](https://github.com/dvmarques/admin-design-system/actions/runs/47962771479) aprovados.
-- O clone e CLI local foram bloqueados por DNS (EAI_AGAIN). A validação foi realizada pela sequência equivalente oficial da CI, não pela execução local de `npm run validate`. Sem alterações em snapshots. Este commit registra evidências e altera apenas tasks; a CI do novo SHA deve ser conferida antes de integrar.
+- Local no SHA `8ed5286`: `npm run format`, `npm run lint`, `npm run build`, `npm run typecheck` e `npm run test:quality` (Vitest 91 arquivos, 1660 testes; release 162 pass, 2 skipped) aprovados; `npx --yes @fission-ai/openspec@2.2.0 validate --all --strict --no-interactive` (74/74); E2E `interações de abas, campos, tabela e etapas` (Chromium, inclui `/catalogo/step-form`) aprovado. `npm run validate` agregado e E2E completo multi-navegador não foram executados localmente.
+- [CI no SHA `8ed5286`](https://github.com/dvmarques/admin-design-system/actions/runs/47965975828): Qualidade rápida, Artefatos, Política de develop e Fluxos no navegador (Chromium 1/2, Chromium 2/2, Firefox, WebKit) aprovados; Validação de release ignorada (fora de release).
+- [Security Gate](https://github.com/dvmarques/admin-design-system/actions/runs/47965975748) e [Pages](https://github.com/dvmarques/admin-design-system/actions/runs/47965975686) aprovados no SHA `8ed5286`.
+- Evidência anterior (`1d58e5f`, runs `47962771514` / `47963510712` no `f2b79a0`) permanece como baseline funcional da feature; sem alterações em snapshots.

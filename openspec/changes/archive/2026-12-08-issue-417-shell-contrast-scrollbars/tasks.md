@@ -18,6 +18,7 @@
 - [x] 3.2 Executar `npm run validate` (lint, build, tipos, quality, E2E) e confirmar que nenhum E2E falha; diagnosticar com `npm run test:e2e:verbose`.
 - [x] 3.3 Executar `openspec.cmd validate --all --strict` ou equivalente fixado 2.2.0; revisar diff e registrar evidências.
 - [x] 3.4 Conferir com `npm run inspect:packages` os orçamentos de distribuição sem aumentar nenhum limite.
+- [x] 3.5 Obter a aprovação da revisão de código da PR (segunda rodada, sem Bloqueante e com todos os itens resolvidos).
 
 ## Evidências e limitações
 

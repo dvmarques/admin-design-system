@@ -29,13 +29,13 @@ export default defineConfig({
 		{
 			name: 'firefox',
 			testMatch:
-				/(smoke|dropdown-focus|theme-control|select-placeholder|native-form-reset|step-form-revision)\.spec\.ts$/,
+				/(smoke|dropdown-focus|theme-control|select-placeholder|native-form-reset|step-form-revision|admin-shell-scrollbar)\.spec\.ts$/,
 			use: { ...devices['Desktop Firefox'] },
 		},
 		{
 			name: 'webkit',
 			testMatch:
-				/(smoke|dropdown-focus|theme-control|select-placeholder|native-form-reset|step-form-revision)\.spec\.ts$/,
+				/(smoke|dropdown-focus|theme-control|select-placeholder|native-form-reset|step-form-revision|admin-shell-scrollbar)\.spec\.ts$/,
 			use: { ...devices['Desktop Safari'] },
 		},
 	],

@@ -10,6 +10,10 @@ para distinguir mudanças públicas de manutenção interna.
 
 ### [0.1.7] - Em andamento
 
+#### Changed
+
+- `AdsAdminShell` (`sidebar-header`): o botão de recolher passa a usar o par semântico do tema, não mais o fundo/hover da sidebar (restaure com `--ads-sidebar-toggle-*`). Novas `--ads-sidebar-scrollbar-*` personalizam as barras. (#417, OpenSpec `issue-417-shell-contrast-scrollbars`)
+
 ### [0.1.6] - 08-dez-2026
 
 #### Added

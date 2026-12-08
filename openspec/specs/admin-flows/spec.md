@@ -350,7 +350,7 @@ Enquanto `pending` for verdadeiro, `AdsConfirmDialog` MUST NOT fechar por Escape
 
 ### Requirement: Indicador e anúncios de revalidação explícita
 
-Etapas sinalizadas por mudança em `validationRevision` MUST usar `labels.requiresRevision` na indicação acessível do passo e `data-state="needs-revision"` no item do indicador, em vez de `labels.upcoming`. `AdsStepFormLabels` MUST expor `requiresRevision` e `revalidate` com padrões em pt-BR.
+Etapas sinalizadas por mudança em `validationRevision` MUST usar `labels.requiresRevision` na indicação acessível do passo e `data-state="needs-revision"` no item do indicador, em vez de `labels.upcoming`. `AdsStepFormLabels` MUST expor `requiresRevision` e `revalidate` como propriedades opcionais com padrões em pt-BR, preservando objetos de labels completos do contrato anterior.
 
 #### Scenario: Indicador de etapa explicitamente invalidada
 
@@ -366,3 +366,8 @@ Etapas sinalizadas por mudança em `validationRevision` MUST usar `labels.requir
 
 - **WHEN** Próxima ou Confirmar solicitam retorno via `onActiveStepChange` e `activeStepId` permanece na etapa atual até o próximo render do consumidor
 - **THEN** `labels.revalidate` permanece anunciado em `role="status"` sem ser substituído pelo anúncio da etapa ativa anterior
+
+#### Scenario: Compatibilidade de labels
+
+- **WHEN** o consumidor usa um objeto de labels completo anterior à introdução de validationRevision
+- **THEN** o objeto continua compatível com AdsStepFormLabels e os textos de revalidação usam os defaults; personalizações explícitas continuam válidas

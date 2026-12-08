@@ -29,9 +29,9 @@ export interface AdsStepDefinition {
 	 */
 	validate?: () => boolean | Promise<boolean>;
 	/**
-	 * Revisão dos dados relevantes à validação, inclusive fora dos campos nativos.
-	 * Ao mudar para o mesmo id, invalida esta etapa e as posteriores e descarta validações
-	 * pendentes. O valor inicial não invalida; mantenha-o estável enquanto os dados não mudarem.
+	 * Revisão dos dados validados, inclusive externos aos campos nativos.
+	 * Mudança para o mesmo id invalida esta etapa e as seguintes e descarta validações pendentes.
+	 * O valor inicial não invalida; mantenha-o estável até os dados mudarem.
 	 */
 	validationRevision?: string | number;
 }
@@ -45,18 +45,18 @@ export interface AdsStepFormLabels {
 	current: string;
 	upcoming: string;
 	/** Etapas explicitamente invalidadas por mudança em `validationRevision`. */
-	requiresRevision: string;
+	requiresRevision?: string;
 	back: string;
 	next: string;
 	submit: string;
 	cancel: string;
 	invalidStep: string;
 	validating: string;
-	/** Anunciado em `role="status"` ao solicitar retorno a uma etapa que precisa ser revalidada. `{label}` é substituído. */
-	revalidate: string;
+	/** Anúncio de retorno para revalidação em `role="status"`; substitui `{label}`. */
+	revalidate?: string;
 }
 
-const defaultLabels: AdsStepFormLabels = {
+const defaultLabels: Required<AdsStepFormLabels> = {
 	stepsLabel: 'Etapas',
 	stepOf: 'Etapa {current} de {total}',
 	stepAnnouncement: 'Etapa {current} de {total}: {label}',
@@ -134,6 +134,8 @@ export function AdsStepForm({
 	...props
 }: AdsStepFormProps) {
 	const labels = { ...defaultLabels, ...labelOverrides };
+	labels.requiresRevision ??= defaultLabels.requiresRevision;
+	labels.revalidate ??= defaultLabels.revalidate;
 	const baseId = useId().replace(/[^\w-]/g, '');
 	const total = steps.length;
 	const found = steps.findIndex((step) => step.id === activeStepId);
@@ -244,7 +246,7 @@ export function AdsStepForm({
 	}, [steps, index]);
 
 	// Os campos não podem ser editados enquanto a validação assíncrona decide sobre os dados que
-	// ela recebeu. `inert` por atributo (e não pela prop) para funcionar também no React 18.
+	// ela recebeu. `inert` é aplicado diretamente às seções montadas durante a validação.
 	useEffect(() => {
 		if (validating === null) return;
 		const sections = Object.values(sectionRefs.current).filter(

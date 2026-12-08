@@ -1892,6 +1892,8 @@ solicita retorno à primeira pendente por `onActiveStepChange` e combina esse te
 com o anúncio da etapa de destino quando o consumidor aplica o id. Etapas
 explicitamente invalidadas usam `labels.requiresRevision` e
 `data-state="needs-revision"` no indicador em vez de `labels.upcoming`.
+Em `AdsStepFormLabels`, `requiresRevision` e `revalidate` são opcionais e usam os
+padrões em pt-BR quando omitidas.
 Qualquer revisão alterada durante validação assíncrona descarta o resultado,
 inclusive na confirmação final, e libera o carregamento. A Promise do
 consumidor não é abortada; gerencie cancelamento ou efeitos colaterais na
@@ -2308,7 +2310,7 @@ Em React 19, use `<button type="reset">` (ou `AdsButton type="reset"`) e `form.r
 
 - Input, Textarea, Checkbox, Radio, Switch e Select nativo seguem o formulário HTML; Select com placeholder distingue a opção vazia legítima da ausência de seleção.
 - OTP, PasswordInput, MaskedInput, Combobox (input/popover), Autocomplete e MultiSelect também reconhecem a associação externa via `form`. O reset limpa rascunhos e estados transitórios sem fabricar eventos de edição. MaskedInput mantém a notificação histórica de valor restaurado no modo não controlado quando o valor muda.
-- DatePicker (single/range), TimePicker e FileUpload seguem o formulário ancestral; não oferecem uma prop `form` para associação externa. DatePicker e TimePicker submetem os valores canônicos apenas quando os nomes são fornecidos. FileUpload restaura a lista local `defaultFiles` ou respeita `files`, limpa rejeições e não envia arquivos implicitamente: o consumidor monta sua própria submissão. O reset nativo não chama `onFilesChange`, `onValueChange` nem outros callbacks de edição; quem espelha estado no React deve reconciliar em `onReset` do formulário quando necessário.
+- DatePicker (single/range), TimePicker e FileUpload seguem o formulário ancestral; não oferecem uma prop `form` para associação externa. DatePicker e TimePicker submetem os valores canônicos apenas quando os nomes são fornecidos. FileUpload restaura a lista local `defaultFiles` ou respeita `files`, limpa rejeições e o veto interno e não envia arquivos implicitamente: o consumidor monta sua própria submissão. O reset nativo não chama `onFilesChange`, `onValueChange` nem outros callbacks de edição; quem espelha estado no React deve reconciliar em `onReset` do formulário quando necessário.
 - A reconciliação dos controles compostos ocorre após a ação nativa e o encerramento do evento cancelável. Não leia o `FormData` composto de forma síncrona dentro de `onReset` ou imediatamente após `form.reset()`; aguarde a atualização da UI. Erros de negócio, mensagens externas, props controladas e transporte permanecem sob responsabilidade do consumidor.
 - Não há reset automático de estados de aplicação fora do formulário. Para reset cancelado, a aplicação também deve evitar alterações de estado no próprio handler.
 

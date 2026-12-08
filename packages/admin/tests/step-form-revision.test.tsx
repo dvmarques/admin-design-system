@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import axe from 'axe-core';
 import { describe, expect, it, vi } from 'vitest';
-import { AdsStepForm, type AdsStepFormProps } from '../src/index.js';
+import { AdsStepForm, type AdsStepFormLabels, type AdsStepFormProps } from '../src/index.js';
 
 function deferred() {
 	let resolve!: (value: boolean) => void;
@@ -18,6 +18,7 @@ function Wizard({
 	revision = 0,
 	onActiveStepChange = () => {},
 	onSubmit = () => {},
+	labels,
 	validateA = () => true,
 	validateC = () => true,
 }: Partial<Omit<AdsStepFormProps, 'steps'>> & {
@@ -29,6 +30,7 @@ function Wizard({
 		<AdsStepForm
 			activeStepId={activeStepId}
 			aria-label="Fluxo externo"
+			{...(labels ? { labels } : {})}
 			onActiveStepChange={onActiveStepChange}
 			onSubmit={onSubmit}
 			steps={[
@@ -52,7 +54,56 @@ const flushStatus = () => act(() => new Promise<void>((resolve) => queueMicrotas
 const form = () => screen.getByRole('form', { name: 'Fluxo externo' });
 const indicator = () => within(screen.getByRole('list', { name: 'Etapas' }));
 
+const legacyLabels = (): AdsStepFormLabels => ({
+	stepsLabel: 'Etapas',
+	stepOf: 'Etapa {current} de {total}',
+	stepAnnouncement: 'Etapa {current}: {label}',
+	completed: 'concluída',
+	current: 'etapa atual',
+	upcoming: 'pendente',
+	back: 'Voltar',
+	next: 'Próxima',
+	submit: 'Confirmar',
+	cancel: 'Cancelar',
+	invalidStep: 'Corrija os campos.',
+	validating: 'Validando…',
+});
+
 describe('AdsStepForm explicit validation revision', () => {
+	it('uses default revision labels when requiresRevision and revalidate are undefined', async () => {
+		const labels = {
+			...legacyLabels(),
+			requiresRevision: undefined,
+			revalidate: undefined,
+		};
+		const { rerender } = render(<Wizard activeStepId="c" labels={labels} />);
+		rerender(<Wizard activeStepId="c" labels={labels} revision={1} />);
+		expect(indicator().getByRole('button', { name: /Dados.*requer revisão/ })).toBeVisible();
+		submit();
+		await flushStatus();
+		expect(screen.getByRole('status')).toHaveTextContent(
+			'Revise a etapa Dados antes de continuar.',
+		);
+	});
+
+	it('accepts legacy labels and custom revision text', async () => {
+		const labels = legacyLabels();
+		const { rerender } = render(<Wizard activeStepId="c" labels={labels} />);
+		rerender(<Wizard activeStepId="c" labels={labels} revision={1} />);
+		expect(indicator().getByRole('button', { name: /Dados.*requer revisão/ })).toBeVisible();
+		const customLabels = {
+			...labels,
+			requiresRevision: 'revalidar',
+			revalidate: 'Revise {label}.',
+		};
+		rerender(<Wizard activeStepId="c" labels={customLabels} revision={1} />);
+		expect(indicator().getByRole('button', { name: /Dados.*revalidar/ })).toBeVisible();
+		submit();
+		await flushStatus();
+		expect(screen.getByRole('status')).toHaveTextContent('Revise Dados.');
+		expect(form()).not.toHaveAttribute('aria-busy');
+	});
+
 	it('invalidates an already validated step and its downstream marks', () => {
 		const onActiveStepChange = vi.fn();
 		const { rerender } = render(<Wizard onActiveStepChange={onActiveStepChange} />);

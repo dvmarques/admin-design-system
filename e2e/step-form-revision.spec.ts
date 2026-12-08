@@ -1,0 +1,46 @@
+import { expect, test } from '@playwright/test';
+import { expectNoAxeViolations } from './axe';
+import { waitForHydration } from './hydration';
+
+test('revisão externa invalida etapas e descarta confirmação obsoleta', async ({ page }) => {
+	await page.goto('/step-form-revision');
+	const form = page.getByRole('form', { name: 'Fluxo de revisão' });
+	const next = form.getByRole('button', { name: 'Próxima' });
+	const confirm = form.getByRole('button', { name: 'Confirmar' });
+	const change = page.getByRole('button', { name: 'Alterar dados externos' });
+	const resolve = page.getByRole('button', { name: 'Resolver validação' });
+	await waitForHydration(next);
+	await next.click();
+	await expect(form.getByRole('heading', { name: 'Notas' })).toBeFocused();
+	await next.click();
+	// Inert panels are excluded from the accessibility tree during validation.
+	const final = form.locator('.ads-step-form-panel').filter({ hasText: 'Confirmação' });
+	await expect(final).toBeVisible();
+	await confirm.click();
+	await expect(form).toHaveAttribute('aria-busy', 'true');
+	await expect(final).toHaveAttribute('inert', '');
+	await expect(confirm).toHaveAttribute('aria-disabled', 'true');
+	await change.click();
+	await expect(form).not.toHaveAttribute('aria-busy');
+	await expect(final).not.toHaveAttribute('inert');
+	const indicator = form.getByRole('list', { name: 'Etapas' });
+	await expect(indicator.locator('[data-state="needs-revision"]')).toHaveCount(2);
+	await resolve.click();
+	await expect(page.getByText('Validações resolvidas: 1')).toBeVisible();
+	await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
+	await expect(page.getByText('Confirmações: 0')).toBeVisible();
+	await expect(form).not.toHaveAttribute('aria-busy');
+	await confirm.click();
+	await expect(form.getByRole('heading', { name: 'Dados' })).toBeFocused();
+	await expect(form.getByRole('status')).toContainText('Revise a etapa Dados');
+	await expectNoAxeViolations(page);
+	await expect(indicator.getByRole('button', { name: /Confirmação/ })).toHaveCount(0);
+	await next.click();
+	await expect(form.getByRole('heading', { name: 'Notas' })).toBeFocused();
+	await next.click();
+	await confirm.click();
+	await expect(form).toHaveAttribute('aria-busy', 'true');
+	await resolve.click();
+	await expect(page.getByText('Confirmações: 1')).toBeVisible();
+	await expect(form).not.toHaveAttribute('aria-busy');
+});

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { AdsFileUpload, type AdsFileRejection } from '@dvmarques/admin-ds-components';
+import { AdsButton, AdsFileUpload, type AdsFileRejection } from '@dvmarques/admin-ds-components';
 
 const meta = {
 	title: 'Forms/FileUpload',
@@ -78,5 +78,22 @@ export const States: Story = {
 			<AdsFileUpload disabled label="Desabilitado" />
 			<AdsFileUpload isLoading label="Enviando" />
 		</div>
+	),
+};
+
+export const VetoAndReset: Story = {
+	parameters: {
+		docs: {
+			description: {
+				story:
+					'`shouldAcceptSelection` pode vetar a seleção; o reset nativo limpa o veto interno e restaura o estado visual, sem notificar `onFilesChange` nem `onReject`.',
+			},
+		},
+	},
+	render: () => (
+		<form className="flex max-w-xl flex-col gap-3">
+			<AdsFileUpload label="Arquivo de dados" shouldAcceptSelection={() => false} />
+			<AdsButton type="reset">Restaurar</AdsButton>
+		</form>
 	),
 };

@@ -8,7 +8,7 @@ Componentes React reutilizáveis do **Admin Design System**: botões, campos e s
 npm install @dvmarques/admin-ds-tokens @dvmarques/admin-ds-components
 ```
 
-Peers obrigatórios: `react >=18.2.0` e `react-dom >=18.2.0`. Instale os pacotes com versões mutuamente compatíveis. O CSS já está compilado, dispensando Tailwind no consumidor.
+Peers obrigatórios: `react ^19.0.0` e `react-dom ^19.0.0` (somente React 19). Instale os pacotes com versões mutuamente compatíveis. O CSS já está compilado, dispensando Tailwind no consumidor.
 
 ## Usar em Next.js App Router
 

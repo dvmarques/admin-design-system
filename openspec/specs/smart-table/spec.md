@@ -285,7 +285,7 @@ AdsSmartTable MUST permitir composição de AdsPagination com salto direto e MAY
 
 ### Requirement: Virtualização opcional de linhas
 
-`AdsSmartTable` MUST aceitar `virtualization` (`rowHeight`, `height`, `overscan` opcional) e, com valores válidos, renderizar só as linhas visíveis mais o overscan em uma região rolável de altura máxima `height`, com cabeçalho fixo e altura total equivalente à de todas as linhas. Sem a prop, ou com valores inválidos, MUST renderizar todas as linhas como antes. A renderização inicial MUST ser igual no servidor e no cliente.
+`AdsSmartTable` MUST aceitar `virtualization` (`rowHeight`, `height`, `overscan` opcional) e, com alturas positivas e finitas, renderizar só as linhas visíveis mais o overscan normalizado em uma região rolável de altura máxima `height`, com cabeçalho fixo e altura total equivalente à de todas as linhas. Sem a prop, ou com alturas inválidas, MUST renderizar todas as linhas como antes. A renderização inicial MUST ser igual no servidor e no cliente.
 
 #### Scenario: Muitas linhas
 
@@ -299,13 +299,23 @@ AdsSmartTable MUST permitir composição de AdsPagination com salto direto e MAY
 
 #### Scenario: Configuração ausente ou inválida
 
-- **WHEN** `virtualization` é omitida, ou `rowHeight` ou `height` não são números positivos
+- **WHEN** `virtualization` é omitida, ou `rowHeight` ou `height` não são números positivos e finitos
 - **THEN** todas as linhas são renderizadas e `aria-rowcount` não é definido
 
 #### Scenario: Acessibilidade da tabela virtualizada
 
 - **WHEN** a tabela virtualizada é verificada com `axe` nos temas claro e escuro
 - **THEN** não há violações
+
+#### Scenario: Overscan omitido ou não finito
+
+- **WHEN** as alturas são válidas e o overscan é omitido ou é NaN, Infinity ou -Infinity
+- **THEN** a janela inicial, intermediária e final equivale ao overscan padrão 6, preservando a virtualização, os espaçadores, a semântica ARIA e a linha focada
+
+#### Scenario: Overscan finito
+
+- **WHEN** o overscan é negativo, fracionário, zero ou inteiro positivo
+- **THEN** a janela usa zero para negativos, arredonda fracionários não negativos para baixo e preserva zero e inteiros positivos, mantendo seleção, foco e os estados de carregamento, vazio e erro
 
 ### Requirement: Redimensionamento de colunas acessível
 

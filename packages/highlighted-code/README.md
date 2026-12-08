@@ -8,7 +8,7 @@
 npm install @dvmarques/admin-ds-tokens @dvmarques/admin-ds-highlighted-code
 ```
 
-Peers obrigatórios: React e React DOM `>=18.2.0`. O motor Shiki é dependência **deste pacote opcional**; não é necessário instalá-lo separadamente na instalação normal nem instalar `components` ou `admin` para usar o realce.
+Peers obrigatórios: React e React DOM `^19.0.0` (somente React 19). O motor Shiki é dependência **deste pacote opcional**; não é necessário instalá-lo separadamente na instalação normal nem instalar `components` ou `admin` para usar o realce.
 
 ## Usar em Next.js
 

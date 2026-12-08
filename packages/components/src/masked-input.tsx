@@ -179,7 +179,7 @@ export const AdsMaskedInput = forwardRef<HTMLInputElement, AdsMaskedInputProps>(
 			nodeRef.current = node;
 		}, []);
 
-		// `useLayoutEffect` has no SSR guard (React >=18.2 peer), like `overlay-utils`; it never runs on the server.
+		// `useLayoutEffect` has no SSR guard (React 19 peer), like `overlay-utils`; it never runs on the server.
 		// Both refs point at the HTML input; the engine's own component ref never leaks out.
 		useLayoutEffect(() => {
 			const node = nodeRef.current;

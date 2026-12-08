@@ -2,7 +2,7 @@
 
 ## Instalação externa pelo npm
 
-Os quatro pacotes `@dvmarques/admin-ds-*` estão publicados no npm. Para uma aplicação React/Next.js App Router, escolha os pacotes necessários e os respectivos peers; os manifests pedem React e React DOM `>=18.2.0`. A aplicação de demonstração usa Next.js 16/React 19; **isso é uma combinação testada no projeto, não garantia de suporte para todas as versões de Next.js**.
+Os quatro pacotes `@dvmarques/admin-ds-*` estão publicados no npm. Para uma aplicação React/Next.js App Router, escolha os pacotes necessários e os respectivos peers; os manifests dos pacotes React exigem React e React DOM `^19.0.0` (somente React 19; React 18 e majors futuras não são suportadas). Atualize React e React DOM juntos antes de migrar para uma versão do ADS com esse contrato; se não puder migrar, mantenha uma versão anterior compatível do ADS. A aplicação de demonstração usa Next.js 16/React 19; **isso é uma combinação testada no projeto, não garantia de suporte para todas as versões de Next.js**.
 
 ```bash
 # UI básica: tokens + components
@@ -1840,13 +1840,13 @@ const steps = [
   depois de a etapa mudar ou do desmonte é descartado. Os campos ficam inertes
   durante a espera e editar um campo cancela a validação pendente (acione
   "Próxima" de novo), e alterar por código o valor de um campo nativo da etapa
-  durante a espera descarta o resultado; estado sem campo nativo correspondente
-  não é detectado, então evite alterá-lo enquanto valida.
-  Retorno síncrono continua sendo tratado de forma síncrona.
+  durante a espera descarta o resultado. Para mudanças sem campo nativo, use
+  `validationRevision` conforme abaixo. Retorno síncrono continua sendo tratado
+  de forma síncrona.
 - O indicador de etapas navega para etapas anteriores e, adiante, apenas para as
   que já foram validadas ao avançar (a atual e as intermediárias incluídas). Editar
   uma etapa remove essa marca, e "Próxima" a revalida. A marca depende de eventos
-  `change` borbulhantes nos campos da etapa.
+  `change` borbulhantes nos campos da etapa ou da revisão explícita.
 - `validate` roda ao avançar e ao confirmar; com `false`, a etapa não
   muda, um alerta é exibido e o foco vai ao primeiro campo `aria-invalid="true"`
   (ou ao título da etapa). Os erros de campo são do consumidor e devem ser
@@ -1860,6 +1860,43 @@ const steps = [
 - A última etapa mostra "Confirmar" (`labels.submit`), que valida e chama
   `onSubmit`. Inclua nela um resumo para revisão. `submitting` desabilita as
   ações e define `aria-busy`. `Enter` em um campo não envia nem avança.
+
+#### Revisão explícita para widgets e dados externos
+
+Cada `AdsStepDefinition` aceita `validationRevision?: string | number`. Use um
+contador ou chave semântica estável; altere a revisão na mesma atualização de
+estado dos dados relevantes. A primeira observação estabelece a base e renders com
+a mesma revisão não invalidam. Adicionar ou remover a revisão de um id existente
+também conta como mudança.
+
+```tsx
+const [selection, setSelection] = useState({ value: 'editor', revision: 0 });
+
+const changeSelection = (value: string) =>
+	setSelection((current) =>
+		current.value === value ? current : { value, revision: current.revision + 1 },
+	);
+
+const accessStep: AdsStepDefinition = {
+	id: 'access',
+	label: 'Acesso',
+	content: <CustomWidget value={selection.value} onValueChange={changeSelection} />,
+	validate: () => validateAccess(selection.value),
+	validationRevision: selection.revision,
+};
+```
+
+A revisão invalida a etapa e todas as posteriores, mesmo quando ela está oculta.
+Se uma anterior estiver pendente, Próxima/Confirmar anuncia `labels.revalidate`,
+solicita retorno à primeira pendente por `onActiveStepChange` e combina esse texto
+com o anúncio da etapa de destino quando o consumidor aplica o id. Etapas
+explicitamente invalidadas usam `labels.requiresRevision` e
+`data-state="needs-revision"` no indicador em vez de `labels.upcoming`.
+Qualquer revisão alterada durante validação assíncrona descarta o resultado,
+inclusive na confirmação final, e libera o carregamento. A Promise do
+consumidor não é abortada; gerencie cancelamento ou efeitos colaterais na
+aplicação. Sem a revisão, dados externos não são detectados automaticamente.
+Consulte a story `StepFormWithExternalRevision` para um exemplo executável.
 
 ## Paginação adaptativa e rodapé opcional
 
@@ -1969,7 +2006,8 @@ const [widths, setWidths] = useState<Record<string, number>>({});
   cabeçalho) e `aria-rowindex` em cada linha montada. A linha que contém o foco
   não é desmontada ao rolar. "Selecionar todas" e a contagem de selecionadas
   consideram todas as linhas recebidas, não só as montadas. O HTML inicial é a
-  primeira janela, igual no servidor e no cliente.
+  primeira janela, igual no servidor e no cliente. `overscan` omitido, `NaN` e
+  infinitos usam 6; negativos viram 0; fracionários são arredondados para baixo.
 - **Redimensionamento.** `onColumnWidthsChange` exibe uma alça por coluna
   (`role="separator"`, com `aria-valuenow`, `aria-valuemin` e `aria-valuemax`).
   Com o ponteiro, arraste; com o teclado, foque a alça e use ←/→ (10 px; Shift,
@@ -2165,7 +2203,7 @@ export function Equipe() {
 
 O texto da opção selecionada é truncado com reticências dentro da caixa do controle, sem invadir a seta (o recuo de `2,25rem` é preservado, inclusive em RTL) e sem alargar o contêiner; o rótulo completo continua como texto da opção, exposto pela semântica nativa. O estilo é escopado a `select.ads-select` simples (não afeta `multiple` nem os demais controles de `formControlClasses()`). O placeholder aparece com a cor `--ads-color-text-muted` e texto explícito; a atenuação é só reforço visual (no tema escuro e com `prefers-contrast: more` ela quase não difere do texto selecionado), e o diferencial é o texto explícito da ausência. Em `forced-colors` valem as cores do sistema. A atenuação usa `:has()` (navegadores modernos); sem suporte, só ela se perde, e o restante segue igual.
 
-Limitações: a aparência da lista aberta é do navegador; as validações automatizadas do `placeholder` usam React 19.2; o mesmo cenário de prova (45 verificações em Chromium: required, FormData, reset, controlado/não controlado, SSR e hidratação) foi executado uma vez, fora do repositório, com React 18.3.1, sem falhas nem avisos (o intervalo de peer `>=18.2` não tem teste automatizado recorrente) e Firefox e WebKit são verificados pela CI do repositório. Veja as stories `Forms/Select` e o catálogo `/catalogo/select`.
+Limitações: a aparência da lista aberta é do navegador; as validações automatizadas do `placeholder` usam React 19; Firefox e WebKit são verificados pela CI do repositório. A prova histórica com React 18 não constitui suporte no contrato atual. Veja as stories `Forms/Select` e o catálogo `/catalogo/select`.
 
 ## Seleção e validação de arquivos — AdsFileUpload (#232)
 

@@ -6,10 +6,23 @@ import { tmpdir } from 'node:os';
 import { setTimeout as delay } from 'node:timers/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { compareSemver } from './release-utils.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const npm = process.env.npm_execpath;
-assert.ok(npm, 'Run this script through npm so npm_execpath is available');
+/** Primeira versão publicada com peers React 19-only; releases anteriores mantêm >=18.2.0 no registry. */
+export const REACT_19_PEER_FROM_VERSION = '0.1.6';
+const LEGACY_REACT_PEER_RANGE = '>=18.2.0';
+const REACT_19_PEER_RANGE = '^19.0.0';
+
+export function expectedReactPeerRange(packageKey, registryVersion) {
+	if (packageKey === 'tokens') return undefined;
+	if (!registryVersion) return REACT_19_PEER_RANGE;
+	return compareSemver(registryVersion, REACT_19_PEER_FROM_VERSION) < 0
+		? LEGACY_REACT_PEER_RANGE
+		: REACT_19_PEER_RANGE;
+}
+/** Set in `main()` only; avoids asserting `npm_execpath` on import (e.g. unit tests). */
+let npm;
 const packageOrder = ['tokens', 'components', 'highlighted-code', 'admin'];
 const REGISTRY_RETRY_ATTEMPTS = 8;
 const REGISTRY_RETRY_DELAY_MS = 15_000;
@@ -87,6 +100,8 @@ async function ready(url, server) {
 }
 
 async function main() {
+	npm = process.env.npm_execpath;
+	assert.ok(npm, 'Run this script through npm so npm_execpath is available');
 	const registryVersion = process.env.PUBLIC_REGISTRY_VERSION;
 	if (
 		registryVersion &&
@@ -295,6 +310,27 @@ async function main() {
 				await delay(REGISTRY_RETRY_DELAY_MS);
 			}
 		}
+		for (const item of packageOrder) {
+			const name = nameFor(item);
+			const installed = JSON.parse(
+				await readFile(join(consumer, 'node_modules', name, 'package.json'), 'utf8'),
+			);
+			for (const dependency of ['react', 'react-dom']) {
+				const expected = expectedReactPeerRange(item, registryVersion);
+				const actual = installed.peerDependencies?.[dependency];
+				assert.equal(
+					actual,
+					expected,
+					`${name} ${dependency}: expected ${expected}, found ${actual}`,
+				);
+			}
+		}
+		for (const dependency of ['react', 'react-dom']) {
+			const installed = JSON.parse(
+				await readFile(join(consumer, 'node_modules', dependency, 'package.json'), 'utf8'),
+			);
+			assert.match(installed.version, /^19\./, dependency + ' must use React 19');
+		}
 		if (registryVersion) {
 			await command(npm, ['audit', 'signatures'], consumer, {
 				npm_config_userconfig: join(consumer, '.npmrc'),
@@ -359,7 +395,9 @@ async function main() {
 	}
 }
 
-main().catch((error) => {
-	console.error(error);
-	process.exitCode = 1;
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+	main().catch((error) => {
+		console.error(error);
+		process.exitCode = 1;
+	});
+}

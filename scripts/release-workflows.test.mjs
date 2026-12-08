@@ -251,6 +251,19 @@ test('release preparation validates its guards before staging and restores on ap
 	assert.match(prepareRelease, /await fs\.rm\(tempRoot/);
 });
 
+test('release preparation checks and uses the same npm CLI on all platforms', () => {
+	assert.match(prepareRelease, /process\.env\.npm_execpath/);
+	assert.match(prepareRelease, /npmCli \? process\.execPath : 'npm'/);
+	assert.match(prepareRelease, /npmCli \? \[npmCli, \.\.\.argumentsList\] : argumentsList/);
+	assert.match(prepareRelease, /runNpm\(\['--version'\]/);
+	assert.match(prepareRelease, /assertSupportedReleaseNpm\(npmVersion\)/);
+	assert.ok(
+		prepareRelease.indexOf('assertSupportedReleaseNpm(npmVersion)') <
+			prepareRelease.indexOf('await fs.mkdtemp'),
+	);
+	assert.doesNotMatch(prepareRelease, /PINNED_NPM/);
+});
+
 test('release preparation regenerates only the lockfile with isolated offline npm', () => {
 	assert.match(prepareRelease, /--package-lock-only/);
 	assert.match(prepareRelease, /--offline/);

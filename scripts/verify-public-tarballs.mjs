@@ -295,6 +295,22 @@ async function main() {
 				await delay(REGISTRY_RETRY_DELAY_MS);
 			}
 		}
+		for (const item of packageOrder) {
+			const name = nameFor(item);
+			const installed = JSON.parse(
+				await readFile(join(consumer, 'node_modules', name, 'package.json'), 'utf8'),
+			);
+			for (const dependency of ['react', 'react-dom']) {
+				const expected = item === 'tokens' ? undefined : '^19.0.0';
+				assert.equal(installed.peerDependencies?.[dependency], expected, name + ' ' + dependency);
+			}
+		}
+		for (const dependency of ['react', 'react-dom']) {
+			const installed = JSON.parse(
+				await readFile(join(consumer, 'node_modules', dependency, 'package.json'), 'utf8'),
+			);
+			assert.match(installed.version, /^19\./, dependency + ' must use React 19');
+		}
 		if (registryVersion) {
 			await command(npm, ['audit', 'signatures'], consumer, {
 				npm_config_userconfig: join(consumer, '.npmrc'),

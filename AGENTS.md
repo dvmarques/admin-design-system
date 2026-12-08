@@ -139,7 +139,7 @@ histórico Git. Em especial:
 - mudanças funcionais entram primeiro em `develop`, nunca apenas em `release/X.Y.Z`;
 - PRs em Draft não executam a CI automática de Pull Request; a validação completa
   acontece ao marcar Ready for review;
-- `release:prepare` exige npm `11.19.1`, branch `release/X.Y.Z` e working tree limpa;
+- `release:prepare` aceita npm estável `>=11.0.0`, exige branch `release/X.Y.Z` e working tree limpa; CI e publicação mantêm a versão de referência fixada;
 - a publicação só ocorre após o back-merge da mesma release para `develop`;
 - toda PR de release — `release/X.Y.Z -> master` e o respectivo back-merge — usa o label `release`, tem como assignee quem estiver conduzindo o processo e é integrada com merge commit;
 - PRs que não tiverem o label `release` e tenham `develop` como base são integradas por squash;

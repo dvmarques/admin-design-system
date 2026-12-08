@@ -41,6 +41,15 @@ export function compareSemver(a, b) {
 	return 0;
 }
 
+export function assertSupportedReleaseNpm(version) {
+	if (!STABLE_SEMVER.test(version) || compareSemver(version, '11.0.0') < 0) {
+		throw new Error(
+			`Use npm 11.0.0 ou superior (versão estável) para preparar releases; atual: ${version}.`,
+		);
+	}
+	return version;
+}
+
 export function nextPatch(version) {
 	const [major, minor, patch] = assertStableSemver(version).split('.').map(Number);
 	return `${major}.${minor}.${patch + 1}`;

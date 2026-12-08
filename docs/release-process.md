@@ -9,7 +9,7 @@ Este documento descreve o fluxo operacional de release do Admin Design System. A
 - Releases usam somente SemVer estável `X.Y.Z`.
 - Branches de release usam `release/X.Y.Z` e tags usam `vX.Y.Z`.
 - A versão do produto é coordenada entre raiz, `packages/*`, `apps/*`, dependências internas e lockfile.
-- O projeto fixa npm `11.19.1` em `packageManager`; use essa versão na preparação.
+- O projeto aceita npm estável `>=11.0.0` na preparação local. A versão `11.19.1` em `packageManager` continua sendo a referência fixa para CI e publicação.
 
 ## Política editorial do changelog (issue #286)
 
@@ -118,14 +118,14 @@ Em PRs para `develop` cujos arquivos alterados são todos documentação (`opens
 
    O `--approve` insere um comentário Markdown invisível com hash SHA-256 do **texto exato** da seção revisada; essa marca fica no commit, mas não entra nas GitHub Release Notes. O `--check` confirma a integridade; qualquer edição posterior invalida a aprovação e exige nova revisão e `--approve`. Duplicidade da mesma issue principal, entradas excessivamente longas, falta de entradas ou de aprovação impedem o fechamento. A revisão humana é responsável por não omitir mudanças.
 
-7. Faça **commit do `CHANGELOG.md` aprovado**, deixe working tree limpa e use npm `11.19.1`.
+7. Faça **commit do `CHANGELOG.md` aprovado**, deixe working tree limpa e use npm estável `>=11.0.0`.
 8. Execute:
 
    ```bash
    npm run release:prepare -- X.Y.Z
    ```
 
-O comando exige também a aprovação editorial válida do changelog antes de escrever. Ele valida SemVer, changelog e versões coordenadas antes de escrever. Ele prepara manifests/changelog em staging, regenera o lockfile em diretório temporário com npm offline e só aplica o conjunto final após sucesso. Em falha de aplicação, restaura o estado anterior.
+O comando exige também a aprovação editorial válida do changelog antes de escrever. Ele valida SemVer, changelog e versões coordenadas antes de escrever. Ele prepara manifests/changelog em staging, regenera o lockfile em diretório temporário com npm offline e só aplica o conjunto final após sucesso. A mesma instância do npm verifica a versão, gera o lockfile e executa `npm ci` offline. A CI deve confirmar que o lockfile é instalável com a versão de referência; versões superiores não dispensam esse gate. Em falha de aplicação, restaura o estado anterior.
 
 O changelog fecha a versão com a data civil de `America/Sao_Paulo` no formato `dd-mmm-aaaa` e abre um placeholder para o próximo patch. O placeholder não obriga que a próxima release seja patch; uma futura preparação pode renomeá-lo para minor ou major preservando o conteúdo acumulado.
 

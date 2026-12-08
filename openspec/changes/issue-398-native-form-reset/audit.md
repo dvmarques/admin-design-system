@@ -65,3 +65,9 @@ O ambiente de trabalho não consegue resolver DNS de github.com ou registry.npmj
 - Gzip de components: 95.284 B (limite 95.000 B); novo limite 95.400 B. Cenário components-public: 34.031/12.127 B (minificado/gzip); limites 34.100/12.200 B. Cenário admin-public: 74.436/25.019 B; limites 74.500/25.100 B. Os valores foram arredondados acima das medições, com os demais budgets preservados. CSS, tokens, highlighted-code e cenário masked-input permaneceram dentro dos limites.
 - Prettier ainda apontou Combobox; o callback de reset foi extraído para uma função nomeada, sem alterar a lógica. O formatter local permanece indisponível por DNS; confirmação na CI necessária.
 - OpenSpec, Security Gate e todos os jobs E2E aprovados. A nova execução ainda precisa validar as alterações e os testes unitários da extensão.
+
+## CI da extensão — formatação residual
+
+- [Distribuição](https://github.com/dvmarques/admin-design-system/actions/runs/47969748503/job/147152531718) aprovada no SHA `816622a4257667138718f853f7a221fa92c4ec97`, incluindo os cinco budgets ajustados. Política develop e Security Gate também aprovados.
+- [Qualidade rápida](https://github.com/dvmarques/admin-design-system/actions/runs/47969748503/job/147152531276) apontou apenas `docs/scenario-budget.json` e `combobox.tsx`. Restaurado o layout original do JSON, preservando os valores medidos; simplificada a expressão de seleção no Combobox.
+- Diagnóstico de formatação adicionado à CI: em caso de falha, imprime o diff do formatter no checkout efêmero, preservando a falha do check original. Não altera a branch automaticamente nem desabilita o gate. Remover o diagnóstico temporário após resolver a formatação residual.

@@ -41,6 +41,12 @@ jobs:
       - run: npm install --global npm@11.19.1
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run format
+        id: format
+      - name: Mostrar diff do Prettier em caso de falha
+        if: failure() && steps.format.outcome == 'failure'
+        run: |
+          npm run format:write
+          git --no-pager diff --
       - run: npm run lint
       - run: npm run build --workspace @dvmarques/admin-ds-tokens
       - run: npm run build --workspace @dvmarques/admin-ds-components

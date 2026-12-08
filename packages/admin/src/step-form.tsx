@@ -29,9 +29,9 @@ export interface AdsStepDefinition {
 	 */
 	validate?: () => boolean | Promise<boolean>;
 	/**
-	 * Revisão dos dados relevantes à validação, inclusive fora dos campos nativos.
-	 * Ao mudar para o mesmo id, invalida esta etapa e as posteriores e descarta validações
-	 * pendentes. O valor inicial não invalida; mantenha-o estável enquanto os dados não mudarem.
+	 * Revisão dos dados validados, inclusive externos aos campos nativos.
+	 * Mudança para o mesmo id invalida esta etapa e as seguintes e descarta validações pendentes.
+	 * O valor inicial não invalida; mantenha-o estável até os dados mudarem.
 	 */
 	validationRevision?: string | number;
 }
@@ -52,7 +52,7 @@ export interface AdsStepFormLabels {
 	cancel: string;
 	invalidStep: string;
 	validating: string;
-	/** Anunciado em `role="status"` ao solicitar retorno a uma etapa que precisa ser revalidada. `{label}` é substituído. */
+	/** Anúncio de retorno para revalidação em `role="status"`; substitui `{label}`. */
 	revalidate?: string;
 }
 

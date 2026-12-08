@@ -6,7 +6,7 @@ Perfil **Critical**: alteração aditiva de API pública, com risco de compatibi
 
 ## What Changes
 
-- Expor `onValidateSelection` e o tipo público `AdsFileSelection` para inspecionar a seleção completa, os aceitos e as rejeições tipadas, com veto síncrono antes do commit.
+- Expor `shouldAcceptSelection` e o tipo público `AdsFileSelection` para inspecionar a seleção completa, os aceitos e as rejeições tipadas, com veto síncrono antes do commit.
 - Preservar o comportamento existente sem a nova prop, inclusive filtros, rejeições, estados e acessibilidade.
 - Documentar a aceitação de XML com MIME vazio quando `.xml` consta em `accept`, sem inferir MIME nem dispensar validação no servidor.
 - Adicionar exemplos no Storybook e no Admin Demo, testes unitários e E2E.

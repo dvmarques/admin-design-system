@@ -56,7 +56,7 @@ export const BatchValidation: Story = {
 				maxFiles={3}
 				multiple
 				onFilesChange={setFiles}
-				onValidateSelection={({ rejections }) => rejections.length === 0}
+				shouldAcceptSelection={({ rejections }) => rejections.length === 0}
 			/>
 		);
 	},

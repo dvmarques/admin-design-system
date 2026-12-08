@@ -199,6 +199,7 @@ export interface AdsSmartTableProps<Row> extends Omit<
 
 const emptyIds: readonly string[] = [];
 const emptyWidths: Readonly<Record<string, number>> = {};
+const defaultOverscan = 6;
 /** O `divide-y` da tabela soma bordas à altura da linha; a virtualização usa sombras no lugar. */
 const virtualRowStyle: CSSProperties = { borderWidth: 0 };
 
@@ -690,7 +691,7 @@ export function AdsSmartTable<Row>({
 							count: pageRows.length,
 							focusedIndex: focusedIndex >= 0 ? focusedIndex : null,
 							height: virtual.height,
-							overscan: virtual.overscan,
+							overscan: virtual.overscan ?? defaultOverscan,
 							rowHeight: virtual.rowHeight,
 							scrollTop,
 						}).map((slice, position) =>

@@ -11,7 +11,7 @@
 
 ## 3. StepForm
 
-- [x] 3.1 Preservar tipo público anterior e defaults; adicionar teste de tipos e de labels omitidas/personalizadas.
+- [x] 3.1 Preservar tipo público anterior e defaults; adicionar teste de labels omitidas/personalizadas em `step-form-revision.test.tsx` (comportamento Vitest; não exercita `tsc` isolado) e compatibilidade de tipos na página demo `apps/admin-demo/app/step-form-revision/page.tsx`.
 - [x] 3.2 Implementar fixture Next.js de revisão e teste E2E com CSS distribuído, foco, busy/inert, resultado obsoleto e confirmação após revalidação.
 - [x] 3.3 Executar testes focados e typecheck; revisar acessibilidade e comportamento.
 
@@ -24,11 +24,4 @@
 
 ## Evidências e pendências
 
-Implementação e revisão estática registradas no commit `01e8615` e no follow-up de revisão. Validação remota em 08/12/2026 no SHA `f78694d8681d781b7842c67a71e7576a839b8c69`:
-
-- 1.2 e 4.4: OpenSpec 2.2.0 `validate --all --strict --no-interactive` aprovado no job Política de develop.
-- 2.3 e 3.3: cobertura Vitest e typecheck aprovados no job Qualidade rápida; regressões de reset, labels e acessibilidade incluídas na suíte.
-- 4.3: matriz Playwright aprovada em Chromium (dois shards), Firefox e WebKit, incluindo a fixture de revisão de etapas. Execução por projetos na CI, não pelo comando agregado local.
-- 4.2: formatação, lint, builds, tipos, cobertura, inspeção de pacotes, peer opcional e smoke de tarballs em Next.js externo aprovados na CI. Os logs do [job Qualidade rápida](https://github.com/dvmarques/admin-design-system/actions/runs/48040766065/job/147389172825) confirmam também `npm run test:ci` (165 testes), além de 1.720 testes Vitest aprovados. Validação equivalente distribuída pelos jobs da CI; o comando agregado `npm run validate` não foi executado localmente.
-
-Evidências: [CI](https://github.com/dvmarques/admin-design-system/actions/runs/48040766065), [Security Gate](https://github.com/dvmarques/admin-design-system/actions/runs/48040766066) e [GitHub Pages](https://github.com/dvmarques/admin-design-system/actions/runs/48040766045). Validação de release e publicação ignoradas, não contabilizadas como sucesso. Ambiente local sem checkout/dependências; nova CI necessária após este registro.
+Validação remota referenciada no [run 48047170165](https://github.com/dvmarques/admin-design-system/actions/runs/48047170165) da CI. Atualizar após cada push com os runs do HEAD publicado.

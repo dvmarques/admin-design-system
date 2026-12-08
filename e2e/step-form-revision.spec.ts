@@ -27,6 +27,7 @@ test('revisão externa invalida etapas e descarta confirmação obsoleta', async
 	await expect(indicator.locator('[data-state="needs-revision"]')).toHaveCount(2);
 	await resolve.click();
 	await expect(page.getByText('Validações resolvidas: 1')).toBeVisible();
+	await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
 	await expect(page.getByText('Confirmações: 0')).toBeVisible();
 	await expect(form).not.toHaveAttribute('aria-busy');
 	await confirm.click();

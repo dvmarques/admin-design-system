@@ -82,6 +82,14 @@ export const States: Story = {
 };
 
 export const VetoAndReset: Story = {
+	parameters: {
+		docs: {
+			description: {
+				story:
+					'`shouldAcceptSelection` pode vetar a seleção; o reset nativo limpa o veto interno e restaura o estado visual, sem notificar `onFilesChange` nem `onReject`.',
+			},
+		},
+	},
 	render: () => (
 		<form className="flex max-w-xl flex-col gap-3">
 			<AdsFileUpload label="Arquivo de dados" shouldAcceptSelection={() => false} />

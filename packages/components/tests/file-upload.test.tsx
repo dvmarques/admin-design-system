@@ -27,7 +27,7 @@ describe('AdsFileUpload', () => {
 		expect(onFilesChange).not.toHaveBeenCalled();
 	});
 
-	it.each([false, true])('clears a veto on native reset (controlled: %s)', async (controlled) => {
+	async function expectVetoClearsOnNativeReset(controlled: boolean) {
 		const initial = file('initial.csv');
 		const sample = file('dados.csv');
 		const onFilesChange = vi.fn();
@@ -76,6 +76,14 @@ describe('AdsFileUpload', () => {
 		shouldAcceptSelection.mockReturnValue(true);
 		fireEvent.change(input(), { target: { files: [sample] } });
 		expect(onFilesChange).toHaveBeenLastCalledWith([sample], 'select');
+	}
+
+	it('clears a veto on native reset when uncontrolled', async () => {
+		await expectVetoClearsOnNativeReset(false);
+	});
+
+	it('clears a veto on native reset when controlled', async () => {
+		await expectVetoClearsOnNativeReset(true);
 	});
 
 	it('selects, displays metadata, removes, clears and reselects the same file', () => {

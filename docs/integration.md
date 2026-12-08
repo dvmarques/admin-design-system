@@ -1887,13 +1887,13 @@ const accessStep: AdsStepDefinition = {
 ```
 
 A revisão invalida a etapa e todas as posteriores, mesmo quando ela está oculta.
-As propriedades `requiresRevision` e `revalidate` de `AdsStepFormLabels` são opcionais e usam os padrões em pt-BR quando omitidas.
-
 Se uma anterior estiver pendente, Próxima/Confirmar anuncia `labels.revalidate`,
 solicita retorno à primeira pendente por `onActiveStepChange` e combina esse texto
 com o anúncio da etapa de destino quando o consumidor aplica o id. Etapas
 explicitamente invalidadas usam `labels.requiresRevision` e
 `data-state="needs-revision"` no indicador em vez de `labels.upcoming`.
+Em `AdsStepFormLabels`, `requiresRevision` e `revalidate` são opcionais e usam os
+padrões em pt-BR quando omitidas.
 Qualquer revisão alterada durante validação assíncrona descarta o resultado,
 inclusive na confirmação final, e libera o carregamento. A Promise do
 consumidor não é abortada; gerencie cancelamento ou efeitos colaterais na

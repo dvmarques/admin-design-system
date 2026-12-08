@@ -161,15 +161,19 @@ As limitações abaixo são classificadas por área/componente e complementam o 
   enviam dados e não usam o roteador. `AdsStepForm` não tem etapas condicionais
   e mantém todas as etapas montadas. O indicador só navega para etapas
   anteriores ou já validadas ao avançar; a marca de "validada" é removida por
-  eventos `change` borbulhantes, então campos que não os disparam não a
-  invalidam. A validação assíncrona trata rejeição como etapa inválida e não
-  cancela a requisição do consumidor (só descarta o resultado obsoleto). Durante
-  a espera os campos ficam inertes e um evento `change` cancela a validação
-  pendente. Mudanças feitas por código nos valores dos campos nativos
-  (`input`, `select`, `textarea`) da etapa também descartam o resultado, por
-  comparação dos valores no início e no fim; estado do consumidor que não aparece
-  nesses campos (widgets sem campo nativo) não é detectado, e um `true` ainda avança
-  com esses dados alterados.
+  eventos `change` borbulhantes ou mudanças em `validationRevision` da etapa,
+  que também invalidam as etapas posteriores. A validação assíncrona trata
+  rejeição como etapa inválida e não cancela a requisição do consumidor (só
+  descarta o resultado obsoleto). Durante a espera os campos ficam inertes e um
+  evento `change` cancela a validação pendente. Mudanças feitas por código nos
+  valores dos campos nativos (`input`, `select`, `textarea`) da etapa também
+  descartam o resultado, por comparação dos valores no início e no fim. Para
+  dados externos ou widgets sem campo nativo, altere `validationRevision` na
+  mesma atualização de estado dos dados; sem esse sinal, alterações continuam
+  invisíveis. A revisão descarta resultados pendentes, inclusive na confirmação
+  final, mas não impede efeitos colaterais da requisição do consumidor. Avançar
+  ou confirmar solicita retorno à primeira etapa anterior
+  explicitamente invalidada, quando houver.
   `AdsConfirmDialog` usa `role="alertdialog"` quando `destructive` (padrão) e
   `dialog` caso contrário; `AdsDrawer` não expõe `role`. Em `AdsListFlow` o
   slot `filters` da tabela é ocupado pelo fluxo. Sem snapshot visual

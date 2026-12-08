@@ -67,7 +67,8 @@ test('shell scrollbar customization uses optional native properties', () => {
 		['scrollbar-color', '--ads-admin-shell-main-scrollbar-color'],
 		['scrollbar-width', '--ads-sidebar-scrollbar-width'],
 	]) {
-		assert.ok(normalized.includes(`${property}: var(${token}, auto)`));
+		const fallback = property === 'scrollbar-width' ? 'auto' : 'inherit';
+		assert.ok(normalized.includes(`${property}: var(${token}, ${fallback})`));
 		assert.ok(!css.includes(`${token}:`));
 	}
 });

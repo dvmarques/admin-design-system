@@ -14,6 +14,11 @@ No layout desktop `sidebar-header`, o controle de expandir/recolher MUST usar um
 - **WHEN** o consumidor configura as cores públicas do botão com um par contrastante
 - **THEN** o controle usa as cores correspondentes sem alterar a navegação, o header principal ou seu comportamento por teclado
 
+#### Scenario: Recuperar o visual anterior do botão
+
+- **WHEN** o consumidor define `--ads-sidebar-toggle-background` e `--ads-sidebar-toggle-hover-background` a partir dos tokens `--ads-sidebar-*`
+- **THEN** o botão volta a seguir o fundo e o hover personalizados da sidebar, sem mudança de API
+
 #### Scenario: Alto contraste
 
 - **WHEN** o sistema solicita alto contraste ou ativa forced-colors
@@ -28,10 +33,20 @@ As regiões roláveis desktop da navegação e do main MUST aceitar personaliza�
 - **WHEN** a sidebar e o main excedem a altura disponível e recebem pares contrastantes de cores distintos
 - **THEN** as respectivas barras usam os valores configurados nos navegadores compatíveis e cada região continua rolando independentemente
 
+#### Scenario: Cor de barra herdada sem token
+
+- **WHEN** o consumidor define `scrollbar-color` em um ancestral do shell e não define os tokens de barra
+- **THEN** a navegação e o main herdam esse valor, e os tokens, quando definidos, prevalecem
+
+#### Scenario: Largura discreta e recolhimento
+
+- **WHEN** a largura `thin` está ativa e a sidebar é recolhida
+- **THEN** a marca permanece alinhada ao centro dos ícones da navegação
+
 #### Scenario: Preferências de acessibilidade ou ausência de suporte
 
 - **WHEN** o sistema solicita alto contraste ou forced-colors, ou o navegador não suporta a personalização
-- **THEN** a rolagem usa a aparência nativa, sem impedir teclado, foco ou interação com o indicador
+- **THEN** a rolagem deixa de aplicar os tokens e usa a aparência nativa (ou o `scrollbar-color` herdado do ancestral), sem impedir teclado, foco ou interação com o indicador
 
 #### Scenario: Uso no Next.js e mobile
 

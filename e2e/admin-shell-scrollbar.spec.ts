@@ -1,4 +1,4 @@
-import { expect, test, type Locator } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { waitForHydration } from './hydration';
 
 async function contrast(button: Locator) {
@@ -21,8 +21,30 @@ async function contrast(button: Locator) {
 	});
 }
 
+/** Computed value this engine reports for a plain scrollable element with the same declaration. */
+async function controlValue(
+	page: Page,
+	property: 'scrollbar-color' | 'scrollbar-width',
+	value: string,
+) {
+	return page.evaluate(
+		([name, declared]) => {
+			const probe = document.createElement('div');
+			probe.style.cssText = 'position: absolute; height: 20px; overflow: scroll;';
+			document.body.append(probe);
+			probe.style.setProperty(name, declared);
+			const computed = getComputedStyle(probe).getPropertyValue(name);
+			probe.remove();
+			return computed;
+		},
+		[property, value] as const,
+	);
+}
+
+const navSelector = '.ads-admin-shell-sidebar-desktop > .ads-admin-shell-sidebar';
+
 for (const theme of ['light', 'dark'] as const) {
-	test(`contraste e rolagem nativa do shell (${theme})`, async ({ page, browserName }) => {
+	test(`contraste e rolagem nativa do shell (${theme})`, async ({ page }) => {
 		await page
 			.context()
 			.addCookies([{ name: 'ads-theme', value: theme, url: 'http://127.0.0.1:3000' }]);
@@ -31,7 +53,7 @@ for (const theme of ['light', 'dark'] as const) {
 		await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
 
 		const toggle = page.getByRole('button', { name: 'Recolher barra lateral' });
-		const nav = page.locator('.ads-admin-shell-sidebar-desktop > .ads-admin-shell-sidebar');
+		const nav = page.locator(navSelector);
 		const main = page.getByRole('main');
 		await waitForHydration(toggle);
 		await expect.poll(() => contrast(toggle)).toBeGreaterThanOrEqual(3);
@@ -72,35 +94,23 @@ for (const theme of ['light', 'dark'] as const) {
 		await expect(toggle).toHaveCSS('background-color', 'rgb(53, 75, 101)');
 		await expect.poll(() => contrast(toggle)).toBeGreaterThanOrEqual(3);
 
-		const support = await page.evaluate(() => {
-			const probe = document.createElement('div');
-			probe.style.cssText = 'position: absolute; height: 20px; overflow: scroll;';
-			document.body.append(probe);
-			probe.style.setProperty('scrollbar-width', 'thin');
-			const thin = getComputedStyle(probe).getPropertyValue('scrollbar-width');
-			probe.style.setProperty('scrollbar-width', 'auto');
-			const auto = getComputedStyle(probe).getPropertyValue('scrollbar-width');
-			probe.remove();
-			return {
-				color: CSS.supports('scrollbar-color', 'red blue'),
-				width: CSS.supports('scrollbar-width', 'thin'),
-				thin,
-				auto,
-			};
-		});
-		if (support.color) {
-			await expect(nav).toHaveCSS('scrollbar-color', 'rgb(160, 174, 192) rgb(34, 51, 68)');
-			await expect(main).toHaveCSS('scrollbar-color', 'rgb(100, 116, 139) rgb(248, 250, 252)');
-		}
-		if (support.width) {
-			// Firefox headless can suppress native scrollbars even on an independent element.
-			if (browserName !== 'firefox' || support.thin !== 'none' || support.auto !== 'none') {
-				expect(support.thin).toBe('thin');
-				expect(support.auto).toBe('auto');
-			}
-			await expect(nav).toHaveCSS('scrollbar-width', support.thin);
-			await expect(main).toHaveCSS('scrollbar-width', support.auto);
-		}
+		// Same engine, same declaration: the shell must report what a plain element reports.
+		await expect(nav).toHaveCSS(
+			'scrollbar-color',
+			await controlValue(page, 'scrollbar-color', '#a0aec0 #223344'),
+		);
+		await expect(main).toHaveCSS(
+			'scrollbar-color',
+			await controlValue(page, 'scrollbar-color', '#64748b #f8fafc'),
+		);
+		await expect(nav).toHaveCSS(
+			'scrollbar-width',
+			await controlValue(page, 'scrollbar-width', 'thin'),
+		);
+		await expect(main).toHaveCSS(
+			'scrollbar-width',
+			await controlValue(page, 'scrollbar-width', 'auto'),
+		);
 
 		await nav.evaluate((el) => {
 			const overflow = document.createElement('div');
@@ -116,7 +126,7 @@ for (const theme of ['light', 'dark'] as const) {
 	});
 }
 
-test('alto contraste restaura barras nativas', async ({ page, browserName }) => {
+test('alto contraste ignora os tokens e herda o ancestral', async ({ page, browserName }) => {
 	test.skip(browserName !== 'chromium', 'Emulação de forced-colors na matriz Chromium');
 	await page.setViewportSize({ width: 1280, height: 800 });
 	await page.goto('/');
@@ -130,7 +140,7 @@ test('alto contraste restaura barras nativas', async ({ page, browserName }) => 
 		}`,
 	});
 	const toggle = page.getByRole('button', { name: 'Recolher barra lateral' });
-	const nav = page.locator('.ads-admin-shell-sidebar-desktop > .ads-admin-shell-sidebar');
+	const nav = page.locator(navSelector);
 	const main = page.getByRole('main');
 	await waitForHydration(toggle);
 	await expect(nav).toHaveCSS('scrollbar-width', 'thin');
@@ -142,9 +152,128 @@ test('alto contraste restaura barras nativas', async ({ page, browserName }) => 
 		await expect(main).toHaveCSS('scrollbar-color', 'auto');
 		await expect.poll(() => contrast(toggle)).toBeGreaterThanOrEqual(3);
 	}
+
+	// Without the shell tokens taking effect, the ancestor's own choice still reaches the regions
+	// (forced-colors is the exception: the browser itself resets the color to the system's).
+	await page.addStyleTag({ content: ':root { scrollbar-color: #112233 #445566; }' });
+	await page.emulateMedia({ contrast: 'more', forcedColors: 'none' });
+	await expect(nav).toHaveCSS('scrollbar-width', 'auto');
+	await expect(nav).toHaveCSS('scrollbar-color', 'rgb(17, 34, 51) rgb(68, 85, 102)');
+	await expect(main).toHaveCSS('scrollbar-color', 'rgb(17, 34, 51) rgb(68, 85, 102)');
+	await page.emulateMedia({ forcedColors: 'active' });
+	await expect(nav).toHaveCSS('scrollbar-color', 'auto');
+	await expect(main).toHaveCSS('scrollbar-color', 'auto');
 	await toggle.focus();
 	await page.keyboard.press('Enter');
 	const expand = page.getByRole('button', { name: 'Expandir barra lateral' });
 	await expect(expand).toBeFocused();
 	await expect(expand).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('sem tokens as barras herdam o scrollbar-color do ancestral; com tokens, o token vale', async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 1280, height: 800 });
+	await page.goto('/');
+	await page.addStyleTag({ content: ':root { scrollbar-color: #112233 #445566; }' });
+	const nav = page.locator(navSelector);
+	const main = page.getByRole('main');
+	await waitForHydration(page.getByRole('button', { name: 'Recolher barra lateral' }));
+	// Same engine, same declaration (WebKit may not support scrollbar-color and report an empty value).
+	const ancestor = await controlValue(page, 'scrollbar-color', '#112233 #445566');
+	const navToken = await controlValue(page, 'scrollbar-color', '#a0aec0 #223344');
+	const mainToken = await controlValue(page, 'scrollbar-color', '#64748b #f8fafc');
+
+	await expect(nav).toHaveCSS('scrollbar-color', ancestor);
+	await expect(main).toHaveCSS('scrollbar-color', ancestor);
+
+	await page.addStyleTag({
+		content: '.ads-admin-shell { --ads-sidebar-scrollbar-color: #a0aec0 #223344; }',
+	});
+	await expect(nav).toHaveCSS('scrollbar-color', navToken);
+	await expect(main).toHaveCSS('scrollbar-color', ancestor);
+
+	await page.addStyleTag({
+		content: '.ads-admin-shell { --ads-admin-shell-main-scrollbar-color: #64748b #f8fafc; }',
+	});
+	await expect(main).toHaveCSS('scrollbar-color', mainToken);
+	await expect(nav).toHaveCSS('scrollbar-color', navToken);
+});
+
+test('tokens do botão recuperam o visual anterior baseado na sidebar', async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 800 });
+	await page.goto('/');
+	const toggle = page.getByRole('button', { name: 'Recolher barra lateral' });
+	await waitForHydration(toggle);
+	await page.addStyleTag({
+		content: `.ads-admin-shell {
+			--ads-sidebar-background: #223344;
+			--ads-sidebar-hover-background: #354b65;
+			--ads-sidebar-toggle-background: var(
+				--ads-sidebar-header-background,
+				var(--ads-sidebar-background, var(--ads-color-surface-raised))
+			);
+			--ads-sidebar-toggle-hover-background: var(
+				--ads-sidebar-hover-background,
+				var(--ads-color-surface-hover)
+			);
+		}`,
+	});
+	await expect(toggle).toHaveCSS('background-color', 'rgb(34, 51, 68)');
+	await toggle.hover();
+	await expect(toggle).toHaveCSS('background-color', 'rgb(53, 75, 101)');
+	await page.mouse.move(700, 400);
+
+	await page.addStyleTag({
+		content: '.ads-admin-shell { --ads-sidebar-header-background: #102030; }',
+	});
+	await expect(toggle).toHaveCSS('background-color', 'rgb(16, 32, 48)');
+});
+
+test('largura thin mantém a marca alinhada aos ícones com a sidebar recolhida', async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 1280, height: 720 });
+	await page.goto('/');
+	const toggle = page.getByRole('button', { name: 'Recolher barra lateral' });
+	await waitForHydration(toggle);
+	await page.addStyleTag({ content: '.ads-admin-shell { --ads-sidebar-scrollbar-width: thin; }' });
+	await expect(page.locator(navSelector)).toHaveCSS(
+		'scrollbar-width',
+		await controlValue(page, 'scrollbar-width', 'thin'),
+	);
+
+	const measure = () =>
+		page.evaluate((selector) => {
+			const sidebar = document.querySelector('.ads-admin-shell-sidebar-desktop')!;
+			const nav = document.querySelector(selector) as HTMLElement;
+			const center = (element: Element) => {
+				const box = element.getBoundingClientRect();
+				return box.left + box.width / 2;
+			};
+			return {
+				logo: center(sidebar.querySelector('.ads-admin-shell-sidebar-header img')!),
+				icon: center(sidebar.querySelector('.ads-sidebar-item .ads-sidebar-icon')!),
+				gutter: nav.offsetWidth - nav.clientWidth,
+				measured: (sidebar as HTMLElement).style.getPropertyValue('--ads-sidebar-scrollbar-size'),
+			};
+		}, navSelector);
+
+	await expect
+		.poll(async () => {
+			const expanded = await measure();
+			return Math.abs(expanded.logo - expanded.icon);
+		})
+		.toBeLessThanOrEqual(1);
+
+	await toggle.click();
+	await expect(page.getByRole('button', { name: 'Expandir barra lateral' })).toBeVisible();
+	await expect
+		.poll(async () => {
+			const collapsed = await measure();
+			return Math.abs(collapsed.logo - collapsed.icon);
+		})
+		.toBeLessThanOrEqual(1);
+	const collapsed = await measure();
+	expect(collapsed.measured).toBe(`${collapsed.gutter}px`);
 });

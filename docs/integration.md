@@ -249,9 +249,10 @@ Ao personalizar, valide contraste, hover, seleção e foco nos dois temas.
 Detalhes do contrato:
 
 - Além dos nomes acima, o controle lateral e as barras de rolagem possuem
-  tokens próprios (veja a seção seguinte). Outras variáveis `--ads-sidebar-*` (`-header-min-height`, `-toggle-size`,
-  `-selection-size`, `-compact-content-width`, `-scrollbar-size`) são internas
-  de layout e não devem ser sobrescritas.
+  tokens próprios (veja a seção seguinte). Outras variáveis `--ads-sidebar-*`
+  (`-header-min-height`, `-toggle-size`, `-selection-size`,
+  `-compact-content-width`, `-scrollbar-size`) são internas de layout e não
+  devem ser sobrescritas.
 - `--ads-header-text` define a cor herdada pelo header principal; filhos com cor
   própria (por exemplo, botões e ícones de componentes) não são afetados.
 - `--ads-sidebar-text` e `--ads-sidebar-text-muted` valem para a sidebar
@@ -268,6 +269,26 @@ No desktop com `layout="sidebar-header"`, o botão de recolher usa por padrão
 `--ads-color-surface-raised` e `--ads-color-text`, mesmo se apenas o fundo da
 sidebar for personalizado. No hover usa `--ads-color-surface-hover`.
 
+**Mudança do visual padrão:** antes, o fundo do botão seguia
+`--ads-sidebar-header-background` (ou `--ads-sidebar-background`) e o hover
+seguia `--ads-sidebar-hover-background`. Esses tokens continuam valendo para o
+restante da sidebar, mas deixaram de afetar o botão. Para recuperar o visual
+anterior, defina os tokens do botão a partir deles, no mesmo escopo em que a
+sidebar é personalizada:
+
+```css
+.meu-shell {
+	--ads-sidebar-toggle-background: var(
+		--ads-sidebar-header-background,
+		var(--ads-sidebar-background, var(--ads-color-surface-raised))
+	);
+	--ads-sidebar-toggle-hover-background: var(
+		--ads-sidebar-hover-background,
+		var(--ads-color-surface-hover)
+	);
+}
+```
+
 As variáveis públicas opcionais são:
 
 - `--ads-sidebar-toggle-background`: fundo do botão.
@@ -277,6 +298,12 @@ As variáveis públicas opcionais são:
 - `--ads-sidebar-scrollbar-color`: par CSS de cores (indicador, trilho) da navegação.
 - `--ads-admin-shell-main-scrollbar-color`: par CSS de cores do conteúdo principal.
 - `--ads-sidebar-scrollbar-width`: `auto` (padrão) ou `thin` (opcional).
+
+`--ads-sidebar-scrollbar-width` é a API pública: define `scrollbar-width` da
+navegação. `--ads-sidebar-scrollbar-size` é interna e não deve ser
+sobrescrita: o shell mede, em pixels, a largura real da calha da navegação
+(depende de navegador, SO e da largura escolhida) para alinhar a marca aos
+ícones com a sidebar recolhida.
 
 Exemplo de sidebar escura com conteúdo claro, escopado a um shell:
 
@@ -298,9 +325,11 @@ hover) e entre indicador e trilho. Confira também o foco sobre as superfícies
 personalizadas. Prefira largura `auto`: `thin` reduz a área de interação de
 acordo com o navegador/SO; nunca use `none` para esconder o indicador.
 
-Sem overrides, a aparência e largura das barras permanecem nativas. Em
-`forced-colors: active` ou `prefers-contrast: more`, o shell volta às barras
-nativas e ao par semântico do botão. A personalização usa propriedades CSS
+Sem overrides, o shell não declara a cor das barras: a navegação e o conteúdo
+herdam o `scrollbar-color` do ancestral (por exemplo, definido em `:root`,
+`html` ou `body`), e a largura permanece nativa. Em `forced-colors: active`
+ou `prefers-contrast: more`, o shell ignora os tokens de barra e de botão,
+herdando o ancestral (nativo, se não houver) e usando o par semântico do botão. A personalização usa propriedades CSS
 nativas, sem pseudo-elementos proprietários; navegadores sem suporte mantêm
 o comportamento nativo. O SO pode usar barras sobrepostas ou escondê-las
 quando inativas. A cor pode ser herdada por regiões roláveis internas; se

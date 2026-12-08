@@ -2049,24 +2049,24 @@
 @layer components {
 	@media (min-width: 48rem) {
 		.ads-admin-shell-sidebar-desktop > .ads-admin-shell-sidebar {
-			scrollbar-color: var(--ads-sidebar-scrollbar-color, auto);
+			scrollbar-color: var(--ads-sidebar-scrollbar-color, inherit);
 			scrollbar-width: var(--ads-sidebar-scrollbar-width, auto);
 		}
 
 		.ads-admin-shell-main {
-			scrollbar-color: var(--ads-admin-shell-main-scrollbar-color, auto);
+			scrollbar-color: var(--ads-admin-shell-main-scrollbar-color, inherit);
 		}
 	}
 
 	@media (min-width: 48rem) and (prefers-contrast: more),
 		(min-width: 48rem) and (forced-colors: active) {
 		.ads-admin-shell-sidebar-desktop > .ads-admin-shell-sidebar {
-			scrollbar-color: auto;
+			scrollbar-color: inherit;
 			scrollbar-width: auto;
 		}
 
 		.ads-admin-shell-main {
-			scrollbar-color: auto;
+			scrollbar-color: inherit;
 		}
 
 		.ads-admin-shell--sidebar-header

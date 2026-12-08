@@ -10,9 +10,9 @@ para distinguir mudanças públicas de manutenção interna.
 
 ### [0.1.7] - Em andamento
 
-#### Added
+#### Changed
 
-- `AdsAdminShell` permite personalizar as cores do controle lateral e as barras de rolagem nativas da sidebar e do conteúdo desktop, com fallback de alto contraste. O botão mantém contraste com seu fundo mesmo quando a sidebar tem uma cor diferente do tema. (#417, OpenSpec `issue-417-shell-contrast-scrollbars`)
+- `AdsAdminShell` (`sidebar-header`): o botão de recolher passa a usar o par semântico do tema, não mais o fundo/hover da sidebar (restaure com `--ads-sidebar-toggle-*`). Novas `--ads-sidebar-scrollbar-*` personalizam as barras. (#417, OpenSpec `issue-417-shell-contrast-scrollbars`)
 
 ### [0.1.6] - 08-dez-2026
 

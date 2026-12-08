@@ -690,7 +690,7 @@ export function AdsSmartTable<Row>({
 							count: pageRows.length,
 							focusedIndex: focusedIndex >= 0 ? focusedIndex : null,
 							height: virtual.height,
-							overscan: virtual.overscan,
+							...(virtual.overscan !== undefined ? { overscan: virtual.overscan } : {}),
 							rowHeight: virtual.rowHeight,
 							scrollTop,
 						}).map((slice, position) =>

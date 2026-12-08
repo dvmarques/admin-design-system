@@ -34,20 +34,22 @@ export function getVirtualSlices({
 	count,
 	focusedIndex,
 	height,
-	overscan = defaultOverscan,
 	rowHeight,
 	scrollTop,
+	overscan,
 }: {
 	count: number;
 	focusedIndex: number | null;
 	height: number;
-	overscan: number | undefined;
+	overscan?: number;
 	rowHeight: number;
 	scrollTop: number;
 }): VirtualSlice[] {
 	if (count <= 0) return [];
 	const top = Math.max(0, Number.isFinite(scrollTop) ? scrollTop : 0);
-	const extra = Number.isFinite(overscan) ? Math.max(0, Math.floor(overscan)) : defaultOverscan;
+	let extra = defaultOverscan;
+	if (typeof overscan === 'number' && Number.isFinite(overscan))
+		extra = Math.max(0, Math.floor(overscan));
 	const start = Math.min(count - 1, Math.max(0, Math.floor(top / rowHeight) - extra));
 	const end = Math.min(count, Math.ceil((top + height) / rowHeight) + extra);
 	const wanted = new Set<number>();

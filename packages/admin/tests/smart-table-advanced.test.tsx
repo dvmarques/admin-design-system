@@ -68,17 +68,64 @@ const overscanCases = [
 	{ overscan: 10, expected: 10 },
 ];
 
+const virtualSliceWindowsByOverscan: Record<
+	number,
+	Array<{ scrollTop: number; rowIndices: number[] }>
+> = {
+	0: [
+		{ scrollTop: 0, rowIndices: [0, 1, 2, 3, 4] },
+		{ scrollTop: 410, rowIndices: [10, 11, 12, 13, 14, 15] },
+		{ scrollTop: 3800, rowIndices: [95, 96, 97, 98, 99] },
+	],
+	2: [
+		{ scrollTop: 0, rowIndices: [0, 1, 2, 3, 4, 5, 6] },
+		{ scrollTop: 410, rowIndices: [8, 9, 10, 11, 12, 13, 14, 15, 16, 17] },
+		{ scrollTop: 3800, rowIndices: [93, 94, 95, 96, 97, 98, 99] },
+	],
+	6: [
+		{ scrollTop: 0, rowIndices: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
+		{
+			scrollTop: 410,
+			rowIndices: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21],
+		},
+		{
+			scrollTop: 3800,
+			rowIndices: [89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99],
+		},
+	],
+	10: [
+		{ scrollTop: 0, rowIndices: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] },
+		{
+			scrollTop: 410,
+			rowIndices: [
+				0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
+				25,
+			],
+		},
+		{
+			scrollTop: 3800,
+			rowIndices: [85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99],
+		},
+	],
+};
+
+const ariaRowWindowsByOverscan = Object.fromEntries(
+	Object.entries(virtualSliceWindowsByOverscan).map(([key, windows]) => [
+		key,
+		windows.map(({ scrollTop, rowIndices }) => ({
+			scrollTop,
+			ariaRowIndices: rowIndices.map((index) => index + 2),
+		})),
+	]),
+) as Record<number, Array<{ scrollTop: number; ariaRowIndices: number[] }>>;
+
 describe('getVirtualSlices', () => {
 	it.each(overscanCases)('normalizes $overscan to $expected', ({ overscan, expected }) => {
-		for (const scrollTop of [0, 410, 3800]) {
+		for (const { scrollTop, rowIndices } of virtualSliceWindowsByOverscan[expected]) {
 			const base = { count: 100, focusedIndex: null, height: 200, rowHeight: 40, scrollTop };
 			const slices = getVirtualSlices({ ...base, overscan });
-			const start = Math.max(0, Math.floor(scrollTop / 40) - expected);
-			const end = Math.min(100, Math.ceil((scrollTop + 200) / 40) + expected);
 			const rows = slices.filter((slice) => slice.type === 'row');
-			expect(rows.map((row) => row.index)).toEqual(
-				Array.from({ length: end - start }, (_, index) => start + index),
-			);
+			expect(rows.map((row) => row.index)).toEqual(rowIndices);
 			const total = slices.reduce((sum, s) => sum + (s.type === 'spacer' ? s.height : 40), 0);
 			expect(total).toBe(4000);
 			expect(getVirtualSlices({ ...base, count: 0, overscan })).toEqual([]);
@@ -128,12 +175,10 @@ describe('AdsSmartTable virtualization', () => {
 		const config = { rowHeight: 40, height: 200, ...(overscan !== undefined && { overscan }) };
 		render(<Table rows={items.slice(0, 100)} virtualization={config} />);
 		const region = screen.getByRole('region', { name: 'Itens' });
-		for (const scrollTop of [0, 410, 3800]) {
+		for (const { scrollTop, ariaRowIndices } of ariaRowWindowsByOverscan[expected]) {
 			fireEvent.scroll(region, { target: { scrollTop } });
-			const start = Math.max(0, Math.floor(scrollTop / 40) - expected);
-			const end = Math.min(100, Math.ceil((scrollTop + 200) / 40) + expected);
 			expect(dataRows().map((row) => Number(row.getAttribute('aria-rowindex')))).toEqual(
-				Array.from({ length: end - start }, (_, index) => start + index + 2),
+				ariaRowIndices,
 			);
 			expect(screen.getByRole('table')).toHaveAttribute('aria-rowcount', '101');
 			const spacers = region.querySelectorAll<HTMLElement>('tr[aria-hidden="true"]');

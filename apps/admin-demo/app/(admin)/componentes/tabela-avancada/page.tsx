@@ -138,7 +138,7 @@ export default function AdvancedTablePage() {
 				sort={sort}
 				striped={striped}
 				wrap={wrap}
-				{...(virtualized && { virtualization: { rowHeight: 44, height: 360, overscan: NaN } })}
+				{...(virtualized && { virtualization: { rowHeight: 44, height: 360 } })}
 			/>
 			<p>
 				<output aria-label="Seleção atual">

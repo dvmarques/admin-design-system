@@ -84,3 +84,5 @@ O ambiente de trabalho não consegue resolver DNS de github.com ou registry.npmj
 - Select nativo simples/múltiplo e Checkbox/Radio/Switch controlados agora reconciliam a seleção após reset; controles nativos não controlados continuam sob o navegador. O helper observa o proprietário real no momento do evento, inclusive associação tardia; Combobox popover usa o botão como âncora mesmo sem name/required.
 - Regressões unitárias adicionais: Select controlado simples/múltiplo, proprietário inserido após montagem do OTP, popover sem name e foco. A documentação de integração, limitações, story e changelog registram o contrato e a exceção histórica do MaskedInput.
 - Evidência de execução por navegador e validação final permanecem pendentes; não há atualização de snapshots. Não marcar aceite integral sem confirmar a matriz.
+
+- A matriz também verifica cancelamento em modo controlado e usa a lista ARIA de sugestões para selecionar opções sem confundir os Select nativos. Teste unitário adicional cobre defaults, mudanças de props, associação externa, cancelamento e ausência de callbacks dos controles nativos.

@@ -99,7 +99,7 @@ export interface AdsMaskedInputProps
 	value?: string;
 	/** Initial displayed (formatted) text of an uncontrolled field. */
 	defaultValue?: string;
-	/** Called once for every change accepted from the user; never for mount or external `value` updates. */
+	/** Called for accepted edits or an uncontrolled reset that changes the value; not for mount or controlled value updates. */
 	onValueChange?: (values: AdsMaskedInputValues) => void;
 	/** Same element as `ref`: the underlying HTML input. */
 	inputRef?: Ref<HTMLInputElement>;

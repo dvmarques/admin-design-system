@@ -94,11 +94,11 @@ test('reset de defaults, FormData, validade, foco e callbacks em controles reais
 	await expect(field(section, 'Máscara')).toHaveValue('987-654');
 	await field(section, 'Select placeholder').selectOption('b');
 	await field(section, 'Combobox').fill('Beta');
-	await page.getByRole('option', { name: 'Beta', exact: true }).click();
+	await page.getByRole('listbox', { name: 'Sugestões' }).getByRole('option', { name: 'Beta' }).click();
 	await section.getByRole('button', { name: 'Popover' }).click();
 	await page.getByRole('dialog', { name: 'uncontrolled opções' }).getByRole('option', { name: 'Beta' }).click();
 	await field(section, 'Autocomplete').fill('Beta');
-	await page.getByRole('option', { name: 'Beta', exact: true }).click();
+	await page.getByRole('listbox', { name: 'Sugestões' }).getByRole('option', { name: 'Beta' }).click();
 	await section.getByRole('button', { name: 'Remover Alfa' }).click();
 	await field(section, 'MultiSelect').fill('Beta');
 	await expect(field(section, 'MultiSelect')).toBeFocused();
@@ -147,7 +147,7 @@ test('reset cancelado preserva mudanças; botão reset restaura os defaults', as
 	await field(section, 'Data').press('Tab');
 	await field(section, 'Horas parciais').selectOption('15');
 	await field(section, 'Combobox').fill('Beta');
-	await page.getByRole('option', { name: 'Beta', exact: true }).click();
+	await page.getByRole('listbox', { name: 'Sugestões' }).getByRole('option', { name: 'Beta' }).click();
 	await field(section, 'Máscara').fill('');
 	await field(section, 'Máscara').pressSequentially('987654');
 	await section.getByRole('checkbox', { name: 'Cancelar reset' }).check();
@@ -175,6 +175,13 @@ test('props controladas atualizadas prevalecem sobre os defaults nativos', async
 	await field(section, 'Data').fill('inválido');
 	const edits = await section.getByTestId('edits').textContent();
 	const mask = await section.getByTestId('masked-changes').textContent();
+	await form(section).evaluate((node) => {
+		node.addEventListener('reset', (event) => event.preventDefault(), { once: true });
+	});
+	await reset(section);
+	await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 50)));
+	await expect(field(section, 'Data')).toHaveValue('inválido');
+	await expect(field(section, 'MultiSelect')).toHaveValue('Alfa');
 	await reset(section);
 	await expect.poll(() => data(section)).toEqual(changed);
 	await expect(field(section, 'Combobox')).toHaveValue('Beta');

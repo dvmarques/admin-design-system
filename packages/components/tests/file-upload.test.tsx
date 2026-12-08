@@ -222,6 +222,24 @@ describe('AdsFileUpload', () => {
 		expect(screen.getByText('Nenhum arquivo selecionado')).toBeInTheDocument();
 	});
 
+	it('prefers shouldAcceptSelection over the legacy onValidateSelection alias', () => {
+		const onFilesChange = vi.fn();
+		const shouldAcceptSelection = vi.fn(() => false);
+		const onValidateSelection = vi.fn(() => true);
+		render(
+			<AdsFileUpload
+				label="Arquivo de dados"
+				onFilesChange={onFilesChange}
+				onValidateSelection={onValidateSelection}
+				shouldAcceptSelection={shouldAcceptSelection}
+			/>,
+		);
+		fireEvent.change(input(), { target: { files: [file('dados.csv')] } });
+		expect(shouldAcceptSelection).toHaveBeenCalledTimes(1);
+		expect(onValidateSelection).not.toHaveBeenCalled();
+		expect(onFilesChange).not.toHaveBeenCalled();
+	});
+
 	it('shares rejection array identity between validation and onReject', () => {
 		const onReject = vi.fn();
 		const onValidateSelection = vi.fn((selection: AdsFileSelection) => {

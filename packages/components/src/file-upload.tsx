@@ -34,6 +34,10 @@ export interface AdsFileUploadProps extends Omit<
 	 * Return `false` synchronously to keep the previous selection instead of accepting a partial batch.
 	 * `selection.rejections` shares the same array instance later passed to `onReject` when local rejections exist.
 	 */
+	shouldAcceptSelection?: (selection: AdsFileSelection) => boolean | void;
+	/**
+	 * @deprecated Use `shouldAcceptSelection` instead. Kept for compatibility.
+	 */
 	onValidateSelection?: (selection: AdsFileSelection) => boolean | void;
 	accept?: string;
 	multiple?: boolean;
@@ -78,6 +82,7 @@ export const AdsFileUpload = forwardRef<HTMLInputElement, AdsFileUploadProps>(
 			defaultFiles = [],
 			onFilesChange,
 			onReject,
+			shouldAcceptSelection,
 			onValidateSelection,
 			accept,
 			multiple = false,
@@ -103,6 +108,7 @@ export const AdsFileUpload = forwardRef<HTMLInputElement, AdsFileUploadProps>(
 		const inputId = useId();
 		const feedbackId = useId();
 		const selected = files === undefined ? internalFiles : files;
+		const validateSelection = shouldAcceptSelection ?? onValidateSelection;
 		const blocked = disabled || isLoading;
 		const vetoMessage = selectionVeto && !error ? DEFAULT_SELECTION_VETO_MESSAGE : '';
 		const visibleError = error || vetoMessage || rejections.map((item) => item.message).join(' ');
@@ -148,7 +154,7 @@ export const AdsFileUpload = forwardRef<HTMLInputElement, AdsFileUploadProps>(
 				accepted,
 				rejections: rejected,
 			};
-			const allowSelection = onValidateSelection?.(selection) !== false;
+			const allowSelection = validateSelection?.(selection) !== false;
 
 			setSelectionVeto(!allowSelection && accepted.length > 0 && rejected.length === 0);
 			if (allowSelection && accepted.length) {

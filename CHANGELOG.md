@@ -26,6 +26,7 @@ para distinguir mudanças públicas de manutenção interna.
 - Campos textuais do ADS, incluindo `AdsInput` e `AdsPasswordInput`, respeitam as cores do tema no autofill do navegador, preservando foco e estados sem classes extras no consumidor. (#385, OpenSpec `issue-385-form-autofill-theme`)
 - `AdsAdminShell` com `layout="sidebar-header"` mantém o fundo da sidebar contínuo ao lado do footer, inclusive recolhida e com cor personalizada, sem alterar a rolagem. (#390, OpenSpec `issue-390-sidebar-footer-background`)
 - Ajustes de revisão pós-merge das PRs #391–#395: autofill com `currentColor`, veto acessível em `AdsFileUpload`, documentação, OpenSpec arquivado e diagnóstico de confirmação npm. (revisão #391–#395)
+- `AdsFileUpload` expõe `shouldAcceptSelection` como nome preferido; `onValidateSelection` permanece como alias legado. E2E de autofill lê tokens computados; política de folga de orçamento documentada. (revisão #391–#395, PR B)
 
 ### [0.1.5] - 01-dez-2026
 

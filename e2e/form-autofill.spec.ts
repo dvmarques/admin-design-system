@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from '@playwright/test';
+import { resolveTokenColor } from './css-token-utils.js';
 
 const css = ['@dvmarques/admin-ds-tokens/styles.css', '@dvmarques/admin-ds-components/styles.css']
 	.map((path) => readFileSync(require.resolve(path), 'utf8'))
@@ -116,19 +117,18 @@ for (const theme of ['light', 'dark'] as const) {
 			selector: '#username',
 		});
 		await session.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: ['autofill'] });
+		const formBackground = await resolveTokenColor(page, '--ads-color-form-background');
 		await expect(page.locator('#username')).toHaveCSS(
 			'box-shadow',
-			/rgb\(35, 45, 55\).*inset|inset.*rgb\(35, 45, 55\)/,
+			new RegExp(
+				`${formBackground.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}.*inset|inset.*${formBackground.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`,
+			),
 		);
-		const username = page.locator('#username');
-		const autofillInk = await username.evaluate((element) => {
+		const usernameInk = await page.locator('#username').evaluate((element) => {
 			const style = getComputedStyle(element);
-			return {
-				fill: style.webkitTextFillColor,
-				caret: style.caretColor,
-			};
+			return { fill: style.webkitTextFillColor, caret: style.caretColor };
 		});
-		expect(autofillInk.fill).toBe(autofillInk.caret);
+		expect(usernameInk.fill).toBe(usernameInk.caret);
 		await page.emulateMedia({ forcedColors: 'active' });
 		await expect(page.locator('#username')).not.toHaveCSS('box-shadow', /inset/);
 		await session.detach();

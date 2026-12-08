@@ -2204,7 +2204,7 @@ export function ImportarArquivo() {
 }
 ```
 
-Para aceitar ou vetar a seleção integral antes de atualizar os arquivos, use `onValidateSelection(selection)`. O tipo público `AdsFileSelection` contém `files` (todos os arquivos na ordem original), `accepted` (os que passaram nos filtros locais) e `rejections` (rejeições tipadas, com a mesma identidade de array repassada a `onReject` quando houver rejeições locais). Retornar `false` mantém a seleção anterior e não chama `onFilesChange`; `onReject` e o feedback local continuam funcionando. Sem veto, a aceitação parcial padrão é preservada. Para rejeições por regra própria, forneça a mensagem pela prop `error`; um veto sem rejeições locais anuncia mensagem padrão ou a de `error` pelo mecanismo acessível existente. O callback é síncrono e não é chamado em cancelamento, remoção ou limpeza.
+Para aceitar ou vetar a seleção integral antes de atualizar os arquivos, use `shouldAcceptSelection(selection)` (`onValidateSelection` permanece como alias legado). O tipo público `AdsFileSelection` contém `files` (todos os arquivos na ordem original), `accepted` (os que passaram nos filtros locais) e `rejections` (rejeições tipadas, com a mesma identidade de array repassada a `onReject` quando houver rejeições locais). Retornar `false` mantém a seleção anterior e não chama `onFilesChange`; `onReject` e o feedback local continuam funcionando. Sem veto, a aceitação parcial padrão é preservada. Para rejeições por regra própria, forneça a mensagem pela prop `error`; um veto sem rejeições locais anuncia mensagem padrão ou a de `error` pelo mecanismo acessível existente. O callback é síncrono e não é chamado em cancelamento, remoção ou limpeza.
 
 ```tsx
 <AdsFileUpload
@@ -2212,7 +2212,7 @@ Para aceitar ou vetar a seleção integral antes de atualizar os arquivos, use `
 	accept=".xml,application/xml,text/xml"
 	multiple
 	maxFiles={3}
-	onValidateSelection={({ rejections }) => rejections.length === 0}
+	shouldAcceptSelection={({ rejections }) => rejections.length === 0}
 />
 ```
 

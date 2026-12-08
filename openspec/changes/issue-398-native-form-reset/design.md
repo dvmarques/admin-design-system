@@ -21,3 +21,5 @@ Controles HTML nativos delegam reset ao navegador; controles compostos podem man
 - Evitar prometer reset de controles sem contrato de formulário; explicitar limites. Rollback por reversão da mudança isolada, sem migração de dados.
 
 - A primeira CI mediu crescimento de 2.048 B em JS/CSS publicados (+0,65%) sobre develop para o helper e os controles corrigidos. A medição e o ajuste restrito do orçamento estão registrados em `audit.md`; os demais limites continuam sujeitos à inspeção.
+
+- Na segunda CI, o gzip por arquivo dos JS/CSS foi medido em 94.948 B (+740 B, +0,79% sobre develop). O ajuste restrito para 95.000 B está documentado em `audit.md`; nenhuma asserção de orçamento foi removida.

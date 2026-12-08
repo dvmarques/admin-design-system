@@ -1,6 +1,6 @@
 # Auditoria preliminar — reset nativo
 
-Base: `0237c33e381772c25e56825e487b1f87435f6cfb`. Evidência exclusivamente estática; execução de testes ainda pendente.
+Base: `0237c33e381772c25e56825e487b1f87435f6cfb`. Inventário inicial estático; evidências parciais de CI registradas abaixo.
 
 | Controle                                     | Evidência no código                                                      | Tratamento                                                                                              |
 | -------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
@@ -24,3 +24,9 @@ O ambiente de trabalho não consegue resolver DNS de github.com ou registry.npmj
 - [CI da PR](https://github.com/dvmarques/admin-design-system/actions/runs/47962830370/job/147129284269), SHA `c47ea032c5319f4e9427e6651dd7ea41eb0cf206`: JS/CSS 317.424 B (+2.048 B, +0,65%) e dist 728.400 B (+4.700 B), após build Linux com Node 24/npm 11.19.1.
 - O helper interno e a reconciliação nos quatro controles adicionam comportamento público; o limite anterior tinha apenas 24 B de margem. Ajuste exclusivo de JS/CSS para 317.500 B (76 B acima da medição), mantendo os demais budgets até eventual medição de excesso. O gzip da PR ainda não foi impresso por causa da falha anterior.
 - [Política develop](https://github.com/dvmarques/admin-design-system/actions/runs/47962830370/job/147129284205): OpenSpec 2.2.0 strict aprovado no SHA acima. [Qualidade rápida](https://github.com/dvmarques/admin-design-system/actions/runs/47962830370/job/147129283991): Prettier apontou somente o E2E de OTP; formatação ajustada, confirmação no próximo SHA pendente.
+
+## Evidência de CI — segunda execução Ready
+
+- [Artefatos de distribuição](https://github.com/dvmarques/admin-design-system/actions/runs/47963423506/job/147131362339), SHA `7a6f0f334dad724e6ac1d4cbc4b300339420479f`: JS/CSS 317.424 B (limite 317.500 B, aprovado); gzip 94.948 B (+740 B, +0,79% sobre os 94.208 B da develop), acima do limite 94.250 B. Limite ajustado para 95.000 B, 52 B acima da medição, sem alteração dos demais limites.
+- [Qualidade rápida](https://github.com/dvmarques/admin-design-system/actions/runs/47963423506/job/147131361946): formatação e lint aprovados; 13 testes Node de orçamento falharam em cascata pela mesma divergência de gzip. As asserções e os gates permanecem inalterados; a correção precisa ser confirmada na próxima CI.
+- Firefox, WebKit e Chromium 2/2 aprovados; Chromium 1/2 ainda em execução na consulta. OpenSpec strict e Security Gate aprovados. A auditoria completa por componente ainda está pendente.

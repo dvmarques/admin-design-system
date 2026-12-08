@@ -70,7 +70,7 @@ O exemplo usa tema claro fixo para ser mínimo; veja [preferência Sistema, pers
 | [`@dvmarques/admin-ds-admin`](packages/admin/README.md)                       | Shell, dashboard, filtros, tabela inteligente e fluxos | Construir composições administrativas                  | Use com `tokens` e `components`                              |
 | [`@dvmarques/admin-ds-highlighted-code`](packages/highlighted-code/README.md) | `AdsHighlightedCodeSnippet` com Shiki                  | Exibir código destacado                                | **Opcional e isolado**; não vem no `components`              |
 
-Não é necessário instalar os quatro. O `react-imask` só é necessário para o subpath opcional `components/masked-input`; Shiki acompanha exclusivamente o pacote `highlighted-code`. Os manifests declaram React/React DOM `>=18.2.0` e peers próprios; a Demo usa React 19 e Next.js 16, mas isso não constitui certificação de todas as versões de Next.js.
+Não é necessário instalar os quatro. O `react-imask` só é necessário para o subpath opcional `components/masked-input`; Shiki acompanha exclusivamente o pacote `highlighted-code`. Os manifests dos pacotes React declaram React/React DOM `^19.0.0` e peers próprios: somente React 19 é suportado. A Demo usa React 19 e Next.js 16, mas isso não constitui certificação de todas as versões de Next.js.
 
 ## Temas e personalização
 

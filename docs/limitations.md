@@ -5,6 +5,10 @@ As restrições estão identificadas por componente ou área. Consulte também [
 Os limites abaixo descrevem o suporte atual dos pacotes, da demonstração e
 das validações automatizadas.
 
+## Compatibilidade React
+
+Somente React 19 é suportado pelos pacotes `components`, `admin` e `highlighted-code` (`react` e `react-dom` com peers `^19.0.0`). React 18 e majors futuras estão fora do contrato; a CI exercita versões 19.x específicas, não cada minor. O pacote `tokens` não exige React. Consulte o [guia de integração](integration.md) para migração.
+
 ## Consulta rápida antes de adotar
 
 As limitações abaixo são classificadas por área/componente e complementam o [guia de integração](integration.md), o [histórico](component-changelog.md) e a [referência técnica do Storybook](https://dvmarques.github.io/admin-design-system/storybook/).

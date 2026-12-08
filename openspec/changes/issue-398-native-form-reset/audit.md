@@ -30,3 +30,8 @@ O ambiente de trabalho não consegue resolver DNS de github.com ou registry.npmj
 - [Artefatos de distribuição](https://github.com/dvmarques/admin-design-system/actions/runs/47963423506/job/147131362339), SHA `7a6f0f334dad724e6ac1d4cbc4b300339420479f`: JS/CSS 317.424 B (limite 317.500 B, aprovado); gzip 94.948 B (+740 B, +0,79% sobre os 94.208 B da develop), acima do limite 94.250 B. Limite ajustado para 95.000 B, 52 B acima da medição, sem alteração dos demais limites.
 - [Qualidade rápida](https://github.com/dvmarques/admin-design-system/actions/runs/47963423506/job/147131361946): formatação e lint aprovados; 13 testes Node de orçamento falharam em cascata pela mesma divergência de gzip. As asserções e os gates permanecem inalterados; a correção precisa ser confirmada na próxima CI.
 - Firefox, WebKit e Chromium 2/2 aprovados; Chromium 1/2 ainda em execução na consulta. OpenSpec strict e Security Gate aprovados. A auditoria completa por componente ainda está pendente.
+
+## Evidência de CI — terceira execução Ready
+
+- [Artefatos de distribuição](https://github.com/dvmarques/admin-design-system/actions/runs/47964135890/job/147133750582) aprovados no SHA `e6cd4fb64626789d2c62c19149e83b32f91cad6f`, incluindo os orçamentos e peer opcional.
+- [Qualidade rápida](https://github.com/dvmarques/admin-design-system/actions/runs/47964135890/job/147133751110): os testes Node passaram; Vitest registrou 1.658 testes aprovados e uma falha de rastreabilidade do catálogo. O snippet versionado de OTP não incluía o formulário de reset já presente na função TSX. Atualizado somente esse snippet com o corpo exato da função, preservando a asserção de igualdade; nova execução pendente.

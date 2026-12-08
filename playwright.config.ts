@@ -25,7 +25,7 @@ export default defineConfig({
 	},
 	projects: [
 		{ name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-		// Firefox e WebKit executam smoke, foco do dropdown, tema, select com placeholder matriz, de reset nativo e revisão de etapas: sem snapshots (baselines do Chromium/Linux).
+		// Firefox e WebKit executam smoke, foco do dropdown, tema, select com placeholder, matriz de reset nativo e revisão de etapas: sem snapshots (baselines do Chromium/Linux).
 		{
 			name: 'firefox',
 			testMatch:

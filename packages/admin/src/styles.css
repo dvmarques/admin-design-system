@@ -2257,7 +2257,7 @@
 		box-shadow: var(--ads-elevation-sm);
 	}
 
-	.ads-admin-shell-main:not(.ads-admin-shell-main--breadcrumb) > .ads-admin-shell-main-content {
+	.ads-admin-shell-main-content:only-child {
 		display: contents;
 	}
 
@@ -2273,8 +2273,7 @@
 	}
 
 	@media (max-width: 47.99rem) {
-		.ads-admin-shell-main--breadcrumb
-			.ads-admin-shell-main-content
+		.ads-admin-shell-main-content:nth-child(2)
 			:is([id], a, button, input, select, textarea, [tabindex]) {
 			scroll-margin-block-start: calc(
 				var(--ads-admin-shell-header-height, 4rem) + var(--ads-admin-shell-breadcrumb-height, 0px) +

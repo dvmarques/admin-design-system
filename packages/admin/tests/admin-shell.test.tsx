@@ -465,7 +465,7 @@ describe('AdsAdminShell optional breadcrumb', () => {
 		viewport = installViewport(true);
 	});
 
-	it.each([undefined, null, false])('preserves the original main without a trail (%s)', (trail) => {
+	it.each([undefined, null, false, true])('keeps content wrapped without a trail (%s)', (trail) => {
 		const { container } = render(
 			<AdsAdminShell.Main breadcrumb={trail}>
 				<h1>Conteúdo</h1>

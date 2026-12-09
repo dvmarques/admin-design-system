@@ -152,11 +152,17 @@ for (const width of [390, 1280]) {
 			const toggle = page.getByRole('button', { name: 'Alternar breadcrumb' });
 			await expect(content).toHaveCSS('display', 'contents');
 			await expect(strip).toHaveCount(0);
-			const originalPadding = await main.evaluate((element) => getComputedStyle(element).paddingLeft);
-			const originalShadow = await header.evaluate((element) => getComputedStyle(element).boxShadow);
+			const originalPadding = await main.evaluate(
+				(element) => getComputedStyle(element).paddingLeft,
+			);
+			const originalShadow = await header.evaluate(
+				(element) => getComputedStyle(element).boxShadow,
+			);
 			await page.getByRole('button', { name: 'Contagem: 0' }).click();
 			const count = page.getByRole('button', { name: 'Contagem: 1' });
-			const original = await count.elementHandle();
+			await count.evaluate((element) => {
+				element.dataset.identityProbe = 'original';
+			});
 			for (let cycle = 0; cycle < 2; cycle += 1) {
 				await toggle.click();
 				await expect(strip).toBeVisible();
@@ -164,14 +170,14 @@ for (const width of [390, 1280]) {
 				await expect(content).toHaveCSS('padding-left', originalPadding);
 				await expect(header).toHaveCSS('box-shadow', 'none');
 				await expect(count).toBeVisible();
-				await expect.poll(() => original!.evaluate((element) => element.isConnected)).toBe(true);
+				await expect(count).toHaveAttribute('data-identity-probe', 'original');
 				await toggle.click();
 				await expect(strip).toHaveCount(0);
 				await expect(content).toHaveCSS('display', 'contents');
 				await expect(main).toHaveCSS('padding-left', originalPadding);
 				await expect(header).toHaveCSS('box-shadow', originalShadow);
 				await expect(count).toBeVisible();
-				await expect.poll(() => original!.evaluate((element) => element.isConnected)).toBe(true);
+				await expect(count).toHaveAttribute('data-identity-probe', 'original');
 			}
 			await expect(main).toHaveCount(1);
 		});

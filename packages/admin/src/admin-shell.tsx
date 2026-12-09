@@ -86,14 +86,8 @@ function AdsAdminShellMain({ breadcrumb, children, className, ...props }: AdsAdm
 				className,
 			)}
 		>
-			{hasBreadcrumb ? (
-				<>
-					<AdminShellBreadcrumb>{breadcrumb}</AdminShellBreadcrumb>
-					<div className="ads-admin-shell-main-content">{children}</div>
-				</>
-			) : (
-				children
-			)}
+			{hasBreadcrumb ? <AdminShellBreadcrumb>{breadcrumb}</AdminShellBreadcrumb> : null}
+			<div className="ads-admin-shell-main-content">{children}</div>
 		</main>
 	);
 }

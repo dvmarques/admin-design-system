@@ -50,6 +50,7 @@ describe('AdsAdminShell SSR and hydration', () => {
 			const html = renderToString(<Page />);
 			expect(matchMedia).not.toHaveBeenCalled();
 			expect(html).toContain('ads-admin-shell-sidebar-desktop');
+			expect(html).toContain('<div class="ads-admin-shell-main-content">Conteúdo</div>');
 			expect(html).not.toContain('role="dialog"');
 			expect(html).toContain('aria-expanded="false"');
 			expect(html).toContain('data-collapsed-density="compact"');
@@ -73,6 +74,7 @@ describe('AdsAdminShell SSR and hydration', () => {
 		});
 
 		expect(error).not.toHaveBeenCalled();
+		expect(container.querySelector('.ads-admin-shell-main-content')).toHaveTextContent('Conteúdo');
 		expect(container.querySelector('.ads-admin-shell-sidebar-desktop')).toBeNull();
 		expect(container.querySelector('[aria-label="Abrir navegação"]')).toHaveAttribute(
 			'aria-expanded',

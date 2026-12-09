@@ -677,3 +677,30 @@ export const MobileBreadcrumb: Story = {
 	render: () => <ShellExample breadcrumb={longBreadcrumb} />,
 	parameters: { viewport: { defaultViewport: 'mobile1' } },
 };
+
+function DynamicBreadcrumbContent() {
+	const [count, setCount] = useState(0);
+	return <AdsButton onClick={() => setCount((value) => value + 1)}>Contagem: {count}</AdsButton>;
+}
+
+function DynamicBreadcrumbExample() {
+	const [visible, setVisible] = useState(false);
+	return (
+		<AdsAdminShell>
+			<AdsAdminShell.Header>
+				<AdsButton onClick={() => setVisible((value) => !value)}>Alternar breadcrumb</AdsButton>
+			</AdsAdminShell.Header>
+			<AdsAdminShell.Body>
+				<AdsAdminShell.Main breadcrumb={visible ? longBreadcrumb : undefined}>
+					<h1>Conteúdo com estado local</h1>
+					<DynamicBreadcrumbContent />
+				</AdsAdminShell.Main>
+			</AdsAdminShell.Body>
+		</AdsAdminShell>
+	);
+}
+
+export const DynamicBreadcrumb: Story = {
+	name: 'Breadcrumb dinâmico preserva estado',
+	render: () => <DynamicBreadcrumbExample />,
+};

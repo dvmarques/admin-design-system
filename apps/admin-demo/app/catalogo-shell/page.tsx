@@ -19,6 +19,7 @@ function ShellPreview() {
 		return (
 			<BreadcrumbPreview
 				detail={searchParams.get('detail') === '1'}
+				dynamic={searchParams.get('dynamic') === '1'}
 				layout={breadcrumbLayout}
 				theme={theme}
 			/>

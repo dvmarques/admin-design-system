@@ -472,7 +472,79 @@ describe('AdsAdminShell optional breadcrumb', () => {
 			</AdsAdminShell.Main>,
 		);
 		expect(container.querySelector('.ads-admin-shell-breadcrumb')).toBeNull();
-		expect(screen.getByRole('main').firstElementChild).toBe(screen.getByRole('heading'));
+		const content = container.querySelector('.ads-admin-shell-main-content');
+		expect(content).toBe(screen.getByRole('main').firstElementChild);
+		expect(content?.firstElementChild).toBe(screen.getByRole('heading'));
+	});
+
+	it('preserves state, DOM identity, focus and mount effects when toggling the trail', () => {
+		const mounted = vi.fn();
+		const unmounted = vi.fn();
+		function Content() {
+			const [count, setCount] = useState(0);
+			useEffect(() => {
+				mounted();
+				return () => {
+					unmounted();
+				};
+			}, []);
+			return (
+				<button type="button" onClick={() => setCount((value) => value + 1)}>
+					Contagem: {count}
+				</button>
+			);
+		}
+		const page = (breadcrumb: ComponentProps<typeof AdsAdminShell.Main>['breadcrumb']) => (
+			<AdsAdminShell.Main breadcrumb={breadcrumb}>
+				<Content />
+			</AdsAdminShell.Main>
+		);
+		const trail = <AdsBreadcrumb items={[{ label: 'Início' }]} />;
+		const { rerender, unmount } = render(page(undefined));
+		const main = screen.getByRole('main');
+		const button = screen.getByRole('button', { name: 'Contagem: 0' });
+		const content = button.parentElement;
+		button.focus();
+		fireEvent.click(button);
+
+		for (const breadcrumb of [trail, undefined, trail, null, trail, false, trail, true]) {
+			rerender(page(breadcrumb));
+			const visible = breadcrumb === trail;
+			expect(main).toBe(screen.getByRole('main'));
+			expect(main.classList.contains('ads-admin-shell-main--breadcrumb')).toBe(visible);
+			expect(Boolean(main.querySelector('.ads-admin-shell-breadcrumb'))).toBe(visible);
+			expect(screen.getByRole('button', { name: 'Contagem: 1' })).toBe(button);
+			expect(button.parentElement).toBe(content);
+			expect(button).toHaveFocus();
+			expect(mounted).toHaveBeenCalledTimes(1);
+			expect(unmounted).not.toHaveBeenCalled();
+		}
+		unmount();
+		expect(unmounted).toHaveBeenCalledTimes(1);
+	});
+
+	it('does not remount content that registers the trail from a mount effect', () => {
+		const mounted = vi.fn();
+		const trail = <AdsBreadcrumb items={[{ label: 'Detalhe' }]} />;
+		function Content({ register }: { register: (value: typeof trail) => void }) {
+			useEffect(() => {
+				mounted();
+				register(trail);
+			}, [register]);
+			return <h1>Conteúdo registrado</h1>;
+		}
+		function Page() {
+			const [breadcrumb, setBreadcrumb] = useState<typeof trail>();
+			return (
+				<AdsAdminShell.Main breadcrumb={breadcrumb}>
+					<Content register={setBreadcrumb} />
+				</AdsAdminShell.Main>
+			);
+		}
+		render(<Page />);
+		expect(screen.getByRole('heading', { name: 'Conteúdo registrado' })).toBeInTheDocument();
+		expect(screen.getByRole('navigation')).toBeInTheDocument();
+		expect(mounted).toHaveBeenCalledTimes(1);
 	});
 
 	it('preserves a single landmark, links and the consumer current page', () => {

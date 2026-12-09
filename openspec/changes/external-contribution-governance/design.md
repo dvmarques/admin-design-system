@@ -14,7 +14,7 @@ O ADS é público, tem `develop` como branch padrão e usa PR obrigatória com c
 2. Preservar templates e documentação normativa; acrescentar instruções de triagem e links, sem duplicar regras. Usar labels existentes `good first issue` e `help wanted` seletivamente.
 3. Usar Private Vulnerability Reporting do GitHub. O botão de reporte depende de configuração administrativa externa ao Git. Confirmar habilitação antes de declarar o canal operacional. Sem SLA ou recompensa prometidos; priorizar release estável mais recente, avaliar anteriores caso a caso.
 4. Manter workflows `pull_request` e permissões mínimas. Não usar `pull_request_target` para código não confiável, secrets de escrita, bypass ou desativação de scanners. Revisar também workflows acionados por PR e a política de branches. Primeiro validar por inspeção; execução de fork externo é evidência distinta da CI de uma branch interna.
-5. CODEOWNERS é lido da branch base; a solicitação automática só pode ser comprovada após sua presença nessa base. Se a configuração de reporte ou a validação externa não estiver disponível, registrar pendência concreta e não concluir a change.
+5. CODEOWNERS é lido da branch base; a solicitação automática só pode ser comprovada após sua presença nessa base. Em 09/12/2026, o mantenedor aprovou separar a validação operacional real de fork e de notificação na #421. A #419 entrega a configuração, documentação, revisão estática, confirmação administrativa do reporte privado e validações de CI interna. A #421 comprovará o comportamento real após a integração em develop. Esta revisão explícita de escopo não equivale a executar o teste externo nem dispensa gates de segurança. O requisito permanente de validação segura permanece.
 
 ## Risks / Trade-offs
 

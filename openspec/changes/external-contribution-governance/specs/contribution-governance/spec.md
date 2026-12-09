@@ -50,4 +50,4 @@ O repositório SHALL preservar os gates de qualidade e segurança e distinguir r
 #### Scenario: Evidência externa indisponível
 
 - **WHEN** não há execução real de uma PR de fork externo
-- **THEN** a limitação é registrada explicitamente e os resultados de CI interna não são apresentados como comprovação do fluxo externo
+- **THEN** a limitação é registrada explicitamente, a validação operacional é acompanhada em issue própria e os resultados de CI interna não são apresentados como comprovação do fluxo externo

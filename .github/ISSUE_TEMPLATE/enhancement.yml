@@ -3,6 +3,11 @@ description: Propor melhoria ou evolução de componentes, APIs ou processo.
 title: '[Enhancement] '
 labels: [enhancement]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Consulte as issues existentes e o [guia de contribuição](https://github.com/dvmarques/admin-design-system/blob/develop/CONTRIBUTING.md).
+        Não publique vulnerabilidades aqui; consulte a [política de segurança](https://github.com/dvmarques/admin-design-system/blob/develop/SECURITY.md).
   - type: textarea
     id: motivation
     attributes:

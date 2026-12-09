@@ -4,7 +4,8 @@
 
 ## Escopo e referências
 
-- Issue: <!-- Closes #N somente quando todos os critérios forem atendidos; caso parcial, vínculo manual em Development -->
+- Issue: <!-- Closes #N somente quando todos os critérios forem atendidos; caso parcial, citar issue e solicitar vínculo manual em Development -->
+- Origem: <!-- Fork externo ou branch do mantenedor; PR comum tem base develop do upstream. -->
 - Change OpenSpec:
 - Fora do escopo:
 - Pacotes, APIs públicas e consumidores afetados:
@@ -29,7 +30,7 @@
 - [ ] Tasks OpenSpec efetivamente concluídas, com evidências e revisão.
 - [ ] Archive/sync autorizado realizado na branch desta PR, ou exceção técnica aprovada e documentada.
 - [ ] Diff final de archive/specs revisado, verificações refeitas e CI verde no SHA final.
-- [ ] Code review e autorização humana obtidos antes do squash.
+- [ ] Revisão e autorização humana do mantenedor antes do squash; PR externa revisada pelo mantenedor, PR própria sem aprovação obrigatória de terceiros.
 - Exceção por integração prévia: N/A <!-- Ou registrar restrição concreta, evidências, tarefas dependentes e PR de acompanhamento. -->
 
 ## PR de release (merge commit)
@@ -42,6 +43,9 @@
 - [Processo de release](https://github.com/dvmarques/admin-design-system/blob/develop/docs/release-process.md)
 
 ## Referências operacionais
+
+- [Como contribuir](https://github.com/dvmarques/admin-design-system/blob/develop/CONTRIBUTING.md)
+- [Política de segurança](https://github.com/dvmarques/admin-design-system/blob/develop/SECURITY.md)
 
 - [Ciclo OpenSpec](https://github.com/dvmarques/admin-design-system/blob/develop/docs/openspec-lifecycle.md)
 - [Regras do repositório](https://github.com/dvmarques/admin-design-system/blob/develop/AGENTS.md)

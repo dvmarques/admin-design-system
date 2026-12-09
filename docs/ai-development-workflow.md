@@ -26,6 +26,8 @@ Esta política complementa `AGENTS.md` e `openspec/config.yaml`; **não** modifi
 
 ## Conclusão da change
 
+Para o fluxo via fork e responsabilidades de revisão, consulte [CONTRIBUTING.md](../CONTRIBUTING.md). PR própria do mantenedor não exige aprovação de terceiros; isso não dispensa revisão do diff, autorização humana nem gates de CI.
+
 Siga [ciclo OpenSpec](openspec-lifecycle.md): para PR comum, apenas após todas as tasks verificáveis concluídas, revisão e autorização cabíveis, sincronizar specs e arquivar na própria branch da PR; revisar e validar novamente o diff, confirmar CI verde no SHA final e aguardar autorização humana para squash. Exceção de integração prévia exige restrição técnica documentada e aprovação; releases preservam o procedimento separado de [release-process.md](release-process.md). Não introduzir archive/merge administrativo como tarefa da change.
 
 ## Exemplos de classificação

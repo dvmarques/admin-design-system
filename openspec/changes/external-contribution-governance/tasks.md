@@ -2,14 +2,14 @@
 
 - [ ] Revisar proposal, design e delta de contribution-governance; validar OpenSpec em modo estrito.
 - [ ] Adicionar CODEOWNERS e conferir proteção de develop, ausência de aprovação obrigatória e requisitos de revisão.
-- [ ] Revisar formulários e documentar triagem, alinhamento de escopo e labels de entrada.
-- [ ] Atualizar template de PR e instruções de fork, upstream, CI, revisão e integração; alinhar referências normativas e preservar releases.
+- [x] Revisar formulários e documentar triagem, alinhamento de escopo e labels de entrada.
+- [x] Atualizar template de PR e instruções de fork, upstream, CI, revisão e integração; alinhar referências normativas e preservar releases.
 
 ## 2. Segurança
 
-- [ ] Criar política SECURITY.md e instruções de reporte privado nos templates e guias.
+- [x] Criar política SECURITY.md e instruções de reporte privado nos templates e guias.
 - [ ] Confirmar habilitação administrativa e disponibilidade real do canal privado nativo do GitHub.
-- [ ] Revisar workflows acionados por PR e isolamento de privilégios, preservar todos os gates; registrar evidências e corrigir problemas encontrados.
+- [x] Revisar workflows acionados por PR e isolamento de privilégios, preservar todos os gates; registrar evidências e corrigir problemas encontrados.
 - [ ] Validar execução dos checks em PR de fork quando viável; documentar limitações e validações realizadas sem declarar cobertura não comprovada.
 
 ## 3. Validação e evidências

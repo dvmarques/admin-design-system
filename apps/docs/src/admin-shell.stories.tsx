@@ -704,3 +704,39 @@ export const DynamicBreadcrumb: Story = {
 	name: 'Breadcrumb dinâmico preserva estado',
 	render: () => <DynamicBreadcrumbExample />,
 };
+
+function TopAccentExample({ theme }: { theme: 'light' | 'dark' }) {
+	const [enabled, setEnabled] = useState(true);
+	return (
+		<div data-theme={theme}>
+			<AdsAdminShell>
+				<AdsAdminShell.Header
+					topAccent={enabled ? { color: 'var(--ads-color-primary)' } : undefined}
+				>
+					<HeaderContent />
+					<AdsButton onClick={() => setEnabled((value) => !value)}>
+						{enabled ? 'Remover faixa' : 'Exibir faixa'}
+					</AdsButton>
+				</AdsAdminShell.Header>
+				<AdsAdminShell.Body>
+					<AdsAdminShell.Sidebar mobileTitle="Menu">
+						<Navigation />
+					</AdsAdminShell.Sidebar>
+					<AdsAdminShell.Main>
+						<PageContent />
+					</AdsAdminShell.Main>
+				</AdsAdminShell.Body>
+			</AdsAdminShell>
+		</div>
+	);
+}
+
+export const HeaderTopAccentLight: Story = {
+	name: 'Faixa decorativa do header — claro',
+	render: () => <TopAccentExample theme="light" />,
+};
+
+export const HeaderTopAccentDark: Story = {
+	name: 'Faixa decorativa do header — escuro',
+	render: () => <TopAccentExample theme="dark" />,
+};

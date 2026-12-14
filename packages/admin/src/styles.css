@@ -126,6 +126,23 @@
 		box-shadow: var(--ads-elevation-sm);
 	}
 
+	/* Opt-in decoration, behind controls and independent of the header's elevation. */
+	.ads-admin-shell-header--top-accent::before {
+		content: '';
+		position: absolute;
+		inset: 0 0 auto;
+		height: clamp(0px, var(--_ads-header-accent-height, 6px), 100%);
+		background-color: var(--_ads-header-accent-color);
+		pointer-events: none;
+		z-index: -1;
+	}
+
+	@media (forced-colors: active) {
+		.ads-admin-shell-header--top-accent::before {
+			display: none;
+		}
+	}
+
 	.ads-admin-shell-body {
 		isolation: isolate;
 		display: flex;

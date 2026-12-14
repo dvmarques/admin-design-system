@@ -21,3 +21,18 @@ O header é sticky, isolado, com sombra e borda próprias; o breadcrumb pode sup
 - Alturas grandes podem ocupar a superfície visual: limitar à caixa, manter controles acima e recomendar uma faixa fina.
 - Validar geometria e interação em desktop/mobile, layouts standard/sidebar-header, com breadcrumb e em claro/escuro. Sem novas dependências; incremento pequeno no CSS e JS.
 - Rollback: remover a prop do consumidor ou reverter a mudança; defaults não se alteram.
+
+## Orçamento de distribuição
+
+A CI [#49388149359](https://github.com/dvmarques/admin-design-system/actions/runs/49388149359) mediu os seguintes valores após a implementação da API:
+
+| Métrica                  | Medido (bytes) | Limite anterior | Novo limite |
+| ------------------------ | -------------: | --------------: | ----------: |
+| Dist admin completo      |         368816 |          367510 |      368940 |
+| JS/CSS publicados        |         174577 |          174500 |      174650 |
+| Cenário admin minificado |          75550 |           75500 |       75600 |
+| Cenário admin gzip       |          25426 |           25400 |       25450 |
+| Cenário CSS minificado   |         110414 |          110100 |      110500 |
+| Cenário CSS gzip         |          17119 |           17100 |       17150 |
+
+A nova prop e as regras decorativas justificam a revisão localizada: baseline admin de 335400 bytes, mantendo a tolerância de 10%; demais valores arredondados próximos à medição. O gzip dos artefatos publicados (46966 bytes, teto 47100) permanece inalterado, assim como todos os limites dos demais pacotes e os testes dos gates. Nenhuma dependência nova. A próxima execução deve comprovar os valores com os limites revisados.

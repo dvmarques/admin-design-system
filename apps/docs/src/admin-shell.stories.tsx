@@ -312,13 +312,13 @@ export const Controlled: Story = {
 export const MobileClosed: Story = {
 	name: 'Mobile fechado',
 	render: () => <ShellExample />,
-	parameters: { viewport: { defaultViewport: 'mobile1' } },
+	globals: { viewport: { value: 'mobile1', isRotated: false } },
 };
 
 export const MobileOpen: Story = {
 	name: 'Mobile aberto',
 	render: () => <ShellExample defaultMobileOpen />,
-	parameters: { viewport: { defaultViewport: 'mobile1' } },
+	globals: { viewport: { value: 'mobile1', isRotated: false } },
 };
 
 /** O consumidor posiciona e customiza o trigger; o shell coordena estado e ARIA. */
@@ -342,7 +342,7 @@ export const CustomTrigger: Story = {
 			</AdsAdminShell.Body>
 		</AdsAdminShell>
 	),
-	parameters: { viewport: { defaultViewport: 'mobile1' } },
+	globals: { viewport: { value: 'mobile1', isRotated: false } },
 };
 
 export const TokenCustomization: Story = {
@@ -675,7 +675,7 @@ export const BrandedBreadcrumbCollapsed: Story = {
 export const MobileBreadcrumb: Story = {
 	name: 'Breadcrumb mobile com trilha longa',
 	render: () => <ShellExample breadcrumb={longBreadcrumb} />,
-	parameters: { viewport: { defaultViewport: 'mobile1' } },
+	globals: { viewport: { value: 'mobile1', isRotated: false } },
 };
 
 function DynamicBreadcrumbContent() {

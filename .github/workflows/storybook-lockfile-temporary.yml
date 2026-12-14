@@ -1,0 +1,40 @@
+name: Resolver lockfile Storybook 11 (temporário)
+on:
+  push:
+    branches:
+      - chore/issue-432-storybook-11
+    paths:
+      - '.github/workflows/storybook-lockfile-temporary.yml'
+permissions:
+  contents: read
+jobs:
+  lockfile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm install --global npm@11.19.1
+      - run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Emitir somente delta do lockfile
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          import { execFileSync } from 'node:child_process';
+          const before = JSON.parse(execFileSync('git', ['show', 'HEAD:package-lock.json'], { encoding: 'utf8' }));
+          const after = JSON.parse(readFileSync('package-lock.json', 'utf8'));
+          const changes = Object.fromEntries([...new Set([...Object.keys(before.packages), ...Object.keys(after.packages)])].filter(k => JSON.stringify(before.packages[k]) !== JSON.stringify(after.packages[k])).map(k => [k, after.packages[k] ?? null]));
+          const payload = JSON.stringify({ root: Object.fromEntries(Object.entries(after).filter(([k]) => k !== 'packages')), keys: Object.keys(after.packages), changes });
+          for (let i = 0; i < payload.length; i += 1000) console.log('LOCKPATCH ' + payload.slice(i, i + 1000));
+          console.log('LOCKPATCH-END ' + payload.length);
+          NODE
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: storybook-lockfile
+          path: package-lock.json
+          if-no-files-found: error
+          retention-days: 1

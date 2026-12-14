@@ -17,3 +17,7 @@ Preservar os contratos de documentação, API, navegação, estilos e segurança
 ## Risks / Trade-offs
 
 A nova inferência pode afetar Controls/Autodocs e os recursos publicados no subcaminho. Confirmar build e testes de saída, Pages e matriz E2E. Não modificar baselines automaticamente. Rollback: reverter a PR de migração; manter 10.6.9 até resolução.
+
+## Dependência de testes explícita
+
+A CI da migração revelou que oito suítes importavam `@testing-library/user-event` indiretamente fornecido pelo Storybook 10. O Storybook 11 deixou de fornecê-lo. Declarar a mesma versão anteriormente resolvida (14.6.8) como dependência direta de desenvolvimento, preservando os testes e o lockfile dos demais pacotes. Revalidar com `npm ci` e Vitest; não alterar assertions nem cobertura.

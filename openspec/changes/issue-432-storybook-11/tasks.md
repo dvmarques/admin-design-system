@@ -1,7 +1,7 @@
 ## 1. Dependências e configuração
 
-- [ ] 1.1 Alinhar as versões diretas, gerar lockfile pelo npm, verificar a árvore e preservar as atualizações existentes.
-- [ ] 1.2 Migrar configuração, tema e viewports; atualizar documentação e agrupamento Dependabot.
+- [x] 1.1 Alinhar as versões diretas, gerar lockfile pelo npm, verificar a árvore e preservar as atualizações existentes.
+- [x] 1.2 Migrar configuração, tema e viewports; atualizar documentação e agrupamento Dependabot.
 
 ## 2. Verificação
 

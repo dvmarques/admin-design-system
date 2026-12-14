@@ -24,6 +24,8 @@ para distinguir mudanças públicas de manutenção interna.
 
 - `AdsAdminShell.Main` preserva estado, efeitos e foco ao alternar o breadcrumb. `.ads-admin-shell-main-content` existe mesmo sem trilha; adapte seletores de filhos DOM diretos de Main. (#422, OpenSpec `issue-422-shell-breadcrumb-remount`)
 
+<!-- release-changelog-approved sha256:4544eb608443a4932a261c5e4fc67110802e106b1a64a9aeb702d88a3d0c7c03 -->
+
 ### [0.1.6] - 08-dez-2026
 
 #### Added

@@ -312,13 +312,13 @@ export const Controlled: Story = {
 export const MobileClosed: Story = {
 	name: 'Mobile fechado',
 	render: () => <ShellExample />,
-	parameters: { viewport: { defaultViewport: 'mobile1' } },
+	globals: { viewport: { value: 'mobile1', isRotated: false } },
 };
 
 export const MobileOpen: Story = {
 	name: 'Mobile aberto',
 	render: () => <ShellExample defaultMobileOpen />,
-	parameters: { viewport: { defaultViewport: 'mobile1' } },
+	globals: { viewport: { value: 'mobile1', isRotated: false } },
 };
 
 /** O consumidor posiciona e customiza o trigger; o shell coordena estado e ARIA. */
@@ -342,7 +342,7 @@ export const CustomTrigger: Story = {
 			</AdsAdminShell.Body>
 		</AdsAdminShell>
 	),
-	parameters: { viewport: { defaultViewport: 'mobile1' } },
+	globals: { viewport: { value: 'mobile1', isRotated: false } },
 };
 
 export const TokenCustomization: Story = {
@@ -392,9 +392,11 @@ function SidebarBrand() {
 function SidebarBrandShell({
 	organization = false,
 	collapsed = false,
+	long = false,
 }: {
 	organization?: boolean;
 	collapsed?: boolean;
+	long?: boolean;
 }) {
 	return (
 		<AdsAdminShell layout="sidebar-header" defaultCollapsed={collapsed}>
@@ -436,10 +438,27 @@ function SidebarBrandShell({
 								<span className="ads-admin-shell-sidebar-label">Catálogo</span>
 							</a>
 						</AdsAdminShell.NavigationItem>
+						{long &&
+							Array.from({ length: 30 }, (_, index) => (
+								<AdsAdminShell.NavigationItem key={index}>
+									<a href={`#section-${index}`}>
+										<span aria-hidden="true" className="ads-sidebar-icon">
+											<AdsIcon name="search" />
+										</span>
+										<span className="ads-admin-shell-sidebar-label">Seção {index + 1}</span>
+									</a>
+								</AdsAdminShell.NavigationItem>
+							))}
 					</AdsAdminShell.Navigation>
 				</AdsAdminShell.Sidebar>
 				<AdsAdminShell.Main>
 					<PageContent />
+					{long &&
+						Array.from({ length: 30 }, (_, index) => (
+							<p id={`section-${index}`} key={index}>
+								Conteúdo da seção {index + 1}
+							</p>
+						))}
 				</AdsAdminShell.Main>
 			</AdsAdminShell.Body>
 		</AdsAdminShell>
@@ -510,6 +529,29 @@ export const SidebarColorsLight: Story = {
 export const SidebarColorsDark: Story = {
 	name: 'Tokens isolados de sidebar e header — escuro',
 	render: () => <ScopedShellColorExample theme="dark" />,
+};
+
+export const ScrollbarCustomization: Story = {
+	name: 'Sidebar escura no tema claro e barras personalizadas',
+	render: () => (
+		<div
+			data-theme="light"
+			style={
+				{
+					'--ads-sidebar-background': '#223344',
+					'--ads-sidebar-text': '#f8fafc',
+					'--ads-sidebar-text-muted': '#e2e8f0',
+					'--ads-sidebar-toggle-background': '#223344',
+					'--ads-sidebar-toggle-text': '#f8fafc',
+					'--ads-sidebar-toggle-hover-background': '#354b65',
+					'--ads-sidebar-scrollbar-color': '#a0aec0 #223344',
+					'--ads-admin-shell-main-scrollbar-color': '#64748b #f8fafc',
+				} as CSSProperties
+			}
+		>
+			<SidebarBrandShell long />
+		</div>
+	),
 };
 
 /** Footer lives outside the scrolling main; consumers can switch it on or off. */
@@ -633,5 +675,68 @@ export const BrandedBreadcrumbCollapsed: Story = {
 export const MobileBreadcrumb: Story = {
 	name: 'Breadcrumb mobile com trilha longa',
 	render: () => <ShellExample breadcrumb={longBreadcrumb} />,
-	parameters: { viewport: { defaultViewport: 'mobile1' } },
+	globals: { viewport: { value: 'mobile1', isRotated: false } },
+};
+
+function DynamicBreadcrumbContent() {
+	const [count, setCount] = useState(0);
+	return <AdsButton onClick={() => setCount((value) => value + 1)}>Contagem: {count}</AdsButton>;
+}
+
+function DynamicBreadcrumbExample() {
+	const [visible, setVisible] = useState(false);
+	return (
+		<AdsAdminShell>
+			<AdsAdminShell.Header>
+				<AdsButton onClick={() => setVisible((value) => !value)}>Alternar breadcrumb</AdsButton>
+			</AdsAdminShell.Header>
+			<AdsAdminShell.Body>
+				<AdsAdminShell.Main breadcrumb={visible ? longBreadcrumb : undefined}>
+					<h1>Conteúdo com estado local</h1>
+					<DynamicBreadcrumbContent />
+				</AdsAdminShell.Main>
+			</AdsAdminShell.Body>
+		</AdsAdminShell>
+	);
+}
+
+export const DynamicBreadcrumb: Story = {
+	name: 'Breadcrumb dinâmico preserva estado',
+	render: () => <DynamicBreadcrumbExample />,
+};
+
+function TopAccentExample({ theme }: { theme: 'light' | 'dark' }) {
+	const [enabled, setEnabled] = useState(true);
+	return (
+		<div data-theme={theme}>
+			<AdsAdminShell>
+				<AdsAdminShell.Header
+					topAccent={enabled ? { color: 'var(--ads-color-primary)' } : undefined}
+				>
+					<HeaderContent />
+					<AdsButton onClick={() => setEnabled((value) => !value)}>
+						{enabled ? 'Remover faixa' : 'Exibir faixa'}
+					</AdsButton>
+				</AdsAdminShell.Header>
+				<AdsAdminShell.Body>
+					<AdsAdminShell.Sidebar mobileTitle="Menu">
+						<Navigation />
+					</AdsAdminShell.Sidebar>
+					<AdsAdminShell.Main>
+						<PageContent />
+					</AdsAdminShell.Main>
+				</AdsAdminShell.Body>
+			</AdsAdminShell>
+		</div>
+	);
+}
+
+export const HeaderTopAccentLight: Story = {
+	name: 'Faixa decorativa do header — claro',
+	render: () => <TopAccentExample theme="light" />,
+};
+
+export const HeaderTopAccentDark: Story = {
+	name: 'Faixa decorativa do header — escuro',
+	render: () => <TopAccentExample theme="dark" />,
 };

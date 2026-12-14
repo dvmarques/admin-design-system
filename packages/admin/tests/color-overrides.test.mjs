@@ -43,12 +43,32 @@ test('mobile Drawer has an optional sidebar color but transparent navigation', (
 	assert.match(navigation, /background-color:\s*transparent;/);
 });
 
-test('sidebar toggle and header text follow the same overrides', () => {
-	const chain =
-		'var(--ads-sidebar-header-background, var(--ads-sidebar-background, var(--ads-color-surface-raised)))';
-	assert.ok(normalized.includes(`background-color: ${chain}`), 'toggle must follow branding');
+test('sidebar toggle uses a paired theme fallback independent of branding', () => {
+	assert.ok(
+		normalized.includes(
+			'background-color: var(--ads-sidebar-toggle-background, var(--ads-color-surface-raised))',
+		),
+	);
+	assert.ok(normalized.includes('color: var(--ads-sidebar-toggle-text, var(--ads-color-text))'));
+	assert.ok(
+		normalized.includes(
+			'var(--ads-sidebar-toggle-hover-background, var(--ads-sidebar-toggle-background, var(--ads-color-surface-hover)))',
+		),
+	);
 	assert.ok(
 		normalized.includes('color: var(--ads-header-text, var(--ads-color-text))'),
 		'header must set its own text color',
 	);
+});
+
+test('shell scrollbar customization uses optional native properties', () => {
+	for (const [property, token] of [
+		['scrollbar-color', '--ads-sidebar-scrollbar-color'],
+		['scrollbar-color', '--ads-admin-shell-main-scrollbar-color'],
+		['scrollbar-width', '--ads-sidebar-scrollbar-width'],
+	]) {
+		const fallback = property === 'scrollbar-width' ? 'auto' : 'inherit';
+		assert.ok(normalized.includes(`${property}: var(${token}, ${fallback})`));
+		assert.ok(!css.includes(`${token}:`));
+	}
 });

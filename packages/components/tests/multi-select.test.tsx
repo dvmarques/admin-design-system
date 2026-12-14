@@ -114,9 +114,11 @@ describe('AdsMultiSelect', () => {
 		fireEvent.change(input, { target: { value: 'Rio' } });
 		expect(input.validity.valid).toBe(false);
 		fireEvent.reset(form);
-		await waitFor(() => expect(new FormData(form).getAll('uf')).toEqual(['sp']));
-		expect(input).toHaveValue('');
-		expect(input.validity.valid).toBe(true);
+		await waitFor(() => {
+			expect(new FormData(form).getAll('uf')).toEqual(['sp']);
+			expect(input).toHaveValue('');
+			expect(input.validity.valid).toBe(true);
+		});
 	});
 
 	it('desabilitado não serializa, readOnly impede mudanças e estados são anunciados', () => {

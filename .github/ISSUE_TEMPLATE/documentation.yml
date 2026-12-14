@@ -3,6 +3,11 @@ description: Corrigir ou evoluir documentação e processos de contribuição.
 title: '[Documentation] '
 labels: [documentation]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Consulte as issues existentes e o [guia de contribuição](https://github.com/dvmarques/admin-design-system/blob/develop/CONTRIBUTING.md).
+        Não publique vulnerabilidades aqui; consulte a [política de segurança](https://github.com/dvmarques/admin-design-system/blob/develop/SECURITY.md).
   - type: textarea
     id: problem
     attributes:

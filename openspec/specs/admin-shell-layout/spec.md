@@ -254,7 +254,7 @@ O ADS MUST oferecer um único slot público e opt-in `AdsAdminShell.Footer`, com
 
 ### Requirement: Faixa opcional de breadcrumb permanece abaixo do header
 
-AdsAdminShell MUST oferecer uma faixa opt-in abaixo do header, alinhada à área principal e persistente durante a rolagem. Sem conteúdo fornecido, MUST preservar estrutura, padding e sombra existentes, sem faixa vazia. Com faixa, MUST usar tokens públicos, sem sombra intermediária, com sombra abaixo da faixa e sem sobreposição de conteúdo.
+AdsAdminShell MUST oferecer uma faixa opt-in abaixo do header, alinhada à área principal e persistente durante a rolagem. Sem conteúdo fornecido, MUST preservar o layout, padding e sombra existentes, sem faixa vazia. Com faixa, MUST usar tokens públicos, sem sombra intermediária, com sombra abaixo da faixa e sem sobreposição de conteúdo. A presença ou ausência da faixa MUST NOT remontar os filhos de Main.
 
 #### Scenario: Shell sem breadcrumb
 
@@ -280,6 +280,16 @@ AdsAdminShell MUST oferecer uma faixa opt-in abaixo do header, alinhada à área
 
 - **WHEN** o consumidor alterna claro e escuro ou personaliza os tokens públicos aplicáveis
 - **THEN** a faixa permanece legível e integrada ao header, sem sombra entre ambos e com sombra abaixo da faixa
+
+#### Scenario: Presença dinâmica da trilha
+
+- **WHEN** a aplicação adiciona, atualiza ou remove o breadcrumb sem substituir os filhos de Main
+- **THEN** os filhos preservam sua identidade, estado local, efeitos de montagem e foco existente; somente a faixa é adicionada, atualizada ou removida, sem espaço reservado quando ausente
+
+#### Scenario: Trilha registrada após a montagem
+
+- **WHEN** uma aplicação Next.js registra a trilha em um efeito de montagem do conteúdo e a remove posteriormente
+- **THEN** a atualização não remonta o conteúdo nem dispara novamente seus efeitos de montagem, e Main permanece um único landmark
 
 ### Requirement: Breadcrumb preserva semântica e navegação do consumidor
 
@@ -323,3 +333,80 @@ No desktop com layout `sidebar-header`, a superfície da sidebar MUST permanecer
 
 - **WHEN** uma aplicação Next.js importa o CSS compilado pelos entrypoints públicos
 - **THEN** a correção funciona sem configuração adicional, novas props ou dependências
+
+### Requirement: Controle lateral mantém contraste com a superfície do botão
+
+No layout desktop `sidebar-header`, o controle de expandir/recolher MUST usar um par padrão de fundo e texto legível nos temas claro e escuro, independentemente de alterações isoladas nas cores da sidebar. O consumidor MUST poder personalizar o par e o fundo de hover por variáveis CSS públicas. Foco visível, nome acessível, alvo de interação e estado expandido MUST ser preservados.
+
+#### Scenario: Sidebar com fundo personalizado
+
+- **WHEN** o consumidor altera o fundo da sidebar no tema claro ou escuro, com a navegação expandida ou recolhida
+- **THEN** a seta mantém o contraste do par semântico padrão, inclusive no hover
+
+#### Scenario: Personalização do botão
+
+- **WHEN** o consumidor configura as cores públicas do botão com um par contrastante
+- **THEN** o controle usa as cores correspondentes sem alterar a navegação, o header principal ou seu comportamento por teclado
+
+#### Scenario: Recuperar o visual anterior do botão
+
+- **WHEN** o consumidor define `--ads-sidebar-toggle-background` e `--ads-sidebar-toggle-hover-background` a partir dos tokens `--ads-sidebar-*`
+- **THEN** o botão volta a seguir o fundo e o hover personalizados da sidebar, sem mudança de API
+
+#### Scenario: Alto contraste
+
+- **WHEN** o sistema solicita alto contraste ou ativa forced-colors
+- **THEN** o controle deixa de depender das cores personalizadas, mantendo foco, nome e acionamento
+
+### Requirement: Barras nativas do shell podem ser personalizadas independentemente
+
+As regiões roláveis desktop da navegação e do main MUST aceitar personalização pública e independente do indicador e do trilho; a navegação MUST oferecer largura discreta opcional. Sem personalização, o shell MUST preservar a aparência e largura nativas. O shell MUST NOT ocultar barras por padrão, substituir a interação nativa ou modificar a rolagem móvel.
+
+#### Scenario: Rolagem simultânea com superfícies personalizadas
+
+- **WHEN** a sidebar e o main excedem a altura disponível e recebem pares contrastantes de cores distintos
+- **THEN** as respectivas barras usam os valores configurados nos navegadores compatíveis e cada região continua rolando independentemente
+
+#### Scenario: Cor de barra herdada sem token
+
+- **WHEN** o consumidor define `scrollbar-color` em um ancestral do shell e não define os tokens de barra
+- **THEN** a navegação e o main herdam esse valor, e os tokens, quando definidos, prevalecem
+
+#### Scenario: Largura discreta e recolhimento
+
+- **WHEN** a largura `thin` está ativa e a sidebar é recolhida
+- **THEN** a marca permanece alinhada ao centro dos ícones da navegação
+
+#### Scenario: Preferências de acessibilidade ou ausência de suporte
+
+- **WHEN** o sistema solicita alto contraste ou forced-colors, ou o navegador não suporta a personalização
+- **THEN** a rolagem deixa de aplicar os tokens e usa a aparência nativa (ou o `scrollbar-color` herdado do ancestral), sem impedir teclado, foco ou interação com o indicador
+
+#### Scenario: Uso no Next.js e mobile
+
+- **WHEN** o consumidor importa o CSS compilado sem Tailwind e configura as variáveis do shell
+- **THEN** a personalização é aplicada apenas nas regiões desktop e o Drawer móvel mantém o comportamento anterior
+
+### Requirement: Header oferece faixa decorativa opcional
+
+O `AdsAdminShell.Header` MUST permitir uma faixa decorativa no topo com cor CSS definida pelo consumidor e altura opcional padrão de 6 px. A faixa MUST permanecer dentro da caixa do header e MUST NOT alterar dimensões, padding, grid, sticky, borda, sombra, semântica, foco ou interação dos filhos. Sem configuração, o comportamento anterior MUST permanecer.
+
+#### Scenario: Header sem configuração
+
+- **WHEN** o consumidor não informa a faixa
+- **THEN** o header mantém a aparência, os atributos e a composição anteriores, incluindo personalização via className
+
+#### Scenario: Faixa personalizada em ambos os temas
+
+- **WHEN** o consumidor informa uma cor arbitrária ou um token de tema e uma altura opcional em pixels ou comprimento CSS
+- **THEN** a faixa aparece dentro do topo do header nos temas claro e escuro, usando 6 px quando a altura não é informada
+
+#### Scenario: Geometria e interação preservadas
+
+- **WHEN** a faixa é ativada em desktop ou mobile, no layout standard ou sidebar-header, com ou sem breadcrumb
+- **THEN** dimensões, posição sticky, alinhamento dos filhos, sombra, borda e áreas de interação permanecem inalterados, sem novo elemento focável
+
+#### Scenario: Consumo e acessibilidade
+
+- **WHEN** uma aplicação Next.js usa os exports e CSS compilado públicos, inclusive com forced-colors
+- **THEN** não precisa de configuração Tailwind e a decoração não interfere na leitura assistiva, foco ou acionamento dos controles; em forced-colors a decoração é ocultada

@@ -126,6 +126,23 @@
 		box-shadow: var(--ads-elevation-sm);
 	}
 
+	/* Opt-in decoration, behind controls and independent of the header's elevation. */
+	.ads-admin-shell-header--top-accent::before {
+		content: '';
+		position: absolute;
+		inset: 0 0 auto;
+		height: clamp(0px, var(--_ads-header-accent-height, 6px), 100%);
+		background-color: var(--_ads-header-accent-color);
+		pointer-events: none;
+		z-index: -1;
+	}
+
+	@media (forced-colors: active) {
+		.ads-admin-shell-header--top-accent::before {
+			display: none;
+		}
+	}
+
 	.ads-admin-shell-body {
 		isolation: isolate;
 		display: flex;
@@ -2018,10 +2035,8 @@
 			width: var(--ads-sidebar-toggle-size);
 			height: var(--ads-sidebar-toggle-size);
 			border-radius: 50%;
-			background-color: var(
-				--ads-sidebar-header-background,
-				var(--ads-sidebar-background, var(--ads-color-surface-raised))
-			);
+			background-color: var(--ads-sidebar-toggle-background, var(--ads-color-surface-raised));
+			color: var(--ads-sidebar-toggle-text, var(--ads-color-text));
 		}
 		.ads-admin-shell--sidebar-header
 			.ads-admin-shell-sidebar-header
@@ -2033,13 +2048,55 @@
 		.ads-admin-shell--sidebar-header
 			.ads-admin-shell-sidebar-header
 			> .ads-admin-shell-sidebar-toggle:hover:not(:disabled) {
-			background-color: var(--ads-sidebar-hover-background, var(--ads-color-surface-hover));
+			background-color: var(
+				--ads-sidebar-toggle-hover-background,
+				var(--ads-sidebar-toggle-background, var(--ads-color-surface-hover))
+			);
 		}
 		.ads-admin-shell--sidebar-header
 			.ads-admin-shell-sidebar-desktop[data-collapsed='true']
 			> .ads-admin-shell-sidebar-header {
 			justify-content: center;
 			padding-inline: var(--ads-spacing-2);
+		}
+	}
+}
+
+/* Keep native scrolling and scope optional styling to the desktop shell. */
+@layer components {
+	@media (min-width: 48rem) {
+		.ads-admin-shell-sidebar-desktop > .ads-admin-shell-sidebar {
+			scrollbar-color: var(--ads-sidebar-scrollbar-color, inherit);
+			scrollbar-width: var(--ads-sidebar-scrollbar-width, auto);
+		}
+
+		.ads-admin-shell-main {
+			scrollbar-color: var(--ads-admin-shell-main-scrollbar-color, inherit);
+		}
+	}
+
+	@media (min-width: 48rem) and (prefers-contrast: more),
+		(min-width: 48rem) and (forced-colors: active) {
+		.ads-admin-shell-sidebar-desktop > .ads-admin-shell-sidebar {
+			scrollbar-color: inherit;
+			scrollbar-width: auto;
+		}
+
+		.ads-admin-shell-main {
+			scrollbar-color: inherit;
+		}
+
+		.ads-admin-shell--sidebar-header
+			.ads-admin-shell-sidebar-header
+			> .ads-admin-shell-sidebar-toggle {
+			background-color: var(--ads-color-surface-raised);
+			color: var(--ads-color-text);
+		}
+
+		.ads-admin-shell--sidebar-header
+			.ads-admin-shell-sidebar-header
+			> .ads-admin-shell-sidebar-toggle:hover:not(:disabled) {
+			background-color: var(--ads-color-surface-hover);
 		}
 	}
 }
@@ -2217,6 +2274,10 @@
 		box-shadow: var(--ads-elevation-sm);
 	}
 
+	.ads-admin-shell-main-content:only-child {
+		display: contents;
+	}
+
 	.ads-admin-shell-main-content {
 		min-width: 0;
 		padding: var(--ads-admin-shell-content-padding, var(--ads-admin-shell-default-padding));
@@ -2229,7 +2290,8 @@
 	}
 
 	@media (max-width: 47.99rem) {
-		.ads-admin-shell-main-content :is([id], a, button, input, select, textarea, [tabindex]) {
+		.ads-admin-shell-main-content:nth-child(2)
+			:is([id], a, button, input, select, textarea, [tabindex]) {
 			scroll-margin-block-start: calc(
 				var(--ads-admin-shell-header-height, 4rem) + var(--ads-admin-shell-breadcrumb-height, 0px) +
 					var(--ads-spacing-2)

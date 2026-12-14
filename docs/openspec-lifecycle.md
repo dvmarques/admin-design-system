@@ -13,6 +13,8 @@ Este guia é operacional. As políticas obrigatórias estão em [AGENTS.md](../A
 
 As tarefas da change são entregas concluíveis **antes** do archive: código, documentação, testes e revisão verificável. Não criar tarefas de “executar archive”, “fazer merge” ou “fechar issue” no `tasks.md`: são gates e ações operacionais da PR; uma tarefa dependente de seu próprio archive cria um ciclo impossível.
 
+Para contribuições externas via fork e PRs próprias do mantenedor, siga a distinção de revisão e autorização em [CONTRIBUTING.md](../CONTRIBUTING.md). Não é necessária uma aprovação formal de terceiros para PR própria do mantenedor; os gates de validação, revisão do diff e autorização humana permanecem.
+
 ## Comandos e checkpoints operacionais
 
 Execute na raiz do repositório. No Windows, o comando `openspec.cmd` é o utilizado nas regras deste projeto; nos demais sistemas, use `openspec` na versão fixada pela CI (`.github/workflows/ci.yml`). Demais opções estão em [openspec-commands.md](openspec-commands.md). Os comandos abaixo **não autorizam** archive ou merge por si mesmos.

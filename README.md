@@ -92,6 +92,6 @@ Para overlays renderizados em portal, sobrescreva tokens usando seletores `[data
 
 Quer **desenvolver o Admin Design System** ou executar as aplicações localmente? Comece pelo [Guia de desenvolvimento](docs/development.md): requisitos, instalação, build, comandos para subir a Demo e o Storybook, estrutura dos pacotes, testes, OpenSpec, branches, CI e solução de problemas.
 
-Consulte também [Como contribuir](CONTRIBUTING.md), [arquitetura](docs/architecture.md) e [AGENTS.md](AGENTS.md) para as regras obrigatórias. O [processo de release](docs/release-process.md) explica a publicação de versões; **publicação npm e deploy da Demo/Storybook via GitHub Pages são processos distintos**.
+Consulte também [Como contribuir](CONTRIBUTING.md) (inclui contribuições externas via fork), [política de segurança](SECURITY.md), [arquitetura](docs/architecture.md) e [AGENTS.md](AGENTS.md) para as regras obrigatórias. O [processo de release](docs/release-process.md) explica a publicação de versões; **publicação npm e deploy da Demo/Storybook via GitHub Pages são processos distintos**.
 
 O projeto próprio usa a [licença MIT](LICENSE.md), copyright Daniel Marques; componentes e dependências de terceiros preservam seus avisos e licenças próprios.

@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Reportar vulnerabilidade de segurança em privado
+    url: https://github.com/dvmarques/admin-design-system/security/advisories
+    about: Consulte a política SECURITY.md e use o botão Report a vulnerability. Não divulgue vulnerabilidades em issues públicas.

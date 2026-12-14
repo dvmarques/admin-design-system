@@ -8,7 +8,25 @@ por versão e pelas changes correspondentes do OpenSpec. Consulte a
 [política editorial](docs/release-process.md#política-editorial-do-changelog-issue-286)
 para distinguir mudanças públicas de manutenção interna.
 
-### [0.1.7] - Em andamento
+### [0.1.8] - Em andamento
+
+### [0.1.7] - 14-dez-2026
+
+#### Added
+
+- `AdsAdminShell.Header` aceita `topAccent` opcional com cor e altura (padrão 6 px), sem modificar geometria, borda ou sombra. (#428, OpenSpec `issue-428-header-top-accent`)
+
+#### Changed
+
+- `AdsAdminShell` (`sidebar-header`): o botão de recolher passa a usar o par semântico do tema, não mais o fundo/hover da sidebar (restaure com `--ads-sidebar-toggle-*`). Novas `--ads-sidebar-scrollbar-*` personalizam as barras. (#417, OpenSpec `issue-417-shell-contrast-scrollbars`)
+
+- `highlighted-code` atualiza Shiki e seus pacotes de linguagens e temas para 4.6.1, com otimizações de tokenização e renderização de código. (#425)
+
+#### Fixed
+
+- `AdsAdminShell.Main` preserva estado, efeitos e foco ao alternar o breadcrumb. `.ads-admin-shell-main-content` existe mesmo sem trilha; adapte seletores de filhos DOM diretos de Main. (#422, OpenSpec `issue-422-shell-breadcrumb-remount`)
+
+<!-- release-changelog-approved sha256:4544eb608443a4932a261c5e4fc67110802e106b1a64a9aeb702d88a3d0c7c03 -->
 
 ### [0.1.6] - 08-dez-2026
 

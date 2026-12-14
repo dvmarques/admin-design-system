@@ -60,17 +60,17 @@ servidor e cliente.
 
 [playwright.config.ts](../playwright.config.ts) define o endereço padrão da
 aplicação e localiza os testes no diretório `e2e/`. Na CI, a matriz E2E
-usa a imagem oficial `mcr.microsoft.com/playwright:v1.65.2-noble` fixada por
+usa a imagem oficial `mcr.microsoft.com/playwright:v1.66.0-noble` fixada por
 digest OCI, que já contém os navegadores e bibliotecas do sistema. O Playwright npm continua sendo instalado pelo lockfile
 com `npm ci --ignore-scripts`; não se executa `playwright install-deps` nem
 cache de `~/.cache/ms-playwright` nos jobs migrados.
 
 A imagem atual é o **índice OCI** publicado em 13/11/2026 no
 [Microsoft Artifact Registry](https://mcr.microsoft.com/en-us/product/playwright/tags):
-`mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5`.
+`mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe`.
 O índice abrange as arquiteturas suportadas; não confundir seu digest com o
 manifesto de arquitetura. O `@playwright/test` e as transitivas
-`playwright`/`playwright-core` são fixados em 1.65.2 no lockfile.
+`playwright`/`playwright-core` são fixados em 1.66.0 no lockfile.
 
 Por padrão o E2E serve o build de produção do admin demo (`next start`), então
 execute `npm run build` antes de rodar os testes. Para usar o servidor de

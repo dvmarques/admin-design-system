@@ -10,10 +10,18 @@ interface BreadcrumbPreviewProps {
 	theme: 'light' | 'dark';
 	detail: boolean;
 	dynamic?: boolean;
+	accentDemo?: boolean;
 }
 
-export function BreadcrumbPreview({ layout, theme, detail, dynamic }: BreadcrumbPreviewProps) {
+export function BreadcrumbPreview({
+	layout,
+	theme,
+	detail,
+	dynamic,
+	accentDemo,
+}: BreadcrumbPreviewProps) {
 	const [visible, setVisible] = useState(false);
+	const [accent, setAccent] = useState(false);
 	const route = `?breadcrumb=${layout}&theme=${theme}`;
 	const title = detail ? 'Detalhe do cliente' : 'Clientes';
 	const breadcrumb = (
@@ -32,10 +40,15 @@ export function BreadcrumbPreview({ layout, theme, detail, dynamic }: Breadcrumb
 
 	return (
 		<AdsAdminShell layout={layout}>
-			<AdsAdminShell.Header>
+			<AdsAdminShell.Header
+				topAccent={accent ? { color: 'rgb(200, 50, 100)' } : undefined}
+			>
 				<AdsAdminShell.NavigationTrigger />
 				{layout === 'standard' ? <AdsAdminShell.SidebarToggle /> : null}
 				<span>Admin DS</span>
+				{accentDemo ? (
+					<AdsButton onClick={() => setAccent((value) => !value)}>Alternar faixa</AdsButton>
+				) : null}
 				{dynamic ? (
 					<AdsButton onClick={() => setVisible((value) => !value)}>Alternar breadcrumb</AdsButton>
 				) : null}

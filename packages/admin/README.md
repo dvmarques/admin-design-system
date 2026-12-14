@@ -47,6 +47,30 @@ export default function AdminPage() {
 
 O shell usa controles com estado de navegação; mantenha a composição interativa em Client Component. O seletor `AdsOrganizationSwitcher` é opcional na sidebar e não pressupõe organizações. `AdsAccountMenu` e `AdsNotificationCenter` recebem dados e callbacks do consumidor.
 
+### Faixa decorativa do header
+
+A prop opcional `topAccent` de `AdsAdminShellHeaderProps` recebe
+`{ color: string; height?: number | string }`. Use uma cor CSS ou um token; a
+altura padrão é 6 px, números são interpretados como pixels e strings aceitam
+comprimentos CSS.
+
+```tsx
+<AdsAdminShell.Header topAccent={{ color: 'var(--ads-color-primary)', height: 4 }}>
+	<AdsAdminShell.SidebarToggle />
+	Minha aplicação
+</AdsAdminShell.Header>
+```
+
+A faixa é pintada dentro do header, atrás dos controles, sem modificar altura,
+padding, sticky, borda ou sombra (inclusive com breadcrumb). Não recebe foco
+nem eventos de ponteiro e é ocultada em forced-colors. Prefira alturas pequenas;
+se a cor comunicar alguma informação, forneça também um rótulo textual.
+
+Sem a prop, o header mantém o comportamento anterior, inclusive `className` e
+`style`. Para migrar de um `box-shadow: inset` ou pseudo-elemento customizado,
+remova somente a decoração antiga ao ativar `topAccent` para evitar duplicidade
+ou conflito com o `::before` usado pela faixa. Demais estilos continuam válidos.
+
 ## Escopo e responsabilidades
 
 Não executa operações de negócio, não busca nem persiste dados, não faz login, não configura autorização nem integra automaticamente Next Router. `AdsSmartTable` apresenta resultados fornecidos pela aplicação, e `getAdsSmartTableCsv` é auxiliar de exportação, não um componente visual. O CSS não exige Tailwind no consumidor; personalize por tokens semânticos e respeite as limitações de foco, scroll, virtualização e SSR.

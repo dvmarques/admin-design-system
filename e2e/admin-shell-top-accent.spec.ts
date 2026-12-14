@@ -3,16 +3,16 @@ import { expect, test } from '@playwright/test';
 for (const theme of ['light', 'dark'] as const) {
 	for (const layout of ['standard', 'sidebar-header'] as const) {
 		for (const width of [390, 1280]) {
-			test(`header: faixa decorativa (${theme}, ${layout}, ${width}px)`, async ({ page, browserName }) => {
+			const title = `header: faixa decorativa (${theme}, ${layout}, ${width}px)`;
+			test(title, async ({ page, browserName }) => {
 				await page.setViewportSize({ width, height: 844 });
-				await page.goto(
-					`/catalogo-shell?breadcrumb=${layout}&theme=${theme}&accent=1&dynamic=1`,
-				);
+				await page.goto(`/catalogo-shell?breadcrumb=${layout}&theme=${theme}&accent=1&dynamic=1`);
 				await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
 
 				const header = page.locator('.ads-admin-shell-header');
 				const button = page.getByRole('button', { name: 'Alternar faixa' });
 				const breadcrumb = page.getByRole('button', { name: 'Alternar breadcrumb' });
+				const trail = page.getByRole('navigation', { name: 'Trilha de navegação' });
 				const measure = () =>
 					header.evaluate((element) => {
 						const style = getComputedStyle(element);
@@ -41,9 +41,7 @@ for (const theme of ['light', 'dark'] as const) {
 				for (const withBreadcrumb of [false, true]) {
 					if (withBreadcrumb) {
 						await breadcrumb.click();
-						await expect(
-							page.getByRole('navigation', { name: 'Trilha de navegação' }),
-						).toBeVisible();
+						await expect(trail).toBeVisible();
 					}
 					await expect(header).not.toHaveClass(/top-accent/);
 					expect((await pseudo()).content).toBe('none');

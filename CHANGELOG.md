@@ -10,6 +10,10 @@ para distinguir mudanças públicas de manutenção interna.
 
 ### [0.1.7] - Em andamento
 
+#### Added
+
+- `AdsAdminShell.Header` aceita `topAccent` opcional com cor e altura (padrão 6 px), sem modificar geometria, borda ou sombra. (#428, OpenSpec `issue-428-header-top-accent`)
+
 #### Changed
 
 - `AdsAdminShell` (`sidebar-header`): o botão de recolher passa a usar o par semântico do tema, não mais o fundo/hover da sidebar (restaure com `--ads-sidebar-toggle-*`). Novas `--ads-sidebar-scrollbar-*` personalizam as barras. (#417, OpenSpec `issue-417-shell-contrast-scrollbars`)

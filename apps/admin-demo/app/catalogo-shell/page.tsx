@@ -18,6 +18,7 @@ function ShellPreview() {
 	if (breadcrumbLayout === 'standard' || breadcrumbLayout === 'sidebar-header') {
 		return (
 			<BreadcrumbPreview
+				accentDemo={searchParams.get('accent') === '1'}
 				detail={searchParams.get('detail') === '1'}
 				dynamic={searchParams.get('dynamic') === '1'}
 				layout={breadcrumbLayout}
@@ -34,7 +35,7 @@ function ShellPreview() {
 
 export default function ShellPreviewPage() {
 	return (
-		<Suspense fallback={<AdminShellDemo />}>
+		<Suspense fallback={null}>
 			<ShellPreview />
 		</Suspense>
 	);

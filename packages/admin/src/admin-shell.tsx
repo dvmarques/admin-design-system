@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
 import {
 	AdsAdminShellNavigationTrigger,
 	AdsAdminShellSidebar,
@@ -58,9 +58,31 @@ function AdsAdminShellRoot({
 	);
 }
 
-export type AdsAdminShellHeaderProps = HTMLAttributes<HTMLElement>;
-function AdsAdminShellHeader({ className, ...props }: AdsAdminShellHeaderProps) {
-	return <header {...props} className={classNames('ads-admin-shell-header', className)} />;
+export interface AdsAdminShellHeaderProps extends HTMLAttributes<HTMLElement> {
+	/** Optional decorative top stripe. Numeric heights are pixels; the default is 6px. */
+	topAccent?: { color: string; height?: number | string } | undefined;
+}
+function AdsAdminShellHeader({ className, style, topAccent, ...props }: AdsAdminShellHeaderProps) {
+	const accentStyle = topAccent
+		? ({
+				...style,
+				'--_ads-header-accent-color': topAccent.color,
+				'--_ads-header-accent-height':
+					typeof topAccent.height === 'number' ? `${topAccent.height}px` : topAccent.height,
+			} as CSSProperties)
+		: style;
+
+	return (
+		<header
+			{...props}
+			className={classNames(
+				'ads-admin-shell-header',
+				topAccent && 'ads-admin-shell-header--top-accent',
+				className,
+			)}
+			style={accentStyle}
+		/>
+	);
 }
 
 export type AdsAdminShellBodyProps = HTMLAttributes<HTMLDivElement>;

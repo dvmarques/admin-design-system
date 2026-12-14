@@ -15,3 +15,5 @@
 - [x] 3.3 Executar `openspec validate --all --strict` com a versão 2.2.0 fixada.
 
 Evidências: [CI 49388539881](https://github.com/dvmarques/admin-design-system/actions/runs/49388539881): formatação, lint, tipos, builds, distribuição, testes Node/Vitest e OpenSpec strict aprovados; E2E Chromium 1/2 detectou a translação de hover do botão na comparação de bounding boxes. O teste foi ajustado para medir no mesmo estado visual, sem tolerância geométrica. A validação integral permanece pendente da nova execução.
+
+[CI 49389911083](https://github.com/dvmarques/admin-design-system/actions/runs/49389911083): os oito novos casos de faixa passaram; Chromium 1/2 registrou 316 aprovados e uma falha no teste existente de breadcrumb dinâmico, pois o fallback de Suspense renderizava um segundo header durante a hidratação. O fallback da rota de demonstração foi alterado para `null`, evitando shells concorrentes sem modificar o pacote público ou afrouxar as verificações. Validação integral pendente.

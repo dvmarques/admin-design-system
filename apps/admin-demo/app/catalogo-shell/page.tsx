@@ -35,7 +35,7 @@ function ShellPreview() {
 
 export default function ShellPreviewPage() {
 	return (
-		<Suspense fallback={<AdminShellDemo />}>
+		<Suspense fallback={null}>
 			<ShellPreview />
 		</Suspense>
 	);

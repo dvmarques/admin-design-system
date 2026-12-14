@@ -40,9 +40,7 @@ export function BreadcrumbPreview({
 
 	return (
 		<AdsAdminShell layout={layout}>
-			<AdsAdminShell.Header
-				topAccent={accent ? { color: 'rgb(200, 50, 100)' } : undefined}
-			>
+			<AdsAdminShell.Header topAccent={accent ? { color: 'rgb(200, 50, 100)' } : undefined}>
 				<AdsAdminShell.NavigationTrigger />
 				{layout === 'standard' ? <AdsAdminShell.SidebarToggle /> : null}
 				<span>Admin DS</span>

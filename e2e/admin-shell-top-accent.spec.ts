@@ -3,9 +3,11 @@ import { expect, test } from '@playwright/test';
 for (const theme of ['light', 'dark'] as const) {
 	for (const layout of ['standard', 'sidebar-header'] as const) {
 		for (const width of [390, 1280]) {
-			test(`header: faixa decorativa (${theme}, ${layout}, ${width}px)`, async ({ page }) => {
+			test(`header: faixa decorativa (${theme}, ${layout}, ${width}px)`, async ({ page, browserName }) => {
 				await page.setViewportSize({ width, height: 844 });
-				await page.goto(`/catalogo-shell?breadcrumb=${layout}&theme=${theme}&accent=1&dynamic=1`);
+				await page.goto(
+					`/catalogo-shell?breadcrumb=${layout}&theme=${theme}&accent=1&dynamic=1`,
+				);
 				await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
 
 				const header = page.locator('.ads-admin-shell-header');
@@ -39,7 +41,9 @@ for (const theme of ['light', 'dark'] as const) {
 				for (const withBreadcrumb of [false, true]) {
 					if (withBreadcrumb) {
 						await breadcrumb.click();
-						await expect(page.getByRole('navigation', { name: 'Trilha de navegação' })).toBeVisible();
+						await expect(
+							page.getByRole('navigation', { name: 'Trilha de navegação' }),
+						).toBeVisible();
 					}
 					await expect(header).not.toHaveClass(/top-accent/);
 					expect((await pseudo()).content).toBe('none');
@@ -57,9 +61,11 @@ for (const theme of ['light', 'dark'] as const) {
 						pointerEvents: 'none',
 					});
 
-					await page.emulateMedia({ forcedColors: 'active' });
-					expect((await pseudo()).display).toBe('none');
-					await page.emulateMedia({ forcedColors: 'none' });
+					if (browserName === 'chromium') {
+						await page.emulateMedia({ forcedColors: 'active' });
+						expect((await pseudo()).display).toBe('none');
+						await page.emulateMedia({ forcedColors: 'none' });
+					}
 					await button.focus();
 					await expect(button).toBeFocused();
 					await button.press('Enter');

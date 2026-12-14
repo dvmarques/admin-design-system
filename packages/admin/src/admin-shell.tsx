@@ -60,7 +60,7 @@ function AdsAdminShellRoot({
 
 export interface AdsAdminShellHeaderProps extends HTMLAttributes<HTMLElement> {
 	/** Optional decorative top stripe. Numeric heights are pixels; the default is 6px. */
-	topAccent?: { color: string; height?: number | string };
+	topAccent?: { color: string; height?: number | string } | undefined;
 }
 function AdsAdminShellHeader({ className, style, topAccent, ...props }: AdsAdminShellHeaderProps) {
 	const accentStyle = topAccent

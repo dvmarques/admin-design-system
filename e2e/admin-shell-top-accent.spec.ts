@@ -45,13 +45,17 @@ for (const theme of ['light', 'dark'] as const) {
 					}
 					await expect(header).not.toHaveClass(/top-accent/);
 					expect((await pseudo()).content).toBe('none');
+					// Measure with the pointer away: AdsButton translates by 1px on hover.
+					await page.mouse.move(0, 0);
+					await button.focus();
 					const before = await measure();
 					const buttonBefore = await button.boundingBox();
 
 					await button.click();
 					await expect(header).toHaveClass(/top-accent/);
 					expect(await measure()).toEqual(before);
-					expect(await button.boundingBox()).toEqual(buttonBefore);
+					await page.mouse.move(0, 0);
+					await expect.poll(() => button.boundingBox()).toEqual(buttonBefore);
 					expect(await pseudo()).toMatchObject({
 						content: '""',
 						height: '6px',

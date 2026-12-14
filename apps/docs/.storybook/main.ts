@@ -4,9 +4,6 @@ const config: StorybookConfig = {
 	stories: ['../src/**/*.mdx', '../src/**/*.stories.@(ts|tsx)'],
 	addons: ['@storybook/addon-docs'],
 	framework: '@storybook/react-vite',
-	typescript: {
-		reactDocgen: 'react-docgen-typescript',
-	},
 };
 
 export default config;

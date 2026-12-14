@@ -10,6 +10,14 @@ updates:
       timezone: America/Sao_Paulo
     open-pull-requests-limit: 3
     groups:
+      storybook:
+        patterns:
+          - storybook
+          - '@storybook/*'
+        update-types:
+          - major
+          - minor
+          - patch
       npm-development:
         dependency-type: development
         update-types:

@@ -11,10 +11,10 @@ const preview: Preview = {
 	globalTypes: {
 		theme: {
 			description: 'Tema do design system',
-			defaultValue: 'light',
 			toolbar: { items: ['light', 'dark'] },
 		},
 	},
+	initialGlobals: { theme: 'light' },
 	decorators: [
 		(Story, context) => (
 			<div

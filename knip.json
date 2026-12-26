@@ -8,11 +8,6 @@
 		"scripts/visual-audit-inventory.mjs"
 	],
 	"ignoreExportsUsedInFile": true,
-	"ignoreDependencies": [
-		"next"
-	],
-	"entry": [
-		"e2e/**/*.spec.ts",
-		"visual-audit/**/*.spec.ts"
-	]
+	"ignoreDependencies": ["next"],
+	"entry": ["e2e/**/*.spec.ts", "visual-audit/**/*.spec.ts"]
 }

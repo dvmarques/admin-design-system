@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import axe from 'axe-core';
+import { StrictMode, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { AdsStepForm, type AdsStepFormLabels, type AdsStepFormProps } from '../src/index.js';
 
@@ -338,6 +339,63 @@ describe('AdsStepForm explicit validation revision', () => {
 		await act(async () => second.resolve(true));
 		expect(screen.queryByRole('alert')).toBeNull();
 		expect(button).toHaveFocus();
+	});
+
+	it('runs silent revalidation after commit when the validator updates consumer state', () => {
+		const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+		try {
+			function ConsumerWizard() {
+				const [valid, setValid] = useState(false);
+				const [checks, setChecks] = useState(0);
+				return (
+					<>
+						<p>Verificações: {checks}</p>
+						<button onClick={() => setValid(true)} type="button">
+							Corrigir dados
+						</button>
+						<Wizard
+							revision={valid ? 1 : 0}
+							validateA={() => {
+								setChecks((count) => count + 1);
+								return valid;
+							}}
+						/>
+					</>
+				);
+			}
+			render(<ConsumerWizard />);
+			next();
+			expect(screen.getByRole('alert')).toBeVisible();
+			fireEvent.click(screen.getByRole('button', { name: 'Corrigir dados' }));
+			expect(screen.queryByRole('alert')).toBeNull();
+			expect(screen.getByText(/Verificações:/)).toHaveTextContent('Verificações: 2');
+			expect(error.mock.calls.flat().join(' ')).not.toContain('Cannot update a component');
+		} finally {
+			error.mockRestore();
+		}
+	});
+
+	it('silently revalidates asynchronously under StrictMode', async () => {
+		const gate = deferred();
+		let valid = false;
+		const validateA = vi.fn(() => (valid ? gate.promise : false));
+		const base = { validateA };
+		const { rerender } = render(
+			<StrictMode>
+				<Wizard {...base} revision={0} />
+			</StrictMode>,
+		);
+		next();
+		expect(screen.getByRole('alert')).toBeVisible();
+		valid = true;
+		rerender(
+			<StrictMode>
+				<Wizard {...base} revision={1} />
+			</StrictMode>,
+		);
+		expect(validateA).toHaveBeenCalledTimes(2);
+		await act(async () => gate.resolve(true));
+		expect(screen.queryByRole('alert')).toBeNull();
 	});
 
 	it('preserves focus and accessible controls when an external revision cancels busy', async () => {

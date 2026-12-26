@@ -440,6 +440,65 @@ describe('AdsAutocomplete', () => {
 		expect(screen.getByRole('option', { name: 'Rio de Janeiro' })).toBeInTheDocument();
 	});
 
+	it('does not resurface a settled result when returning to its query (A→B→A)', async () => {
+		const pending: Array<{
+			query: string;
+			resolve: (options: typeof states) => void;
+		}> = [];
+		const loadOptions = vi.fn(
+			(query: string) => new Promise<typeof states>((resolve) => pending.push({ query, resolve })),
+		);
+		const props = {
+			'aria-label': 'Busca controlada',
+			defaultOpen: true,
+			debounceMs: 0,
+			loadOptions,
+		};
+		const { rerender } = render(<AdsAutocomplete {...props} inputValue="a" />);
+		await waitFor(() => expect(loadOptions).toHaveBeenCalledTimes(1));
+		await act(async () => pending[0]?.resolve([{ value: 'ana', label: 'Ana' }]));
+		expect(screen.getByRole('option', { name: 'Ana' })).toBeInTheDocument();
+
+		rerender(<AdsAutocomplete {...props} inputValue="b" />);
+		await waitFor(() => expect(loadOptions).toHaveBeenCalledTimes(2));
+		rerender(<AdsAutocomplete {...props} inputValue="a" />);
+		await waitFor(() => expect(loadOptions).toHaveBeenCalledTimes(3));
+		// A nova busca por "a" ainda não concluiu: o resultado antigo não volta.
+		expect(screen.queryByRole('option', { name: 'Ana' })).not.toBeInTheDocument();
+		expect(screen.getByRole('status')).toHaveTextContent('Buscando opções');
+
+		await act(async () => pending[2]?.resolve([{ value: 'alice', label: 'Alice' }]));
+		expect(screen.getByRole('option', { name: 'Alice' })).toBeInTheDocument();
+		await act(async () => pending[1]?.resolve([{ value: 'bia', label: 'Bia' }]));
+		expect(screen.getByRole('option', { name: 'Alice' })).toBeInTheDocument();
+		expect(screen.queryByRole('option', { name: 'Bia' })).not.toBeInTheDocument();
+	});
+
+	it('refetches instead of reusing the settled result after disabled→enabled', async () => {
+		const pending: Array<(options: typeof states) => void> = [];
+		const loadOptions = vi.fn(() => new Promise<typeof states>((resolve) => pending.push(resolve)));
+		const props = {
+			'aria-label': 'Busca controlada',
+			defaultOpen: true,
+			debounceMs: 0,
+			inputValue: 'rio',
+			loadOptions,
+		};
+		const { rerender } = render(<AdsAutocomplete {...props} />);
+		await waitFor(() => expect(loadOptions).toHaveBeenCalledTimes(1));
+		await act(async () => pending[0]?.([{ value: 'RJ', label: 'Rio de Janeiro' }]));
+		expect(screen.getByRole('option', { name: 'Rio de Janeiro' })).toBeInTheDocument();
+
+		rerender(<AdsAutocomplete {...props} disabled />);
+		rerender(<AdsAutocomplete {...props} />);
+		await waitFor(() => expect(loadOptions).toHaveBeenCalledTimes(2));
+		expect(screen.queryByRole('option', { name: 'Rio de Janeiro' })).not.toBeInTheDocument();
+		expect(screen.getByRole('status')).toHaveTextContent('Buscando opções');
+
+		await act(async () => pending[1]?.([{ value: 'RJ', label: 'Rio de Janeiro' }]));
+		expect(screen.getByRole('option', { name: 'Rio de Janeiro' })).toBeInTheDocument();
+	});
+
 	it('exposes error and empty states', async () => {
 		const loadOptions = vi.fn(async (query: string) => {
 			if (query === 'erro') throw new Error('Falha simulada');

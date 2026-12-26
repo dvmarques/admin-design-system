@@ -113,8 +113,15 @@ export function AdsAdminShellStateProvider({
 	// Transient coordination only: marks that the current `true` already received a close request
 	// caused by the breakpoint. It is not a public source of truth for `mobileOpen`.
 	const [invalidated, setInvalidated] = useState(false);
+	// Um número por episódio invalidado pelo breakpoint: notifica uma vez por episódio,
+	// inclusive em ciclos repetidos mobile→desktop (estado interno redefinido na invalidação).
+	const [breakpointEpisode, setBreakpointEpisode] = useState(0);
 	if (!rawOpen && invalidated) setInvalidated(false);
-	if (isDesktop && rawOpen && !invalidated) setInvalidated(true);
+	if (isDesktop && rawOpen && !invalidated) {
+		setInvalidated(true);
+		setBreakpointEpisode((episode) => episode + 1);
+		if (mobileOpenProp === undefined) setUncontrolledOpen(false);
+	}
 	const requestedOpen = rawOpen && !invalidated;
 
 	const onMobileOpenChangeRef = useRef(onMobileOpenChange);
@@ -122,18 +129,12 @@ export function AdsAdminShellStateProvider({
 		onMobileOpenChangeRef.current = onMobileOpenChange;
 	});
 
-	// O pedido de fechamento por breakpoint é notificado uma vez por episódio de abertura.
-	const breakpointNotified = useRef(false);
+	const notifiedEpisode = useRef(0);
 	useEffect(() => {
-		if (!rawOpen) {
-			breakpointNotified.current = false;
-			return;
-		}
-		if (isDesktop && invalidated && !breakpointNotified.current) {
-			breakpointNotified.current = true;
-			onMobileOpenChangeRef.current?.(false);
-		}
-	}, [invalidated, isDesktop, rawOpen]);
+		if (breakpointEpisode === 0 || breakpointEpisode === notifiedEpisode.current) return;
+		notifiedEpisode.current = breakpointEpisode;
+		onMobileOpenChangeRef.current?.(false);
+	}, [breakpointEpisode]);
 
 	const setMobileOpen = useCallback(
 		(next: boolean) => {

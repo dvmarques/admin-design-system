@@ -4,7 +4,7 @@
 		"gzipBytes": 3600
 	},
 	"@dvmarques/admin-ds-components": {
-		"bytes": 324100,
+		"bytes": 324600,
 		"gzipBytes": 96950
 	},
 	"@dvmarques/admin-ds-highlighted-code": {
@@ -12,7 +12,7 @@
 		"gzipBytes": 6300
 	},
 	"@dvmarques/admin-ds-admin": {
-		"bytes": 175700,
-		"gzipBytes": 47500
+		"bytes": 176300,
+		"gzipBytes": 47750
 	}
 }

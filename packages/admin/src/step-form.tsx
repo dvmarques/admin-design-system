@@ -260,25 +260,28 @@ export function AdsStepForm({
 
 	// Com o alerta visível, revalida depois de cada edição (já com o estado novo do consumidor) e
 	// remove o alerta quando a etapa fica válida. Não move o foco.
-	const [handledEdits, setHandledEdits] = useState(0);
-	if (edits !== handledEdits) {
-		setHandledEdits(edits);
-		if (invalid && active) {
-			const token = ++silentToken.current;
-			const id = active.id;
-			const result = active.validate ? active.validate() : true;
-			if (!isThenable(result)) {
-				if (result) setInvalid(false);
-			} else {
-				result.then(
-					(ok) => {
-						if (ok && token === silentToken.current && previousId.current === id) setInvalid(false);
-					},
-					() => {},
-				);
-			}
+	// Em efeito, após o commit: `validate` é do consumidor e pode atualizar o estado dele
+	// ou iniciar I/O; render pode ser repetido/descartado. O token descarta obsoletos.
+	const handledEdits = useRef(0);
+	useEffect(() => {
+		if (edits === handledEdits.current) return;
+		handledEdits.current = edits;
+		if (!invalid || !active) return;
+		const token = ++silentToken.current;
+		const result = active.validate ? active.validate() : true;
+		if (!isThenable(result)) {
+			// eslint-disable-next-line react-hooks/set-state-in-effect -- resultado síncrono da revalidação pós-commit descrita acima
+			if (result) setInvalid(false);
+			return;
 		}
-	}
+		const id = active.id;
+		result.then(
+			(ok) => {
+				if (ok && token === silentToken.current && previousId.current === id) setInvalid(false);
+			},
+			() => {},
+		);
+	}, [edits, invalid, active]);
 
 	if (!active) return null;
 	const last = index === total - 1;

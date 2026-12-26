@@ -28,6 +28,6 @@
 	},
 	"devDependencies": {
 		"@heroicons/react": "2.2.0",
-		"lucide-react": "0.468.0"
+		"lucide-react": "1.96.0"
 	}
 }

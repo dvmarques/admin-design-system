@@ -68,9 +68,18 @@ export function AdsAutocomplete({
 		suppressedQuery !== null && (inputValue === undefined || query === suppressedQuery);
 	const ready = !disabled && !suppressRemote && query.trim().length >= minQueryLength;
 
-	// Geração por busca efetiva: voltar a uma query concluída ou reabilitar não reexibe
-	// resultado/erro antigos enquanto a nova busca não conclui.
-	const signature = JSON.stringify([requestKey, query, retryKey, ready, remote]);
+	// Geração por busca efetiva: espelha as dependências que reiniciam o efeito de
+	// busca, para não reexibir resultado/erro antigos enquanto a nova busca não conclui.
+	const signature = JSON.stringify([
+		debounceMs,
+		disabled,
+		minQueryLength,
+		query,
+		requestKey,
+		retryKey,
+		remote,
+		suppressRemote,
+	]);
 	const [search, setSearch] = useState({ generation: 0, signature });
 	if (search.signature !== signature) {
 		setSearch({ generation: search.generation + 1, signature });

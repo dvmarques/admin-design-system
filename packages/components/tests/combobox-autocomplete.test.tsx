@@ -499,6 +499,59 @@ describe('AdsAutocomplete', () => {
 		expect(screen.getByRole('option', { name: 'Rio de Janeiro' })).toBeInTheDocument();
 	});
 
+	it('refetches and hides the settled error when debounceMs changes', async () => {
+		const pending: Array<{
+			resolve: (options: typeof states) => void;
+			reject: (reason: Error) => void;
+		}> = [];
+		const loadOptions = vi.fn(
+			() => new Promise<typeof states>((resolve, reject) => pending.push({ resolve, reject })),
+		);
+		const props = {
+			'aria-label': 'Busca controlada',
+			defaultOpen: true,
+			inputValue: 'rio',
+			loadOptions,
+		};
+		const { rerender } = render(<AdsAutocomplete {...props} debounceMs={0} />);
+		await waitFor(() => expect(loadOptions).toHaveBeenCalledTimes(1));
+		await act(async () => pending[0]?.reject(new Error('Falha simulada')));
+		expect(screen.getByRole('status')).toHaveTextContent('Falha simulada');
+
+		rerender(<AdsAutocomplete {...props} debounceMs={10} />);
+		expect(screen.getByRole('status')).toHaveTextContent('Buscando opções');
+		await waitFor(() => expect(loadOptions).toHaveBeenCalledTimes(2));
+		expect(screen.getByRole('status')).toHaveTextContent('Buscando opções');
+
+		await act(async () => pending[1]?.resolve([{ value: 'RJ', label: 'Rio de Janeiro' }]));
+		expect(screen.getByRole('option', { name: 'Rio de Janeiro' })).toBeInTheDocument();
+	});
+
+	it('refetches and hides the settled result when minQueryLength changes', async () => {
+		const pending: Array<(options: typeof states) => void> = [];
+		const loadOptions = vi.fn(() => new Promise<typeof states>((resolve) => pending.push(resolve)));
+		const props = {
+			'aria-label': 'Busca controlada',
+			defaultOpen: true,
+			debounceMs: 0,
+			inputValue: 'rio',
+			loadOptions,
+		};
+		const { rerender } = render(<AdsAutocomplete {...props} minQueryLength={1} />);
+		await waitFor(() => expect(loadOptions).toHaveBeenCalledTimes(1));
+		await act(async () => pending[0]?.([{ value: 'RJ', label: 'Rio de Janeiro' }]));
+		expect(screen.getByRole('option', { name: 'Rio de Janeiro' })).toBeInTheDocument();
+
+		// "rio" continua elegível com o novo mínimo; mesmo assim a busca reinicia.
+		rerender(<AdsAutocomplete {...props} minQueryLength={2} />);
+		expect(screen.queryByRole('option', { name: 'Rio de Janeiro' })).not.toBeInTheDocument();
+		expect(screen.getByRole('status')).toHaveTextContent('Buscando opções');
+		await waitFor(() => expect(loadOptions).toHaveBeenCalledTimes(2));
+
+		await act(async () => pending[1]?.([{ value: 'RJ', label: 'Rio de Janeiro' }]));
+		expect(screen.getByRole('option', { name: 'Rio de Janeiro' })).toBeInTheDocument();
+	});
+
 	it('exposes error and empty states', async () => {
 		const loadOptions = vi.fn(async (query: string) => {
 			if (query === 'erro') throw new Error('Falha simulada');

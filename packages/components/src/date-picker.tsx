@@ -413,13 +413,23 @@ export function AdsDatePicker(props: AdsDatePickerProps) {
 		setOpen(false);
 	});
 
-	useEffect(() => {
+	const [syncedValue, setSyncedValue] = useState({
+		start: current.start,
+		end: current.end,
+		locale,
+	});
+	if (
+		syncedValue.start !== current.start ||
+		syncedValue.end !== current.end ||
+		syncedValue.locale !== locale
+	) {
+		setSyncedValue({ start: current.start, end: current.end, locale });
 		setDrafts([
 			formatDate(locale, parseIso(current.start)),
 			formatDate(locale, parseIso(current.end)),
 		]);
 		setInvalid([false, false]);
-	}, [current.start, current.end, locale]);
+	}
 
 	const isSelectable = useCallback(
 		(iso: string) =>

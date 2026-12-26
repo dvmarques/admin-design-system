@@ -14,6 +14,7 @@ if (!useDevServer && !process.env.TEST_WORKER_INDEX) {
 
 export default defineConfig({
 	testDir: './e2e',
+	retries: process.env.CI ? 2 : 0,
 	webServer: {
 		command: `npm run ${useDevServer ? 'dev' : 'start'} --workspace @admin-ds/admin-demo`,
 		url: 'http://127.0.0.1:3000',

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useCallback, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 
 export const defaultColumnMinWidth = 80;
 export const defaultColumnMaxWidth = 640;
@@ -38,10 +38,18 @@ export function SmartTableResizer({
 	const ref = useRef<HTMLSpanElement>(null);
 	const [measured, setMeasured] = useState(0);
 	const measure = () => ref.current?.closest('th')?.getBoundingClientRect().width ?? 0;
-	useEffect(() => {
-		const next = Math.round(measure());
-		if (next > 0) setMeasured(next);
-	});
+	// Observa o cabeçalho: a largura medida acompanha layout sem medir a cada render.
+	const attach = useCallback((node: HTMLSpanElement | null) => {
+		ref.current = node;
+		const header = node?.closest('th');
+		if (!header || typeof ResizeObserver === 'undefined') return;
+		const observer = new ResizeObserver(() => {
+			const next = Math.round(header.getBoundingClientRect().width);
+			if (next > 0) setMeasured((previous) => (previous === next ? previous : next));
+		});
+		observer.observe(header);
+		return () => observer.disconnect();
+	}, []);
 	const current = clampWidth(width ?? (measured || fallback), min, max);
 	const drag = useRef<{ x: number; width: number; direction: 1 | -1 } | null>(null);
 
@@ -106,7 +114,7 @@ export function SmartTableResizer({
 			onPointerDown={onPointerDown}
 			onPointerMove={onPointerMove}
 			onPointerUp={endDrag}
-			ref={ref}
+			ref={attach}
 			role="separator"
 			tabIndex={0}
 		/>

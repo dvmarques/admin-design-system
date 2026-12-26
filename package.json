@@ -33,7 +33,7 @@
 		"validate:impact:types": "node scripts/validate-impact.mjs typecheck",
 		"validate:impact:test": "node scripts/validate-impact.mjs test",
 		"test:ci": "node --test ./scripts/ci-changed-paths.test.mjs ./scripts/ci-impact.test.mjs ./scripts/ci-scope.test.mjs ./scripts/validate-impact.test.mjs ./scripts/ci-metrics.test.mjs ./scripts/ci-workflow.test.mjs ./scripts/sync-agent-skills.test.mjs ./scripts/visual-baseline-transfer.test.mjs ./scripts/security-audit.test.mjs ./scripts/codeql-gate.test.mjs ./scripts/quality-budget.test.mjs ./scripts/masked-input-distribution.test.mjs ./scripts/npm-pack-output.test.mjs ./scripts/eslint-config.test.mjs ./scripts/codex-hooks.test.mjs ./scripts/visual-audit-human-review.test.mjs ./scripts/visual-audit-inventory.test.mjs ./scripts/visual-audit-report.test.mjs ./scripts/visual-audit-coverage.test.mjs ./scripts/visual-audit-coverage-report.test.mjs ./scripts/visual-audit-a11y-report.test.mjs",
-		"test:quality": "npm run generate --workspace @dvmarques/admin-ds-tokens && npm run test:quiet && npm run test:release && npm run test:ci && npm run check:agent-skills && npm run check:generated --workspace @dvmarques/admin-ds-tokens",
+		"test:quality": "npm run generate --workspace @dvmarques/admin-ds-tokens && npm run test:quiet && npm run test:release && npm run test:ci && npm run check:agent-skills && npm run check:generated --workspace @dvmarques/admin-ds-tokens && npm run check:deadcode",
 		"sync:agent-skills": "node ./scripts/sync-agent-skills.mjs",
 		"check:agent-skills": "node ./scripts/sync-agent-skills.mjs --check",
 		"inspect:packages": "node ./scripts/inspect-packages.mjs",
@@ -48,8 +48,10 @@
 		"release:validate": "node ./scripts/validate-release.mjs",
 		"release:notes": "node ./scripts/extract-release-notes.mjs",
 		"validate": "npm run format && npm run lint && npm run build && npm run test:output --workspace @admin-ds/docs && npm run verify:optional-peer && npm run typecheck && npm run test:quality && npm run test:e2e",
-		"verify:distribution": "node ./scripts/verify-public-tarballs.mjs",
-		"audit:visual": "playwright test --config playwright.visual-audit.config.ts --reporter=list"
+		"verify:distribution": "node ./scripts/verify-public-tarballs.mjs && npm run verify:types",
+		"audit:visual": "playwright test --config playwright.visual-audit.config.ts --reporter=list",
+		"verify:types": "attw --pack packages/tokens --profile esm-only --exclude-entrypoints ./styles.css && attw --pack packages/components --profile esm-only --exclude-entrypoints ./styles.css && attw --pack packages/highlighted-code --profile esm-only --exclude-entrypoints ./styles.css && attw --pack packages/admin --profile esm-only --exclude-entrypoints ./styles.css && publint packages/tokens && publint packages/components && publint packages/highlighted-code && publint packages/admin",
+		"check:deadcode": "knip"
 	},
 	"lint-staged": {
 		"*.{js,mjs,cjs,ts,tsx}": [
@@ -59,6 +61,7 @@
 		"*.{json,md,css,yml,yaml}": "prettier --write"
 	},
 	"devDependencies": {
+		"@arethetypeswrong/cli": "0.18.6",
 		"@eslint/js": "^10.0.1",
 		"@playwright/test": "1.66.0",
 		"@storybook/addon-docs": "11.1.0",
@@ -74,11 +77,14 @@
 		"axe-core": "4.14.1",
 		"esbuild": "0.28.2",
 		"eslint": "^10.17.0",
+		"eslint-plugin-react-hooks": "7.1.1",
 		"husky": "^9.1.7",
 		"jsdom": "^31.3.0",
+		"knip": "6.58.0",
 		"lint-staged": "^17.7.1",
 		"next": "^16.5.3",
 		"prettier": "^3.10.3",
+		"publint": "0.3.25",
 		"storybook": "11.1.0",
 		"tailwindcss": "^4.3.3",
 		"typescript": "~6.0.3",

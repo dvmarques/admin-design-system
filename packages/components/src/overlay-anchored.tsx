@@ -63,7 +63,12 @@ export function AdsTooltip({
 	const anchorRef = useRef<HTMLSpanElement>(null);
 	const contentRef = useRef<HTMLDivElement>(null);
 	const tooltipId = useStableId('ads-tooltip');
-	const position = useAnchoredPosition(open, anchorRef, contentRef, placement);
+	const {
+		attachContent,
+		arrowOffset,
+		placement: resolvedPlacement,
+		style,
+	} = useAnchoredPosition(open, anchorRef, contentRef, placement);
 	// Dispensa o tooltip sem mover o foco: o gatilho só o reabre com um novo foco ou apontamento.
 	useEscapeKey(open, () => setOpen(false));
 	const consumerIds = (children.props as { 'aria-describedby'?: string })['aria-describedby']
@@ -92,22 +97,22 @@ export function AdsTooltip({
 							'ads-tooltip fixed z-[var(--ads-layer-overlay)] max-w-[min(20rem,calc(100vw-1rem))] rounded-lg border border-border bg-surface-raised px-3 py-2 font-sans text-text shadow-md',
 							className,
 						)}
-						data-placement={position.placement}
+						data-placement={resolvedPlacement}
 						id={tooltipId}
-						ref={position.attachContent}
+						ref={attachContent}
 						role="tooltip"
-						style={position.style}
+						style={style}
 					>
 						<span
 							aria-hidden="true"
 							className={classNames(
 								'absolute h-2 w-2 rotate-45 bg-surface-raised',
-								tooltipArrowPlacements[position.placement],
+								tooltipArrowPlacements[resolvedPlacement],
 							)}
 							style={
-								position.placement === 'top' || position.placement === 'bottom'
-									? { left: position.arrowOffset }
-									: { top: position.arrowOffset }
+								resolvedPlacement === 'top' || resolvedPlacement === 'bottom'
+									? { left: arrowOffset }
+									: { top: arrowOffset }
 							}
 						/>
 						<AdsTypography as="div" variant="bodySmall">
@@ -134,7 +139,11 @@ export function AdsPopover({
 	const restoreFocusRef = useRef<HTMLElement | null>(null);
 	const previousOpen = useRef(false);
 	const popoverId = useStableId('ads-popover');
-	const position = useAnchoredPosition(open, anchorRef, contentRef, placement);
+	const {
+		attachContent,
+		placement: resolvedPlacement,
+		style,
+	} = useAnchoredPosition(open, anchorRef, contentRef, placement);
 
 	useEffect(() => {
 		if (open && !previousOpen.current)
@@ -175,11 +184,11 @@ export function AdsPopover({
 							'ads-popover fixed z-[var(--ads-layer-overlay)] max-w-[min(24rem,calc(100vw-1rem))] rounded-lg border border-border bg-surface-raised p-4 font-sans text-text shadow-lg max-md:p-3',
 							className,
 						)}
-						data-placement={position.placement}
+						data-placement={resolvedPlacement}
 						id={popoverId}
-						ref={position.attachContent}
+						ref={attachContent}
 						role="dialog"
-						style={position.style}
+						style={style}
 					>
 						{content}
 					</div>

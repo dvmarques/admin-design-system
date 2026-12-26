@@ -294,6 +294,25 @@ describe('breakpoint transitions', () => {
 		expect(trigger()).toHaveAttribute('aria-expanded', 'false');
 	});
 
+	it('notifies the breakpoint close on every uncontrolled mobile→desktop cycle', () => {
+		const onMobileOpenChange = vi.fn();
+		render(<ExampleShell onMobileOpenChange={onMobileOpenChange} />);
+
+		fireEvent.click(trigger());
+		expect(screen.getByRole('dialog')).toBeInTheDocument();
+		viewport.setDesktop(true);
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+		viewport.setDesktop(false);
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+		fireEvent.click(trigger());
+		expect(screen.getByRole('dialog')).toBeInTheDocument();
+		viewport.setDesktop(true);
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+		expect(onMobileOpenChange.mock.calls).toEqual([[true], [false], [true], [false]]);
+	});
+
 	it('requests a close without mutating a controlled prop and suppresses the overlay on desktop', () => {
 		const onMobileOpenChange = vi.fn();
 		render(<ExampleShell mobileOpen onMobileOpenChange={onMobileOpenChange} />);

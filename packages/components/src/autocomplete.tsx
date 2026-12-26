@@ -46,14 +46,12 @@ export function AdsAutocomplete({
 	});
 	const [retryKey, setRetryKey] = useState(0);
 	const [remoteResult, setRemoteResult] = useState<{
-		key: AdsAutocompleteProps['requestKey'];
-		query: string;
+		search: number;
 		options: readonly AdsComboboxOption[];
 	} | null>(null);
-	const [loading, setLoading] = useState(false);
+	const [settledSearch, setSettledSearch] = useState<number | null>(null);
 	const [requestError, setRequestError] = useState<{
-		key: AdsAutocompleteProps['requestKey'];
-		query: string;
+		search: number;
 		message: string;
 	} | null>(null);
 	const generation = useRef(0);
@@ -68,19 +66,32 @@ export function AdsAutocomplete({
 	const query = inputValue !== undefined ? inputValue : typedQuery;
 	const suppressRemote =
 		suppressedQuery !== null && (inputValue === undefined || query === suppressedQuery);
+	const ready = !disabled && !suppressRemote && query.trim().length >= minQueryLength;
+
+	// Geração por busca efetiva: espelha as dependências que reiniciam o efeito de
+	// busca, para não reexibir resultado/erro antigos enquanto a nova busca não conclui.
+	const signature = JSON.stringify([
+		debounceMs,
+		disabled,
+		minQueryLength,
+		query,
+		requestKey,
+		retryKey,
+		remote,
+		suppressRemote,
+	]);
+	const [search, setSearch] = useState({ generation: 0, signature });
+	if (search.signature !== signature) {
+		setSearch({ generation: search.generation + 1, signature });
+	}
+	const searchGeneration = search.generation;
 
 	useEffect(() => {
 		const requestId = ++generation.current;
 		const controller = new AbortController();
 		if (!remote || disabled || suppressRemote || query.trim().length < minQueryLength) {
-			setLoading(false);
-			setRemoteResult(null);
-			setRequestError(null);
 			return () => controller.abort();
 		}
-		setLoading(true);
-		setRemoteResult(null);
-		setRequestError(null);
 		// New query invalidates the previous result immediately.
 		const timeout = setTimeout(
 			() => {
@@ -88,19 +99,18 @@ export function AdsAutocomplete({
 					.then(() => loadOptionsRef.current?.(query, controller.signal) ?? [])
 					.then((results) => {
 						if (controller.signal.aborted || requestId !== generation.current) return;
-						setRemoteResult({ key: requestKey, query, options: results });
+						setRemoteResult({ search: searchGeneration, options: results });
 						setRequestError(null);
-						setLoading(false);
+						setSettledSearch(searchGeneration);
 					})
 					.catch((reason: unknown) => {
 						if (controller.signal.aborted || requestId !== generation.current) return;
 						setRequestError({
-							key: requestKey,
-							query,
+							search: searchGeneration,
 							message: (reason instanceof Error && reason.message) || 'Falha ao buscar opções',
 						});
 						setRemoteResult(null);
-						setLoading(false);
+						setSettledSearch(searchGeneration);
 						onLoadErrorRef.current?.(reason);
 					});
 			},
@@ -110,7 +120,17 @@ export function AdsAutocomplete({
 			clearTimeout(timeout);
 			controller.abort();
 		};
-	}, [debounceMs, disabled, minQueryLength, query, requestKey, retryKey, remote, suppressRemote]);
+	}, [
+		debounceMs,
+		disabled,
+		minQueryLength,
+		query,
+		requestKey,
+		retryKey,
+		remote,
+		searchGeneration,
+		suppressRemote,
+	]);
 	useNativeFormReset(
 		resetRef,
 		() => {
@@ -124,18 +144,15 @@ export function AdsAutocomplete({
 					? text
 					: null,
 			);
-			setLoading(false);
 			setRemoteResult(null);
 			setRequestError(null);
 			setRetryKey((previous) => previous + 1);
 		},
 		props.form,
 	);
-	const ready = !disabled && !suppressRemote && query.trim().length >= minQueryLength;
-	const visibleOptions =
-		remoteResult?.query === query && remoteResult.key === requestKey ? remoteResult.options : [];
-	const visibleError =
-		requestError?.query === query && requestError.key === requestKey ? requestError.message : null;
+	const loading = settledSearch !== searchGeneration;
+	const visibleOptions = remoteResult?.search === searchGeneration ? remoteResult.options : [];
+	const visibleError = requestError?.search === searchGeneration ? requestError.message : null;
 	// Invalidate responses on the input event, before an obsolete provider settles.
 	const onTyping: AdsComboboxProps['onInputValueChange'] = (text, reason) => {
 		generation.current += 1;
@@ -144,11 +161,9 @@ export function AdsAutocomplete({
 			setTypedQuery(text);
 			setRequestError(null);
 			setRemoteResult(null);
-			setLoading(Boolean(loadOptions && text.trim().length >= minQueryLength));
 		} else if (reason === 'clear' || reason === 'select') {
 			setSuppressedQuery(reason === 'select' ? text : null);
 			setTypedQuery('');
-			setLoading(false);
 			setRequestError(null);
 			setRemoteResult(null);
 		}
@@ -170,7 +185,6 @@ export function AdsAutocomplete({
 			loading={remote && ready && loading}
 			onInputValueChange={onTyping}
 			onRetry={() => {
-				setLoading(true);
 				setRequestError(null);
 				setRetryKey((previous) => previous + 1);
 			}}

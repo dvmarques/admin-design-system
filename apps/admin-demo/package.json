@@ -9,8 +9,8 @@
 		"@dvmarques/admin-ds-components": "0.1.7",
 		"@dvmarques/admin-ds-highlighted-code": "0.1.7",
 		"@dvmarques/admin-ds-tokens": "0.1.7",
-		"@fontsource/inter": "^5.3.1",
-		"next": "^16.5.1",
+		"@fontsource/inter": "^5.3.2",
+		"next": "^16.5.3",
 		"react": "^19.3.1",
 		"react-dom": "^19.3.1",
 		"react-imask": "^7.6.1"

@@ -13,6 +13,7 @@ import {
 } from '@dvmarques/admin-ds-components';
 import {
 	forwardRef,
+	useLayoutEffect,
 	useMemo,
 	useRef,
 	useState,
@@ -189,7 +190,9 @@ export function AdsOrganizationSwitcher({
 	);
 
 	const openRef = useRef(open);
-	openRef.current = open;
+	useLayoutEffect(() => {
+		openRef.current = open;
+	});
 	const finish = () => {
 		reset();
 		setOpen(false);

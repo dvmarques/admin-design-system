@@ -109,37 +109,42 @@ export function AdsAdminShellStateProvider({
 	);
 
 	const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultMobileOpen);
-	const requestedOpen = mobileOpenProp ?? uncontrolledOpen;
+	const rawOpen = mobileOpenProp ?? uncontrolledOpen;
 	// Transient coordination only: marks that the current `true` already received a close request
 	// caused by the breakpoint. It is not a public source of truth for `mobileOpen`.
 	const [invalidated, setInvalidated] = useState(false);
+	if (!rawOpen && invalidated) setInvalidated(false);
+	if (isDesktop && rawOpen && !invalidated) setInvalidated(true);
+	const requestedOpen = rawOpen && !invalidated;
 
 	const onMobileOpenChangeRef = useRef(onMobileOpenChange);
 	useEffect(() => {
 		onMobileOpenChangeRef.current = onMobileOpenChange;
 	});
 
+	// O pedido de fechamento por breakpoint é notificado uma vez por episódio de abertura.
+	const breakpointNotified = useRef(false);
 	useEffect(() => {
-		if (!requestedOpen) {
-			if (invalidated) setInvalidated(false);
+		if (!rawOpen) {
+			breakpointNotified.current = false;
 			return;
 		}
-		if (isDesktop && !invalidated) {
-			setInvalidated(true);
-			if (mobileOpenProp === undefined) setUncontrolledOpen(false);
+		if (isDesktop && invalidated && !breakpointNotified.current) {
+			breakpointNotified.current = true;
 			onMobileOpenChangeRef.current?.(false);
 		}
-	}, [invalidated, isDesktop, mobileOpenProp, requestedOpen]);
+	}, [invalidated, isDesktop, rawOpen]);
 
 	const setMobileOpen = useCallback(
 		(next: boolean) => {
+			if (next && !isDesktop) setInvalidated(false);
 			if (mobileOpenProp === undefined) setUncontrolledOpen(next);
 			onMobileOpenChange?.(next);
 		},
-		[mobileOpenProp, onMobileOpenChange],
+		[isDesktop, mobileOpenProp, onMobileOpenChange],
 	);
 
-	const mobileOpen = requestedOpen && !isDesktop && !invalidated;
+	const mobileOpen = requestedOpen && !isDesktop;
 
 	const value = useMemo<AdminShellContextValue>(
 		() => ({

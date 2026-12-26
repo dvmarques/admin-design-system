@@ -7,6 +7,7 @@ import {
 	useLayoutEffect,
 	useRef,
 	useState,
+	useSyncExternalStore,
 	type RefObject,
 	type ReactNode,
 } from 'react';
@@ -96,9 +97,21 @@ export function useStableId(prefix: string) {
 }
 
 export function useMounted() {
-	const [mounted, setMounted] = useState(false);
-	useEffect(() => setMounted(true), []);
-	return mounted;
+	// Preserva o timing histórico: falso no primeiro render, verdadeiro após o commit —
+	// portais e captura de foco dependem dessa ordem.
+	const mountedRef = useRef(false);
+	const subscribe = useCallback((onChange: () => void) => {
+		if (!mountedRef.current) {
+			mountedRef.current = true;
+			onChange();
+		}
+		return () => {};
+	}, []);
+	return useSyncExternalStore(
+		subscribe,
+		() => mountedRef.current,
+		() => false,
+	);
 }
 
 type OverlayLayer = 'modal' | 'popup' | 'toast';

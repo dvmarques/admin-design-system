@@ -27,6 +27,7 @@ interface DropdownContextValue {
 	setOpen: (open: boolean) => void;
 	closeAfterTab: () => void;
 	triggerRef: React.MutableRefObject<HTMLElement | null>;
+	focusTrigger: () => void;
 	menuId: string;
 	initialFocusRef: React.MutableRefObject<boolean>;
 }
@@ -59,6 +60,7 @@ function AdsDropdownRoot({
 		onOpenChange?.(next);
 	};
 	const triggerRef = useRef<HTMLElement | null>(null);
+	const focusTrigger = useCallback(() => triggerRef.current?.focus(), []);
 	useEffect(() => () => window.cancelAnimationFrame(closeFrame.current ?? 0), []);
 	const closeAfterTab = () => {
 		window.cancelAnimationFrame(closeFrame.current ?? 0);
@@ -68,7 +70,7 @@ function AdsDropdownRoot({
 	const initialFocusRef = useRef(false);
 	return (
 		<DropdownContext.Provider
-			value={{ open, setOpen, closeAfterTab, triggerRef, menuId, initialFocusRef }}
+			value={{ open, setOpen, closeAfterTab, triggerRef, focusTrigger, menuId, initialFocusRef }}
 		>
 			<div {...props} className={classNames('ads-dropdown relative inline-flex', className)}>
 				{children}
@@ -145,10 +147,14 @@ function AdsDropdownContent({
 }: AdsDropdownContentProps) {
 	const { open, setOpen, closeAfterTab, triggerRef, menuId, initialFocusRef } = useDropdown();
 	const contentRef = useRef<HTMLDivElement>(null);
-	const position = useAnchoredPosition(open, triggerRef, contentRef, placement, 'start');
+	const {
+		attachContent,
+		placement: resolvedPlacement,
+		style,
+	} = useAnchoredPosition(open, triggerRef, contentRef, placement, 'start');
 	const setContentRef = useCallback(
 		(node: HTMLDivElement | null) => {
-			position.attachContent(node);
+			attachContent(node);
 			if (!node || !initialFocusRef.current) return;
 			// The portal mounts its children after the open render. Focus at attachment.
 			initialFocusRef.current = false;
@@ -159,7 +165,7 @@ function AdsDropdownContent({
 				) ?? node.querySelector<HTMLElement>('[role^="menuitem"]:not([aria-disabled="true"])')
 			)?.focus({ preventScroll: true });
 		},
-		[initialFocusRef, triggerRef, position.attachContent],
+		[initialFocusRef, triggerRef, attachContent],
 	);
 	useEscapeKey(open, () => {
 		setOpen(false);
@@ -177,7 +183,7 @@ function AdsDropdownContent({
 					'ads-dropdown-content fixed z-[var(--ads-layer-dropdown)] min-w-48 rounded-lg border border-border bg-surface-raised p-1.5 font-sans text-text shadow-md',
 					className,
 				)}
-				data-placement={position.placement}
+				data-placement={resolvedPlacement}
 				id={menuId}
 				onKeyDown={(event) => {
 					onKeyDown?.(event);
@@ -211,7 +217,7 @@ function AdsDropdownContent({
 				}}
 				ref={setContentRef}
 				role="menu"
-				style={position.style}
+				style={style}
 			>
 				{children}
 			</div>
@@ -236,8 +242,19 @@ function AdsDropdownItem({
 }: AdsDropdownItemProps) {
 	// Só `menuitemradio` é novo; qualquer outro valor mantém o papel `menuitem` de sempre.
 	const itemRole = role === 'menuitemradio' ? 'menuitemradio' : 'menuitem';
-	const { setOpen, triggerRef } = useDropdown();
+	const { setOpen, focusTrigger } = useDropdown();
 	const element = href ? 'a' : 'button';
+	const handleClick = (event: React.MouseEvent<HTMLElement>) => {
+		if (disabled) {
+			event.preventDefault();
+			return;
+		}
+		onClick?.(event);
+		onSelect?.();
+		setOpen(false);
+		// Escolher uma opção de seleção exclusiva devolve o foco ao gatilho, como Escape.
+		if (itemRole === 'menuitemradio') focusTrigger();
+	};
 	return (
 		<>
 			{createElement(
@@ -254,17 +271,7 @@ function AdsDropdownItem({
 						className,
 					),
 					disabled: !href && disabled,
-					onClick: (event: React.MouseEvent<HTMLElement>) => {
-						if (disabled) {
-							event.preventDefault();
-							return;
-						}
-						onClick?.(event);
-						onSelect?.();
-						setOpen(false);
-						// Escolher uma opção de seleção exclusiva devolve o foco ao gatilho, como Escape.
-						if (itemRole === 'menuitemradio') triggerRef.current?.focus();
-					},
+					onClick: handleClick,
 					role: itemRole,
 					tabIndex: disabled ? -1 : -1,
 				},

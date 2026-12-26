@@ -178,10 +178,13 @@ export function ComboboxPopover({
 		[controlledOpen, onOpenChange],
 	);
 
-	const setQuery = (next: string, reason: AdsComboboxQueryReason) => {
-		if (inputValue === undefined) setDraftQuery(next);
-		onInputValueChange?.(next, reason);
-	};
+	const setQuery = useCallback(
+		(next: string, reason: AdsComboboxQueryReason) => {
+			if (inputValue === undefined) setDraftQuery(next);
+			onInputValueChange?.(next, reason);
+		},
+		[inputValue, onInputValueChange],
+	);
 
 	const focusTrigger = () => triggerElRef.current?.focus({ preventScroll: true });
 
@@ -226,7 +229,7 @@ export function ComboboxPopover({
 			if (!current || current === document.body) focusTrigger();
 		}
 		previousOpen.current = open;
-	}, [open]);
+	}, [open, query, setQuery]);
 
 	// Foco inicial na pesquisa, na lista ou no painel; repete se o alvo surgir depois (fim do loading).
 	const focusTarget = searchable ? 'search' : listVisible ? 'list' : 'panel';

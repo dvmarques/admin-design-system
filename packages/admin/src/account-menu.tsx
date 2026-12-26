@@ -11,7 +11,7 @@ import {
 	type AdsIconName,
 	type AdsOverlayPlacement,
 } from '@dvmarques/admin-ds-components';
-import { useId, useRef, type HTMLAttributes, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, type HTMLAttributes, type ReactNode } from 'react';
 import { classNames } from './class-names.js';
 import {
 	PanelContent,
@@ -164,7 +164,9 @@ export function AdsAccountMenu({
 	];
 
 	const openRef = useRef(open);
-	openRef.current = open;
+	useLayoutEffect(() => {
+		openRef.current = open;
+	});
 	const close = () => {
 		reset();
 		setOpen(false);

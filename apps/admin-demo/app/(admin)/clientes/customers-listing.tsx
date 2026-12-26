@@ -136,12 +136,16 @@ export function CustomersListing({
 		returnFocusRef.current = selectAll ?? null;
 	});
 
+	const queryRef = useRef(query);
+	useEffect(() => {
+		queryRef.current = query;
+	});
 	useEffect(() => () => clearTimeout(timer.current), []);
 	useEffect(() => {
 		// URL changed from outside (for example Back): apply it again.
 		if (ownHrefs.current.delete(urlHref)) return;
 		clearTimeout(timer.current);
-		setValue(toValues(query));
+		setValue(toValues(queryRef.current));
 	}, [urlHref]);
 
 	function navigate(next: CustomersQuery, nextState: CustomersState = state) {

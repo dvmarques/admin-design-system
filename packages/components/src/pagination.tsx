@@ -251,10 +251,12 @@ export function AdsPagination({
 			node.querySelector<HTMLElement>('[data-page] [aria-current="page"]')?.focus();
 		}
 	});
-	useEffect(() => {
+	const [syncedJump, setSyncedJump] = useState({ safePage, count });
+	if (syncedJump.safePage !== safePage || syncedJump.count !== count) {
+		setSyncedJump({ safePage, count });
 		setJumpValue(String(safePage));
 		setJumpError(false);
-	}, [safePage, count]);
+	}
 	useEffect(() => {
 		if (!count || page === safePage) {
 			correctionRef.current = null;

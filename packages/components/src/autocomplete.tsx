@@ -50,7 +50,11 @@ export function AdsAutocomplete({
 		query: string;
 		options: readonly AdsComboboxOption[];
 	} | null>(null);
-	const [loading, setLoading] = useState(false);
+	const [settled, setSettled] = useState<{
+		key: AdsAutocompleteProps['requestKey'];
+		query: string;
+		retry: number;
+	} | null>(null);
 	const [requestError, setRequestError] = useState<{
 		key: AdsAutocompleteProps['requestKey'];
 		query: string;
@@ -73,14 +77,8 @@ export function AdsAutocomplete({
 		const requestId = ++generation.current;
 		const controller = new AbortController();
 		if (!remote || disabled || suppressRemote || query.trim().length < minQueryLength) {
-			setLoading(false);
-			setRemoteResult(null);
-			setRequestError(null);
 			return () => controller.abort();
 		}
-		setLoading(true);
-		setRemoteResult(null);
-		setRequestError(null);
 		// New query invalidates the previous result immediately.
 		const timeout = setTimeout(
 			() => {
@@ -90,7 +88,7 @@ export function AdsAutocomplete({
 						if (controller.signal.aborted || requestId !== generation.current) return;
 						setRemoteResult({ key: requestKey, query, options: results });
 						setRequestError(null);
-						setLoading(false);
+						setSettled({ key: requestKey, query, retry: retryKey });
 					})
 					.catch((reason: unknown) => {
 						if (controller.signal.aborted || requestId !== generation.current) return;
@@ -100,7 +98,7 @@ export function AdsAutocomplete({
 							message: (reason instanceof Error && reason.message) || 'Falha ao buscar opções',
 						});
 						setRemoteResult(null);
-						setLoading(false);
+						setSettled({ key: requestKey, query, retry: retryKey });
 						onLoadErrorRef.current?.(reason);
 					});
 			},
@@ -124,7 +122,6 @@ export function AdsAutocomplete({
 					? text
 					: null,
 			);
-			setLoading(false);
 			setRemoteResult(null);
 			setRequestError(null);
 			setRetryKey((previous) => previous + 1);
@@ -132,6 +129,8 @@ export function AdsAutocomplete({
 		props.form,
 	);
 	const ready = !disabled && !suppressRemote && query.trim().length >= minQueryLength;
+	const loading =
+		settled?.query !== query || settled?.key !== requestKey || settled?.retry !== retryKey;
 	const visibleOptions =
 		remoteResult?.query === query && remoteResult.key === requestKey ? remoteResult.options : [];
 	const visibleError =
@@ -144,11 +143,9 @@ export function AdsAutocomplete({
 			setTypedQuery(text);
 			setRequestError(null);
 			setRemoteResult(null);
-			setLoading(Boolean(loadOptions && text.trim().length >= minQueryLength));
 		} else if (reason === 'clear' || reason === 'select') {
 			setSuppressedQuery(reason === 'select' ? text : null);
 			setTypedQuery('');
-			setLoading(false);
 			setRequestError(null);
 			setRemoteResult(null);
 		}
@@ -170,7 +167,6 @@ export function AdsAutocomplete({
 			loading={remote && ready && loading}
 			onInputValueChange={onTyping}
 			onRetry={() => {
-				setLoading(true);
 				setRequestError(null);
 				setRetryKey((previous) => previous + 1);
 			}}

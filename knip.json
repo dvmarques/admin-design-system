@@ -1,0 +1,18 @@
+{
+	"$schema": "https://unpkg.com/knip@6/schema.json",
+	"ignore": [
+		".claude/**",
+		".codex/**",
+		"scripts/scenarios/**",
+		"scripts/measure-integrated-bundles.mjs",
+		"scripts/visual-audit-inventory.mjs"
+	],
+	"ignoreExportsUsedInFile": true,
+	"ignoreDependencies": [
+		"next"
+	],
+	"entry": [
+		"e2e/**/*.spec.ts",
+		"visual-audit/**/*.spec.ts"
+	]
+}

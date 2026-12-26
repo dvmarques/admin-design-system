@@ -10,6 +10,16 @@ para distinguir mudanças públicas de manutenção interna.
 
 ### [0.1.8] - Em andamento
 
+#### Changed
+
+- `highlighted-code` atualiza Shiki e seus pacotes de linguagens e temas para 4.8.2, sem mudança de API para consumidores. (#443)
+- Tooling: Next 16.5.3 e `@fontsource/inter` 5.3.2 no demo/docs e Storybook 11.1.0, Vite 8.4.5 e `typescript-eslint` 8.77.0 no desenvolvimento; contribuidores devem reinstalar dependências. (#442, #445)
+- Tooling: `@testing-library/jest-dom` 8.0.0 nos testes e `lucide-react` 1.96.0 no catálogo; pacotes publicados inalterados, exceto o Shiki acima. (#446, #447)
+
+#### Security
+
+- Corrigida vulnerabilidade crítica do servidor de desenvolvimento do Vite (GHSA-p4f5-76q4-ffq7) com a atualização para 8.3.7 e, na sequência, 8.4.5; afeta apenas o ambiente de desenvolvimento, sem impacto nos pacotes publicados. (#442, #445)
+
 ### [0.1.7] - 14-dez-2026
 
 #### Added

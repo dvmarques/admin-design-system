@@ -9,6 +9,10 @@ updates:
       time: '07:15'
       timezone: America/Sao_Paulo
     open-pull-requests-limit: 3
+    ignore:
+      # Playwright sobe junto com imagem/digest e constantes dos workflows,
+      # em PR dedicada; o grupo dev sozinho quebra os pins (ver PR #445).
+      - dependency-name: '@playwright/test'
     groups:
       storybook:
         patterns:

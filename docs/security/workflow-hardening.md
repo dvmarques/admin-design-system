@@ -2,17 +2,17 @@
 
 Referência: [issue #268](https://github.com/dvmarques/admin-design-system/issues/268). Change: `openspec/changes/archive/2026-10-31-issue-268-github-actions-hardening` (arquivada; spec em `openspec/specs/ci-supply-chain`).
 
-## Estado atual — Playwright 1.66.1 (26/12/2026; origem: PR #444 combinada; política #312)
+## Estado atual — Playwright 1.66.0 (14/12/2026; origem: PR #424; política #312)
 
-O Playwright está fixado em **1.66.1** no `package.json` e no
+O Playwright está fixado em **1.66.0** no `package.json` e no
 `package-lock.json` (`@playwright/test`, `playwright` e `playwright-core`).
 Quatro workflows usam a imagem Noble oficial com o mesmo índice OCI:
 `ci.yml`, `pages.yml`, `update-visual-baselines.yml` e `visual-audit.yml`:
 
-`mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199`
+`mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe`
 
 Proveniência: [Microsoft Artifact Registry](https://mcr.microsoft.com/en-us/product/playwright/tags),
-tag `v1.66.1-noble`, tipo **OCI Image Index**, digest conferido no registry em 26/12/2026.
+tag `v1.66.0-noble`, tipo **OCI Image Index**, digest conferido no registry em 14/12/2026.
 O SHA acima é o índice multi-arquitetura, e não um digest de imagem/manifesto
 específico de arquitetura. A verificação de supply chain alinha as quatro imagens,
 checks de versão e lockfile. Diferenças visuais de browser devem ser revisadas

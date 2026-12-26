@@ -6,8 +6,8 @@ const read = (path) => readFileSync(new URL(path, root), 'utf8');
 const names = readdirSync(new URL('.github/workflows/', root)).filter(
 	(name) => name.endsWith('.yml') || name.endsWith('.yaml'),
 );
-const playwrightVersion = '1.66.1';
-const playwrightDigest = 'sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199';
+const playwrightVersion = '1.66.0';
+const playwrightDigest = 'sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe';
 const playwrightImage =
 	'mcr.microsoft.com/playwright:v' + playwrightVersion + '-noble@' + playwrightDigest;
 

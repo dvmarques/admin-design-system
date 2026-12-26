@@ -24,6 +24,11 @@ updates:
           - patch
       npm-development:
         dependency-type: development
+        # Storybook fica só no grupo próprio, para core e addons subirem
+        # juntos na mesma PR (o desencontro quebrou a antiga #439).
+        exclude-patterns:
+          - storybook
+          - '@storybook/*'
         update-types:
           - minor
           - patch

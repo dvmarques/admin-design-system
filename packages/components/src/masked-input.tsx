@@ -1,7 +1,6 @@
 'use client';
 
 import {
-	forwardRef,
 	useCallback,
 	useLayoutEffect,
 	useRef,
@@ -103,6 +102,8 @@ export interface AdsMaskedInputProps
 	onValueChange?: (values: AdsMaskedInputValues) => void;
 	/** Same element as `ref`: the underlying HTML input. */
 	inputRef?: Ref<HTMLInputElement>;
+	/** Ref to the underlying HTML input (React 19 ref as a prop). */
+	ref?: Ref<HTMLInputElement>;
 }
 
 interface MaskEngine {
@@ -144,179 +145,173 @@ function assignRef<T>(ref: Ref<T> | undefined, node: T | null) {
 /**
  * Masked input from the optional `masked-input` subpath; requires the `react-imask` peer.
  */
-export const AdsMaskedInput = forwardRef<HTMLInputElement, AdsMaskedInputProps>(
-	function AdsMaskedInput(
-		{
-			['aria-invalid']: ariaInvalid,
-			className,
-			defaultValue,
-			inputRef,
-			mask,
-			onChange,
-			onValueChange,
-			size = 'md',
-			validationState = 'default',
-			value,
-			...props
-		}: AdsMaskedInputProps,
-		forwardedRef,
-	) {
-		const controlled = value !== undefined;
-		const maskActive = mask !== undefined && mask !== null;
-		const nodeRef = useRef<HTMLInputElement | null>(null);
-		const implRef = useRef<MaskedComponentInstance | null>(null);
-		const syncingRef = useRef(false);
-		const initialRef = useRef(value ?? defaultValue ?? '');
-		const mountedRef = useRef(false);
-		const lastKnownRef = useRef<string>(initialRef.current);
-		const appliedValueRef = useRef<string | undefined>(undefined);
-		const latest = useRef({ controlled, value, onValueChange });
-		useLayoutEffect(() => {
-			latest.current = { controlled, value, onValueChange };
-		});
+export function AdsMaskedInput({
+	['aria-invalid']: ariaInvalid,
+	className,
+	defaultValue,
+	inputRef,
+	mask,
+	onChange,
+	onValueChange,
+	size = 'md',
+	validationState = 'default',
+	value,
+	ref: forwardedRef,
+	...props
+}: AdsMaskedInputProps) {
+	const controlled = value !== undefined;
+	const maskActive = mask !== undefined && mask !== null;
+	const nodeRef = useRef<HTMLInputElement | null>(null);
+	const implRef = useRef<MaskedComponentInstance | null>(null);
+	const syncingRef = useRef(false);
+	const initialRef = useRef(value ?? defaultValue ?? '');
+	const mountedRef = useRef(false);
+	const lastKnownRef = useRef<string>(initialRef.current);
+	const appliedValueRef = useRef<string | undefined>(undefined);
+	const latest = useRef({ controlled, value, onValueChange });
+	useLayoutEffect(() => {
+		latest.current = { controlled, value, onValueChange };
+	});
 
-		const setNode = useCallback((node: HTMLInputElement | null) => {
-			nodeRef.current = node;
-		}, []);
+	const setNode = useCallback((node: HTMLInputElement | null) => {
+		nodeRef.current = node;
+	}, []);
 
-		// `useLayoutEffect` has no SSR guard (React 19 peer), like `overlay-utils`; it never runs on the server.
-		// Both refs point at the HTML input; the engine's own component ref never leaks out.
-		useLayoutEffect(() => {
-			const node = nodeRef.current;
-			assignRef(forwardedRef, node);
-			assignRef(inputRef, node);
-			return () => {
-				assignRef(forwardedRef, null);
-				assignRef(inputRef, null);
-			};
-		}, [forwardedRef, inputRef]);
+	// `useLayoutEffect` has no SSR guard (React 19 peer), like `overlay-utils`; it never runs on the server.
+	// Both refs point at the HTML input; the engine's own component ref never leaks out.
+	useLayoutEffect(() => {
+		const node = nodeRef.current;
+		assignRef(forwardedRef, node);
+		assignRef(inputRef, node);
+		return () => {
+			assignRef(forwardedRef, null);
+			assignRef(inputRef, null);
+		};
+	}, [forwardedRef, inputRef]);
 
-		/** Writes text into the field without notifying `onValueChange`. */
-		const writeText = useCallback((text: string) => {
-			const engine = implRef.current?.maskRef;
-			const node = nodeRef.current;
-			syncingRef.current = true;
-			try {
-				if (engine) {
-					if (engine.value !== text) engine.value = text;
-				} else if (node && node.value !== text) {
-					node.value = text;
-				}
-			} finally {
-				syncingRef.current = false;
+	/** Writes text into the field without notifying `onValueChange`. */
+	const writeText = useCallback((text: string) => {
+		const engine = implRef.current?.maskRef;
+		const node = nodeRef.current;
+		syncingRef.current = true;
+		try {
+			if (engine) {
+				if (engine.value !== text) engine.value = text;
+			} else if (node && node.value !== text) {
+				node.value = text;
 			}
-			lastKnownRef.current = engine ? engine.value : (node?.value ?? text);
-		}, []);
+		} finally {
+			syncingRef.current = false;
+		}
+		lastKnownRef.current = engine ? engine.value : (node?.value ?? text);
+	}, []);
 
-		useLayoutEffect(() => {
+	useLayoutEffect(() => {
+		const { controlled: isControlled, value: current } = latest.current;
+		if (isControlled) {
+			appliedValueRef.current = current;
+			writeText(current ?? '');
+		} else if (!mountedRef.current) {
+			// An uncontrolled field only receives its initial text, once.
+			writeText(initialRef.current);
+		}
+		mountedRef.current = true;
+	}, [value, controlled, maskActive, writeText]);
+
+	const emit = useCallback(
+		(values: AdsMaskedInputValues) => {
+			lastKnownRef.current = values.maskedValue;
+			latest.current.onValueChange?.(values);
+			// A controlled field keeps showing `value` until the consumer changes it.
+			queueMicrotask(() => {
+				const { controlled: isControlled, value: current } = latest.current;
+				if (!isControlled || current === undefined) return;
+				if (appliedValueRef.current !== current) return;
+				const engine = implRef.current?.maskRef;
+				const shown = engine ? engine.value : nodeRef.current?.value;
+				if (shown !== current) writeText(current);
+			});
+		},
+		[writeText],
+	);
+
+	const handleAccept = useCallback(
+		(_text: string, engine: MaskEngine) => {
+			// Equal visible text means nothing changed for the consumer (for instance a rejected key).
+			if (syncingRef.current || engine.value === lastKnownRef.current) return;
+			emit({
+				maskedValue: engine.value,
+				unmaskedValue: engine.unmaskedValue,
+				typedValue: engine.typedValue,
+				complete: engine.masked.isComplete,
+			});
+		},
+		[emit],
+	);
+
+	function handleChange(event: ChangeEvent<HTMLInputElement>) {
+		onChange?.(event);
+		// With a mask, notifications come from the engine; without one the native event is the source.
+		if (!maskActive && event.target.value !== lastKnownRef.current) {
+			const text = event.target.value;
+			emit({ maskedValue: text, unmaskedValue: text, typedValue: text, complete: true });
+		}
+	}
+
+	// `reset` restores the `defaultValue` attribute behind the engine's back; bring both back in sync.
+	useNativeFormReset(
+		nodeRef,
+		(node) => {
+			const engine = implRef.current?.maskRef;
+			if (engine) {
+				syncingRef.current = true;
+				try {
+					engine.updateValue();
+					engine.updateControl();
+				} finally {
+					syncingRef.current = false;
+				}
+			}
 			const { controlled: isControlled, value: current } = latest.current;
 			if (isControlled) {
-				appliedValueRef.current = current;
 				writeText(current ?? '');
-			} else if (!mountedRef.current) {
-				// An uncontrolled field only receives its initial text, once.
-				writeText(initialRef.current);
+				return;
 			}
-			mountedRef.current = true;
-		}, [value, controlled, maskActive, writeText]);
+			const shown = engine ? engine.value : node.value;
+			if (shown === lastKnownRef.current) return;
+			lastKnownRef.current = shown;
+			// Preserve the documented uncontrolled reset notification.
+			latest.current.onValueChange?.({
+				maskedValue: shown,
+				unmaskedValue: engine ? engine.unmaskedValue : shown,
+				typedValue: engine ? engine.typedValue : shown,
+				complete: engine ? engine.masked.isComplete : true,
+			});
+		},
+		props.form,
+	);
 
-		const emit = useCallback(
-			(values: AdsMaskedInputValues) => {
-				lastKnownRef.current = values.maskedValue;
-				latest.current.onValueChange?.(values);
-				// A controlled field keeps showing `value` until the consumer changes it.
-				queueMicrotask(() => {
-					const { controlled: isControlled, value: current } = latest.current;
-					if (!isControlled || current === undefined) return;
-					if (appliedValueRef.current !== current) return;
-					const engine = implRef.current?.maskRef;
-					const shown = engine ? engine.value : nodeRef.current?.value;
-					if (shown !== current) writeText(current);
-				});
-			},
-			[writeText],
-		);
+	const maskProps = !maskActive
+		? {}
+		: isOptions(mask as AdsMask)
+			? pickMaskOptions(mask as AdsMaskOptions)
+			: { mask };
 
-		const handleAccept = useCallback(
-			(_text: string, engine: MaskEngine) => {
-				// Equal visible text means nothing changed for the consumer (for instance a rejected key).
-				if (syncingRef.current || engine.value === lastKnownRef.current) return;
-				emit({
-					maskedValue: engine.value,
-					unmaskedValue: engine.unmaskedValue,
-					typedValue: engine.typedValue,
-					complete: engine.masked.isComplete,
-				});
-			},
-			[emit],
-		);
-
-		function handleChange(event: ChangeEvent<HTMLInputElement>) {
-			onChange?.(event);
-			// With a mask, notifications come from the engine; without one the native event is the source.
-			if (!maskActive && event.target.value !== lastKnownRef.current) {
-				const text = event.target.value;
-				emit({ maskedValue: text, unmaskedValue: text, typedValue: text, complete: true });
-			}
-		}
-
-		// `reset` restores the `defaultValue` attribute behind the engine's back; bring both back in sync.
-		useNativeFormReset(
-			nodeRef,
-			(node) => {
-				const engine = implRef.current?.maskRef;
-				if (engine) {
-					syncingRef.current = true;
-					try {
-						engine.updateValue();
-						engine.updateControl();
-					} finally {
-						syncingRef.current = false;
-					}
-				}
-				const { controlled: isControlled, value: current } = latest.current;
-				if (isControlled) {
-					writeText(current ?? '');
-					return;
-				}
-				const shown = engine ? engine.value : node.value;
-				if (shown === lastKnownRef.current) return;
-				lastKnownRef.current = shown;
-				// Preserve the documented uncontrolled reset notification.
-				latest.current.onValueChange?.({
-					maskedValue: shown,
-					unmaskedValue: engine ? engine.unmaskedValue : shown,
-					typedValue: engine ? engine.typedValue : shown,
-					complete: engine ? engine.masked.isComplete : true,
-				});
-			},
-			props.form,
-		);
-
-		const maskProps = !maskActive
-			? {}
-			: isOptions(mask as AdsMask)
-				? pickMaskOptions(mask as AdsMaskOptions)
-				: { mask };
-
-		return (
-			<MaskedInputImpl
-				{...props}
-				{...maskProps}
-				aria-invalid={validationState === 'error' ? true : ariaInvalid}
-				className={formControlClasses(
-					size,
-					validationState,
-					classNames('ads-masked-input', className),
-				)}
-				defaultValue={initialRef.current}
-				inputRef={setNode}
-				onAccept={handleAccept}
-				onChange={handleChange}
-				ref={implRef}
-			/>
-		);
-	},
-);
-
-AdsMaskedInput.displayName = 'AdsMaskedInput';
+	return (
+		<MaskedInputImpl
+			{...props}
+			{...maskProps}
+			aria-invalid={validationState === 'error' ? true : ariaInvalid}
+			className={formControlClasses(
+				size,
+				validationState,
+				classNames('ads-masked-input', className),
+			)}
+			defaultValue={initialRef.current}
+			inputRef={setNode}
+			onAccept={handleAccept}
+			onChange={handleChange}
+			ref={implRef}
+		/>
+	);
+}

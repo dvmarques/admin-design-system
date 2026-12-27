@@ -1,4 +1,4 @@
-import { createRef, forwardRef, type AnchorHTMLAttributes, type MouseEvent } from 'react';
+import { createRef, type AnchorHTMLAttributes, type MouseEvent, type Ref } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -38,11 +38,12 @@ describe('AdsLink', () => {
 	});
 
 	it('composes with a consumer router without nesting anchors', () => {
-		const RouterLink = forwardRef<HTMLAnchorElement, AnchorHTMLAttributes<HTMLAnchorElement>>(
-			function RouterLink(props, ref) {
-				return <a {...props} data-router="true" ref={ref} />;
-			},
-		);
+		function RouterLink({
+			ref,
+			...props
+		}: AnchorHTMLAttributes<HTMLAnchorElement> & { ref?: Ref<HTMLAnchorElement> }) {
+			return <a {...props} data-router="true" ref={ref} />;
+		}
 		const ref = createRef<HTMLAnchorElement>();
 		const { container } = render(
 			<AdsLink as={RouterLink} href="/route" ref={ref}>

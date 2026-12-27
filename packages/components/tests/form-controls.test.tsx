@@ -1,3 +1,4 @@
+import { createRef } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import axe from 'axe-core';
 import { describe, expect, it } from 'vitest';
@@ -16,6 +17,14 @@ import {
 import { renderWithTheme } from './test-utils';
 
 describe('text form controls', () => {
+	it('forwards AdsInput ref as a prop to the native input', () => {
+		const ref = createRef<HTMLInputElement>();
+		const { unmount } = render(<AdsInput aria-label="Nome" ref={ref} />);
+		expect(ref.current).toBe(screen.getByRole('textbox', { name: 'Nome' }));
+		unmount();
+		expect(ref.current).toBeNull();
+	});
+
 	it('preserves native input attributes and exposes validation state', () => {
 		render(<AdsInput aria-label="Nome" name="name" validationState="error" />);
 

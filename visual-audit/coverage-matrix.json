@@ -336,6 +336,26 @@
 				"empty": "Estado não exposto pelo próprio export nesta composição; não inferir da família feedback"
 			}
 		},
+		"AdsContextBanner": {
+			"profile": "feedback",
+			"review": "Pendente",
+			"states": ["default", "error", "mobile"],
+			"notApplicable": {
+				"loading": "Estado não exposto pelo próprio export nesta composição; não inferir da família feedback",
+				"empty": "Estado não exposto pelo próprio export nesta composição; não inferir da família feedback",
+				"success": "Contexto não tem variante de sucesso; não inferir da família feedback"
+			}
+		},
+		"AdsPermissionNotice": {
+			"profile": "feedback",
+			"review": "Pendente",
+			"states": ["default", "error", "mobile"],
+			"notApplicable": {
+				"loading": "Estado não exposto pelo próprio export nesta composição; não inferir da família feedback",
+				"empty": "Estado não exposto pelo próprio export nesta composição; não inferir da família feedback",
+				"success": "Permissão negada não tem variante de sucesso; não inferir da família feedback"
+			}
+		},
 		"AdsToast": {
 			"profile": "feedback",
 			"review": "Aprovado (Usuário desta conversa, 15/11/2026)",

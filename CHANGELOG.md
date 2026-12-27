@@ -10,6 +10,10 @@ para distinguir mudanças públicas de manutenção interna.
 
 ### [0.1.8] - Em andamento
 
+#### Added
+
+- Novos `AdsContextBanner` (homologação/impersonação, não dispensável por padrão) e `AdsPermissionNotice` (ação bloqueada + solicitar acesso), sobre `AdsAlert`. (#469)
+
 #### Changed
 
 - `highlighted-code` atualiza Shiki e seus pacotes de linguagens e temas para 4.8.2, sem mudança de API para consumidores. (#443)

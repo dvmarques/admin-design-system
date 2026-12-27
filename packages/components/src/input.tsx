@@ -1,23 +1,23 @@
-import { forwardRef, type InputHTMLAttributes } from 'react';
+import type { InputHTMLAttributes, Ref } from 'react';
 import { formControlClasses } from './form-control-classes.js';
 import type { AdsFormControlBase, AdsFormSize } from './form-types.js';
 
 export interface AdsInputProps
 	extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size' | 'className'>, AdsFormControlBase {
+	/** Ref to the native input (React 19 ref as a prop). */
+	ref?: Ref<HTMLInputElement>;
 	size?: AdsFormSize;
 }
 
 /** A native text input with design-system sizing and validation states. */
-export const AdsInput = forwardRef<HTMLInputElement, AdsInputProps>(function AdsInput(
-	{
-		['aria-invalid']: ariaInvalid,
-		className,
-		size = 'md',
-		validationState = 'default',
-		...props
-	}: AdsInputProps,
+export function AdsInput({
+	['aria-invalid']: ariaInvalid,
+	className,
 	ref,
-) {
+	size = 'md',
+	validationState = 'default',
+	...props
+}: AdsInputProps) {
 	return (
 		<input
 			ref={ref}
@@ -26,4 +26,4 @@ export const AdsInput = forwardRef<HTMLInputElement, AdsInputProps>(function Ads
 			className={formControlClasses(size, validationState, className)}
 		/>
 	);
-});
+}

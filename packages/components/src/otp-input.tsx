@@ -1,7 +1,6 @@
 'use client';
 
 import {
-	forwardRef,
 	useEffect,
 	useId,
 	useRef,
@@ -10,6 +9,7 @@ import {
 	type CompositionEvent,
 	type FocusEvent,
 	type InputHTMLAttributes,
+	type Ref,
 	type SyntheticEvent,
 } from 'react';
 import { useNativeFormReset } from './use-native-form-reset.js';
@@ -41,6 +41,8 @@ export interface AdsOTPInputProps
 	/** Fired when a user edit transitions an incomplete code into a complete code. */
 	onComplete?: (value: string) => void;
 	size?: AdsFormSize;
+	/** Ref to the native input (React 19 ref as a prop). */
+	ref?: Ref<HTMLInputElement>;
 }
 
 const sizes: Record<AdsFormSize, string> = {
@@ -58,32 +60,30 @@ function normalize(value: string, length: number) {
  * selections, paste and OTP autofill remain native, including form submission.
  * The visual segments are hidden from assistive technology.
  */
-export const AdsOTPInput = forwardRef<HTMLInputElement, AdsOTPInputProps>(function AdsOTPInput(
-	{
-		['aria-describedby']: ariaDescribedBy,
-		['aria-invalid']: ariaInvalid,
-		autoComplete = 'one-time-code',
-		className,
-		defaultValue = '',
-		disabled,
-		id,
-		inputMode = 'numeric',
-		length = 6,
-		onBlur,
-		onChange,
-		onComplete,
-		onCompositionEnd,
-		onCompositionStart,
-		onFocus,
-		onSelect,
-		readOnly,
-		size = 'md',
-		validationState = 'default',
-		value,
-		...props
-	},
-	forwardedRef,
-) {
+export function AdsOTPInput({
+	['aria-describedby']: ariaDescribedBy,
+	['aria-invalid']: ariaInvalid,
+	autoComplete = 'one-time-code',
+	className,
+	defaultValue = '',
+	disabled,
+	id,
+	inputMode = 'numeric',
+	length = 6,
+	onBlur,
+	onChange,
+	onComplete,
+	onCompositionEnd,
+	onCompositionStart,
+	onFocus,
+	onSelect,
+	readOnly,
+	size = 'md',
+	validationState = 'default',
+	value,
+	ref: forwardedRef,
+	...props
+}: AdsOTPInputProps) {
 	const count = Number.isSafeInteger(length) && length > 0 ? length : 6;
 	const [uncontrolledValue, setUncontrolledValue] = useState(() => normalize(defaultValue, count));
 	const currentValue = normalize(value === undefined ? uncontrolledValue : value, count);
@@ -225,4 +225,4 @@ export const AdsOTPInput = forwardRef<HTMLInputElement, AdsOTPInputProps>(functi
 			))}
 		</div>
 	);
-});
+}

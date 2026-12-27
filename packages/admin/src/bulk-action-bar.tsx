@@ -2,6 +2,7 @@
 
 import { AdsButton } from '@dvmarques/admin-ds-components';
 import { useEffect, useRef, type HTMLAttributes, type ReactNode } from 'react';
+import { resolveAdsLabels, useAdsProviderState } from './ads-context.js';
 import { classNames } from './class-names.js';
 import { isFocusLost } from './selection-focus.js';
 
@@ -47,7 +48,8 @@ export function AdsBulkActionBar({
 	selectedCount,
 	...props
 }: AdsBulkActionBarProps) {
-	const labels = { ...defaultLabels, ...labelOverrides };
+	const adsContext = useAdsProviderState();
+	const labels = resolveAdsLabels(defaultLabels, adsContext?.labels.bulkActionBar, labelOverrides);
 	const count = Number.isFinite(selectedCount) ? Math.max(0, Math.floor(selectedCount)) : 0;
 	const text = count > 0 ? labels.selected(count) : '';
 	const visible = count > 0;

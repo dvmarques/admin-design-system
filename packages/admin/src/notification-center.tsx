@@ -10,6 +10,7 @@ import {
 	type AdsIconName,
 } from '@dvmarques/admin-ds-components';
 import { useEffect, useId, useRef, useState, type HTMLAttributes, type ReactNode } from 'react';
+import { resolveAdsLabels, useAdsProviderState } from './ads-context.js';
 import { classNames } from './class-names.js';
 import { useGuardedAction, useOpenState } from './panel-utils.js';
 
@@ -108,7 +109,7 @@ export interface AdsNotificationCenterProps extends Omit<
 	/** Footer link to the full history, when the application has one. */
 	historyHref?: string | undefined;
 	labels?: Partial<AdsNotificationCenterLabels> | undefined;
-	/** Locale of the default date format; `formatTime` replaces the format entirely. */
+	/** Locale of the default date format; defaults to the `AdsProvider` locale, or the runtime locale. `formatTime` replaces the format entirely. */
 	locale?: string | undefined;
 	formatTime?: ((notification: AdsNotification) => ReactNode) | undefined;
 }
@@ -253,7 +254,7 @@ export function AdsNotificationCenter({
 	historyHref,
 	labels: labelsProp,
 	loadingMore = false,
-	locale,
+	locale: localeProp,
 	markReadOnSelect = true,
 	notifications,
 	onFilterChange,
@@ -268,7 +269,9 @@ export function AdsNotificationCenter({
 	unreadCount,
 	...props
 }: AdsNotificationCenterProps) {
-	const labels = { ...defaultLabels, ...labelsProp };
+	const adsContext = useAdsProviderState();
+	const locale = localeProp ?? adsContext?.locale;
+	const labels = resolveAdsLabels(defaultLabels, adsContext?.labels.notificationCenter, labelsProp);
 	const [open, setOpen] = useOpenState(openProp, defaultOpen, onOpenChange);
 	const [uncontrolledFilter, setUncontrolledFilter] =
 		useState<AdsNotificationFilter>(defaultFilter);

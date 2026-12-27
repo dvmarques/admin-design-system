@@ -12,6 +12,7 @@ import {
 } from 'react';
 import { classNames } from './class-names.js';
 import { AdsButton, adsButtonClassName } from './button.js';
+import { mergeAdsLabels, useAdsContextState, type AdsDensity } from './ads-provider.js';
 
 /** Props the consumer must spread on the link it renders for a page, so the item keeps the library look and `aria-current`. */
 export interface AdsPaginationLinkProps {
@@ -32,8 +33,8 @@ export interface AdsPaginationProps extends Omit<HTMLAttributes<HTMLElement>, 'o
 	/** Renders the consumer's link (for example `next/link`) for an enabled page, previous or next target. */
 	renderPageLink?: (page: number, props: AdsPaginationLinkProps) => ReactNode;
 	siblingCount?: number;
-	/** Densidade visual; comfortable preserva os alvos originais de 40px. */
-	density?: 'comfortable' | 'compact';
+	/** Densidade visual; `comfortable` preserva os alvos originais de 40px. Sem a prop, vale a do `AdsProvider`. */
+	density?: AdsDensity;
 	/** Texto (padrão) ou setas para os controles de navegação. */
 	navigationMode?: 'text' | 'arrows';
 	previousContent?: ReactNode;
@@ -135,7 +136,7 @@ export function AdsPagination({
 	renderPage,
 	renderPageLink,
 	siblingCount = 1,
-	density = 'comfortable',
+	density: densityProp,
 	navigationMode = 'text',
 	previousContent,
 	nextContent,
@@ -150,7 +151,9 @@ export function AdsPagination({
 	onFocusCapture,
 	...props
 }: AdsPaginationProps) {
-	const labels = { ...defaultLabels, ...labelOverrides };
+	const adsContext = useAdsContextState();
+	const density = densityProp ?? adsContext?.density ?? 'comfortable';
+	const labels = mergeAdsLabels(defaultLabels, adsContext?.labels.pagination, labelOverrides);
 	const jumpId = useId();
 	const count = Number.isFinite(pageCount) ? Math.max(0, Math.floor(pageCount)) : 0;
 	const safePage = Number.isFinite(page)

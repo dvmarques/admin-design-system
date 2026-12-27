@@ -11,6 +11,7 @@ import {
 	type FormHTMLAttributes,
 	type ReactNode,
 } from 'react';
+import { resolveAdsLabels, useAdsProviderState } from './ads-context.js';
 import { classNames } from './class-names.js';
 
 export interface AdsStepDefinition {
@@ -133,9 +134,8 @@ export function AdsStepForm({
 	submitting = false,
 	...props
 }: AdsStepFormProps) {
-	const labels = { ...defaultLabels, ...labelOverrides };
-	labels.requiresRevision ??= defaultLabels.requiresRevision;
-	labels.revalidate ??= defaultLabels.revalidate;
+	const adsContext = useAdsProviderState();
+	const labels = resolveAdsLabels(defaultLabels, adsContext?.labels.stepForm, labelOverrides);
 	const baseId = useId().replace(/[^\w-]/g, '');
 	const total = steps.length;
 	const found = steps.findIndex((step) => step.id === activeStepId);

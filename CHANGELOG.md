@@ -13,6 +13,7 @@ para distinguir mudanças públicas de manutenção interna.
 #### Added
 
 - Novos `AdsContextBanner` (homologação/impersonação, não dispensável por padrão) e `AdsPermissionNotice` (ação bloqueada + solicitar acesso), sobre `AdsAlert`. (#469)
+- Novo `AdsProvider` define `locale`, `labels` por componente e `density` para a subárvore, com prop local vencendo e padrões pt-BR sem provider; `AdsTable` vira Client Component. (#465)
 
 #### Changed
 

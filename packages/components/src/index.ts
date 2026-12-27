@@ -1,3 +1,11 @@
+export { AdsContext, AdsProvider, useAdsContext } from './ads-provider.js';
+export type {
+	AdsContextState,
+	AdsContextValue,
+	AdsDensity,
+	AdsLabels,
+	AdsProviderProps,
+} from './ads-provider.js';
 export { AdsButton } from './button.js';
 export type { AdsButtonProps, AdsButtonSize, AdsButtonVariant } from './button.js';
 export { AdsLink } from './link.js';

@@ -1,3 +1,5 @@
+'use client';
+
 import type {
 	HTMLAttributes,
 	TableHTMLAttributes,
@@ -5,13 +7,14 @@ import type {
 	ThHTMLAttributes,
 } from 'react';
 import { classNames } from './class-names.js';
+import { useAdsContextState, type AdsDensity } from './ads-provider.js';
 
-export type AdsTableDensity = 'comfortable' | 'compact';
+export type AdsTableDensity = AdsDensity;
 
 export interface AdsTableProps extends TableHTMLAttributes<HTMLTableElement> {
 	/**
-	 * Densidade das células. Só define `data-density`; sem a prop, vale a densidade herdada de um
-	 * ancestral ou a confortável (padrão).
+	 * Densidade das células. Só define `data-density`; sem a prop, vale a do `AdsProvider`, a
+	 * herdada de um ancestral com `data-density` ou a confortável (padrão).
 	 */
 	density?: AdsTableDensity;
 	/** Alterna a cor de fundo das linhas do corpo. */
@@ -35,6 +38,8 @@ export function AdsTable({
 	wrap,
 	...props
 }: AdsTableProps) {
+	const adsContext = useAdsContextState();
+	const effectiveDensity = density ?? adsContext?.density;
 	return (
 		<div
 			{...containerProps}
@@ -42,7 +47,7 @@ export function AdsTable({
 		>
 			<table
 				{...props}
-				data-density={density}
+				data-density={effectiveDensity}
 				data-striped={striped ? '' : undefined}
 				data-wrap={wrap ? '' : undefined}
 				className={classNames(

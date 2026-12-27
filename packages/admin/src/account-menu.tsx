@@ -12,6 +12,7 @@ import {
 	type AdsOverlayPlacement,
 } from '@dvmarques/admin-ds-components';
 import { useId, useLayoutEffect, useRef, type HTMLAttributes, type ReactNode } from 'react';
+import { resolveAdsLabels, useAdsProviderState } from './ads-context.js';
 import { classNames } from './class-names.js';
 import {
 	PanelContent,
@@ -144,7 +145,8 @@ export function AdsAccountMenu({
 	user,
 	...props
 }: AdsAccountMenuProps) {
-	const labels = { ...defaultLabels, ...labelsProp };
+	const adsContext = useAdsProviderState();
+	const labels = resolveAdsLabels(defaultLabels, adsContext?.labels.accountMenu, labelsProp);
 	const [open, setOpen] = useOpenState(openProp, defaultOpen, onOpenChange);
 	const triggerRef = useRef<HTMLButtonElement>(null);
 	const errorId = useId();

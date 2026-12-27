@@ -32,6 +32,8 @@ const excluded = new Set([
 	'getAdsPaginationItems',
 	'getAdsSmartTableCsv',
 	'useAdsAdminShell',
+	'useAdsContext',
+	'AdsContext',
 ]);
 const optionalExcluded = new Set([
 	'ADS_HIGHLIGHTED_CODE_LANGUAGES',

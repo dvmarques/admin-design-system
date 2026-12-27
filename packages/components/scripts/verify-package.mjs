@@ -25,6 +25,8 @@ for (const name of ['LICENSE.md', 'THIRD_PARTY_NOTICES.md']) {
 // Modules with state or effects must keep the directive; the server ones must stay usable from a
 // Server Component, so a stray directive would force every consumer page to become a client one.
 const clientModules = [
+	'ads-provider',
+	'data-table',
 	'theme-toggle',
 	'tabs',
 	'accordion',

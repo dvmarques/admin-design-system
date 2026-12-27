@@ -2,112 +2,289 @@
 //
 // Gera um relatório determinístico (docs/api-snapshot.md) com os exports e
 // assinaturas de cada entrypoint declarado em `exports` dos pacotes, a partir
-// dos `.d.ts` do build. Sem `--write`, apenas verifica: regenera em memória e
-// falha se divergir do snapshot versionado. Com `--write`, atualiza o arquivo
-// (mudança intencional de API deve vir acompanhada do diff do snapshot na PR).
+// dos `.d.ts` do build. Inclui também as declarações internas alcançáveis a
+// partir dos exports (interfaces/tipos não exportados que compõem a
+// superfície pública, ex.: uma base estendida por props exportadas), porque
+// mudá-las pode quebrar consumidores sem alterar nenhum export nominal.
+//
+// Sem `--write`, apenas verifica: regenera em memória e falha se divergir do
+// snapshot versionado. Com `--write`, atualiza o arquivo (mudança intencional
+// de API deve vir acompanhada do diff do snapshot na PR).
+// `--root <dir>` e `--snapshot <path>` existem para os testes com fixtures;
+// os padrões são a raiz do repositório e docs/api-snapshot.md.
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
-const root = path.resolve(import.meta.dirname, '..');
-const snapshotPath = path.join(root, 'docs', 'api-snapshot.md');
-const write = process.argv.includes('--write');
+const defaultRoot = path.resolve(import.meta.dirname, '..');
+const defaultPackages = ['tokens', 'components', 'highlighted-code', 'admin'];
 
-const packages = ['tokens', 'components', 'highlighted-code', 'admin'];
+// Normalização por tokens: colapsa o whitespace de formatação sem tocar no
+// conteúdo de literais de string/template ("a  b" continua diferente de
+// "a b"). Comentários têm o whitespace interno colapsado (rewrap de JSDoc não
+// é mudança de API); todo o resto é o texto exato do token.
+export function normalizeTypeText(text) {
+	const scanner = ts.createScanner(
+		ts.ScriptTarget.ES2022,
+		false,
+		ts.LanguageVariant.Standard,
+		text,
+	);
+	const tokens = [];
+	for (;;) {
+		const kind = scanner.scan();
+		if (kind === ts.SyntaxKind.EndOfFileToken) break;
+		const tokenText = scanner.getTokenText();
+		if (!tokenText.trim()) continue;
+		const isComment =
+			kind === ts.SyntaxKind.SingleLineCommentTrivia ||
+			kind === ts.SyntaxKind.MultiLineCommentTrivia;
+		tokens.push({ kind, text: isComment ? tokenText.replace(/\s+/g, ' ') : tokenText });
+	}
+	let result = '';
+	for (const [index, token] of tokens.entries()) {
+		if (index === 0) {
+			result = token.text;
+			continue;
+		}
+		const previous = tokens[index - 1];
+		result += (needsSpace(previous, token) ? ' ' : '') + token.text;
+	}
+	return result.trim();
+}
 
-function normalize(text) {
-	return text.replace(/\s+/g, ' ').trim();
+const noSpaceBefore = new Set([';', ',', ')', ']', '>', '.', '?.', '?', ':']);
+const noSpaceAfter = new Set(['(', '[', '<', '.', '?.', '@', '#', '...', '!']);
+
+function needsSpace(previous, token) {
+	if (token.text === '}' && previous.text === '{') return false;
+	if (previous.text.endsWith('${')) return false;
+	if (token.kind === ts.SyntaxKind.TemplateMiddle || token.kind === ts.SyntaxKind.TemplateTail) {
+		return false;
+	}
+	if (noSpaceBefore.has(token.text)) return false;
+	if (noSpaceAfter.has(previous.text)) return false;
+	// Chamada/índice/genérico colados ao nome: `fn(`, `string[]`, `Omit<`.
+	if (token.text === '(' || token.text === '[' || token.text === '<') {
+		return !/[\w$]$/.test(previous.text) && previous.text !== '>' && previous.text !== ']';
+	}
+	return true;
+}
+
+function aliasedSymbol(checker, symbol) {
+	return symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
+}
+
+function describeDeclaration(checker, declaration) {
+	const isTypeOnly =
+		ts.isInterfaceDeclaration(declaration) || ts.isTypeAliasDeclaration(declaration);
+	let text = normalizeTypeText(declaration.getText());
+	if (isTypeOnly && ts.isTypeAliasDeclaration(declaration)) {
+		const resolved = checker.typeToString(
+			checker.getTypeAtLocation(declaration),
+			undefined,
+			ts.TypeFormatFlags.NoTruncation,
+		);
+		if (resolved && resolved !== 'any' && !text.includes(normalizeTypeText(resolved))) {
+			text += ` // = ${normalizeTypeText(resolved)}`;
+		}
+	}
+	return text;
 }
 
 function describeExport(checker, symbol) {
-	const aliased = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
+	const aliased = aliasedSymbol(checker, symbol);
 	const declarations = aliased.declarations ?? [];
 	const declaration = declarations[0];
-	const isTypeOnly =
+	if (
 		declaration &&
-		(ts.isInterfaceDeclaration(declaration) || ts.isTypeAliasDeclaration(declaration));
-	if (isTypeOnly) {
-		let text = normalize(declaration.getText());
-		if (ts.isTypeAliasDeclaration(declaration)) {
-			const resolved = checker.typeToString(
-				checker.getTypeAtLocation(declaration),
-				undefined,
-				ts.TypeFormatFlags.NoTruncation,
-			);
-			if (resolved && resolved !== 'any' && !text.includes(resolved)) {
-				text += ` // = ${normalize(resolved)}`;
-			}
-		}
-		return text;
+		(ts.isInterfaceDeclaration(declaration) || ts.isTypeAliasDeclaration(declaration))
+	) {
+		return declarations.map((item) => describeDeclaration(checker, item)).join('\n');
 	}
 	const type = checker.getTypeOfSymbolAtLocation(symbol, declaration);
-	const typeText = normalize(
+	const typeText = normalizeTypeText(
 		checker.typeToString(type, undefined, ts.TypeFormatFlags.NoTruncation),
 	);
 	return `export const ${symbol.name}: ${typeText};`;
 }
 
-async function entrypointsOf(packageDir) {
+// Declarações que podem compor a superfície pública quando referenciadas.
+function isSurfaceDeclaration(declaration) {
+	return (
+		ts.isInterfaceDeclaration(declaration) ||
+		ts.isTypeAliasDeclaration(declaration) ||
+		ts.isClassDeclaration(declaration) ||
+		ts.isEnumDeclaration(declaration) ||
+		ts.isVariableDeclaration(declaration) ||
+		ts.isFunctionDeclaration(declaration)
+	);
+}
+
+function declarationStatement(declaration) {
+	// Variáveis/funções vivem dentro da declaração de lista/statement.
+	return ts.isVariableDeclaration(declaration) ? declaration.parent.parent : declaration;
+}
+
+function referencedIdentifiers(node) {
+	const identifiers = [];
+	const visit = (current) => {
+		if (ts.isTypeReferenceNode(current) || ts.isExpressionWithTypeArguments(current)) {
+			const name = ts.isTypeReferenceNode(current) ? current.typeName : current.expression;
+			let entity = name;
+			while (ts.isQualifiedName(entity) || ts.isPropertyAccessExpression(entity)) {
+				entity = ts.isQualifiedName(entity) ? entity.left : entity.expression;
+			}
+			if (ts.isIdentifier(entity)) identifiers.push(entity);
+		}
+		if (ts.isTypeQueryNode(current)) {
+			let entity = current.exprName;
+			while (ts.isQualifiedName(entity)) entity = entity.left;
+			identifiers.push(entity);
+		}
+		if (ts.isImportTypeNode(current) && current.qualifier) {
+			let entity = current.qualifier;
+			while (ts.isQualifiedName(entity)) entity = entity.left;
+			identifiers.push(entity);
+		}
+		ts.forEachChild(current, visit);
+	};
+	visit(node);
+	return identifiers;
+}
+
+// Coleta transitivamente as declarações internas (dentro de packages/*/dist)
+// alcançáveis a partir dos exports, com deduplicação e proteção contra
+// ciclos. Tipos externos (react, lib) e os já exportados ficam de fora: os
+// primeiros são contrato do peer, os segundos já estão na seção.
+function collectInternalDeclarations(checker, rootDir, exportSymbols) {
+	const exported = new Set(exportSymbols.map((symbol) => aliasedSymbol(checker, symbol)));
+	const packagesDir = path.join(rootDir, 'packages');
+	const found = new Map();
+	const queue = [];
+	const enqueueFrom = (node) => {
+		for (const identifier of referencedIdentifiers(node)) {
+			const symbol = checker.getSymbolAtLocation(identifier);
+			if (symbol) queue.push(symbol);
+		}
+	};
+	for (const symbol of exportSymbols) {
+		for (const declaration of aliasedSymbol(checker, symbol).declarations ?? []) {
+			enqueueFrom(declarationStatement(declaration));
+		}
+	}
+	while (queue.length > 0) {
+		const symbol = aliasedSymbol(checker, queue.shift());
+		if (exported.has(symbol)) continue;
+		for (const declaration of symbol.declarations ?? []) {
+			if (!isSurfaceDeclaration(declaration)) continue;
+			const fileName = declaration.getSourceFile().fileName;
+			if (!fileName.startsWith(packagesDir + path.sep)) continue;
+			const name = declaration.name?.getText() ?? symbol.name;
+			const id = `${path.relative(rootDir, fileName).split(path.sep).join('/')}#${name}`;
+			if (found.has(id)) continue;
+			found.set(id, { id, declaration });
+			enqueueFrom(declarationStatement(declaration));
+		}
+	}
+	return [...found.values()].sort((a, b) => a.id.localeCompare(b.id));
+}
+
+async function entrypointsOf(rootDir, packageDir) {
 	const manifest = JSON.parse(
-		await readFile(path.join(root, 'packages', packageDir, 'package.json'), 'utf8'),
+		await readFile(path.join(rootDir, 'packages', packageDir, 'package.json'), 'utf8'),
 	);
 	const entries = [];
 	for (const [subpath, target] of Object.entries(manifest.exports ?? {})) {
 		if (target && typeof target === 'object' && target.types) {
 			entries.push({
 				name: subpath === '.' ? manifest.name : `${manifest.name}${subpath.slice(1)}`,
-				typesPath: path.join(root, 'packages', packageDir, target.types),
+				typesPath: path.join(rootDir, 'packages', packageDir, target.types),
 			});
 		}
 	}
 	return entries;
 }
 
-const sections = [];
-for (const packageDir of packages) {
-	for (const entry of await entrypointsOf(packageDir)) {
-		const program = ts.createProgram([entry.typesPath], {
-			module: ts.ModuleKind.NodeNext,
-			moduleResolution: ts.ModuleResolutionKind.NodeNext,
-			target: ts.ScriptTarget.ES2022,
-			skipLibCheck: true,
-		});
-		const checker = program.getTypeChecker();
-		const sourceFile = program.getSourceFile(entry.typesPath);
-		if (!sourceFile) {
-			throw new Error(`Não foi possível ler ${entry.typesPath}. Rode npm run build antes.`);
+export async function generateApiSnapshot({
+	rootDir = defaultRoot,
+	packages = defaultPackages,
+} = {}) {
+	const sections = [];
+	for (const packageDir of packages) {
+		for (const entry of await entrypointsOf(rootDir, packageDir)) {
+			const program = ts.createProgram([entry.typesPath], {
+				module: ts.ModuleKind.NodeNext,
+				moduleResolution: ts.ModuleResolutionKind.NodeNext,
+				target: ts.ScriptTarget.ES2022,
+				skipLibCheck: true,
+				types: [],
+			});
+			const checker = program.getTypeChecker();
+			const sourceFile = program.getSourceFile(entry.typesPath);
+			if (!sourceFile) {
+				throw new Error(`Não foi possível ler ${entry.typesPath}. Rode npm run build antes.`);
+			}
+			const exports = checker
+				.getExportsOfModule(checker.getSymbolAtLocation(sourceFile))
+				.sort((a, b) => a.name.localeCompare(b.name));
+			const lines = exports.map((symbol) => describeExport(checker, symbol));
+			const internal = collectInternalDeclarations(checker, rootDir, exports);
+			if (internal.length > 0) {
+				lines.push(
+					'',
+					'// Tipos internos alcançáveis a partir dos exports acima.',
+					...internal.map(
+						({ id, declaration }) =>
+							`// ${id}\n${describeDeclaration(checker, declarationStatement(declaration))}`,
+					),
+				);
+			}
+			sections.push(`## ${entry.name}\n\n\`\`\`ts\n${lines.join('\n')}\n\`\`\``);
 		}
-		const exports = checker
-			.getExportsOfModule(checker.getSymbolAtLocation(sourceFile))
-			.sort((a, b) => a.name.localeCompare(b.name));
-		const lines = exports.map((symbol) => describeExport(checker, symbol));
-		sections.push(`## ${entry.name}\n\n\`\`\`ts\n${lines.join('\n')}\n\`\`\``);
 	}
+	return [
+		'# Snapshot da API pública',
+		'',
+		'Gerado por `scripts/api-snapshot.mjs` a partir dos `.d.ts` do build.',
+		'Não edite manualmente: para atualizar após uma mudança intencional de API,',
+		'rode `npm run build && npm run update:api` e revise o diff deste arquivo na PR.',
+		'`npm run check:api` falha se a API atual divergir deste snapshot.',
+		'',
+		sections.join('\n\n'),
+		'',
+	].join('\n');
 }
 
-const content = [
-	'# Snapshot da API pública',
-	'',
-	'Gerado por `scripts/api-snapshot.mjs` a partir dos `.d.ts` do build.',
-	'Não edite manualmente: para atualizar após uma mudança intencional de API,',
-	'rode `npm run build && npm run update:api` e revise o diff deste arquivo na PR.',
-	'`npm run check:api` falha se a API atual divergir deste snapshot.',
-	'',
-	sections.join('\n\n'),
-	'',
-].join('\n');
-
-if (write) {
-	await writeFile(snapshotPath, content);
-	console.log(`Snapshot atualizado: ${path.relative(root, snapshotPath)}`);
-} else {
+export async function verifyApiSnapshot({ rootDir = defaultRoot, snapshotPath, packages } = {}) {
+	const content = await generateApiSnapshot({ rootDir, packages });
 	let current = '';
 	try {
 		current = await readFile(snapshotPath, 'utf8');
 	} catch {
-		// Snapshot ausente: tratado como divergência abaixo.
+		// Snapshot ausente: tratado como divergência.
 	}
-	if (current !== content) {
+	return { ok: current === content, content };
+}
+
+async function main(argv) {
+	const option = (name) => {
+		const index = argv.indexOf(name);
+		return index >= 0 ? argv[index + 1] : undefined;
+	};
+	const rootDir = option('--root') ? path.resolve(option('--root')) : defaultRoot;
+	const snapshotPath = option('--snapshot')
+		? path.resolve(option('--snapshot'))
+		: path.join(rootDir, 'docs', 'api-snapshot.md');
+	if (argv.includes('--write')) {
+		const content = await generateApiSnapshot({ rootDir });
+		await writeFile(snapshotPath, content);
+		console.log(`Snapshot atualizado: ${path.relative(rootDir, snapshotPath)}`);
+		return;
+	}
+	const { ok } = await verifyApiSnapshot({ rootDir, snapshotPath });
+	if (!ok) {
 		console.error(
 			'API pública divergiu de docs/api-snapshot.md.\n' +
 				'Se a mudança foi intencional, rode: npm run build && npm run update:api\n' +
@@ -116,4 +293,8 @@ if (write) {
 		process.exit(1);
 	}
 	console.log('API pública confere com docs/api-snapshot.md');
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	await main(process.argv.slice(2));
 }

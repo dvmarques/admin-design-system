@@ -320,7 +320,12 @@ exige justificativa explícita na PR.
 `docs/api-snapshot.md` registra os exports e assinaturas de todos os
 entrypoints publicados dos 4 pacotes (incluindo
 `@dvmarques/admin-ds-components/masked-input`), gerado por
-`scripts/api-snapshot.mjs` a partir dos `.d.ts` do build.
+`scripts/api-snapshot.mjs` a partir dos `.d.ts` do build. Inclui também as
+declarações internas alcançáveis a partir dos exports (ex.: uma interface
+base não exportada estendida por props públicas), porque mudá-las pode
+quebrar consumidores sem alterar nenhum export nominal. O arquivo é tratado
+como gate, não como documentação comum: uma PR só com o snapshot executa o
+fluxo completo da CI, incluindo o `check:api`.
 
 - `npm run check:api` regenera em memória e falha se a API divergir do
   snapshot. Roda encadeado no `verify:distribution` (job de distribuição/E2E

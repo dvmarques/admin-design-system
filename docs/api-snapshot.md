@@ -158,7 +158,7 @@ export type AdsSelectValue = ComponentPropsWithoutRef<'select'>['value'] | null;
 export const AdsSkeleton: ({ className, label, variant, ...props }: AdsSkeletonProps) => Element;
 export interface AdsSkeletonProps extends HTMLAttributes<HTMLSpanElement> { /** Announces a loading region when the placeholder represents more than decorative structure. */ label?: string; /** Altura pelos tokens `--ads-skeleton-height-*`. Sem a prop, as dimensões vêm de `className`. */ variant?: 'text' | 'value' | 'block'; }
 export const AdsSparkline: ({ className, formatValue, label, labels, max, min, summary, tone, values, ...props }: AdsSparklineProps) => Element | null;
-export interface AdsSparklineProps extends Omit<SVGAttributes<SVGSVGElement>, 'children' | 'max' | 'min' | 'values'> { /** Série em ordem. Valores não finitos são ignorados, mantendo a posição dos demais. */ values: readonly (number | null | undefined)[]; /** Limites da escala vertical. Sem eles, valem o mínimo e o máximo da série. */ min?: number; max?: number; /** Um texto por posição de `values`; o primeiro e o último ponto válidos entram no resumo. */ labels?: readonly string[]; /** Cor do traço: `chart1`, `success` ou `danger`. A cor nunca é a única informação. */ tone?: AdsSparklineTone; /** Nome da série no texto acessível. Padrão: "Tendência". */ label?: string; /** Substitui o texto acessível inteiro. */ summary?: string; /** Formata os valores do texto acessível. Padrão: `Intl.NumberFormat('pt-BR')`. */ formatValue?: (value: number) => string; }
+export interface AdsSparklineProps extends Omit<SVGAttributes<SVGSVGElement>, 'children' | 'max' | 'min' | 'values'> { /** Série em ordem. Valores não finitos são ignorados, mantendo a posição dos demais. */ values: readonly(number | null | undefined) []; /** Limites da escala vertical. Sem eles, valem o mínimo e o máximo da série. */ min?: number; max?: number; /** Um texto por posição de `values`; o primeiro e o último ponto válidos entram no resumo. */ labels?: readonly string[]; /** Cor do traço: `chart1`, `success` ou `danger`. A cor nunca é a única informação. */ tone?: AdsSparklineTone; /** Nome da série no texto acessível. Padrão: "Tendência". */ label?: string; /** Substitui o texto acessível inteiro. */ summary?: string; /** Formata os valores do texto acessível. Padrão: `Intl.NumberFormat('pt-BR')`. */ formatValue?: (value: number) => string; }
 export type AdsSparklineTone = 'default' | 'positive' | 'negative';
 export const AdsSurface: ({ className, variant, ...props }: AdsSurfaceProps) => Element;
 export interface AdsSurfaceProps extends HTMLAttributes<HTMLDivElement> { variant?: AdsSurfaceVariant; }
@@ -218,18 +218,76 @@ export const StyleFixture: ({ className, variant, ...props }: StyleFixtureProps)
 export interface StyleFixtureProps extends HTMLAttributes<HTMLDivElement> { variant?: FixtureVariant; }
 export const ThemeToggle: ({ className, initialTheme, onClick, onThemeChange, ...props }: ThemeToggleProps) => Element;
 export interface ThemeToggleProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onChange'> { initialTheme?: 'light' | 'dark'; onThemeChange?: (theme: 'light' | 'dark') => void; }
+
+// Tipos internos alcançáveis a partir dos exports acima.
+// packages/components/dist/accordion.d.ts#AdsAccordionBaseProps
+interface AdsAccordionBaseProps extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue'> { /** Removes the content of collapsed panels from the document. Each item can override it. */ unmountOnCollapse?: boolean; }
+// packages/components/dist/accordion.d.ts#AdsAccordionRoot
+declare function AdsAccordionRoot(props: AdsAccordionProps): import("react").JSX.Element;
+// packages/components/dist/alert.d.ts#variants
+declare const variants: { readonly info: { readonly box: "bg-info-background border-info-border"; readonly foreground: "text-info"; readonly icon: "info"; }; readonly success: { readonly box: "bg-success-background border-success-border"; readonly foreground: "text-success"; readonly icon: "check"; }; readonly warning: { readonly box: "bg-warning-background border-warning-border"; readonly foreground: "text-warning"; readonly icon: "alertTriangle"; }; readonly error: { readonly box: "bg-danger-background border-danger-border"; readonly foreground: "text-danger"; readonly icon: "alertCircle"; }; };
+// packages/components/dist/avatar.d.ts#avatarSizes
+declare const avatarSizes: { readonly sm: "h-8 w-8 text-xs"; readonly md: "h-10 w-10 text-sm"; readonly lg: "h-12 w-12 text-base"; readonly profile: "ads-avatar-profile text-4xl"; };
+// packages/components/dist/avatar.d.ts#avatarTones
+declare const avatarTones: { readonly neutral: "border-border bg-surface-raised text-text"; readonly primary: "border-transparent bg-primary text-[var(--ads-color-on-primary)]"; readonly success: "border-success-border bg-success-background text-success"; readonly warning: "border-warning-border bg-warning-background text-warning"; readonly danger: "border-danger-border bg-danger-background text-danger"; };
+// packages/components/dist/badge.d.ts#badgeSizes
+declare const badgeSizes: { readonly sm: "px-1.5 py-0.5 text-xs"; readonly md: "px-2 py-0.5 text-sm"; readonly lg: "px-2.5 py-1 text-sm"; };
+// packages/components/dist/badge.d.ts#badgeVariants
+declare const badgeVariants: { readonly neutral: "border-border bg-surface-muted text-text"; readonly primary: "border-transparent bg-primary text-[var(--ads-color-on-primary)]"; readonly success: "border-success-border bg-success-background ads-badge-success"; readonly warning: "border-warning-border bg-warning-background text-warning"; readonly danger: "border-danger-border bg-danger-background ads-badge-danger"; };
+// packages/components/dist/button.d.ts#buttonSizes
+declare const buttonSizes: { readonly sm: "min-h-[var(--ads-dimension-control-sm)] px-3 text-sm"; readonly md: "min-h-[var(--ads-dimension-control-md)] px-4 text-sm"; readonly lg: "min-h-[var(--ads-dimension-control-lg)] px-5 text-sm"; };
+// packages/components/dist/button.d.ts#buttonVariants
+declare const buttonVariants: { readonly primary: "border-transparent ads-button-primary"; readonly secondary: "border-border bg-surface text-text hover:border-border-strong hover:bg-surface-hover"; readonly danger: "border-transparent bg-danger text-[var(--ads-color-on-primary)] hover:bg-danger-hover"; readonly ghost: "border-transparent bg-transparent text-text hover:bg-surface-hover"; };
+// packages/components/dist/date-picker.d.ts#AdsDatePickerBaseProps
+interface AdsDatePickerBaseProps { 'aria-describedby'?: string; 'aria-invalid'?: boolean | 'false' | 'true'; 'aria-label'?: string; className?: string; disabled?: boolean; /** 0 (Sunday) to 6 (Saturday). Defaults to the locale's first day of the week. */ firstDayOfWeek?: number; id?: string; isDateDisabled?: (date: string) => boolean; labels?: AdsDatePickerLabels; /** BCP 47 tag. Defaults to `pt-BR`. */ locale?: string; /** Latest selectable date, ISO `YYYY-MM-DD`. */ max?: string; /** Earliest selectable date, ISO `YYYY-MM-DD`. */ min?: string; placeholder?: string; placement?: AdsOverlayPlacement; size?: AdsFormSize; validationState?: AdsValidationState; }
+// packages/components/dist/dropdown.d.ts#AdsDropdownContent
+declare function AdsDropdownContent({ children, className, onKeyDown, placement, ...props }: AdsDropdownContentProps): import("react").JSX.Element | null;
+// packages/components/dist/dropdown.d.ts#AdsDropdownDivider
+declare function AdsDropdownDivider({ className, ...props }: AdsDropdownDividerProps): import("react").JSX.Element;
+// packages/components/dist/dropdown.d.ts#AdsDropdownHeader
+declare function AdsDropdownHeader({ className, ...props }: AdsDropdownHeaderProps): import("react").JSX.Element;
+// packages/components/dist/dropdown.d.ts#AdsDropdownItem
+declare function AdsDropdownItem({ children, className, disabled, href, onClick, onSelect, role, ...props }: AdsDropdownItemProps): import("react").JSX.Element;
+// packages/components/dist/dropdown.d.ts#AdsDropdownRoot
+declare function AdsDropdownRoot({ children, className, open: controlledOpen, defaultOpen, onOpenChange, ...props }: AdsDropdownProps): import("react").JSX.Element;
+// packages/components/dist/dropdown.d.ts#AdsDropdownTrigger
+declare function AdsDropdownTrigger({ children, className, onKeyDown, onBlur, size, variant, ...props }: AdsDropdownTriggerProps): import("react").JSX.Element;
+// packages/components/dist/form-types.d.ts#AdsFormControlBase
+export interface AdsFormControlBase { className?: string; validationState?: AdsValidationState; }
+// packages/components/dist/icons/paths.d.ts#iconPaths
+export declare const iconPaths: { readonly alertCircle: import("react").JSX.Element; readonly alertTriangle: import("react").JSX.Element; readonly bell: import("react").JSX.Element; readonly building: import("react").JSX.Element; readonly calendar: import("react").JSX.Element; readonly check: import("react").JSX.Element; readonly chevronDown: import("react").JSX.Element; readonly chevronLeft: import("react").JSX.Element; readonly chevronRight: import("react").JSX.Element; readonly chevronsUpDown: import("react").JSX.Element; readonly close: import("react").JSX.Element; readonly logOut: import("react").JSX.Element; readonly monitor: import("react").JSX.Element; readonly moon: import("react").JSX.Element; readonly info: import("react").JSX.Element; readonly plus: import("react").JSX.Element; readonly sun: import("react").JSX.Element; readonly settings: import("react").JSX.Element; readonly search: import("react").JSX.Element; readonly user: import("react").JSX.Element; };
+// packages/components/dist/loading-indicator.d.ts#loadingIndicatorSizes
+declare const loadingIndicatorSizes: { readonly sm: "h-4 w-4"; readonly md: "h-5 w-5"; readonly lg: "h-6 w-6"; };
+// packages/components/dist/overlay-dialog.d.ts#AdsOverlayProps
+interface AdsOverlayProps extends Omit<HTMLAttributes<HTMLDivElement>, 'role' | 'title'> { open: boolean; onOpenChange: (open: boolean) => void; title?: ReactNode; description?: ReactNode; closeLabel?: string; closeOnEscape?: boolean; closeOnBackdrop?: boolean; showCloseButton?: boolean; }
+// packages/components/dist/overlay-toast.d.ts#toastVariants
+declare const toastVariants: { readonly info: "border-primary"; readonly success: "border-success"; readonly warning: "border-warning"; readonly error: "border-danger"; };
+// packages/components/dist/surface.d.ts#surfaceVariants
+declare const surfaceVariants: { readonly neutral: "border-border bg-surface text-text"; readonly raised: "border-transparent bg-surface-raised text-text shadow-md"; readonly outlined: "border-border bg-surface-muted/40 text-text"; };
+// packages/components/dist/tabs.d.ts#AdsTabsRoot
+declare function AdsTabsRoot({ activationMode, children, className, defaultValue, keepMounted, onValueChange, orientation, value: controlledValue, ...props }: AdsTabsProps): import("react").JSX.Element;
+// packages/components/dist/typography.d.ts#typographyVariants
+declare const typographyVariants: { readonly body: "text-sm leading-normal text-text"; readonly bodySmall: "text-xs leading-normal text-text"; readonly muted: "text-sm leading-normal text-text-muted"; readonly lead: "text-lg leading-normal text-text"; readonly heading1: "font-heading text-4xl font-semibold leading-tight tracking-tight text-text"; readonly heading2: "font-heading text-3xl font-semibold leading-tight tracking-tight text-text"; readonly heading3: "font-heading text-2xl font-semibold leading-tight tracking-tight text-text"; readonly heading4: "font-heading text-xl font-semibold leading-tight tracking-tight text-text"; };
 ```
 
 ## @dvmarques/admin-ds-components/masked-input
 
 ```ts
 export interface AdsDynamicMaskState { readonly value: string; readonly unmaskedValue: string; readonly compiledMasks: readonly unknown[]; }
-export type AdsMask = AdsMaskPattern | readonly (AdsMaskPattern | AdsMaskOptions)[] | AdsMaskOptions;
+export type AdsMask = AdsMaskPattern | readonly(AdsMaskPattern | AdsMaskOptions) [] | AdsMaskOptions;
 export const AdsMaskedInput: ForwardRefExoticComponent<AdsMaskedInputProps & RefAttributes<HTMLInputElement>>;
 export interface AdsMaskedInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size' | 'className' | 'value' | 'defaultValue' | 'children'>, AdsFormControlBase { size?: AdsFormSize; /** Mask configuration. Without it the field behaves as a regular text input. */ mask?: AdsMask; /** Displayed (formatted) text of a controlled field. */ value?: string; /** Initial displayed (formatted) text of an uncontrolled field. */ defaultValue?: string; /** Called for accepted edits or an uncontrolled reset that changes the value; not for mount or controlled value updates. */ onValueChange?: (values: AdsMaskedInputValues) => void; /** Same element as `ref`: the underlying HTML input. */ inputRef?: Ref<HTMLInputElement>; }
 export interface AdsMaskedInputValues { /** Text shown in the field, including literal characters of the mask. */ maskedValue: string; /** Text without the literal characters of the mask; always a string, leading zeros included. */ unmaskedValue: string; /** Typed value from the engine: a number for `Number` masks and a `Date` for `Date` masks; otherwise the masked text. */ typedValue?: unknown; /** True when every required position of the mask is filled (always true without a mask). */ complete: boolean; }
-export interface AdsMaskOptions { /** Pattern, or a list of patterns/options for a dynamic mask (the first one that fits is used). */ mask: AdsMaskPattern | readonly (AdsMaskPattern | AdsMaskOptions)[]; /** Pattern characters: `0` digit, `a` letter and `*` any by default; extend with new keys. */ definitions?: Record<string, RegExp | ((char: string) => boolean)>; /** Show the placeholder only while typing (default) instead of the whole pattern. */ lazy?: boolean; placeholderChar?: string; eager?: boolean | 'append' | 'remove'; overwrite?: boolean | 'shift'; skipInvalid?: boolean; /** Transforms the typed or pasted characters before they are accepted. */ prepare?: (chars: string, ...rest: unknown[]) => string; /** Same as `prepare`, applied to each character. */ prepareChar?: (char: string, ...rest: unknown[]) => string; /** Rejects values that do not satisfy the predicate. */ validate?: (value: string, ...rest: unknown[]) => boolean; /** Called when the value is committed (blur or change). */ commit?: (value: string, ...rest: unknown[]) => void; /** Chooses the active mask of a dynamic mask; return one of `compiledMasks`. */ dispatch?: (appended: string, dynamicMasked: AdsDynamicMaskState) => unknown; /** Number masks (`mask: Number`). */ scale?: number; radix?: string; thousandsSeparator?: string; mapToRadix?: readonly string[]; normalizeZeros?: boolean; padFractionalZeros?: boolean; min?: number | Date; max?: number | Date; /** Date masks (`mask: Date`). */ pattern?: string; format?: (date: Date) => string; parse?: (value: string) => Date; autofix?: boolean | 'pad'; }
+export interface AdsMaskOptions { /** Pattern, or a list of patterns/options for a dynamic mask (the first one that fits is used). */ mask: AdsMaskPattern | readonly(AdsMaskPattern | AdsMaskOptions) []; /** Pattern characters: `0` digit, `a` letter and `*` any by default; extend with new keys. */ definitions?: Record<string, RegExp | ((char: string) => boolean)>; /** Show the placeholder only while typing (default) instead of the whole pattern. */ lazy?: boolean; placeholderChar?: string; eager?: boolean | 'append' | 'remove'; overwrite?: boolean | 'shift'; skipInvalid?: boolean; /** Transforms the typed or pasted characters before they are accepted. */ prepare?: (chars: string, ...rest: unknown[]) => string; /** Same as `prepare`, applied to each character. */ prepareChar?: (char: string, ...rest: unknown[]) => string; /** Rejects values that do not satisfy the predicate. */ validate?: (value: string, ...rest: unknown[]) => boolean; /** Called when the value is committed (blur or change). */ commit?: (value: string, ...rest: unknown[]) => void; /** Chooses the active mask of a dynamic mask; return one of `compiledMasks`. */ dispatch?: (appended: string, dynamicMasked: AdsDynamicMaskState) => unknown; /** Number masks (`mask: Number`). */ scale?: number; radix?: string; thousandsSeparator?: string; mapToRadix?: readonly string[]; normalizeZeros?: boolean; padFractionalZeros?: boolean; min?: number | Date; max?: number | Date; /** Date masks (`mask: Date`). */ pattern?: string; format?: (date: Date) => string; parse?: (value: string) => Date; autofix?: boolean | 'pad'; }
 export type AdsMaskPattern = string | RegExp | NumberConstructor | DateConstructor | ((value: string) => boolean);
+
+// Tipos internos alcançáveis a partir dos exports acima.
+// packages/components/dist/form-types.d.ts#AdsFormControlBase
+export interface AdsFormControlBase { className?: string; validationState?: AdsValidationState; }
+// packages/components/dist/form-types.d.ts#AdsFormSize
+export type AdsFormSize = 'sm' | 'md' | 'lg';
+// packages/components/dist/form-types.d.ts#AdsValidationState
+export type AdsValidationState = 'default' | 'success' | 'error';
 ```
 
 ## @dvmarques/admin-ds-highlighted-code
@@ -244,6 +302,12 @@ export type AdsHighlightedCodeTheme = AdsHighlightedCodeThemeMode | 'auto';
 export const languageLabel: (language: string | undefined) => string;
 export const normalizeHighlightedLanguage: (language: string | undefined) => AdsHighlightedCodeLanguage | undefined;
 export const registerHighlightedLanguageLoader: (id: string, loader: LanguageLoader) => void;
+
+// Tipos internos alcançáveis a partir dos exports acima.
+// packages/highlighted-code/dist/highlighter.d.ts#AdsHighlightedCodeThemeMode
+export type AdsHighlightedCodeThemeMode = 'light' | 'dark';
+// packages/highlighted-code/dist/languages.d.ts#LanguageLoader
+type LanguageLoader = () => Promise<AdsHighlightedCodeLanguageModule>;
 ```
 
 ## @dvmarques/admin-ds-admin
@@ -329,4 +393,68 @@ export interface AdsStepFormProps extends Omit<FormHTMLAttributes<HTMLFormElemen
 export interface AdsTextFilter extends AdsFilterBase { type: 'text'; placeholder?: string; }
 export const getAdsSmartTableCsv: <Row>(data: AdsSmartTableExport<Row>, { separator, onlySelected, bom, neutralizeFormulas, }?: AdsSmartTableCsvOptions | undefined) => string;
 export const useAdsAdminShell: () => AdsAdminShellState;
+
+// Tipos internos alcançáveis a partir dos exports acima.
+// packages/admin/dist/admin-shell-navigation.d.ts#AdsAdminShellNavigationTrigger
+export declare function AdsAdminShellNavigationTrigger({ className, label, onClick, ...props }: AdsAdminShellNavigationTriggerProps): import("react").JSX.Element;
+// packages/admin/dist/admin-shell-navigation.d.ts#AdsAdminShellSidebar
+export declare function AdsAdminShellSidebar({ children, className, label, mobileTitle, header, ...props }: AdsAdminShellSidebarProps): import("react").JSX.Element;
+// packages/admin/dist/admin-shell-navigation.d.ts#AdsAdminShellSidebarToggle
+export declare function AdsAdminShellSidebarToggle({ className, collapseLabel, expandLabel, onClick, ...props }: AdsAdminShellSidebarToggleProps): import("react").JSX.Element;
+// packages/admin/dist/admin-shell-state.d.ts#AdsAdminShellStateProps
+export interface AdsAdminShellStateProps { children: ReactNode; collapsed?: boolean | undefined; defaultCollapsed?: boolean | undefined; onCollapsedChange?: ((collapsed: boolean) => void) | undefined; mobileOpen?: boolean | undefined; defaultMobileOpen?: boolean | undefined; onMobileOpenChange?: ((open: boolean) => void) | undefined; }
+// packages/admin/dist/admin-shell.d.ts#AdsAdminShellBody
+declare function AdsAdminShellBody({ className, ...props }: AdsAdminShellBodyProps): import("react").JSX.Element;
+// packages/admin/dist/admin-shell.d.ts#AdsAdminShellFooter
+declare function AdsAdminShellFooter({ className, start, end, children, ...props }: AdsAdminShellFooterProps): import("react").JSX.Element;
+// packages/admin/dist/admin-shell.d.ts#AdsAdminShellHeader
+declare function AdsAdminShellHeader({ className, style, topAccent, ...props }: AdsAdminShellHeaderProps): import("react").JSX.Element;
+// packages/admin/dist/admin-shell.d.ts#AdsAdminShellMain
+declare function AdsAdminShellMain({ breadcrumb, children, className, ...props }: AdsAdminShellMainProps): import("react").JSX.Element;
+// packages/admin/dist/admin-shell.d.ts#AdsAdminShellRoot
+declare function AdsAdminShellRoot({ children, className, layout, collapsed, defaultCollapsed, onCollapsedChange, mobileOpen, defaultMobileOpen, onMobileOpenChange, ...props }: AdsAdminShellProps): import("react").JSX.Element;
+// packages/admin/dist/filter-bar.d.ts#AdsFilterBase
+interface AdsFilterBase { /** * Chave do filtro em `AdsFilterValues`. Deve ser única na barra, inclusive depois da * sanitização usada nos ids do DOM, que remove caracteres fora de `[A-Za-z0-9_-]` * (`'a b'` e `'ab'` colidem). */ id: string; label: string; description?: ReactNode; /** Mensagem de erro do campo, associada a ele e anunciada. */ error?: ReactNode; disabled?: boolean; className?: string; }
+// packages/admin/dist/sidebar-navigation.d.ts#AdsAdminShellNavigation
+export declare function AdsAdminShellNavigation({ className, collapsedDensity, ...props }: AdsAdminShellNavigationProps): import("react").JSX.Element;
+// packages/admin/dist/sidebar-navigation.d.ts#AdsAdminShellNavigationGroup
+export declare function AdsAdminShellNavigationGroup({ label, icon, active, children, className, ...props }: AdsAdminShellNavigationGroupProps): import("react").JSX.Element;
+// packages/admin/dist/sidebar-navigation.d.ts#AdsAdminShellNavigationItem
+export declare function AdsAdminShellNavigationItem({ className, ...props }: AdsAdminShellNavigationItemProps): import("react").JSX.Element;
+// packages/admin/dist/sidebar-navigation.d.ts#AdsAdminShellNavigationSection
+export declare function AdsAdminShellNavigationSection({ label, children, className, ...props }: AdsAdminShellNavigationSectionProps): import("react").JSX.Element;
+// packages/components/dist/avatar.d.ts#AdsAvatarPhotoBorder
+export type AdsAvatarPhotoBorder = 'control' | 'none';
+// packages/components/dist/avatar.d.ts#AdsAvatarTone
+export type AdsAvatarTone = keyof typeof avatarTones; // = "neutral" | "primary" | "success" | "warning" | "danger"
+// packages/components/dist/avatar.d.ts#avatarTones
+declare const avatarTones: { readonly neutral: "border-border bg-surface-raised text-text"; readonly primary: "border-transparent bg-primary text-[var(--ads-color-on-primary)]"; readonly success: "border-success-border bg-success-background text-success"; readonly warning: "border-warning-border bg-warning-background text-warning"; readonly danger: "border-danger-border bg-danger-background text-danger"; };
+// packages/components/dist/data-feedback.d.ts#AdsProgressProps
+export interface AdsProgressProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> { value?: number; min?: number; max?: number; label?: string; }
+// packages/components/dist/data-table.d.ts#AdsTableAlignment
+export type AdsTableAlignment = 'start' | 'center' | 'end';
+// packages/components/dist/data-table.d.ts#AdsTableDensity
+export type AdsTableDensity = 'comfortable' | 'compact';
+// packages/components/dist/date-picker.d.ts#AdsDateRange
+export interface AdsDateRange { start: string | null; end: string | null; }
+// packages/components/dist/icons/paths.d.ts#iconPaths
+export declare const iconPaths: { readonly alertCircle: import("react").JSX.Element; readonly alertTriangle: import("react").JSX.Element; readonly bell: import("react").JSX.Element; readonly building: import("react").JSX.Element; readonly calendar: import("react").JSX.Element; readonly check: import("react").JSX.Element; readonly chevronDown: import("react").JSX.Element; readonly chevronLeft: import("react").JSX.Element; readonly chevronRight: import("react").JSX.Element; readonly chevronsUpDown: import("react").JSX.Element; readonly close: import("react").JSX.Element; readonly logOut: import("react").JSX.Element; readonly monitor: import("react").JSX.Element; readonly moon: import("react").JSX.Element; readonly info: import("react").JSX.Element; readonly plus: import("react").JSX.Element; readonly sun: import("react").JSX.Element; readonly settings: import("react").JSX.Element; readonly search: import("react").JSX.Element; readonly user: import("react").JSX.Element; };
+// packages/components/dist/icons/types.d.ts#AdsIconName
+export type AdsIconName = keyof typeof iconPaths; // = "alertCircle" | "alertTriangle" | "bell" | "building" | "calendar" | "check" | "chevronDown" | "chevronLeft" | "chevronRight" | "chevronsUpDown" | "close" | "logOut" | "monitor" | "moon" | "info" | "plus" | "sun" | "settings" | "search" | "user"
+// packages/components/dist/overlay-anchored.d.ts#AdsOverlayPlacement
+export type AdsOverlayPlacement = 'top' | 'right' | 'bottom' | 'left';
+// packages/components/dist/overlay-dialog.d.ts#AdsDialogProps
+export interface AdsDialogProps extends AdsOverlayProps { /** `alertdialog` para mensagens que exigem resposta imediata, como confirmar uma ação destrutiva. */ role?: 'dialog' | 'alertdialog'; }
+// packages/components/dist/overlay-dialog.d.ts#AdsOverlayProps
+interface AdsOverlayProps extends Omit<HTMLAttributes<HTMLDivElement>, 'role' | 'title'> { open: boolean; onOpenChange: (open: boolean) => void; title?: ReactNode; description?: ReactNode; closeLabel?: string; closeOnEscape?: boolean; closeOnBackdrop?: boolean; showCloseButton?: boolean; }
+// packages/components/dist/pagination.d.ts#AdsPaginationLabels
+export interface AdsPaginationLabels { previousText: string; nextText: string; scrollRegion: string; previous: string; next: string; first: string; last: string; page: (page: number) => string; jump: string; jumpButton: string; jumpError: string; }
+// packages/components/dist/pagination.d.ts#AdsPaginationLinkProps
+export interface AdsPaginationLinkProps { 'aria-current'?: 'page' | undefined; 'aria-label'?: string | undefined; 'aria-disabled'?: boolean | undefined; children: ReactNode; className: string; }
+// packages/components/dist/pagination.d.ts#AdsPaginationProps
+export interface AdsPaginationProps extends Omit<HTMLAttributes<HTMLElement>, 'onChange'> { page: number; pageCount: number; onPageChange?: (page: number) => void; /** @deprecated Receives a ready-made button; wrapping it in a link nests interactive content. Prefer `renderPageLink`. */ renderPage?: (page: number, content: ReactNode) => ReactNode; /** Renders the consumer's link (for example `next/link`) for an enabled page, previous or next target. */ renderPageLink?: (page: number, props: AdsPaginationLinkProps) => ReactNode; siblingCount?: number; /** Densidade visual; comfortable preserva os alvos originais de 40px. */ density?: 'comfortable' | 'compact'; /** Texto (padrão) ou setas para os controles de navegação. */ navigationMode?: 'text' | 'arrows'; previousContent?: ReactNode; nextContent?: ReactNode; showFirstLast?: boolean; showPageJump?: boolean; loading?: boolean; labels?: Partial<AdsPaginationLabels>; 'aria-label'?: string; }
+// packages/components/dist/sparkline.d.ts#AdsSparklineProps
+export interface AdsSparklineProps extends Omit<SVGAttributes<SVGSVGElement>, 'children' | 'max' | 'min' | 'values'> { /** Série em ordem. Valores não finitos são ignorados, mantendo a posição dos demais. */ values: readonly(number | null | undefined) []; /** Limites da escala vertical. Sem eles, valem o mínimo e o máximo da série. */ min?: number; max?: number; /** Um texto por posição de `values`; o primeiro e o último ponto válidos entram no resumo. */ labels?: readonly string[]; /** Cor do traço: `chart1`, `success` ou `danger`. A cor nunca é a única informação. */ tone?: AdsSparklineTone; /** Nome da série no texto acessível. Padrão: "Tendência". */ label?: string; /** Substitui o texto acessível inteiro. */ summary?: string; /** Formata os valores do texto acessível. Padrão: `Intl.NumberFormat('pt-BR')`. */ formatValue?: (value: number) => string; }
+// packages/components/dist/sparkline.d.ts#AdsSparklineTone
+export type AdsSparklineTone = 'default' | 'positive' | 'negative';
 ```

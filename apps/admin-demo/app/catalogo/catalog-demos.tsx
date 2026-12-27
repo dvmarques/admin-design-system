@@ -59,6 +59,9 @@ import {
 	AdsPopover,
 	AdsTooltip,
 	AdsToast,
+	AdsToastProvider,
+	useAdsToast,
+	type AdsToastPosition,
 	AdsAlert,
 	AdsContextBanner,
 	AdsPermissionNotice,
@@ -1244,6 +1247,156 @@ export function ToastDemo() {
 				Operação de demonstração: {variant}
 			</AdsToast>
 		</>
+	);
+}
+
+function ToastProviderControls({
+	onPositionChange,
+	position,
+}: {
+	onPositionChange: (position: AdsToastPosition) => void;
+	position: AdsToastPosition;
+}) {
+	const toast = useAdsToast();
+	const [items, setItems] = useState(['Ana Souza', 'Bia Lima', 'Caio Prado']);
+	const [dialogOpen, setDialogOpen] = useState(false);
+	return (
+		<div style={{ display: 'grid', gap: '1rem', width: '100%' }}>
+			<AdsField label="Posição da pilha">
+				<AdsSelect
+					value={position}
+					onChange={(event) => onPositionChange(event.target.value as AdsToastPosition)}
+				>
+					{[
+						'top-left',
+						'top-center',
+						'top-right',
+						'bottom-left',
+						'bottom-center',
+						'bottom-right',
+					].map((value) => (
+						<option key={value} value={value}>
+							{value}
+						</option>
+					))}
+				</AdsSelect>
+			</AdsField>
+			<div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+				<AdsButton onClick={() => toast.success('Registro salvo com sucesso.')}>Sucesso</AdsButton>
+				<AdsButton onClick={() => toast.error('Falha ao salvar. Tente novamente.')}>Erro</AdsButton>
+				<AdsButton
+					onClick={() => {
+						const id = toast.info('Salvando registro…', {
+							dismissible: false,
+							duration: null,
+						});
+						window.setTimeout(
+							() => toast.update(id, { message: 'Registro salvo.', variant: 'success' }),
+							1500,
+						);
+					}}
+					variant="secondary"
+				>
+					Carregamento → sucesso
+				</AdsButton>
+				<AdsButton
+					onClick={() => {
+						for (let index = 1; index <= 6; index += 1) {
+							toast.info(`Notificação ${index} da fila`, { duration: 4000 });
+						}
+					}}
+					variant="secondary"
+				>
+					Disparar 6 (fila)
+				</AdsButton>
+			</div>
+			<div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+				<AdsButton
+					onClick={() => {
+						const id = toast.info('Registro pronto para desfazer.', {
+							action: { label: 'Desfazer', onAction: () => undefined },
+							duration: null,
+						});
+						window.setTimeout(
+							() => toast.update(id, { action: null, message: 'Ação de desfazer removida.' }),
+							1500,
+						);
+					}}
+					variant="secondary"
+				>
+					Atualizar removendo ação
+				</AdsButton>
+				<AdsButton onClick={() => setDialogOpen(true)} variant="secondary">
+					Abrir diálogo com toast
+				</AdsButton>
+				<AdsButton
+					onClick={() => {
+						const id = toast.info('O fechar será removido e restaurado.', { duration: 6000 });
+						window.setTimeout(() => toast.update(id, { dismissible: false }), 1000);
+						window.setTimeout(() => toast.update(id, { dismissible: true }), 2000);
+					}}
+					variant="secondary"
+				>
+					Remover e restaurar fechar
+				</AdsButton>
+				<AdsButton
+					onClick={() => {
+						const action = { label: 'Desfazer', onAction: () => undefined };
+						const id = toast.info('A ação será removida e restaurada.', {
+							action,
+							dismissible: false,
+							duration: 6000,
+						});
+						window.setTimeout(() => toast.update(id, { action: null }), 1000);
+						window.setTimeout(() => toast.update(id, { action }), 2000);
+					}}
+					variant="secondary"
+				>
+					Remover e restaurar ação
+				</AdsButton>
+			</div>
+			<AdsDialog
+				description="O toast continua anunciado e operável com o diálogo aberto. Use F6 para alternar entre o diálogo e as notificações."
+				onOpenChange={setDialogOpen}
+				open={dialogOpen}
+				title="Diálogo com toast"
+			>
+				<AdsButton
+					onClick={() =>
+						toast.success('Toast disparado no diálogo.', {
+							action: { label: 'Desfazer', onAction: () => undefined },
+							duration: null,
+						})
+					}
+				>
+					Disparar toast no diálogo
+				</AdsButton>
+			</AdsDialog>
+			<p role="status">Itens: {items.join(', ') || 'nenhum'}</p>
+			<AdsButton
+				disabled={items.length === 0}
+				onClick={() => {
+					const [removed, ...rest] = items;
+					setItems(rest);
+					toast.success(`${removed} foi removido.`, {
+						action: { label: 'Desfazer', onAction: () => setItems(items) },
+						duration: 8000,
+					});
+				}}
+				variant="secondary"
+			>
+				Remover primeiro (Desfazer)
+			</AdsButton>
+		</div>
+	);
+}
+
+export function ToastProviderDemo() {
+	const [position, setPosition] = useState<AdsToastPosition>('bottom-right');
+	return (
+		<AdsToastProvider position={position}>
+			<ToastProviderControls onPositionChange={setPosition} position={position} />
+		</AdsToastProvider>
 	);
 }
 
@@ -2705,6 +2858,7 @@ export const catalogDemos = {
 	Popover: PopoverDemo,
 	Tooltip: TooltipDemo,
 	Toast: ToastDemo,
+	ToastProvider: ToastProviderDemo,
 	Alert: AlertDemo,
 	ContextBanner: ContextBannerDemo,
 	PermissionNotice: PermissionNoticeDemo,

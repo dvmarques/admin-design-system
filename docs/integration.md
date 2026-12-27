@@ -108,7 +108,7 @@ export function CustomersPage() {
 }
 ```
 
-As chaves de `labels` são os nomes dos componentes sem o prefixo `Ads`, em camelCase: `datePicker`, `pagination`, `themeControl` e `timePicker` (pacote `components`) e `accountMenu`, `bulkActionBar`, `filterBar`, `notificationCenter`, `organizationSwitcher`, `smartTable` e `stepForm` (pacote `admin`). Importar qualquer coisa de `@dvmarques/admin-ds-admin` carrega a tipagem das chaves administrativas em `AdsLabels`; sem esse import, elas funcionam em runtime, mas o TypeScript as rejeita. Componentes do consumidor leem os valores efetivos com `useAdsContext()` (`locale`, `density` e os overrides de `labels` acumulados), que sem provider retorna os padrões sem erro.
+As chaves de `labels` são os nomes dos componentes sem o prefixo `Ads`, em camelCase: `datePicker`, `pagination`, `themeControl`, `timePicker` e `toast` (pacote `components`) e `accountMenu`, `bulkActionBar`, `filterBar`, `notificationCenter`, `organizationSwitcher`, `smartTable` e `stepForm` (pacote `admin`). Importar qualquer coisa de `@dvmarques/admin-ds-admin` carrega a tipagem das chaves administrativas em `AdsLabels`; sem esse import, elas funcionam em runtime, mas o TypeScript as rejeita. Componentes do consumidor leem os valores efetivos com `useAdsContext()` (`locale`, `density` e os overrides de `labels` acumulados), que sem provider retorna os padrões sem erro.
 
 O `locale` do provider vale para `AdsDatePicker`, `AdsFilterBar`, `AdsNotificationCenter`; a prop `locale` local vence onde existe. `AdsSparkline` mantém o formatador padrão pt-BR e a prop `formatValue`, para preservar seu contrato de Server Component. Sem provider e sem prop, o `AdsNotificationCenter` continua formatando datas no locale do runtime, como antes. A `density` do provider vale para `AdsTable`, `AdsSmartTable` e `AdsPagination` sem prop local; sem provider definindo densidade, a tabela continua herdando `data-density` de um ancestral. Textos que hoje não têm prop `labels` (por exemplo os de `AdsPasswordInput` e `AdsConfirmDialog`) e os `labels` de dados de `AdsSparkline` não são afetados pelo provider.
 
@@ -163,6 +163,49 @@ export function Feedback() {
 Sem `open`, o componente controla internamente o fechamento e `defaultOpen` define apenas o estado inicial; depois de fechado não há como reabrir nesse modo. Para reabrir (ou iniciar oculto e exibir depois), use o modo controlado com `open`. Com `open`, `onClose` solicita o fechamento e o consumidor deve atualizar o estado. Cada variante tem um ícone padrão distinto (`info`, `check`, `alertTriangle`, `alertCircle`). Use `icon={null}` para ocultar o ícone ou passe um `ReactNode` personalizado. `dismissible` é opcional (padrão `false`); `closeLabel` personaliza o nome acessível do botão. O botão de fechar não submete formulários.
 
 Por padrão, `error` usa `role="alert"` e as demais variantes usam `role="status"`; o consumidor pode sobrescrever `role` conforme a urgência real. Evite remontar a mesma mensagem repetidamente, pois isso pode gerar anúncios duplicados. Algumas combinações de leitor de tela não anunciam uma região `status` que já nasce com conteúdo; para mensagens que exigem atenção imediata, use a variante `error` ou mova o foco. Ao fechar pelo botão, o foco não se perde: ele vai para o elemento passado em `returnFocusRef` (por exemplo, o campo ou botão que originou a mensagem) ou, sem ele, para o próximo elemento focável após o alerta (ou o último antes dele). O foco só é movido se o botão de fechar o tinha e nenhum outro elemento o assumiu. Traduções de códigos e estados específicos de negócio pertencem aos adaptadores das aplicações consumidoras, não ao design system.
+
+## Notificações transitórias: AdsToastProvider e useAdsToast
+
+Para retorno transitório de operações (salvou, falhou, excluiu com Desfazer), monte `AdsToastProvider` uma vez na raiz — dentro do `AdsProvider`, se houver, para herdar `labels.toast` — e dispare de qualquer descendente com `useAdsToast()`. `show`/`info`/`success`/`warning`/`error` retornam o `id` do toast; `dismiss(id)` remove e `update(id, options)` atualiza no lugar. Usar o hook sem provider lança erro. O `AdsToast` declarativo continua disponível para um toast isolado controlado pela tela, sem provider.
+
+```tsx
+'use client';
+
+import { AdsButton, AdsToastProvider, useAdsToast } from '@dvmarques/admin-ds-components';
+
+function SaveButton() {
+	const toast = useAdsToast();
+	async function save() {
+		const id = toast.info('Salvando registro…', { dismissible: false, duration: null });
+		try {
+			await persist();
+			toast.update(id, { message: 'Registro salvo.', variant: 'success' });
+		} catch {
+			toast.update(id, { message: 'Falha ao salvar. Tente novamente.', variant: 'error' });
+		}
+	}
+	return <AdsButton onClick={save}>Salvar</AdsButton>;
+}
+
+export function Providers({ children }: { children: React.ReactNode }) {
+	return (
+		<AdsToastProvider position="bottom-right">
+			<SaveButton />
+			{children}
+		</AdsToastProvider>
+	);
+}
+```
+
+A pilha mostra no máximo `maxVisible` toasts (padrão 4); os excedentes aguardam em fila, fora do DOM, e são promovidos em ordem de chegada — o temporizador de cada um só começa na exibição. O auto-dismiss padrão é `duration` do provider (5000 ms), sobrescrevível por toast; `null` ou `Infinity` mantém o toast até o descarte manual. Hover ou foco dentro do toast pausa a contagem e a saída retoma pelo tempo restante. No `update`, informar `duration` reinicia o temporizador com esse valor; sem `duration`, mudar a variante adota o padrão do provider (é o que faz o carregamento persistente virar sucesso que expira) e manter a variante preserva a duração, reiniciando a contagem. `dismiss`/`update` de id desconhecido ou já removido são no-op, então uma operação assíncrona pode concluir depois do descarte manual sem erro. Disparar com `id` explícito já existente substitui o conteúdo no lugar, mantendo a posição na fila (útil para deduplicar avisos repetidos).
+
+`action: { label: 'Desfazer', onAction }` exibe um controle com esse nome acessível; acioná-lo executa `onAction` e dispensa o toast. `onDismiss` é chamado uma única vez em qualquer remoção (timeout, fechar, ação ou `dismiss`), mas não na desmontagem do provider nem quando um `id` repetido substitui o conteúdo. `position` aceita os quatro cantos e os centros superior/inferior (`bottom-right` é o padrão, o canto do `AdsToast` solo); em telas estreitas a pilha ocupa a largura disponível. Enquanto há toasts visíveis, a pilha é um landmark nomeado por `labels.toast.region` (padrão `Notificações`), descobrível por navegação de landmarks; vazia, nenhum landmark é exposto. Se a pilha ficar mais alta que a viewport, ela rola verticalmente dentro da altura disponível (sem overflow horizontal): só então a região vira focável por teclado (tab stop próprio), e a rolagem também responde a toque e roda sobre os toasts. Providers aninhados têm pilhas independentes e vale o mais interno — o recomendado é um único provider na raiz.
+
+O anúncio é separado da superfície visual: o provider mantém duas regiões anunciadoras persistentes e inicialmente vazias na camada de toast — assertiva (`role="alert"`) para erro e polida (`role="status"`) para as demais variantes — e os toasts visuais da pilha não são regiões vivas, então não há anúncio duplicado. Cada toast visível ocupa um nó na região da sua severidade, o que preserva mensagens simultâneas e repetidas; toast em fila só anuncia ao ser promovido, e `update` que muda mensagem ou variante reanuncia (inclusive mudando de região). Por padrão, o texto anunciado é extraído do texto apresentado da mensagem renderizada, sem clonar interativos (um link da mensagem entra como texto e continua operável no toast visual) e sem incluir os rótulos de ação/fechar. Para conteúdo rico, só com ícone ou com anúncio diferente do visual, passe `announcement: 'texto'` no disparo ou no `update` (`announcement: ''` suprime o anúncio; `announcement: null` no `update` volta à extração). Limitações: a extração lê o DOM no disparo, na promoção e no `update` — conteúdo que muda sozinho depois, sem `update`, não é reanunciado; `update` com o mesmo texto e a mesma variante também não reanuncia, e um `announcement` explícito anterior é mantido se o `update` trocar só a mensagem — e a validação com tecnologia assistiva real (leitores de tela e navegadores) segue pendente; os testes cobrem o contrato de DOM/regiões e o axe, não a fala efetiva. O `AdsToast` solo mantém o anúncio na própria superfície, como antes.
+
+Nada rouba o foco, inclusive com um modal aberto (pilha e regiões anunciadoras não ficam inertes). Hover e foco pausam o auto-dismiss de forma independente. Se um `update` remover o controle focado (`action: null`, `dismissible: false` ou troca da mensagem), o foco vai para outro controle elegível do mesmo toast (ação e fechar primeiro, depois os interativos da mensagem em ordem de tabulação; candidato oculto, inerte ou desabilitado — inclusive por `fieldset` — é pulado) ou volta ao elemento focado quando o toast foi disparado, se ainda existir — sem roubar o foco de quem já mudou para outro elemento — e a contagem reinicia pela duração cheia. Restaurar o controle removido não rouba o foco de volta, e refocá-lo pausa a contagem de novo, retomando pelo tempo restante ao sair. Ao dispensar um toast que contém o foco, o foco também volta a quem o disparou.
+
+Com um modal (`AdsDialog`/`AdsDrawer`) aberto, o `Tab` continua preso ao modal e não alcança os toasts: use **`F6`** para alternar o foco entre a camada modal e as notificações, e **`Shift+F6`** para o caminho inverso (navegação por regiões). Dentro das notificações, `Tab`/`Shift+Tab` ciclam só entre os controles dos toasts (ação, fechar, interativos da mensagem e a região rolável, quando houver), sem liberar o foco para o resto da página, que permanece inerte. Voltar com `F6`/`Shift+F6` retorna ao elemento do modal de onde você saiu; se ele tiver sido removido ou desabilitado, o retorno cai no primeiro controle do modal (ou no painel). Dispensar o toast pelas notificações devolve o foco a quem o disparou; se a origem estiver inerte (disparada da página antes do modal) ou desconectada, o retorno é para esse mesmo elemento lembrado do modal. Com mais de uma região de notificação (pilha do provider e `AdsToast` solo, por exemplo), `F6`/`Shift+F6` ciclam modal → pilha → solo → modal. Sem modal aberto, ou sem toast operável, o `F6` não é interceptado e continua do navegador; `Ctrl`/`Alt`/`Meta+F6` também não são assumidos, e `Escape` nas notificações continua fechando o modal e devolvendo o foco a quem o abriu. Para o atalho ser descobrível, mencione-o onde o diálogo dispara toasts com ação — por exemplo na `description` do diálogo: "Use F6 para alternar entre o diálogo e as notificações". Em teclados onde as teclas de função exigem `Fn`, vale a combinação equivalente da plataforma. A validação desse percurso com tecnologia assistiva real segue pendente, como a do anúncio. O nome acessível do fechar vem de `labels.toast.close` do `AdsProvider`, com o `closeLabel` do toast vencendo (o mesmo vale para o `AdsToast` solo). Não use toast como único registro de erro que exige ação: para isso, combine com `AdsAlert` inline ou com o estado da tela.
 
 ## Contexto perigoso e permissão: AdsContextBanner e AdsPermissionNotice
 

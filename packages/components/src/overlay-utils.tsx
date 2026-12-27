@@ -121,6 +121,9 @@ interface OpenModal {
 }
 
 const openModals: OpenModal[] = [];
+// Elemento da camada modal de onde o F6 saiu para as notificações: é para ele que o retorno
+// (F6 de volta ou descarte do toast com origem inerte/desconectada) tenta voltar.
+let modalReturnFocus: HTMLElement | null = null;
 // Nós de `body` que a biblioteca marcou como inertes e que ela mesma desfaz ao liberar.
 const inertOwned = new Set<Element>();
 // Origem lógica (na árvore React) do root de cada portal: decide se um popup nasceu dentro de um modal.
@@ -153,6 +156,163 @@ function logicalContains(container: Element | null, target: Node): boolean {
 function isTopModal(container: Element) {
 	const top = openModals[openModals.length - 1];
 	return Boolean(top && top.root.contains(container));
+}
+
+/** Foca se o elemento ainda pode receber foco (conectado, fora de `inert`, não desabilitado). */
+function tryFocus(element: HTMLElement | null | undefined) {
+	if (!element?.isConnected || element.closest('[inert]') || element.matches(':disabled'))
+		return false;
+	element.focus();
+	return document.activeElement === element;
+}
+
+/**
+ * Regiões de notificação alcançáveis por teclado: cada camada `toast` com ao menos um toast e um
+ * controle elegível (ação, fechar, interativo da mensagem ou a região rolável da pilha).
+ */
+function toastRegions() {
+	return (
+		Array.from(document.querySelectorAll<HTMLElement>('[data-ads-overlay-layer="toast"]'))
+			.map((root) => ({ root, elements: getEligibleFocusableElements(root) }))
+			.filter(({ root, elements }) => elements.length > 0 && root.querySelector('.ads-toast'))
+			// A pilha do provider é a região principal de notificações e vem antes de toasts solo;
+			// entre regiões do mesmo tipo, vale a ordem lógica na árvore (origem do portal), não a
+			// ordem de montagem dos portais em `body`.
+			.sort((a, b) => {
+				const stackA = a.root.querySelector('.ads-toast-viewport') ? 0 : 1;
+				const stackB = b.root.querySelector('.ads-toast-viewport') ? 0 : 1;
+				if (stackA !== stackB) return stackA - stackB;
+				const sourceA = overlaySources.get(a.root);
+				const sourceB = overlaySources.get(b.root);
+				if (!sourceA || !sourceB) return 0;
+				return sourceA.compareDocumentPosition(sourceB) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+			})
+	);
+}
+
+/** Volta ao elemento lembrado do modal; sem ele (desconectado/inerte), ao primeiro elegível/painel. */
+function focusModalRegion(container: HTMLElement) {
+	const remembered = modalReturnFocus;
+	if (
+		remembered &&
+		(container.contains(remembered) || logicalContains(container, remembered)) &&
+		tryFocus(remembered)
+	)
+		return;
+	if (!tryFocus(getEligibleFocusableElements(container)[0])) container.focus();
+}
+
+/**
+ * Foca um controle substituto dentro do toast quando o focado some: ação e fechar primeiro
+ * (nesta ordem) e depois os interativos da mensagem, em ordem de tabulação. Só candidatos
+ * elegíveis são tentados (oculto, inerte ou desabilitado — inclusive por `fieldset` — fica de
+ * fora) e o sucesso só é reportado se o foco realmente mudou para o candidato; um candidato
+ * que não aceita o foco não encerra a busca. Esgotados os candidatos, retorna `false` e quem
+ * chama decide o retorno (`restoreToastFocus`).
+ */
+export function focusToastControl(root: HTMLElement) {
+	const rank = (element: HTMLElement) =>
+		element.classList.contains('ads-toast-action')
+			? 0
+			: element.classList.contains('ads-toast-close')
+				? 1
+				: 2;
+	const candidates = getEligibleFocusableElements(root).sort((a, b) => rank(a) - rank(b));
+	return candidates.some((candidate) => tryFocus(candidate));
+}
+
+/**
+ * Devolve o foco ao sair de um toast: à origem, se ela ainda puder receber foco; com um modal
+ * aberto e a origem inerte ou desconectada, de volta à camada modal (elemento lembrado pelo F6
+ * ou primeiro elegível), sem liberar o foco para o resto da página.
+ */
+export function restoreToastFocus(origin: HTMLElement | null) {
+	if (tryFocus(origin)) return true;
+	const top = openModals[openModals.length - 1];
+	if (!top) return false;
+	focusModalRegion(top.root.querySelector<HTMLElement>('[aria-modal="true"]') ?? top.root);
+	return document.activeElement !== document.body;
+}
+
+/**
+ * Navegação por regiões durante um modal: `F6`/`Shift+F6` alterna entre a camada modal superior
+ * e as regiões de notificação operáveis, e o `Tab` dentro das notificações cicla só entre os
+ * controles delas (o trap do modal cede esse `Tab`). Sem modal ou sem toast operável, o `F6`
+ * continua do navegador. Registrado pela camada toast (provider/solo), não pelo diálogo: quem
+ * só usa diálogo não carrega este código.
+ */
+function handleToastRegionKeyDown(event: KeyboardEvent) {
+	const top = openModals[openModals.length - 1];
+	if (!top) return;
+	const container = top.root.querySelector<HTMLElement>('[aria-modal="true"]') ?? top.root;
+	const active = document.activeElement;
+	if (event.key === 'Tab' && active instanceof HTMLElement) {
+		const region = toastRegions().find((candidate) => candidate.root.contains(active));
+		if (!region) return;
+		event.preventDefault();
+		const index = region.elements.indexOf(active);
+		const next =
+			index < 0
+				? region.elements[event.shiftKey ? region.elements.length - 1 : 0]!
+				: region.elements[
+						(index + (event.shiftKey ? -1 : 1) + region.elements.length) % region.elements.length
+					]!;
+		next.focus();
+		return;
+	}
+	if (
+		event.key !== 'F6' ||
+		event.ctrlKey ||
+		event.altKey ||
+		event.metaKey ||
+		event.defaultPrevented ||
+		event.isComposing
+	)
+		return;
+	const regions = toastRegions();
+	const inToast =
+		active instanceof HTMLElement
+			? regions.findIndex((region) => region.root.contains(active))
+			: -1;
+	const inToastLayer =
+		active instanceof HTMLElement && Boolean(active.closest('[data-ads-overlay-layer="toast"]'));
+	if (regions.length === 0 && !inToastLayer) return;
+	event.preventDefault();
+	if (inToast >= 0) {
+		const next = regions[inToast + (event.shiftKey ? -1 : 1)];
+		if (next) next.elements[0]!.focus();
+		else focusModalRegion(container);
+		return;
+	}
+	if (inToastLayer) {
+		focusModalRegion(container);
+		return;
+	}
+	if (
+		active instanceof HTMLElement &&
+		(container.contains(active) || logicalContains(container, active))
+	) {
+		modalReturnFocus = active;
+		(event.shiftKey ? regions[regions.length - 1]! : regions[0]!).elements[0]!.focus();
+		return;
+	}
+	// Foco perdido (body/página inerte): o retorno seguro é a camada modal.
+	focusModalRegion(container);
+}
+
+let toastRegionListeners = 0;
+
+/** Registra a navegação F6 enquanto houver camada toast montada (um listener só, com refcount). */
+export function useToastRegionNavigation(enabled = true) {
+	useEffect(() => {
+		if (!enabled) return;
+		if (toastRegionListeners++ === 0)
+			document.addEventListener('keydown', handleToastRegionKeyDown);
+		return () => {
+			if (--toastRegionListeners === 0)
+				document.removeEventListener('keydown', handleToastRegionKeyDown);
+		};
+	}, [enabled]);
 }
 
 // Contêineres de camadas que fecham por clique externo e estão abertas, para o backdrop dos modais.
@@ -266,6 +426,7 @@ function registerModal(root: HTMLElement) {
 	return () => {
 		const index = openModals.indexOf(modal);
 		if (index !== -1) openModals.splice(index, 1);
+		if (modalReturnFocus && logicalContains(root, modalReturnFocus)) modalReturnFocus = null;
 		if (openModals.length > 0) {
 			syncInert();
 			return;
@@ -398,6 +559,17 @@ export function useOverlayFocus(
 			// Só o modal superior governa o Tab; o foco num popup descendente segue o fluxo dele.
 			if (!container || !isTopModal(container)) return;
 			const active = document.activeElement;
+			// Com o foco nas notificações, quem governa o Tab é a navegação por regiões da camada
+			// toast (ciclo entre os controles dela, F6 para voltar); o trap não puxa de volta.
+			const toastRoot =
+				active instanceof HTMLElement
+					? active.closest<HTMLElement>('[data-ads-overlay-layer="toast"]')
+					: null;
+			if (
+				toastRoot?.querySelector('.ads-toast') &&
+				getEligibleFocusableElements(toastRoot).length > 0
+			)
+				return;
 			if (
 				active &&
 				active !== document.body &&

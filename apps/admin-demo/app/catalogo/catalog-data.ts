@@ -442,8 +442,17 @@ export const catalogEntries = [
 		group: 'Feedback',
 		slug: 'toast',
 		demo: 'Toast',
-		description: 'Notificação acionada explicitamente e dispensável.',
+		description: 'Notificação declarativa isolada, acionada explicitamente e dispensável.',
 		href: '/catalogo/toast',
+	},
+	{
+		name: 'AdsToastProvider',
+		group: 'Feedback',
+		slug: 'toast-provider',
+		demo: 'ToastProvider',
+		description:
+			'Pilha imperativa com useAdsToast: fila, auto-dismiss com pausa, ação Desfazer e atualização.',
+		href: '/catalogo/toast-provider',
 	},
 	{
 		name: 'AdsEmptyState',

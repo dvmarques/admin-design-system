@@ -26,6 +26,7 @@ for (const name of ['LICENSE.md', 'THIRD_PARTY_NOTICES.md']) {
 // Server Component, so a stray directive would force every consumer page to become a client one.
 const clientModules = [
 	'ads-provider',
+	'toast-provider',
 	// Só a raiz da tabela lê o contexto; as partes apresentacionais ficam no módulo servidor.
 	'data-table-root',
 	'theme-toggle',

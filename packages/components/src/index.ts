@@ -113,7 +113,20 @@ export type {
 	AdsPermissionNoticeProps,
 } from './context-banner.js';
 export { AdsToast } from './overlay-toast.js';
-export type { AdsToastProps, AdsToastVariant } from './overlay-toast.js';
+export type {
+	AdsToastAction,
+	AdsToastLabels,
+	AdsToastProps,
+	AdsToastVariant,
+} from './overlay-toast.js';
+export { AdsToastProvider, useAdsToast } from './toast-provider.js';
+export type {
+	AdsToastApi,
+	AdsToastOptions,
+	AdsToastPosition,
+	AdsToastProviderProps,
+	AdsToastUpdateOptions,
+} from './toast-provider.js';
 export { AdsBreadcrumb, AdsNav } from './navigation.js';
 export { AdsTabs, AdsTabsList, AdsTabsPanel, AdsTabsTrigger } from './tabs.js';
 export {

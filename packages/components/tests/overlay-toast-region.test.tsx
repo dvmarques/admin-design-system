@@ -356,6 +356,60 @@ describe('F6 entre modal e notificações', () => {
 		expect(screen.getByRole('link', { name: 'Detalhes' })).toHaveFocus();
 	});
 
+	it('remover o fechar focado do toast solo ignora inelegíveis e foca o seguinte válido', () => {
+		const message = (
+			<>
+				<button hidden type="button">
+					Oculto
+				</button>
+				<div inert>
+					<button type="button">Inerte</button>
+				</div>
+				<fieldset disabled>
+					<button type="button">Desabilitado</button>
+				</fieldset>
+				<a href="/detalhes">Detalhes</a>
+			</>
+		);
+		const { rerender } = setup({ soloMessage: message, soloOpen: true });
+		act(() => screen.getByRole('button', { name: 'Fechar notificação' }).focus());
+		rerender(
+			<AdsToastProvider>
+				<Fixture soloDismissible={false} soloMessage={message} soloOpen />
+			</AdsToastProvider>,
+		);
+		expect(screen.getByRole('link', { name: 'Detalhes' })).toHaveFocus();
+	});
+
+	it('toast solo sem candidato elegível com modal aberto devolve o foco ao modal', async () => {
+		const message = (
+			<>
+				<button hidden type="button">
+					Oculto
+				</button>
+				<div inert>
+					<button type="button">Inerte</button>
+				</div>
+				<fieldset disabled>
+					<button type="button">Desabilitado</button>
+				</fieldset>
+			</>
+		);
+		const { rerender } = setup({ soloMessage: message, soloOpen: true });
+		await openDialog();
+		const other = screen.getByRole('button', { name: 'Outro controle' });
+		other.focus();
+		press('F6');
+		expect(screen.getByRole('button', { name: 'Fechar notificação' })).toHaveFocus();
+		rerender(
+			<AdsToastProvider>
+				<Fixture soloDismissible={false} soloMessage={message} soloOpen />
+			</AdsToastProvider>,
+		);
+		expect(other).toHaveFocus();
+		expect(screen.getByRole('dialog', { name: 'Modal' })).toBeVisible();
+	});
+
 	it('Tab a partir de elemento não elegível dentro do toast vai ao primeiro/último controle', async () => {
 		setup();
 		await openDialog();

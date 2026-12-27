@@ -203,6 +203,25 @@ function focusModalRegion(container: HTMLElement) {
 }
 
 /**
+ * Foca um controle substituto dentro do toast quando o focado some: ação e fechar primeiro
+ * (nesta ordem) e depois os interativos da mensagem, em ordem de tabulação. Só candidatos
+ * elegíveis são tentados (oculto, inerte ou desabilitado — inclusive por `fieldset` — fica de
+ * fora) e o sucesso só é reportado se o foco realmente mudou para o candidato; um candidato
+ * que não aceita o foco não encerra a busca. Esgotados os candidatos, retorna `false` e quem
+ * chama decide o retorno (`restoreToastFocus`).
+ */
+export function focusToastControl(root: HTMLElement) {
+	const rank = (element: HTMLElement) =>
+		element.classList.contains('ads-toast-action')
+			? 0
+			: element.classList.contains('ads-toast-close')
+				? 1
+				: 2;
+	const candidates = getEligibleFocusableElements(root).sort((a, b) => rank(a) - rank(b));
+	return candidates.some((candidate) => tryFocus(candidate));
+}
+
+/**
  * Devolve o foco ao sair de um toast: à origem, se ela ainda puder receber foco; com um modal
  * aberto e a origem inerte ou desconectada, de volta à camada modal (elemento lembrado pelo F6
  * ou primeiro elegível), sem liberar o foco para o resto da página.

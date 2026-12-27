@@ -791,6 +791,75 @@ describe('AdsToastProvider e useAdsToast', () => {
 		expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Fechar notificação' }));
 	});
 
+	it('controle focado removido ignora candidatos inelegíveis e foca o seguinte válido', () => {
+		setup();
+		const id = show(
+			<>
+				<button hidden type="button">
+					Oculto
+				</button>
+				<div inert>
+					<button type="button">Inerte</button>
+				</div>
+				<fieldset disabled>
+					<button type="button">Desabilitado</button>
+				</fieldset>
+				<a href="/segundo" tabIndex={2}>
+					Segundo válido
+				</a>
+				<button tabIndex={1} type="button">
+					Recusa o foco
+				</button>
+			</>,
+			{
+				action: { label: 'Desfazer', onAction: () => undefined },
+				duration: null,
+			},
+		);
+		// Elegível na ordem de tabulação, mas o foco não muda para ele: a busca continua.
+		vi.spyOn(screen.getByRole('button', { name: 'Recusa o foco' }), 'focus').mockImplementation(
+			() => undefined,
+		);
+		act(() => screen.getByRole('button', { name: 'Desfazer' }).focus());
+		// Ação removida: o fechar tem prioridade sobre os interativos da mensagem.
+		act(() => toast.update(id, { action: null }));
+		expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Fechar notificação' }));
+		// Fechar removido: oculto, inerte e desabilitado (fieldset) são pulados, assim como o
+		// candidato que não aceita o foco; sobra o seguinte válido.
+		act(() => toast.update(id, { dismissible: false }));
+		expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Segundo válido' }));
+	});
+
+	it('sem candidato elegível após o update, o foco volta à origem válida e retoma', () => {
+		setup();
+		const origin = screen.getByRole('button', { name: 'Origem' });
+		origin.focus();
+		const id = show(
+			<>
+				<button hidden type="button">
+					Oculto
+				</button>
+				<div inert>
+					<button type="button">Inerte</button>
+				</div>
+				<fieldset disabled>
+					<button type="button">Desabilitado</button>
+				</fieldset>
+			</>,
+			{
+				action: { label: 'Desfazer', onAction: () => undefined },
+				duration: 3000,
+			},
+		);
+		act(() => screen.getByRole('button', { name: 'Desfazer' }).focus());
+		act(() => toast.update(id, { action: null, dismissible: false }));
+		expect(document.activeElement).toBe(origin);
+		advance(2999);
+		expect(toastVisible('Oculto')).toBe(true);
+		advance(1);
+		expect(toastVisible('Oculto')).toBe(false);
+	});
+
 	it('origem desconectada: foco cai no body e o temporizador não fica preso', () => {
 		const { rerender } = setup();
 		const origin = screen.getByRole('button', { name: 'Origem' });

@@ -205,3 +205,8 @@ O nome do fechar MUST vir de `labels.toast.close` do `AdsProvider`, com o `close
 
 - **WHEN** o usuário está com o foco na ação de um toast e um `update` remove a ação (`action: null`)
 - **THEN** o foco vai para o controle de fechar do mesmo toast, a contagem reinicia pela duração cheia e continua pausada enquanto o foco estiver dentro, mesmo se o hover sair
+
+#### Scenario: Candidatos inelegíveis são pulados ao restaurar o foco
+
+- **WHEN** um `update` remove o controle focado e restam candidatos ocultos, inertes ou desabilitados (inclusive por `fieldset`) antes de um interativo válido da mensagem
+- **THEN** o foco vai ao interativo válido; sem nenhum candidato elegível, volta à origem ou, com um modal aberto, ao elemento lembrado do modal

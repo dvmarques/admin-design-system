@@ -13,7 +13,12 @@ import {
 } from 'react';
 import { mergeAdsLabels, useAdsContextState } from './ads-provider.js';
 import { classNames } from './class-names.js';
-import { OverlayPortal, restoreToastFocus, useToastRegionNavigation } from './overlay-utils.js';
+import {
+	focusToastControl,
+	OverlayPortal,
+	restoreToastFocus,
+	useToastRegionNavigation,
+} from './overlay-utils.js';
 import {
 	AdsToastSurface,
 	defaultAdsToastLabels,
@@ -183,18 +188,6 @@ function extractAnnouncementText(root: HTMLElement): string {
 		.trim();
 }
 
-/** Controle que recebe o foco quando o focado some: ação, fechar e demais focáveis da mensagem. */
-function eligibleControl(root: HTMLElement): HTMLElement | null {
-	const preferred = root.querySelector<HTMLElement>(
-		'.ads-toast-action:not([disabled]), .ads-toast-close:not([disabled])',
-	);
-	if (preferred) return preferred;
-	const candidates = root.querySelectorAll<HTMLElement>(
-		'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-	);
-	return Array.from(candidates).find((candidate) => candidate.tabIndex >= 0) ?? null;
-}
-
 function AdsToastItem({
 	closeLabel,
 	onAnnounce,
@@ -236,9 +229,7 @@ function AdsToastItem({
 			hadFocusRef.current = true;
 		} else if (hadFocusRef.current && (!active || active === document.body)) {
 			hadFocusRef.current = false;
-			const target = eligibleControl(root);
-			if (target) target.focus();
-			else restoreToastFocus(origin);
+			if (!focusToastControl(root)) restoreToastFocus(origin);
 			hadFocusRef.current = root.contains(document.activeElement);
 		} else {
 			hadFocusRef.current = false;

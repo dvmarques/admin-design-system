@@ -5,7 +5,12 @@ import { mergeAdsLabels, useAdsContextState } from './ads-provider.js';
 import { classNames } from './class-names.js';
 import { AdsIcon } from './icon.js';
 import { AdsIconSlot } from './icons/slot.js';
-import { OverlayPortal, restoreToastFocus, useToastRegionNavigation } from './overlay-utils.js';
+import {
+	focusToastControl,
+	OverlayPortal,
+	restoreToastFocus,
+	useToastRegionNavigation,
+} from './overlay-utils.js';
 import { AdsTypography } from './typography.js';
 
 const toastVariants = {
@@ -181,12 +186,7 @@ export function AdsToast({
 			hadFocusRef.current = true;
 		} else if (hadFocusRef.current && (!active || active === document.body)) {
 			hadFocusRef.current = false;
-			const candidates = root.querySelectorAll<HTMLElement>(
-				'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-			);
-			const target = Array.from(candidates).find((candidate) => candidate.tabIndex >= 0);
-			if (target) target.focus();
-			else restoreToastFocus(null);
+			if (!focusToastControl(root)) restoreToastFocus(null);
 			hadFocusRef.current = root.contains(document.activeElement);
 		} else {
 			hadFocusRef.current = false;

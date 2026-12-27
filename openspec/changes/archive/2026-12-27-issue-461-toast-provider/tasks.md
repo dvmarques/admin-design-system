@@ -28,3 +28,8 @@
 - [x] 5.2 P2 cross-browser: `toast-provider.spec.ts` no `testMatch` de Firefox/WebKit em `playwright.config.ts`, toque via CDP separado como exclusivo do Chromium com skip documentado, demais comportamentos nos três navegadores.
 - [x] 5.3 P2 modal por teclado: `F6`/`Shift+F6` entre a camada modal e as notificações integrado ao trap de `overlay-utils`, `Tab` cíclico dentro das notificações, retorno ao elemento lembrado/modal com origem inerte ou desconectada, landmark nomeado da pilha, documentação em `docs/integration.md` e na spec, E2E só com teclado real (sem `.focus()` para o toast).
 - [x] 5.4 Validação completa da segunda revisão (lint, format, typecheck, cobertura, build, `check:api`, `check:deadcode`, `inspect:packages`, OpenSpec strict e E2E local do spec), com budgets recalibrados só pela regra se a medição exigir.
+
+## 6. Terceira revisão técnica (P2)
+
+- [x] 6.1 P2 controle substituto: extrair `focusToastControl` em `overlay-utils` sobre `getEligibleFocusableElements` + `tryFocus` (ação/fechar primeiro, depois interativos da mensagem em ordem de tabulação, sucesso só com foco realmente movido), reutilizado pela pilha e pelo `AdsToast` solo com retorno `restoreToastFocus(origin)`/`restoreToastFocus(null)` ao esgotar candidatos; regressões de candidato oculto/inerte/desabilitado (inclusive `fieldset`), candidato seguinte válido e nenhum candidato com origem válida/modal aberto.
+- [x] 6.2 Validação da terceira revisão (lint, format, typecheck, cobertura, build, `check:api`, `check:deadcode`, `inspect:packages`, OpenSpec strict e E2E Chromium do spec), com budgets recalibrados só pela regra se a medição exigir.

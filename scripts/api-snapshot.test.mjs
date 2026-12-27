@@ -402,18 +402,42 @@ test('matriz de formas de export registra a natureza valor/tipo/ambos', async (t
 		[/export interface WidgetProps[^/]*\/\/ natureza: tipo/, 'reexport de interface'],
 		[/export type Size = 'sm' \| 'lg';.*\/\/ natureza: tipo/, 'reexport de alias'],
 		// Classe/enum/mesclado: valor+tipo normalmente, só tipo via export type.
-		[/export const KlassValue:.*\/\/ natureza: valor\+tipo/, 'classe normal'],
-		[/export const KlassType:.*\/\/ natureza: tipo/, 'classe via export type'],
-		[/export const ColorValue:.*\/\/ natureza: valor\+tipo/, 'enum normal'],
-		[/export const ColorType:.*\/\/ natureza: tipo/, 'enum via export { type }'],
-		[/export const Merged:.*\/\/ natureza: valor\+tipo/, 'const+interface mesclados'],
+		[
+			/export \{ Klass as KlassValue \};\nexport declare class Klass \{ value: number; \} \/\/ natureza: valor\+tipo/,
+			'classe normal',
+		],
+		[
+			/export type KlassType = Klass;\nexport declare class Klass \{ value: number; \} \/\/ natureza: tipo/,
+			'classe via export type',
+		],
+		[
+			/export \{ Color as ColorValue \};\nexport declare enum Color \{ Red, Blue \} \/\/ natureza: valor\+tipo/,
+			'enum normal',
+		],
+		[
+			/export type ColorType = Color;\nexport declare enum Color \{ Red, Blue \} \/\/ natureza: tipo/,
+			'enum via export { type }',
+		],
+		[
+			/export const Merged: \{ enabled: boolean; \};\nexport interface Merged \{ label: string; \} \/\/ natureza: valor\+tipo/,
+			'const+interface mesclados',
+		],
 		// Cadeias de reexport: elo type-only no meio contamina o final.
 		[/export const MidWidget:.*\/\/ natureza: valor/, 'cadeia comum'],
-		[/export const MidKlass:.*\/\/ natureza: tipo/, 'cadeia com export type no meio'],
-		[/export const MidColor:.*\/\/ natureza: tipo/, 'cadeia com export { type } no meio'],
+		[
+			/export type MidKlass = Klass;\nexport declare class Klass \{ value: number; \} \/\/ natureza: tipo/,
+			'cadeia com export type no meio',
+		],
+		[
+			/export type MidColor = Color;\nexport declare enum Color \{ Red, Blue \} \/\/ natureza: tipo/,
+			'cadeia com export { type } no meio',
+		],
 		// Import local + export local.
 		[/export const LocalWidget:.*\/\/ natureza: valor/, 'import + export local'],
-		[/export const LocalKlass:.*\/\/ natureza: tipo/, 'import type + export local'],
+		[
+			/export type LocalKlass = Klass;\nexport declare class Klass \{ value: number; \} \/\/ natureza: tipo/,
+			'import type + export local',
+		],
 	];
 	for (const [pattern, label] of expected) {
 		assert.match(snapshot, pattern, label);
@@ -496,5 +520,184 @@ test('referências qualificadas coletam a declaração do membro final', async (
 		'packages/fixture/dist/models.d.ts',
 		qualifiedFiles['models.d.ts'].replace('deep: number', 'deep: string'),
 	);
+	assert.notEqual(await generate(rootDir), before);
+});
+
+// Wildcards: o símbolo de um `export *` não é alias e não carrega o
+// ExportDeclaration intermediário; a natureza precisa vir dos caminhos
+// efetivos de reexportação, incluindo cadeias mistas e caminhos
+// alternativos de valor. Export explícito sombreia wildcard.
+const wildcardWidget = `
+	export interface WidgetProps { label: string; }
+	export declare const Widget: (props: WidgetProps) => unknown;
+	export declare class Klass { value: number; }
+`;
+
+test('wildcard normal vs type-only registra natureza distinta', async (t) => {
+	const { rootDir, write } = await makeFixture(t, {
+		'widget.d.ts': wildcardWidget,
+		'mid.d.ts': "export * from './widget.js';\n",
+		'index.d.ts': "export * from './mid.js';\n",
+		'extra.d.ts': baseFiles['extra.d.ts'],
+	});
+	const normal = await generate(rootDir);
+	assert.match(normal, /export const Widget:.*\/\/ natureza: valor/);
+	assert.match(
+		normal,
+		/export declare class Klass \{ value: number; \} \/\/ natureza: valor\+tipo/,
+	);
+	assert.match(normal, /export interface WidgetProps[^/]*\/\/ natureza: tipo/);
+
+	// Type-only no entrypoint.
+	await write('packages/fixture/dist/index.d.ts', "export type * from './mid.js';\n");
+	const typeOnlyEntry = await generate(rootDir);
+	assert.notEqual(typeOnlyEntry, normal);
+	assert.match(typeOnlyEntry, /export const Widget:.*\/\/ natureza: tipo/);
+	assert.match(typeOnlyEntry, /class Klass[^/]*\/\/ natureza: tipo/);
+
+	// Type-only só no elo intermediário da cadeia.
+	await write('packages/fixture/dist/index.d.ts', "export * from './mid.js';\n");
+	await write('packages/fixture/dist/mid.d.ts', "export type * from './widget.js';\n");
+	const typeOnlyMid = await generate(rootDir);
+	assert.notEqual(typeOnlyMid, normal);
+	assert.match(typeOnlyMid, /export const Widget:.*\/\/ natureza: tipo/);
+});
+
+test('caminhos alternativos e precedência decidem a natureza do wildcard', async (t) => {
+	const { rootDir, write } = await makeFixture(t, {
+		'widget.d.ts': wildcardWidget,
+		'mid.d.ts': "export * from './widget.js';\n",
+		'index.d.ts': "export type * from './widget.js';\nexport * from './mid.js';\n",
+		'extra.d.ts': baseFiles['extra.d.ts'],
+	});
+	// Um caminho type-only e outro de valor: disponibilidade em runtime existe.
+	const alternative = await generate(rootDir);
+	assert.match(alternative, /export const Widget:.*\/\/ natureza: valor/);
+	assert.match(alternative, /class Klass[^/]*\/\/ natureza: valor\+tipo/);
+
+	// Cadeia mista: wildcard type-only + named de valor só para Widget.
+	await write(
+		'packages/fixture/dist/index.d.ts',
+		"export type * from './mid.js';\nexport { Widget } from './widget.js';\n",
+	);
+	const mixed = await generate(rootDir);
+	assert.match(mixed, /export const Widget:.*\/\/ natureza: valor/);
+	assert.match(mixed, /class Klass[^/]*\/\/ natureza: tipo/);
+
+	// Export explícito type-only sombreia o wildcard de valor.
+	await write(
+		'packages/fixture/dist/index.d.ts',
+		"export type { Widget } from './widget.js';\nexport * from './widget.js';\n",
+	);
+	const shadowed = await generate(rootDir);
+	assert.match(shadowed, /export const Widget:.*\/\/ natureza: tipo/);
+	assert.match(shadowed, /class Klass[^/]*\/\/ natureza: valor\+tipo/);
+});
+
+// Classe exportada entra pela declaração completa: membros de instância,
+// estáticos, construtor e heritage — `typeof Klass` esconderia todos.
+const classWidget = `
+	import type { SharedTone } from './shared.js';
+	declare class Base { baseMethod(): void; }
+	interface KlassOptions { flag?: boolean; tone?: SharedTone; }
+	export declare class Klass extends Base {
+		constructor(value: number, options?: KlassOptions);
+		readonly value: number;
+		static create(): Klass;
+		static readonly kind: 'klass';
+		method(input: string): SharedTone;
+	}
+	export interface WidgetProps { label: string; }
+	export type WidgetSize = 'sm';
+	export declare const Widget: (props: WidgetProps) => unknown;
+`;
+
+test('classe exportada serializa membros, estáticos e construtor', async (t) => {
+	const { rootDir, write } = await makeFixture(t, {
+		...baseFiles,
+		'widget.d.ts': classWidget,
+		'index.d.ts': `${baseFiles['index.d.ts']}\nexport { Klass } from './widget.js';\n`,
+	});
+	const before = await generate(rootDir);
+	assert.match(before, /export declare class Klass extends Base \{/);
+	assert.match(before, /constructor\(value: number, options\?: KlassOptions\);/);
+	assert.match(before, /readonly value: number;/);
+	assert.match(before, /static create\(\): Klass;/);
+	assert.match(before, /static readonly kind: 'klass';/);
+	assert.match(before, /method\(input: string\): SharedTone;/);
+	assert.match(before, /\} \/\/ natureza: valor\+tipo/);
+	// Tipos alcançáveis pela classe: base, opções e dependência transitiva.
+	assert.match(before, /#Base/);
+	assert.match(before, /#KlassOptions/);
+	assert.match(before, /#SharedTone/);
+
+	// Alterar só um membro, só o construtor ou só um estático diverge.
+	for (const mutated of [
+		classWidget.replace('readonly value: number;', 'readonly value: string;'),
+		classWidget.replace('constructor(value: number', 'constructor(value: string'),
+		classWidget.replace('static create(): Klass;', 'static create(): Base;'),
+	]) {
+		await write('packages/fixture/dist/widget.d.ts', mutated);
+		assert.notEqual(await generate(rootDir), before);
+	}
+
+	// Classe renomeada no reexport preserva nome público e declaração.
+	await write('packages/fixture/dist/widget.d.ts', classWidget);
+	await write(
+		'packages/fixture/dist/index.d.ts',
+		`${baseFiles['index.d.ts']}\nexport { Klass as PublicKlass } from './widget.js';\n`,
+	);
+	const renamed = await generate(rootDir);
+	assert.match(renamed, /export \{ Klass as PublicKlass \};/);
+	assert.match(renamed, /export declare class Klass extends Base \{/);
+});
+
+// Símbolos mesclados: todas as declarações entram, independente da ordem
+// no fonte — const+interface nas duas ordens geram o mesmo snapshot.
+test('símbolo mesclado serializa todas as declarações em qualquer ordem', async (t) => {
+	const constFirst = `
+		export declare const Merged: { enabled: boolean };
+		export interface Merged { label: string; }
+		export interface MergedFirst { first: string; }
+		export declare const MergedFirst: { enabled: boolean };
+		export declare const WithNs: { enabled: boolean };
+		export declare namespace WithNs { interface Inner { x: string; } }
+	`;
+	const { rootDir, write } = await makeFixture(t, {
+		'index.d.ts': "export { Merged, MergedFirst, WithNs } from './merged.js';\n",
+		'merged.d.ts': constFirst,
+		'extra.d.ts': baseFiles['extra.d.ts'],
+	});
+	const before = await generate(rootDir);
+	assert.match(before, /export const Merged: \{ enabled: boolean; \};/);
+	assert.match(before, /export interface Merged \{ label: string; \} \/\/ natureza: valor\+tipo/);
+	assert.match(before, /export const MergedFirst: \{ enabled: boolean; \};/);
+	assert.match(
+		before,
+		/export interface MergedFirst \{ first: string; \} \/\/ natureza: valor\+tipo/,
+	);
+	assert.match(before, /export declare namespace WithNs \{ interface Inner \{ x: string; \} \}/);
+
+	// Inverter a ordem das declarações mescladas não muda o snapshot.
+	await write(
+		'packages/fixture/dist/merged.d.ts',
+		`
+		export interface Merged { label: string; }
+		export declare const Merged: { enabled: boolean };
+		export declare const MergedFirst: { enabled: boolean };
+		export interface MergedFirst { first: string; }
+		export declare namespace WithNs { interface Inner { x: string; } }
+		export declare const WithNs: { enabled: boolean };
+	`,
+	);
+	assert.equal(await generate(rootDir), before);
+
+	// Alterar só a interface mesclada (ou só o namespace) diverge.
+	await write(
+		'packages/fixture/dist/merged.d.ts',
+		constFirst.replace('label: string', 'label: number'),
+	);
+	assert.notEqual(await generate(rootDir), before);
+	await write('packages/fixture/dist/merged.d.ts', constFirst.replace('x: string', 'x: number'));
 	assert.notEqual(await generate(rootDir), before);
 });

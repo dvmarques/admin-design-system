@@ -118,31 +118,140 @@ function describeDeclaration(checker, declaration) {
 // Natureza pública do export: valor, tipo ou ambos. A assinatura sozinha
 // não distingue `export { Widget }` de `export type { Widget }` (o segundo
 // elimina a disponibilidade em runtime), nem um símbolo só-valor de um
-// classe/enum/mesclado valor+tipo. A cadeia de aliases é percorrida elo a
-// elo: se qualquer elo for exclusivamente de tipo (`export type { ... }`,
-// `export { type X }`, `import type` + reexport, inclusive num reexport
-// intermediário), o export final é só tipo, mesmo que o símbolo de origem
-// tenha significado de valor.
-function exportNature(checker, symbol) {
-	let typeOnly = false;
-	let current = symbol;
-	const seen = new Set();
-	while (current && !seen.has(current)) {
-		seen.add(current);
-		for (const declaration of current.declarations ?? []) {
-			if (
-				declaration.isTypeOnly ||
-				declaration.parent?.isTypeOnly ||
-				declaration.parent?.parent?.isTypeOnly
-			) {
-				typeOnly = true;
+// classe/enum/mesclado valor+tipo.
+//
+// O checker não expõe o caminho de reexportação: num wildcard
+// (`export *`/`export type *`) o símbolo do export nem é alias e suas
+// declarações apontam direto para a origem, sem o ExportDeclaration
+// intermediário onde mora o `isTypeOnly`. Por isso os caminhos efetivos são
+// rastreados na AST a partir do entrypoint: cada caminho registra se algum
+// elo é exclusivamente de tipo. Se existir caminho de valor, a natureza é
+// valor (caminhos alternativos contam); exports explícitos têm precedência
+// sobre wildcards para o mesmo nome, como no TypeScript.
+function hasModifier(node, kind) {
+	return ts.canHaveModifiers(node) && ts.getModifiers(node)?.some((item) => item.kind === kind);
+}
+
+function moduleFileOf(checker, moduleSpecifier) {
+	const symbol = checker.getSymbolAtLocation(moduleSpecifier);
+	return (symbol?.declarations ?? []).find((item) => ts.isSourceFile(item));
+}
+
+// Caminhos de um binding local exportado sem `from`: declaração local,
+// import (type-only ou não) ou namespace importado.
+function localBindingPaths(checker, sourceFile, localName, state) {
+	for (const statement of sourceFile.statements) {
+		if (!ts.isImportDeclaration(statement) || !statement.importClause) continue;
+		const clause = statement.importClause;
+		const bindings = clause.namedBindings;
+		if (clause.name?.text === localName) {
+			const target = moduleFileOf(checker, statement.moduleSpecifier);
+			const paths = target ? exportPaths(checker, target, 'default', state) : [];
+			return (paths.length > 0 ? paths : [false]).map((item) => item || clause.isTypeOnly);
+		}
+		if (bindings && ts.isNamespaceImport(bindings) && bindings.name.text === localName) {
+			return [clause.isTypeOnly];
+		}
+		if (bindings && ts.isNamedImports(bindings)) {
+			for (const element of bindings.elements) {
+				if (element.name.text !== localName) continue;
+				const original = element.propertyName?.text ?? element.name.text;
+				const target = moduleFileOf(checker, statement.moduleSpecifier);
+				const paths = target ? exportPaths(checker, target, original, state) : [];
+				const typeOnly = clause.isTypeOnly || element.isTypeOnly;
+				return (paths.length > 0 ? paths : [false]).map((item) => item || typeOnly);
 			}
 		}
-		if (!(current.flags & ts.SymbolFlags.Alias)) break;
-		current = checker.getImmediateAliasedSymbol(current);
 	}
-	if (typeOnly) return 'tipo';
-	const flags = current?.flags ?? 0;
+	for (const statement of sourceFile.statements) {
+		if (ts.isImportEqualsDeclaration(statement) && statement.name.text === localName) {
+			return [false];
+		}
+		if (statement.name?.text === localName) return [false];
+		if (
+			ts.isVariableStatement(statement) &&
+			statement.declarationList.declarations.some((item) => item.name.getText() === localName)
+		) {
+			return [false];
+		}
+	}
+	return [];
+}
+
+// Todos os caminhos que expõem `name` a partir de um módulo, cada um como
+// booleano "exclusivamente de tipo". Export explícito (declaração exportada,
+// named reexport, `export * as ns`, export local) sombreia wildcards.
+function exportPaths(checker, sourceFile, name, state = { stack: new Set(), cache: new Map() }) {
+	const key = `${sourceFile.fileName}#${name}`;
+	if (state.cache.has(key)) return state.cache.get(key);
+	if (state.stack.has(key)) return [];
+	state.stack.add(key);
+	const finish = (paths) => {
+		state.stack.delete(key);
+		state.cache.set(key, paths);
+		return paths;
+	};
+	const explicit = [];
+	const stars = [];
+	for (const statement of sourceFile.statements) {
+		if (ts.isExportAssignment(statement)) {
+			if (name === 'default' && ts.isIdentifier(statement.expression)) {
+				explicit.push(...localBindingPaths(checker, sourceFile, statement.expression.text, state));
+			}
+			continue;
+		}
+		if (ts.isExportDeclaration(statement)) {
+			const clause = statement.exportClause;
+			if (!clause) {
+				stars.push(statement);
+				continue;
+			}
+			if (ts.isNamespaceExport(clause)) {
+				if (clause.name.text === name) explicit.push(statement.isTypeOnly);
+				continue;
+			}
+			for (const element of clause.elements) {
+				if (element.name.text !== name) continue;
+				const original = element.propertyName?.text ?? element.name.text;
+				const typeOnly = statement.isTypeOnly || element.isTypeOnly;
+				let paths;
+				if (statement.moduleSpecifier) {
+					const target = moduleFileOf(checker, statement.moduleSpecifier);
+					paths = target ? exportPaths(checker, target, original, state) : [];
+				} else {
+					paths = localBindingPaths(checker, sourceFile, original, state);
+				}
+				explicit.push(...(paths.length > 0 ? paths : [false]).map((item) => item || typeOnly));
+			}
+			continue;
+		}
+		if (!hasModifier(statement, ts.SyntaxKind.ExportKeyword)) continue;
+		if (name === 'default' && hasModifier(statement, ts.SyntaxKind.DefaultKeyword)) {
+			explicit.push(false);
+		} else if (statement.name?.text === name) {
+			explicit.push(false);
+		} else if (
+			ts.isVariableStatement(statement) &&
+			statement.declarationList.declarations.some((item) => item.name.getText() === name)
+		) {
+			explicit.push(false);
+		}
+	}
+	if (explicit.length > 0) return finish(explicit);
+	if (name === 'default') return finish([]);
+	const paths = [];
+	for (const star of stars) {
+		const target = star.moduleSpecifier && moduleFileOf(checker, star.moduleSpecifier);
+		if (!target) continue;
+		paths.push(...exportPaths(checker, target, name, state).map((item) => item || star.isTypeOnly));
+	}
+	return finish(paths);
+}
+
+function exportNature(checker, symbol, entryFile) {
+	const paths = entryFile ? exportPaths(checker, entryFile, symbol.name) : [];
+	if (paths.length > 0 && paths.every(Boolean)) return 'tipo';
+	const flags = aliasedSymbol(checker, symbol).flags;
 	const hasValue = Boolean(flags & ts.SymbolFlags.Value);
 	const hasType = Boolean(flags & ts.SymbolFlags.Type);
 	if (hasValue && hasType) return 'valor+tipo';
@@ -153,29 +262,79 @@ function exportNature(checker, symbol) {
 	return 'valor';
 }
 
-function describeExport(checker, symbol) {
+// Serializa TODAS as declarações relevantes do símbolo público, em ordem
+// canônica por tipo de declaração (independente da ordem no fonte):
+// símbolos mesclados (const+interface, função+namespace, classe+namespace)
+// têm várias declarações e escolher só a primeira esconderia as demais.
+// Classes e enums entram pela declaração completa — o typeToString do lado
+// estático devolve só `typeof Klass`, ocultando membros e construtores.
+const declarationRank = (declaration) => {
+	if (ts.isVariableDeclaration(declaration)) return 0;
+	if (ts.isFunctionDeclaration(declaration)) return 1;
+	if (ts.isClassDeclaration(declaration)) return 2;
+	if (ts.isEnumDeclaration(declaration)) return 3;
+	if (ts.isInterfaceDeclaration(declaration)) return 4;
+	if (ts.isTypeAliasDeclaration(declaration)) return 5;
+	if (ts.isModuleDeclaration(declaration)) return 6;
+	return 7;
+};
+
+function describeExport(checker, symbol, entryFile) {
 	const aliased = aliasedSymbol(checker, symbol);
-	const declarations = aliased.declarations ?? [];
-	const declaration = declarations[0];
-	const nature = ` // natureza: ${exportNature(checker, symbol)}`;
-	if (
-		declaration &&
-		(ts.isInterfaceDeclaration(declaration) || ts.isTypeAliasDeclaration(declaration))
-	) {
-		const described = declarations.map((item) => describeDeclaration(checker, item)).join('\n');
-		// Reexport com alias (`export type { Internal as Public }`): a
-		// declaração de origem não carrega o nome público, então registrá-lo
-		// explicitamente — renomear o alias é quebra para consumidores.
-		if (aliased.name !== symbol.name) {
-			return `export type ${symbol.name} = ${aliased.name};\n${described}${nature}`;
-		}
-		return `${described}${nature}`;
-	}
-	const type = checker.getTypeOfSymbolAtLocation(symbol, declaration);
-	const typeText = normalizeTypeText(
-		checker.typeToString(type, undefined, ts.TypeFormatFlags.NoTruncation),
+	const declarations = [...(aliased.declarations ?? [])]
+		.filter((declaration) => declarationRank(declaration) < 7)
+		.sort(
+			(a, b) =>
+				declarationRank(a) - declarationRank(b) ||
+				a.getSourceFile().fileName.localeCompare(b.getSourceFile().fileName) ||
+				a.pos - b.pos,
+		);
+	const nature = exportNature(checker, symbol, entryFile);
+	const lines = [];
+	// Reexport com alias (`export type { Internal as Public }`, classe
+	// renomeada etc.): as declarações de origem não carregam o nome público,
+	// então registrá-lo explicitamente — renomear o alias é quebra. A linha
+	// de const abaixo já usa o nome público, então só é necessária quando há
+	// declaração nomeada de origem (interface, classe, função, namespace…).
+	const hasNamedDeclaration = declarations.some(
+		(declaration) => !ts.isVariableDeclaration(declaration),
 	);
-	return `export const ${symbol.name}: ${typeText};${nature}`;
+	if (aliased.name !== symbol.name && hasNamedDeclaration) {
+		lines.push(
+			nature === 'tipo'
+				? `export type ${symbol.name} = ${aliased.name};`
+				: `export { ${aliased.name} as ${symbol.name} };`,
+		);
+	}
+	const functionCount = declarations.filter((item) => ts.isFunctionDeclaration(item)).length;
+	for (const declaration of declarations) {
+		if (ts.isVariableDeclaration(declaration)) {
+			const type = checker.getTypeOfSymbolAtLocation(symbol, declaration);
+			const typeText = normalizeTypeText(
+				checker.typeToString(type, undefined, ts.TypeFormatFlags.NoTruncation),
+			);
+			lines.push(`export const ${symbol.name}: ${typeText};`);
+		} else if (ts.isFunctionDeclaration(declaration) && functionCount === 1) {
+			// Função única: assinatura resolvida, como as consts de componente.
+			// Overloads entram pela declaração de cada assinatura (abaixo),
+			// porque o typeToString os funde e pode esconder mudanças.
+			const type = checker.getTypeOfSymbolAtLocation(symbol, declaration);
+			const typeText = normalizeTypeText(
+				checker.typeToString(type, undefined, ts.TypeFormatFlags.NoTruncation),
+			);
+			lines.push(`export const ${symbol.name}: ${typeText};`);
+		} else {
+			lines.push(describeDeclaration(checker, declaration));
+		}
+	}
+	if (lines.length === 0) {
+		const type = checker.getTypeOfSymbolAtLocation(symbol, aliased.declarations?.[0]);
+		const typeText = normalizeTypeText(
+			checker.typeToString(type, undefined, ts.TypeFormatFlags.NoTruncation),
+		);
+		lines.push(`export const ${symbol.name}: ${typeText};`);
+	}
+	return `${lines.join('\n')} // natureza: ${nature}`;
 }
 
 // Declarações que podem compor a superfície pública quando referenciadas.
@@ -319,7 +478,7 @@ export async function generateApiSnapshot({
 			const exports = checker
 				.getExportsOfModule(checker.getSymbolAtLocation(sourceFile))
 				.sort((a, b) => a.name.localeCompare(b.name));
-			const lines = exports.map((symbol) => describeExport(checker, symbol));
+			const lines = exports.map((symbol) => describeExport(checker, symbol, sourceFile));
 			const internal = collectInternalDeclarations(checker, rootDir, exports);
 			if (internal.length > 0) {
 				lines.push(

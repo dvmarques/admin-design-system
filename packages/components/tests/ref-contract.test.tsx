@@ -21,9 +21,11 @@ const options = [
 ];
 
 /**
- * Compile-time contract (checked with `tsc`): every migrated component accepts
- * an omitted ref, an explicit `undefined`, an object ref and a callback ref
- * under `exactOptionalPropertyTypes`.
+ * Compile-time contract: every migrated component accepts an omitted ref, an
+ * explicit `undefined`, an object ref and a callback ref under
+ * `exactOptionalPropertyTypes`. This file is typechecked by the package
+ * `typecheck` script via `tsconfig.type-tests.json` (the main tsconfig only
+ * includes `src/**`), so a regression in the ref props fails CI.
  */
 const typeContract: ReactElement[] = [
 	<AdsButton key="b1" ref={undefined}>

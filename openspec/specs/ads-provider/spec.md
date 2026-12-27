@@ -39,6 +39,11 @@ Os onze componentes com prop `labels` de textos de interface (quatro em `compone
 - **WHEN** o provider e a prop local definem chaves diferentes do mesmo componente
 - **THEN** cada chave usa o nível mais específico que a define, e a prop local vence nas chaves que ela define
 
+#### Scenario: Tradução parcial da paginação sem nome incompatível
+
+- **WHEN** um provider ou a prop local muda `previousText`/`nextText` da `AdsPagination` sem definir `previous`/`next` no mesmo nível
+- **THEN** o nome acessível deriva do texto efetivo (ou preserva um nome herdado que já contém esse texto), sem herdar nome incompatível de nível anterior nem o padrão pt-BR; nomes explícitos no mesmo nível ou na prop local são preservados e, sem override, valem os padrões pt-BR
+
 ### Requirement: Locale do provider
 
 `AdsDatePicker`, `AdsFilterBar` e `AdsNotificationCenter` SHALL usar o `locale` do provider quando a prop local `locale` não é passada. A prop local MUST vencer o provider. Sem provider e sem prop local, cada componente MUST manter seu padrão atual, inclusive o formato de data das notificações no locale do runtime.

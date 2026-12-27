@@ -13,7 +13,7 @@ import {
 } from '../src/data-table';
 import { AdsTable } from '../src/data-table-root';
 import { AdsDatePicker } from '../src/date-picker';
-import { AdsPagination } from '../src/pagination';
+import { AdsPagination, type AdsPaginationLinkProps } from '../src/pagination';
 import { AdsThemeControl } from '../src/theme-control';
 import { AdsTimePicker } from '../src/time-picker';
 import { renderWithTheme } from './test-utils';
@@ -231,7 +231,11 @@ describe('componentes de components lendo o provider', () => {
 
 	it.each(['light', 'dark'] as const)('sem violações axe no tema %s', async (theme) => {
 		const { container } = renderWithTheme(
-			<AdsProvider density="compact" locale="en-US">
+			<AdsProvider
+				density="compact"
+				labels={{ pagination: { nextText: 'Next', previousText: 'Previous' } }}
+				locale="en-US"
+			>
 				<AdsPagination onPageChange={() => undefined} page={2} pageCount={5} />
 				<AdsTable aria-label="Customers">
 					<AdsTableBody>
@@ -245,5 +249,166 @@ describe('componentes de components lendo o provider', () => {
 		);
 		const results = await axe.run(container);
 		expect(results.violations).toHaveLength(0);
+	});
+});
+
+describe('AdsPagination: par texto/nome acessível por nível', () => {
+	it('sem override, preserva os padrões pt-BR de texto e nome', () => {
+		render(<AdsPagination onPageChange={() => undefined} page={2} pageCount={5} />);
+		expect(screen.getByRole('button', { name: 'Página anterior' })).toHaveTextContent('Anterior');
+		expect(screen.getByRole('button', { name: 'Próxima página' })).toHaveTextContent('Próxima');
+	});
+
+	it('provider parcial só com texto deriva o nome acessível do texto efetivo', () => {
+		render(
+			<AdsProvider labels={{ pagination: { nextText: 'Next', previousText: 'Previous' } }}>
+				<AdsPagination onPageChange={() => undefined} page={2} pageCount={5} />
+			</AdsProvider>,
+		);
+		expect(screen.getByRole('button', { name: 'Previous', exact: true })).toHaveTextContent(
+			'Previous',
+		);
+		expect(screen.getByRole('button', { name: 'Next', exact: true })).toHaveTextContent('Next');
+	});
+
+	it('provider aninhado que muda só o texto não herda nome incompatível do externo', () => {
+		const { rerender } = render(
+			<AdsProvider
+				labels={{
+					pagination: {
+						next: 'Next page',
+						nextText: 'Next',
+						previous: 'Previous page',
+						previousText: 'Previous',
+					},
+				}}
+			>
+				<AdsProvider labels={{ pagination: { nextText: 'Forward' } }}>
+					<AdsPagination onPageChange={() => undefined} page={2} pageCount={5} />
+				</AdsProvider>
+			</AdsProvider>,
+		);
+		expect(screen.getByRole('button', { name: 'Previous page' })).toHaveTextContent('Previous');
+		expect(screen.getByRole('button', { name: 'Forward', exact: true })).toHaveTextContent(
+			'Forward',
+		);
+
+		// Nome explícito no mesmo nível do texto novo é preservado.
+		rerender(
+			<AdsProvider
+				labels={{
+					pagination: {
+						next: 'Next page',
+						nextText: 'Next',
+						previous: 'Previous page',
+						previousText: 'Previous',
+					},
+				}}
+			>
+				<AdsProvider labels={{ pagination: { next: 'Forward page', nextText: 'Forward' } }}>
+					<AdsPagination onPageChange={() => undefined} page={2} pageCount={5} />
+				</AdsProvider>
+			</AdsProvider>,
+		);
+		expect(screen.getByRole('button', { name: 'Forward page' })).toHaveTextContent('Forward');
+	});
+
+	it('nome herdado que já contém o novo texto é preservado', () => {
+		render(
+			<AdsProvider labels={{ pagination: { next: 'Next page', nextText: 'Next page' } }}>
+				<AdsProvider labels={{ pagination: { nextText: 'Next' } }}>
+					<AdsPagination onPageChange={() => undefined} page={2} pageCount={5} />
+				</AdsProvider>
+			</AdsProvider>,
+		);
+		expect(screen.getByRole('button', { name: 'Next page' })).toHaveTextContent('Next');
+	});
+
+	it('prop local só com texto deriva o nome; nome explícito local é preservado', () => {
+		const { rerender } = render(
+			<AdsProvider
+				labels={{
+					pagination: {
+						next: 'Next page',
+						nextText: 'Next',
+						previous: 'Previous page',
+						previousText: 'Previous',
+					},
+				}}
+			>
+				<AdsPagination
+					labels={{ nextText: 'Forward', previousText: 'Back' }}
+					onPageChange={() => undefined}
+					page={2}
+					pageCount={5}
+				/>
+			</AdsProvider>,
+		);
+		expect(screen.getByRole('button', { name: 'Back', exact: true })).toHaveTextContent('Back');
+		expect(screen.getByRole('button', { name: 'Forward', exact: true })).toHaveTextContent(
+			'Forward',
+		);
+
+		rerender(
+			<AdsProvider labels={{ pagination: { nextText: 'Next', previousText: 'Previous' } }}>
+				<AdsPagination
+					labels={{ next: 'Next page', previous: 'Previous page' }}
+					onPageChange={() => undefined}
+					page={2}
+					pageCount={5}
+				/>
+			</AdsProvider>,
+		);
+		expect(screen.getByRole('button', { name: 'Previous page' })).toHaveTextContent('Previous');
+		expect(screen.getByRole('button', { name: 'Next page' })).toHaveTextContent('Next');
+	});
+
+	it('modo de setas mantém as setas e usa o nome derivado do texto traduzido', () => {
+		render(
+			<AdsProvider labels={{ pagination: { nextText: 'Next', previousText: 'Previous' } }}>
+				<AdsPagination
+					navigationMode="arrows"
+					onPageChange={() => undefined}
+					page={2}
+					pageCount={5}
+				/>
+			</AdsProvider>,
+		);
+		expect(screen.getByRole('button', { name: 'Previous', exact: true })).toHaveTextContent('‹');
+		expect(screen.getByRole('button', { name: 'Next', exact: true })).toHaveTextContent('›');
+	});
+
+	it('renderPageLink recebe o nome acessível derivado', () => {
+		const renderPageLink = (page: number, props: AdsPaginationLinkProps) => (
+			<a href={`/pagina/${page}`} {...props} />
+		);
+		render(
+			<AdsProvider labels={{ pagination: { nextText: 'Next', previousText: 'Previous' } }}>
+				<AdsPagination page={2} pageCount={5} renderPageLink={renderPageLink} />
+			</AdsProvider>,
+		);
+		expect(screen.getByRole('link', { name: 'Previous', exact: true })).toHaveAttribute(
+			'href',
+			'/pagina/1',
+		);
+		expect(screen.getByRole('link', { name: 'Next', exact: true })).toHaveAttribute(
+			'href',
+			'/pagina/3',
+		);
+	});
+
+	it('texto vazio não apaga o nome acessível herdado ou padrão', () => {
+		render(
+			<AdsProvider labels={{ pagination: { nextText: '', previous: 'Previous page' } }}>
+				<AdsPagination
+					labels={{ previousText: '' }}
+					onPageChange={() => undefined}
+					page={2}
+					pageCount={5}
+				/>
+			</AdsProvider>,
+		);
+		expect(screen.getByRole('button', { name: 'Previous page' })).toBeVisible();
+		expect(screen.getByRole('button', { name: 'Próxima página' })).toBeVisible();
 	});
 });

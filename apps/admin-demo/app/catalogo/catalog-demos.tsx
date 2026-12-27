@@ -2244,7 +2244,12 @@ export function ProviderDemo() {
 					english
 						? {
 								datePicker: { openCalendar: 'Open calendar' },
-								pagination: { nextText: 'Next', previousText: 'Previous' },
+								pagination: {
+									next: 'Next page',
+									nextText: 'Next',
+									previous: 'Previous page',
+									previousText: 'Previous',
+								},
 								themeControl: { group: 'Theme', system: 'System' },
 							}
 						: undefined

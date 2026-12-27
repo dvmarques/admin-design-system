@@ -448,8 +448,8 @@ export const PaginationLocalizedLoading: Story = {
 					labels={{
 						previousText: 'Back',
 						nextText: 'Forward',
-						previous: 'Previous page',
-						next: 'Next page',
+						previous: 'Back to previous page',
+						next: 'Forward to next page',
 						jump: 'Go to page',
 						jumpButton: 'Go',
 						jumpError: 'Invalid page',

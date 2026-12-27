@@ -90,7 +90,12 @@ export function CustomersPage() {
 		<AdsProvider
 			density="compact"
 			labels={{
-				pagination: { nextText: 'Next', previousText: 'Previous' },
+				pagination: {
+					next: 'Next page',
+					nextText: 'Next',
+					previous: 'Previous page',
+					previousText: 'Previous',
+				},
 				smartTable: { emptyTitle: 'No records found' },
 			}}
 			locale="en-US"
@@ -2073,7 +2078,13 @@ Ao trocar `labels.previousText` ou `labels.nextText`, atualize também
 `labels.previous` ou `labels.next`: o nome acessível deve conter o texto
 visível, inclusive com `previousContent`/`nextContent` customizados. Exemplo:
 `labels={{ previousText: "Voltar", previous: "Voltar uma página", nextText: "Avançar", next: "Avançar uma página" }}`.
-No modo de setas sem texto, mantenha nomes acessíveis descritivos.
+Se um nível (provider ou prop local) muda só o texto, sem o nome correspondente
+no mesmo nível, o nome acessível deriva do texto efetivo em vez de herdar um
+nome incompatível do nível anterior ou o padrão pt-BR; um nome herdado que já
+contém o novo texto, e nomes explícitos definidos no mesmo nível ou na prop
+local, são preservados. Sem nenhum override, valem os padrões
+"Anterior"/"Página anterior" e "Próxima"/"Próxima página". No modo de setas
+sem texto, mantenha nomes acessíveis descritivos.
 
 ```tsx
 <AdsPagination

@@ -44,7 +44,12 @@ export const EnglishCompact: Story = {
 			density="compact"
 			labels={{
 				datePicker: { openCalendar: 'Open calendar' },
-				pagination: { nextText: 'Next', previousText: 'Previous' },
+				pagination: {
+					next: 'Next page',
+					nextText: 'Next',
+					previous: 'Previous page',
+					previousText: 'Previous',
+				},
 				themeControl: { group: 'Theme', system: 'System' },
 			}}
 			locale="en-US"
@@ -81,13 +86,20 @@ export const DefaultsWithoutProvider: Story = {
 export const NestedProviders: Story = {
 	render: () => (
 		<AdsProvider
-			labels={{ pagination: { nextText: 'Next', previousText: 'Previous' } }}
+			labels={{
+				pagination: {
+					next: 'Next page',
+					nextText: 'Next',
+					previous: 'Previous page',
+					previousText: 'Previous',
+				},
+			}}
 			locale="en-US"
 		>
 			<div style={{ display: 'grid', gap: '1rem' }}>
 				<AdsPagination onPageChange={() => undefined} page={2} pageCount={5} />
-				<AdsProvider labels={{ pagination: { nextText: 'Forward' } }}>
-					{/* Herda locale e previousText do externo; só nextText muda. */}
+				<AdsProvider labels={{ pagination: { next: 'Forward page', nextText: 'Forward' } }}>
+					{/* Herda locale e previous do externo; nextText e seu nome acessível mudam juntos. */}
 					<AdsPagination onPageChange={() => undefined} page={2} pageCount={5} />
 				</AdsProvider>
 			</div>

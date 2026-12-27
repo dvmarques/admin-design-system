@@ -13,7 +13,7 @@ para distinguir mudanças públicas de manutenção interna.
 #### Added
 
 - Novos `AdsContextBanner` (homologação/impersonação, não dispensável por padrão) e `AdsPermissionNotice` (ação bloqueada + solicitar acesso), sobre `AdsAlert`. (#469)
-- Novo `AdsProvider` define `locale`, `labels` por componente e `density` para a subárvore, com prop local vencendo e padrões pt-BR sem provider; só a raiz `AdsTable` vira Client Component, e `AdsTableHead`/`AdsTableBody`/`AdsTableRow`/`AdsTableHeader`/`AdsTableCell`/`AdsTableCaption` continuam utilizáveis em Server Components. (#465)
+- Novo `AdsProvider` define `locale`, `labels` e `density` para a subárvore, com prop local vencendo e padrões pt-BR sem provider; na paginação, texto sem nome acessível correspondente deriva o nome do texto. Só `AdsTable` vira Client Component; suas partes continuam Server Components. (#465)
 
 #### Changed
 

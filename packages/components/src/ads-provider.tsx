@@ -81,12 +81,38 @@ export function mergeAdsLabels<T extends object>(
 	return merged as T;
 }
 
+/** Interno: nome herdado válido (contém o texto) é preservado; senão, deriva do texto. */
+export function deriveAdsPaginationAccessibleName(
+	text: string,
+	inheritedName: string | undefined,
+): string | undefined {
+	if (!text.trim()) return inheritedName;
+	const normalize = (value: string) => value.trim().replace(/\s+/g, ' ').toLowerCase();
+	return inheritedName && normalize(inheritedName).includes(normalize(text)) ? inheritedName : text;
+}
+
 function mergeLabelGroups(parent: AdsLabels, own: AdsLabels | undefined): AdsLabels {
 	if (!own) return parent;
 	const merged: Record<string, LabelOverrides> = { ...(parent as Record<string, LabelOverrides>) };
 	for (const [group, labels] of Object.entries(own as Record<string, LabelOverrides | undefined>)) {
 		if (!labels) continue;
 		merged[group] = mergeAdsLabels(merged[group] ?? {}, labels);
+	}
+	// Paginação: mudar o texto sem o nome no mesmo nível deriva o nome já na mescla,
+	// preservando a proveniência por nível; nome explícito no mesmo nível é mantido.
+	if (own.pagination) {
+		const pagination = { ...(merged.pagination ?? {}) } as Record<string, string | undefined>;
+		for (const [textKey, nameKey] of [
+			['previousText', 'previous'],
+			['nextText', 'next'],
+		] as const) {
+			const text = own.pagination[textKey];
+			if (text === undefined || own.pagination[nameKey] !== undefined) continue;
+			const name = deriveAdsPaginationAccessibleName(text, parent.pagination?.[nameKey]);
+			if (name === undefined) delete pagination[nameKey];
+			else pagination[nameKey] = name;
+		}
+		merged.pagination = pagination;
 	}
 	return merged as AdsLabels;
 }

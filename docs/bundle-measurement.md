@@ -73,3 +73,15 @@ Medição de `@dvmarques/admin-ds-components` após `npm run build` e `npm run i
 | **Delta**                                    |            |  **+7 059** (~+2,23%) | **+2 019** (~+2,14%) |
 
 Cenário `admin-public` gzip **25 356 B** exigiu **25 350 → 25 400 B** após SmartTable/overscan no admin. Limites do pacote `components` inalterados (**323 400 / 96 700 B**); medição permanece abaixo dos tetos.
+
+## Issue #461 — AdsToastProvider imperativo (27/12/2026)
+
+Medição após `npm run build` e `npm run inspect:packages`, Linux, Node 24.22.1, npm 11.19.1. Base `7ddd8c3` medida em worktree limpo no mesmo ambiente.
+
+| Referência     | JS/CSS publicados (B) | Gzip por arquivo (B) | Dist completo (B) |
+| -------------- | --------------------: | -------------------: | ----------------: |
+| Base `7ddd8c3` |               333 841 |              100 896 |           778 380 |
+| Issue #461     |               344 818 |              104 254 |           807 870 |
+| **Delta**      |           **+10 977** |           **+3 358** |       **+29 490** |
+
+O delta é o módulo novo `toast-provider` (fila, timers, posições), a apresentação compartilhada do toast e o CSS da pilha (posições, animação de entrada, cores forçadas): CSS dos cenários `components-public`/`masked-input-public` 63 249 → 64 083 B minificado (gzip 11 154 → 11 278 B) e `admin-public` 110 414 → 111 248 B (gzip 17 119 → 17 247 B). O JS dos cenários não muda (a entrada não importa o provider e o tree-shaking o remove). Limites recalibrados só onde a medição estourou, medido + ~200 B arredondados: `components` 334 050 → 345 050 B e gzip 101 100 → 104 450 B (`browser-budget.json`), baseline de distribuição 707 800 → 734 650 B (limite com tolerância de 10%: 808 115 B), `components-public`/`masked-input-public` CSS gzip 11 200 → 11 500 B e `admin-public` CSS 110 500 → 111 450 B, gzip 17 150 → 17 450 B (`scenario-budget.json`).

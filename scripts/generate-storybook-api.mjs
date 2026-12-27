@@ -34,6 +34,7 @@ const excluded = new Set([
 	'useAdsAdminShell',
 	'useAdsContext',
 	'AdsContext',
+	'useAdsToast',
 ]);
 const optionalExcluded = new Set([
 	'ADS_HIGHLIGHTED_CODE_LANGUAGES',

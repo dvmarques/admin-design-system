@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import type { AdsDatePickerLabels } from './date-picker.js';
+import type { AdsToastLabels } from './overlay-toast.js';
 import type { AdsPaginationLabels } from './pagination.js';
 import type { AdsThemeControlLabels } from './theme-control.js';
 import type { AdsTimePickerLabels } from './time-picker.js';
@@ -21,6 +22,7 @@ export interface AdsLabels {
 	pagination?: Partial<AdsPaginationLabels> | undefined;
 	themeControl?: AdsThemeControlLabels | undefined;
 	timePicker?: AdsTimePickerLabels | undefined;
+	toast?: AdsToastLabels | undefined;
 }
 
 export interface AdsProviderProps {

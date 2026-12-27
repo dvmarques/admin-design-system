@@ -20,7 +20,7 @@ Cada página apresenta nome, propósito, pacote de importação público, campos
 
 A origem exata do tipo é apontada na ficha para auditoria. O comportamento do componente e seus tipos exportados prevalecem sobre a documentação quando ela estiver desatualizada. No caso de componentes sem interface `*Props` local, a ficha expõe o tipo/composição de origem e os exemplos; recomenda-se complementar as partes relevantes com observação explícita.
 
-Exclusões intencionais (sem UI independente): `fixtureVariants`, `getAdsPaginationItems`, `getAdsSmartTableCsv` e `useAdsAdminShell`. No pacote opcional de highlighted code, também são excluídos `ADS_HIGHLIGHTED_CODE_LANGUAGES`, `languageLabel`, `normalizeHighlightedLanguage` e `registerHighlightedLanguageLoader`. Um novo export público de UI não é excluído automaticamente.
+Exclusões intencionais (sem UI independente): `fixtureVariants`, `getAdsPaginationItems`, `getAdsSmartTableCsv`, `useAdsAdminShell`, `useAdsContext`, `AdsContext` e `useAdsToast` (hooks exercitados pelas demos dos respectivos providers). No pacote opcional de highlighted code, também são excluídos `ADS_HIGHLIGHTED_CODE_LANGUAGES`, `languageLabel`, `normalizeHighlightedLanguage` e `registerHighlightedLanguageLoader`. Um novo export público de UI não é excluído automaticamente.
 
 ## Validação exigida
 

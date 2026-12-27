@@ -59,6 +59,9 @@ import {
 	AdsPopover,
 	AdsTooltip,
 	AdsToast,
+	AdsToastProvider,
+	useAdsToast,
+	type AdsToastPosition,
 	AdsAlert,
 	AdsContextBanner,
 	AdsPermissionNotice,
@@ -1244,6 +1247,93 @@ export function ToastDemo() {
 				Operação de demonstração: {variant}
 			</AdsToast>
 		</>
+	);
+}
+
+function ToastProviderControls({
+	onPositionChange,
+	position,
+}: {
+	onPositionChange: (position: AdsToastPosition) => void;
+	position: AdsToastPosition;
+}) {
+	const toast = useAdsToast();
+	const [items, setItems] = useState(['Ana Souza', 'Bia Lima', 'Caio Prado']);
+	return (
+		<div style={{ display: 'grid', gap: '1rem', width: '100%' }}>
+			<AdsField label="Posição da pilha">
+				<AdsSelect
+					value={position}
+					onChange={(event) => onPositionChange(event.target.value as AdsToastPosition)}
+				>
+					{[
+						'top-left',
+						'top-center',
+						'top-right',
+						'bottom-left',
+						'bottom-center',
+						'bottom-right',
+					].map((value) => (
+						<option key={value} value={value}>
+							{value}
+						</option>
+					))}
+				</AdsSelect>
+			</AdsField>
+			<div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+				<AdsButton onClick={() => toast.success('Registro salvo com sucesso.')}>Sucesso</AdsButton>
+				<AdsButton onClick={() => toast.error('Falha ao salvar. Tente novamente.')}>Erro</AdsButton>
+				<AdsButton
+					onClick={() => {
+						const id = toast.info('Salvando registro…', {
+							dismissible: false,
+							duration: null,
+						});
+						window.setTimeout(
+							() => toast.update(id, { message: 'Registro salvo.', variant: 'success' }),
+							1500,
+						);
+					}}
+					variant="secondary"
+				>
+					Carregamento → sucesso
+				</AdsButton>
+				<AdsButton
+					onClick={() => {
+						for (let index = 1; index <= 6; index += 1) {
+							toast.info(`Notificação ${index} da fila`, { duration: 4000 });
+						}
+					}}
+					variant="secondary"
+				>
+					Disparar 6 (fila)
+				</AdsButton>
+			</div>
+			<p role="status">Itens: {items.join(', ') || 'nenhum'}</p>
+			<AdsButton
+				disabled={items.length === 0}
+				onClick={() => {
+					const [removed, ...rest] = items;
+					setItems(rest);
+					toast.success(`${removed} foi removido.`, {
+						action: { label: 'Desfazer', onAction: () => setItems(items) },
+						duration: 8000,
+					});
+				}}
+				variant="secondary"
+			>
+				Remover primeiro (Desfazer)
+			</AdsButton>
+		</div>
+	);
+}
+
+export function ToastProviderDemo() {
+	const [position, setPosition] = useState<AdsToastPosition>('bottom-right');
+	return (
+		<AdsToastProvider position={position}>
+			<ToastProviderControls onPositionChange={setPosition} position={position} />
+		</AdsToastProvider>
 	);
 }
 
@@ -2705,6 +2795,7 @@ export const catalogDemos = {
 	Popover: PopoverDemo,
 	Tooltip: TooltipDemo,
 	Toast: ToastDemo,
+	ToastProvider: ToastProviderDemo,
 	Alert: AlertDemo,
 	ContextBanner: ContextBannerDemo,
 	PermissionNotice: PermissionNoticeDemo,

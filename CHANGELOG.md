@@ -12,6 +12,7 @@ para distinguir mudanças públicas de manutenção interna.
 
 #### Added
 
+- Novos `AdsToastProvider` e `useAdsToast`: pilha imperativa com fila, auto-dismiss com pausa em hover/foco, ação (Desfazer), atualização carregamento→sucesso/erro e posição configurável; `labels.toast.close` nomeia o fechar. `AdsToast` solo inalterado. (#461)
 - Novos `AdsContextBanner` (homologação/impersonação, não dispensável por padrão) e `AdsPermissionNotice` (ação bloqueada + solicitar acesso), sobre `AdsAlert`. (#469)
 - Novo `AdsProvider` define `locale`, `labels` e `density` para a subárvore, com prop local vencendo e padrões pt-BR sem provider; na paginação, texto sem nome acessível correspondente deriva o nome do texto. Só `AdsTable` vira Client Component; suas partes continuam Server Components. (#465)
 

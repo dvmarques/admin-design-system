@@ -377,6 +377,14 @@
 				"empty": "Estado não exposto pelo próprio export nesta composição; não inferir da família feedback"
 			}
 		},
+		"AdsToastProvider": {
+			"profile": "feedback",
+			"review": "Pendente",
+			"states": ["default", "open", "closed", "loading", "error", "success"],
+			"notApplicable": {
+				"empty": "Pilha vazia não renderiza estado visual próprio; não inferir da família feedback"
+			}
+		},
 		"AdsEmptyState": {
 			"profile": "feedback",
 			"review": "Aprovado (Usuário desta conversa, 15/11/2026)",

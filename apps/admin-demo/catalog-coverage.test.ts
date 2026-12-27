@@ -29,6 +29,7 @@ const exclusions = [
 	'useAdsAdminShell',
 	'useAdsContext',
 	'AdsContext',
+	'useAdsToast',
 ];
 // Pacotes opcionais incluídos no catálogo: todo export runtime é considerado UI e exige rota,
 // exceto os utilitários sem interface listados explicitamente (um novo export visual falha o teste).

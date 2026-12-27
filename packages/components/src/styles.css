@@ -469,6 +469,60 @@
 	}
 }
 
+/*
+ * AdsToastProvider: entrada curta na pilha (sem saída animada, para fila, foco e anúncio
+ * permanecerem previsíveis). O toast declarativo solo não anima, como antes.
+ */
+@keyframes ads-toast-in {
+	from {
+		opacity: 0;
+		transform: translateY(0.5rem);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+.ads-toast-provider-item {
+	animation: ads-toast-in var(--ads-motion-normal) var(--ads-motion-easing);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ads-toast-provider-item {
+		animation: none;
+	}
+}
+
+/*
+ * AdsToast em cores forçadas: a cor da borda da variante é descartada, então a severidade
+ * também é distinguida pelo estilo da borda, no mesmo padrão do AdsAlert.
+ */
+@media (forced-colors: active) {
+	.ads-toast {
+		border-color: CanvasText;
+	}
+
+	.ads-toast[data-variant='warning'] {
+		border-style: dashed;
+	}
+
+	.ads-toast[data-variant='error'] {
+		border-style: double;
+		border-width: 4px;
+	}
+
+	.ads-toast-close,
+	.ads-toast-action {
+		border-color: ButtonText;
+	}
+
+	.ads-toast-close:focus-visible,
+	.ads-toast-action:focus-visible {
+		outline-color: Highlight;
+	}
+}
+
 select.ads-select:not([multiple]):not([size]) {
 	appearance: none;
 	padding-inline-end: 2.25rem;

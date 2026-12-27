@@ -14,9 +14,26 @@ export function catalogSnippets() {
 		ts.ScriptKind.TSX,
 	);
 	const imports = file.statements.filter(ts.isImportDeclaration);
+	const functions = file.statements.filter(ts.isFunctionDeclaration);
+	const demos = functions.filter((node) => node.name.text.endsWith('Demo'));
+	// Helpers locais (ex.: controles que chamam hook dentro de um provider da demo) entram no
+	// snippet da demo que os referencia, para o código exibido continuar autocontido.
+	const helpers = functions.filter((node) => !node.name.text.endsWith('Demo'));
 	return Object.fromEntries(
-		file.statements.filter(ts.isFunctionDeclaration).map((node) => {
-			const body = node.getText(file);
+		demos.map((node) => {
+			const included = [];
+			let body = node.getText(file);
+			for (let pending = true; pending;) {
+				pending = false;
+				for (const helper of helpers) {
+					if (included.includes(helper)) continue;
+					if (new RegExp(`\\b${helper.name.text}\\b`).test(body)) {
+						included.push(helper);
+						body = `${helper.getText(file)}\n\n${body}`;
+						pending = true;
+					}
+				}
+			}
 			const required = imports.flatMap((declaration) => {
 				const defaultName = declaration.importClause?.name?.text;
 				const defaultImport =

@@ -90,7 +90,7 @@ O provider MUST empilhar os toasts visíveis sem sobreposição e MUST limitar q
 
 ### Requirement: Auto-dismiss configurável com pausa
 
-Cada toast MUST ser removido automaticamente após sua duração (`duration` em milissegundos, por toast ou padrão do provider de 5000 ms), salvo quando a duração é persistente (`null` ou `Infinity`). Hover ou foco dentro do toast MUST pausar a contagem, e a saída MUST retomá-la pelo tempo restante, sem reiniciar.
+Cada toast MUST ser removido após sua duração (`duration` em ms, por toast ou padrão do provider de 5000 ms), salvo duração persistente (`null`/`Infinity`). Hover e foco dentro do toast MUST pausar a contagem de forma independente, retomando pelo tempo restante ao sair de ambos. A pausa por foco MUST ser reconciliada com o foco real após alterações de conteúdo/controles, antes de armar o temporizador.
 
 #### Scenario: Toast expira sozinho
 
@@ -109,7 +109,7 @@ Cada toast MUST ser removido automaticamente após sua duração (`duration` em 
 
 ### Requirement: Atualização de toast existente
 
-`update(id, options)` MUST atualizar mensagem, variante, duração, ação e demais opções do toast identificado, sem remontá-lo nem mover o foco, reiniciando o temporizador. Sem `duration` no update, uma mudança de variante MUST adotar a duração padrão do provider. `dismiss` e `update` de identificador desconhecido ou já removido MUST ser no-op. Disparar com `id` explícito já existente MUST substituir o conteúdo no lugar, mantendo a posição na fila.
+`update(id, options)` MUST atualizar mensagem, variante, duração, ação, `announcement` e demais opções sem remontar o toast, reiniciando o temporizador pela duração cheia. Sem `duration`, mudar a variante MUST adotar o padrão do provider. Se o update remover o controle focado, o foco MUST ir a outro controle do toast ou à origem, sem roubar de quem já mudou de elemento. `dismiss`/`update` de id desconhecido MUST ser no-op e `id` explícito repetido MUST substituir no lugar.
 
 #### Scenario: Carregamento vira sucesso
 
@@ -132,7 +132,7 @@ Um toast MAY oferecer uma ação (`action` com `label` e `onAction`), exibida co
 
 ### Requirement: Posição configurável da pilha
 
-O provider MUST aceitar `position` (`top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center` ou `bottom-right`), com padrão `bottom-right`. Em telas estreitas, a pilha MUST ocupar a largura disponível sem overflow horizontal, em qualquer posição.
+O provider MUST aceitar `position` (quatro cantos e centros superior/inferior), com padrão `bottom-right`. Em telas estreitas, a pilha MUST ocupar a largura disponível sem overflow horizontal. A altura MUST ser limitada a `calc(100dvh - 2rem)` (com fallback) e, ao transbordar, a pilha MUST rolar verticalmente por teclado, toque e roda, preservando ordem, largura e `pointer-events` só nos toasts.
 
 #### Scenario: Pilha no canto superior esquerdo
 
@@ -144,14 +144,37 @@ O provider MUST aceitar `position` (`top-left`, `top-center`, `top-right`, `bott
 - **WHEN** um toast é exibido numa viewport estreita com posição central
 - **THEN** o toast ocupa a largura disponível com margens, sem overflow horizontal
 
-### Requirement: Anúncio, foco e labels na pilha
+#### Scenario: Pilha alta em viewport estreita
 
-Toasts da pilha MUST anunciar com urgência compatível com a variante, sem roubar o foco e disponíveis com modal aberto. O nome do fechar MUST vir de `labels.toast.close` do `AdsProvider`, com o `closeLabel` do toast vencendo. Dispensar um toast com foco MUST devolver o foco a quem o disparou, se ainda existir. Entrada MUST respeitar movimento reduzido e a variante MUST ser distinguível em cores forçadas.
+- **WHEN** quatro toasts visíveis transbordam a altura de uma viewport estreita e baixa
+- **THEN** a pilha rola verticalmente dentro de `calc(100dvh - 2rem)`, sem overflow horizontal, a região rolável é focável e nomeada, e o último controle de fechar continua alcançável por teclado
+
+### Requirement: Anúncio acessível na pilha
+
+O provider MUST manter regiões anunciadoras persistentes polida/assertiva, vazias na montagem, na camada de toast; a superfície visual da pilha MUST NOT ser região viva (o solo mantém o anúncio próprio). Cada toast visível MUST ocupar um nó na região da severidade, preservando simultâneas e repetidas, sem roubar foco e disponível com modal. Toast em fila MUST NOT anunciar antes da promoção; `update` de mensagem ou variante MUST reanunciar, inclusive mudando de região.
 
 #### Scenario: Erro na pilha não rouba foco
 
 - **WHEN** `toast.error('Falha ao salvar')` é chamado com o foco num campo do formulário
 - **THEN** a mensagem é anunciada assertivamente e o foco permanece no campo
+
+#### Scenario: Mensagens simultâneas, repetidas e mudança de severidade
+
+- **WHEN** dois toasts com o mesmo texto e um erro são disparados ao mesmo tempo, e depois um `update` muda um deles de `info` para `error` com o mesmo texto
+- **THEN** a região polida contém um nó para cada texto repetido, a assertiva contém o erro, e o toast atualizado passa a anunciar na região assertiva sem duplicar na polida
+
+### Requirement: Texto anunciado do toast
+
+O texto anunciado MUST ser o `announcement` explícito quando informado (vazio suprime); sem ele, MUST ser extraído do texto apresentado da mensagem renderizada, sem duplicar interativos nem ocultar controles. A validação com tecnologia assistiva real segue pendente e MUST ser documentada como limitação.
+
+#### Scenario: Conteúdo rico com anúncio explícito
+
+- **WHEN** um toast só com ícone é disparado com `announcement: 'Registro salvo.'`
+- **THEN** a região anunciadora contém "Registro salvo." e o conteúdo visual permanece como apresentado
+
+### Requirement: Foco e labels na pilha
+
+O nome do fechar MUST vir de `labels.toast.close` do `AdsProvider`, com o `closeLabel` do toast vencendo, e a região rolável da pilha MUST ser nomeada por `labels.toast.region`. Dispensar um toast com foco MUST devolver o foco a quem o disparou, se ainda existir. Entrada MUST respeitar movimento reduzido e a variante MUST ser distinguível em cores forçadas.
 
 #### Scenario: Fechar traduzido pelo provider de labels
 
@@ -162,3 +185,8 @@ Toasts da pilha MUST anunciar com urgência compatível com a variante, sem roub
 
 - **WHEN** o usuário tabula até o fechar de um toast e o aciona
 - **THEN** o toast é removido e o foco volta ao elemento que estava focado quando o toast foi disparado
+
+#### Scenario: Controle focado removido por update
+
+- **WHEN** o usuário está com o foco na ação de um toast e um `update` remove a ação (`action: null`)
+- **THEN** o foco vai para o controle de fechar do mesmo toast, a contagem reinicia pela duração cheia e continua pausada enquanto o foco estiver dentro, mesmo se o hover sair

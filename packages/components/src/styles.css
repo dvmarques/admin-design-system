@@ -470,9 +470,37 @@
 }
 
 /*
- * AdsToastProvider: entrada curta na pilha (sem saída animada, para fila, foco e anúncio
- * permanecerem previsíveis). O toast declarativo solo não anima, como antes.
+ * AdsToastProvider: pilha com altura máxima da viewport dinâmica (fallback `100vh`) e rolagem
+ * vertical só quando transborda (`data-scrollable`, medido no provider) — sem transbordo, a
+ * sombra dos toasts não é cortada. A rolagem é operável por teclado (região focável), toque e
+ * roda sobre os toasts; `pointer-events` continua só nos itens. Entrada curta na pilha (sem
+ * saída animada, para fila, foco e anúncio permanecerem previsíveis). O toast declarativo solo
+ * não anima, como antes.
  */
+.ads-toast-viewport {
+	box-sizing: border-box;
+	max-height: calc(100vh - 2rem);
+	max-height: calc(100dvh - 2rem);
+}
+
+.ads-toast-viewport[data-scrollable='true'] {
+	overflow-x: hidden;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scroll-padding-block: 0.5rem;
+	touch-action: pan-y;
+}
+
+.ads-toast-viewport:focus-visible {
+	outline: 2px solid var(--ads-color-focus);
+	outline-offset: -2px;
+}
+
+/* Mensagem da pilha: palavras longas quebram em vez de gerar overflow horizontal. */
+.ads-toast-message {
+	overflow-wrap: anywhere;
+}
+
 @keyframes ads-toast-in {
 	from {
 		opacity: 0;
@@ -518,7 +546,8 @@
 	}
 
 	.ads-toast-close:focus-visible,
-	.ads-toast-action:focus-visible {
+	.ads-toast-action:focus-visible,
+	.ads-toast-viewport:focus-visible {
 		outline-color: Highlight;
 	}
 }

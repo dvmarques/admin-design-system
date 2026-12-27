@@ -54,6 +54,30 @@ function advance(ms: number) {
 	});
 }
 
+/** Superfícies visuais da pilha (não são regiões vivas; quem anuncia é a região persistente). */
+function visualItems() {
+	return Array.from(document.querySelectorAll('.ads-toast-provider-item'));
+}
+
+function politeRegion() {
+	return screen.getByRole('status');
+}
+
+function assertiveRegion() {
+	return screen.getByRole('alert');
+}
+
+function announcementTexts(region: HTMLElement) {
+	return Array.from(region.children, (child) => child.textContent);
+}
+
+/** O texto existe no toast visual e na região anunciadora; estas consultas miram o visual. */
+function toastVisible(text: string) {
+	return visualItems().some((item) =>
+		item.querySelector('.ads-toast-message')?.textContent?.includes(text),
+	);
+}
+
 describe('AdsToastProvider e useAdsToast', () => {
 	beforeEach(() => {
 		vi.useFakeTimers();
@@ -75,11 +99,17 @@ describe('AdsToastProvider e useAdsToast', () => {
 		act(() => {
 			toast[variant](`Mensagem ${variant}`, { duration: null });
 		});
-		const item = screen.getByRole(role);
-		expect(item).toHaveAttribute('aria-live', live);
-		expect(item).toHaveAttribute('aria-atomic', 'true');
+		const region = screen.getByRole(role);
+		expect(region).toHaveAttribute('aria-live', live);
+		expect(region).toHaveAttribute('aria-atomic', 'false');
+		expect(announcementTexts(region)).toEqual([`Mensagem ${variant}`]);
+		const [item] = visualItems();
 		expect(item).toHaveAttribute('data-variant', variant);
 		expect(item).toHaveTextContent(`Mensagem ${variant}`);
+		// A superfície visual não é região viva: sem anúncio duplicado.
+		expect(item).not.toHaveAttribute('role');
+		expect(item).not.toHaveAttribute('aria-live');
+		expect(item).not.toHaveAttribute('aria-atomic');
 		expect(document.activeElement).toBe(origin);
 	});
 
@@ -93,8 +123,9 @@ describe('AdsToastProvider e useAdsToast', () => {
 		);
 		const second = show('Outro', { duration: null, variant: 'warning' });
 		expect(first).not.toBe(second);
-		expect(screen.getByText('Salvo')).toBeVisible();
-		expect(screen.getAllByRole('status')).toHaveLength(2);
+		expect(toastVisible('Salvo')).toBe(true);
+		expect(visualItems()).toHaveLength(2);
+		expect(announcementTexts(politeRegion())).toEqual(['Salvo com sucesso', 'Outro']);
 	});
 
 	it('hook sem provider lança erro nomeando o provider', () => {
@@ -113,39 +144,39 @@ describe('AdsToastProvider e useAdsToast', () => {
 		for (const message of ['Um', 'Dois', 'Três', 'Quatro']) {
 			show(message, { duration: null });
 		}
-		expect(screen.getByText('Um')).toBeVisible();
-		expect(screen.getByText('Dois')).toBeVisible();
-		expect(screen.queryByText('Três')).not.toBeInTheDocument();
-		expect(screen.queryByText('Quatro')).not.toBeInTheDocument();
+		expect(toastVisible('Um')).toBe(true);
+		expect(toastVisible('Dois')).toBe(true);
+		expect(toastVisible('Três')).toBe(false);
+		expect(toastVisible('Quatro')).toBe(false);
 
 		// Fecha pelo botão do primeiro toast para promover o próximo da fila.
 		fireEvent.click(screen.getAllByRole('button', { name: 'Fechar notificação' })[0]!);
-		expect(screen.queryByText('Um')).not.toBeInTheDocument();
-		expect(screen.getByText('Três')).toBeVisible();
-		expect(screen.queryByText('Quatro')).not.toBeInTheDocument();
+		expect(toastVisible('Um')).toBe(false);
+		expect(toastVisible('Três')).toBe(true);
+		expect(toastVisible('Quatro')).toBe(false);
 	});
 
 	it('padrão de visíveis é 4 e valores inválidos são normalizados', () => {
 		const { unmount } = setup();
 		for (let index = 1; index <= 5; index += 1) show(`Toast ${index}`, { duration: null });
-		expect(screen.getAllByRole('status')).toHaveLength(4);
+		expect(visualItems()).toHaveLength(4);
 		unmount();
 
 		setup({ maxVisible: 0 });
 		show('A', { duration: null });
 		show('B', { duration: null });
-		expect(screen.getAllByRole('status')).toHaveLength(1);
+		expect(visualItems()).toHaveLength(1);
 	});
 
 	it('maxVisible Infinity mostra todos e fracionário é truncado', () => {
 		const { unmount } = setup({ maxVisible: Number.POSITIVE_INFINITY });
 		for (let index = 1; index <= 6; index += 1) show(`Toast ${index}`, { duration: null });
-		expect(screen.getAllByRole('status')).toHaveLength(6);
+		expect(visualItems()).toHaveLength(6);
 		unmount();
 
 		setup({ maxVisible: 2.9 });
 		for (let index = 1; index <= 3; index += 1) show(`Item ${index}`, { duration: null });
-		expect(screen.getAllByRole('status')).toHaveLength(2);
+		expect(visualItems()).toHaveLength(2);
 	});
 
 	it('expira pela duração do provider e a do toast vence', () => {
@@ -153,21 +184,21 @@ describe('AdsToastProvider e useAdsToast', () => {
 		show('Padrão do provider');
 		show('Própria', { duration: 3000 });
 		advance(999);
-		expect(screen.getByText('Padrão do provider')).toBeVisible();
+		expect(toastVisible('Padrão do provider')).toBe(true);
 		advance(1);
-		expect(screen.queryByText('Padrão do provider')).not.toBeInTheDocument();
-		expect(screen.getByText('Própria')).toBeVisible();
+		expect(toastVisible('Padrão do provider')).toBe(false);
+		expect(toastVisible('Própria')).toBe(true);
 		advance(2000);
-		expect(screen.queryByText('Própria')).not.toBeInTheDocument();
+		expect(toastVisible('Própria')).toBe(false);
 	});
 
 	it('duração padrão sem prop é 5000 ms', () => {
 		setup();
 		show('Cinco segundos');
 		advance(4999);
-		expect(screen.getByText('Cinco segundos')).toBeVisible();
+		expect(toastVisible('Cinco segundos')).toBe(true);
 		advance(1);
-		expect(screen.queryByText('Cinco segundos')).not.toBeInTheDocument();
+		expect(toastVisible('Cinco segundos')).toBe(false);
 	});
 
 	it.each([
@@ -178,14 +209,14 @@ describe('AdsToastProvider e useAdsToast', () => {
 		setup();
 		show('Persistente', { duration });
 		advance(60_000);
-		expect(screen.getByText('Persistente')).toBeVisible();
+		expect(toastVisible('Persistente')).toBe(true);
 	});
 
 	it('provider com duração null torna persistente por padrão', () => {
 		setup({ duration: null });
 		show('Sem pressa');
 		advance(60_000);
-		expect(screen.getByText('Sem pressa')).toBeVisible();
+		expect(toastVisible('Sem pressa')).toBe(true);
 	});
 
 	it('temporizador só começa na promoção da fila', () => {
@@ -193,27 +224,27 @@ describe('AdsToastProvider e useAdsToast', () => {
 		show('Primeiro', { duration: 1000 });
 		show('Segundo', { duration: 1000 });
 		advance(1000);
-		expect(screen.queryByText('Primeiro')).not.toBeInTheDocument();
-		expect(screen.getByText('Segundo')).toBeVisible();
+		expect(toastVisible('Primeiro')).toBe(false);
+		expect(toastVisible('Segundo')).toBe(true);
 		advance(999);
-		expect(screen.getByText('Segundo')).toBeVisible();
+		expect(toastVisible('Segundo')).toBe(true);
 		advance(1);
-		expect(screen.queryByText('Segundo')).not.toBeInTheDocument();
+		expect(toastVisible('Segundo')).toBe(false);
 	});
 
 	it('hover pausa e retoma pelo tempo restante', () => {
 		setup();
 		show('Pausável', { duration: 3000 });
-		const item = screen.getByRole('status');
+		const [item] = visualItems();
 		advance(1000);
 		fireEvent.mouseOver(item);
 		advance(10_000);
-		expect(screen.getByText('Pausável')).toBeVisible();
+		expect(toastVisible('Pausável')).toBe(true);
 		fireEvent.mouseOut(item, { relatedTarget: document.body });
 		advance(1999);
-		expect(screen.getByText('Pausável')).toBeVisible();
+		expect(toastVisible('Pausável')).toBe(true);
 		advance(1);
-		expect(screen.queryByText('Pausável')).not.toBeInTheDocument();
+		expect(toastVisible('Pausável')).toBe(false);
 	});
 
 	it('foco dentro pausa e sair retoma pelo tempo restante', () => {
@@ -223,27 +254,28 @@ describe('AdsToastProvider e useAdsToast', () => {
 		const close = screen.getByRole('button', { name: 'Fechar notificação' });
 		act(() => close.focus());
 		advance(10_000);
-		expect(screen.getByText('Com foco')).toBeVisible();
+		expect(toastVisible('Com foco')).toBe(true);
 		act(() => screen.getByRole('button', { name: 'Origem' }).focus());
 		advance(1999);
-		expect(screen.getByText('Com foco')).toBeVisible();
+		expect(toastVisible('Com foco')).toBe(true);
 		advance(1);
-		expect(screen.queryByText('Com foco')).not.toBeInTheDocument();
+		expect(toastVisible('Com foco')).toBe(false);
 	});
 
 	it('update transforma carregamento persistente em sucesso que expira', () => {
 		setup({ duration: 2000 });
 		const id = show('Salvando…', { duration: null });
 		advance(10_000);
-		expect(screen.getByText('Salvando…')).toBeVisible();
+		expect(toastVisible('Salvando…')).toBe(true);
 		act(() => toast.update(id, { message: 'Salvo', variant: 'success' }));
-		const item = screen.getByRole('status');
+		const [item] = visualItems();
 		expect(item).toHaveAttribute('data-variant', 'success');
 		expect(item).toHaveTextContent('Salvo');
+		expect(announcementTexts(politeRegion())).toEqual(['Salvo']);
 		advance(1999);
-		expect(screen.getByText('Salvo')).toBeVisible();
+		expect(toastVisible('Salvo')).toBe(true);
 		advance(1);
-		expect(screen.queryByText('Salvo')).not.toBeInTheDocument();
+		expect(toastVisible('Salvo')).toBe(false);
 	});
 
 	it('update para erro reanuncia como alert e update sem variante mantém duração reiniciada', () => {
@@ -252,11 +284,12 @@ describe('AdsToastProvider e useAdsToast', () => {
 		advance(2000);
 		act(() => toast.update(id, { message: 'Ainda processando' }));
 		advance(2999);
-		expect(screen.getByText('Ainda processando')).toBeVisible();
+		expect(toastVisible('Ainda processando')).toBe(true);
 		act(() => toast.update(id, { message: 'Falhou', variant: 'error', duration: null }));
-		expect(screen.getByRole('alert')).toHaveTextContent('Falhou');
+		expect(announcementTexts(assertiveRegion())).toEqual(['Falhou']);
+		expect(announcementTexts(politeRegion())).toEqual([]);
 		advance(60_000);
-		expect(screen.getByText('Falhou')).toBeVisible();
+		expect(toastVisible('Falhou')).toBe(true);
 	});
 
 	it('update altera ação, dismissible e onDismiss; null remove', () => {
@@ -287,14 +320,14 @@ describe('AdsToastProvider e useAdsToast', () => {
 			toast.dismiss('inexistente');
 			toast.update('inexistente', { message: 'Nada' });
 		});
-		expect(screen.getByText('Temporário')).toBeVisible();
+		expect(toastVisible('Temporário')).toBe(true);
 		act(() => toast.dismiss(id));
 		act(() => {
 			toast.dismiss(id);
 			toast.update(id, { message: 'Voltou' });
 		});
-		expect(screen.queryByText('Temporário')).not.toBeInTheDocument();
-		expect(screen.queryByText('Voltou')).not.toBeInTheDocument();
+		expect(toastVisible('Temporário')).toBe(false);
+		expect(toastVisible('Voltou')).toBe(false);
 		expect(onDismiss).toHaveBeenCalledOnce();
 	});
 
@@ -305,7 +338,7 @@ describe('AdsToastProvider e useAdsToast', () => {
 		show('Vizinho', { duration: null });
 		const returned = show('Substituto', { duration: null, id: 'fixo', variant: 'success' });
 		expect(returned).toBe('fixo');
-		const items = screen.getAllByRole('status');
+		const items = visualItems();
 		expect(items).toHaveLength(2);
 		expect(items[0]).toHaveTextContent('Substituto');
 		expect(items[1]).toHaveTextContent('Vizinho');
@@ -324,7 +357,7 @@ describe('AdsToastProvider e useAdsToast', () => {
 		fireEvent.click(screen.getByRole('button', { name: 'Desfazer' }));
 		expect(onAction).toHaveBeenCalledOnce();
 		expect(onDismiss).toHaveBeenCalledOnce();
-		expect(screen.queryByText('Registro excluído')).not.toBeInTheDocument();
+		expect(toastVisible('Registro excluído')).toBe(false);
 	});
 
 	it('fechar dispensa, chama onDismiss e devolve o foco a quem disparou', () => {
@@ -339,7 +372,7 @@ describe('AdsToastProvider e useAdsToast', () => {
 		const close = screen.getByRole('button', { name: 'Fechar notificação' });
 		act(() => close.focus());
 		fireEvent.click(close);
-		expect(screen.queryByText('Feito')).not.toBeInTheDocument();
+		expect(toastVisible('Feito')).toBe(false);
 		expect(document.activeElement).toBe(trigger);
 	});
 
@@ -388,10 +421,11 @@ describe('AdsToastProvider e useAdsToast', () => {
 		const viewport = document.querySelector('.ads-toast-viewport');
 		expect(viewport).toHaveAttribute('data-position', position);
 		expect(viewport).toHaveClass('pointer-events-none', 'fixed', 'flex-col', ...classes);
-		expect(screen.getByRole('status')).toHaveClass(
+		expect(visualItems()[0]).toHaveClass(
 			'ads-toast-provider-item',
 			'pointer-events-auto',
 			'w-full',
+			'shrink-0',
 		);
 	});
 
@@ -414,10 +448,10 @@ describe('AdsToastProvider e useAdsToast', () => {
 		);
 		show('Novo');
 		advance(100);
-		expect(screen.queryByText('Novo')).not.toBeInTheDocument();
-		expect(screen.getByText('Antigo')).toBeVisible();
+		expect(toastVisible('Novo')).toBe(false);
+		expect(toastVisible('Antigo')).toBe(true);
 		advance(900);
-		expect(screen.queryByText('Antigo')).not.toBeInTheDocument();
+		expect(toastVisible('Antigo')).toBe(false);
 	});
 
 	it('provider aninhado usa a pilha mais interna', () => {
@@ -456,9 +490,371 @@ describe('AdsToastProvider e useAdsToast', () => {
 				duration: null,
 			});
 		});
-		const viewport = document.querySelector('.ads-toast-viewport');
-		expect(viewport).not.toBeNull();
-		const results = await axe.run(viewport as Element);
+		const layer = document.querySelector('[data-ads-overlay-layer="toast"]');
+		expect(layer).not.toBeNull();
+		const results = await axe.run(layer as Element);
 		expect(results.violations).toEqual([]);
+	});
+
+	it('regiões anunciadoras persistem vazias desde a montagem, fora da superfície visual', () => {
+		setup();
+		expect(politeRegion()).toHaveClass('ads-toast-announcer', 'sr-only');
+		expect(assertiveRegion()).toHaveClass('ads-toast-announcer', 'sr-only');
+		expect(announcementTexts(politeRegion())).toEqual([]);
+		expect(announcementTexts(assertiveRegion())).toEqual([]);
+		expect(politeRegion().closest('[data-ads-overlay-layer="toast"]')).not.toBeNull();
+		show('Depois da montagem', { duration: null });
+		expect(announcementTexts(politeRegion())).toEqual(['Depois da montagem']);
+	});
+
+	it('mensagens simultâneas e repetidas anunciam sem perda nem duplicação', () => {
+		setup();
+		act(() => {
+			toast.info('Mesmo texto', { duration: null });
+			toast.success('Mesmo texto', { duration: null });
+			toast.error('Falha simultânea', { duration: null });
+		});
+		expect(announcementTexts(politeRegion())).toEqual(['Mesmo texto', 'Mesmo texto']);
+		expect(announcementTexts(assertiveRegion())).toEqual(['Falha simultânea']);
+		expect(visualItems()).toHaveLength(3);
+	});
+
+	it('toast em fila não anuncia; a promoção anuncia', () => {
+		setup({ maxVisible: 1 });
+		const first = show('Visível', { duration: null });
+		show('Na fila', { duration: null, variant: 'error' });
+		expect(announcementTexts(politeRegion())).toEqual(['Visível']);
+		expect(announcementTexts(assertiveRegion())).toEqual([]);
+		act(() => toast.dismiss(first));
+		expect(announcementTexts(politeRegion())).toEqual([]);
+		expect(announcementTexts(assertiveRegion())).toEqual(['Na fila']);
+	});
+
+	it('mudança de severidade no update move o anúncio de região, mesmo com o mesmo texto', () => {
+		setup();
+		const id = show('Resultado', { duration: null });
+		expect(announcementTexts(politeRegion())).toEqual(['Resultado']);
+		act(() => toast.update(id, { variant: 'error', duration: null }));
+		expect(announcementTexts(politeRegion())).toEqual([]);
+		expect(announcementTexts(assertiveRegion())).toEqual(['Resultado']);
+		act(() => toast.update(id, { variant: 'success', duration: null }));
+		expect(announcementTexts(assertiveRegion())).toEqual([]);
+		expect(announcementTexts(politeRegion())).toEqual(['Resultado']);
+	});
+
+	it('update de mensagem substitui o nó do anúncio; update sem mensagem não reanuncia', () => {
+		setup();
+		const id = show('Antes', {
+			action: { label: 'Desfazer', onAction: () => undefined },
+			duration: null,
+		});
+		const before = politeRegion().firstElementChild;
+		act(() => toast.update(id, { action: null }));
+		expect(politeRegion().firstElementChild).toBe(before);
+		act(() => toast.update(id, { message: 'Depois' }));
+		expect(politeRegion().firstElementChild).not.toBe(before);
+		expect(announcementTexts(politeRegion())).toEqual(['Depois']);
+	});
+
+	it('anúncio sai da região ao dispensar e ao expirar', () => {
+		setup();
+		const id = show('Manual', { duration: null });
+		show('Automático', { duration: 1000 });
+		expect(announcementTexts(politeRegion())).toEqual(['Manual', 'Automático']);
+		act(() => toast.dismiss(id));
+		expect(announcementTexts(politeRegion())).toEqual(['Automático']);
+		advance(1000);
+		expect(announcementTexts(politeRegion())).toEqual([]);
+	});
+
+	it('conteúdo rico anuncia o texto apresentado, sem duplicar interativos nem ocultar controles', () => {
+		setup();
+		show(
+			<>
+				<strong>Salvo</strong> com <a href="/detalhes">detalhes</a>{' '}
+				<span aria-hidden="true">oculto</span> <span aria-label="ícone de sucesso" />
+			</>,
+			{
+				action: { label: 'Desfazer', onAction: () => undefined },
+				duration: null,
+			},
+		);
+		expect(announcementTexts(politeRegion())).toEqual(['Salvo com detalhes ícone de sucesso']);
+		// O interativo da mensagem e os controles seguem operáveis no toast visual, uma vez só.
+		expect(screen.getAllByRole('link', { name: 'detalhes' })).toHaveLength(1);
+		expect(screen.getByRole('button', { name: 'Desfazer' })).toBeVisible();
+		expect(screen.getByRole('button', { name: 'Fechar notificação' })).toBeVisible();
+	});
+
+	it('announcement explícito vence a extração, null volta a ela e vazio suprime', () => {
+		setup();
+		const id = show(<span aria-hidden="true">só ícone</span>, {
+			announcement: 'Registro salvo.',
+			duration: null,
+		});
+		expect(announcementTexts(politeRegion())).toEqual(['Registro salvo.']);
+		act(() => toast.update(id, { announcement: 'Registro atualizado.' }));
+		expect(announcementTexts(politeRegion())).toEqual(['Registro atualizado.']);
+		act(() => toast.update(id, { announcement: null, message: 'Texto visível' }));
+		expect(announcementTexts(politeRegion())).toEqual(['Texto visível']);
+		act(() => toast.update(id, { announcement: '' }));
+		expect(announcementTexts(politeRegion())).toEqual([]);
+		expect(toastVisible('Texto visível')).toBe(true);
+	});
+
+	it('update que remove a ação focada move o foco ao fechar e reinicia a duração', () => {
+		setup();
+		const id = show('Registro excluído', {
+			action: { label: 'Desfazer', onAction: () => undefined },
+			duration: 3000,
+		});
+		advance(2000);
+		act(() => screen.getByRole('button', { name: 'Desfazer' }).focus());
+		act(() => toast.update(id, { action: null }));
+		expect(screen.queryByRole('button', { name: 'Desfazer' })).not.toBeInTheDocument();
+		expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Fechar notificação' }));
+		advance(10_000);
+		expect(toastVisible('Registro excluído')).toBe(true);
+		act(() => screen.getByRole('button', { name: 'Origem' }).focus());
+		advance(2999);
+		expect(toastVisible('Registro excluído')).toBe(true);
+		advance(1);
+		expect(toastVisible('Registro excluído')).toBe(false);
+	});
+
+	it('update que remove o fechar focado move o foco à ação e reinicia a duração', () => {
+		setup();
+		const id = show('Registro excluído', {
+			action: { label: 'Desfazer', onAction: () => undefined },
+			duration: 3000,
+		});
+		advance(2000);
+		act(() => screen.getByRole('button', { name: 'Fechar notificação' }).focus());
+		act(() => toast.update(id, { dismissible: false }));
+		expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Desfazer' }));
+		advance(10_000);
+		expect(toastVisible('Registro excluído')).toBe(true);
+		act(() => screen.getByRole('button', { name: 'Origem' }).focus());
+		advance(2999);
+		expect(toastVisible('Registro excluído')).toBe(true);
+		advance(1);
+		expect(toastVisible('Registro excluído')).toBe(false);
+	});
+
+	it('remoção de controle focado com hover: hover e foco pausam de forma independente', () => {
+		setup();
+		const id = show('Com hover', {
+			action: { label: 'Desfazer', onAction: () => undefined },
+			duration: 3000,
+		});
+		const [item] = visualItems();
+		fireEvent.mouseOver(item!);
+		act(() => screen.getByRole('button', { name: 'Desfazer' }).focus());
+		act(() => toast.update(id, { action: null }));
+		expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Fechar notificação' }));
+		// Sai o hover, mas o foco continua dentro: segue pausado.
+		fireEvent.mouseOut(item!, { relatedTarget: document.body });
+		advance(10_000);
+		expect(toastVisible('Com hover')).toBe(true);
+		// Sai o foco: retoma pela duração cheia reiniciada no update.
+		act(() => screen.getByRole('button', { name: 'Origem' }).focus());
+		advance(2999);
+		expect(toastVisible('Com hover')).toBe(true);
+		advance(1);
+		expect(toastVisible('Com hover')).toBe(false);
+	});
+
+	it('update que remove todos os controles focados devolve o foco à origem e retoma', () => {
+		setup();
+		const origin = screen.getByRole('button', { name: 'Origem' });
+		origin.focus();
+		const id = show('Sem controles', {
+			action: { label: 'Desfazer', onAction: () => undefined },
+			duration: 3000,
+		});
+		advance(2000);
+		act(() => screen.getByRole('button', { name: 'Desfazer' }).focus());
+		act(() => toast.update(id, { action: null, dismissible: false }));
+		expect(document.activeElement).toBe(origin);
+		advance(2999);
+		expect(toastVisible('Sem controles')).toBe(true);
+		advance(1);
+		expect(toastVisible('Sem controles')).toBe(false);
+	});
+
+	it('sem controles após o update, o hover sozinho mantém a pausa até sair', () => {
+		setup();
+		const origin = screen.getByRole('button', { name: 'Origem' });
+		origin.focus();
+		const id = show('Só hover', {
+			action: { label: 'Desfazer', onAction: () => undefined },
+			duration: 3000,
+		});
+		const [item] = visualItems();
+		fireEvent.mouseOver(item!);
+		act(() => screen.getByRole('button', { name: 'Desfazer' }).focus());
+		act(() => toast.update(id, { action: null, dismissible: false }));
+		expect(document.activeElement).toBe(origin);
+		advance(10_000);
+		expect(toastVisible('Só hover')).toBe(true);
+		fireEvent.mouseOut(item!, { relatedTarget: document.body });
+		advance(2999);
+		expect(toastVisible('Só hover')).toBe(true);
+		advance(1);
+		expect(toastVisible('Só hover')).toBe(false);
+	});
+
+	it('foco que já mudou para outro elemento não é roubado pelo update', () => {
+		setup();
+		const origin = screen.getByRole('button', { name: 'Origem' });
+		const id = show('Não rouba', {
+			action: { label: 'Desfazer', onAction: () => undefined },
+			duration: 3000,
+		});
+		act(() => screen.getByRole('button', { name: 'Desfazer' }).focus());
+		// A troca de foco e o update acontecem no mesmo lote: quem manda é o foco real.
+		act(() => {
+			origin.focus();
+			toast.update(id, { action: null });
+		});
+		expect(document.activeElement).toBe(origin);
+		advance(3000);
+		expect(toastVisible('Não rouba')).toBe(false);
+	});
+
+	it('foco em interativo da mensagem removido pelo update vai ao fechar', () => {
+		setup();
+		const id = show(<a href="/detalhes">Ver detalhes</a>, { duration: null });
+		act(() => screen.getByRole('link', { name: 'Ver detalhes' }).focus());
+		act(() => toast.update(id, { message: 'Detalhes fechados' }));
+		expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Fechar notificação' }));
+	});
+
+	it('origem desconectada: foco cai no body e o temporizador não fica preso', () => {
+		const { rerender } = setup();
+		const origin = screen.getByRole('button', { name: 'Origem' });
+		origin.focus();
+		const id = show('Sem origem', {
+			action: { label: 'Desfazer', onAction: () => undefined },
+			duration: 3000,
+		});
+		act(() => screen.getByRole('button', { name: 'Desfazer' }).focus());
+		rerender(
+			<AdsToastProvider>
+				<Capture />
+			</AdsToastProvider>,
+		);
+		expect(origin.isConnected).toBe(false);
+		act(() => toast.update(id, { action: null, dismissible: false }));
+		expect(document.activeElement).toBe(document.body);
+		advance(3000);
+		expect(toastVisible('Sem origem')).toBe(false);
+	});
+
+	it('dismiss programático com foco dentro devolve o foco à origem', () => {
+		setup();
+		const origin = screen.getByRole('button', { name: 'Origem' });
+		origin.focus();
+		const id = show('Programático', { duration: null });
+		act(() => screen.getByRole('button', { name: 'Fechar notificação' }).focus());
+		act(() => toast.dismiss(id));
+		expect(document.activeElement).toBe(origin);
+	});
+
+	it('desmontar o provider com toast focado devolve o foco à origem fora dele', () => {
+		const { rerender } = render(
+			<>
+				<button type="button">Origem</button>
+				<AdsToastProvider>
+					<Capture />
+				</AdsToastProvider>
+			</>,
+		);
+		const origin = screen.getByRole('button', { name: 'Origem' });
+		origin.focus();
+		show('Focado', { duration: null });
+		act(() => screen.getByRole('button', { name: 'Fechar notificação' }).focus());
+		rerender(<button type="button">Origem</button>);
+		expect(document.activeElement).toBe(origin);
+		expect(visualItems()).toHaveLength(0);
+	});
+
+	it('desmontar provider e origem juntos não lança e o foco cai no body', () => {
+		const { unmount } = setup();
+		screen.getByRole('button', { name: 'Origem' }).focus();
+		show('Focado', { duration: null });
+		act(() => screen.getByRole('button', { name: 'Fechar notificação' }).focus());
+		unmount();
+		expect(document.activeElement).toBe(document.body);
+	});
+
+	it('hover e foco combinados: sair de um só não retoma a contagem', () => {
+		setup();
+		show('Combinado', { duration: 3000 });
+		const [item] = visualItems();
+		advance(1000);
+		fireEvent.mouseOver(item!);
+		act(() => screen.getByRole('button', { name: 'Fechar notificação' }).focus());
+		fireEvent.mouseOut(item!, { relatedTarget: document.body });
+		advance(10_000);
+		expect(toastVisible('Combinado')).toBe(true);
+		act(() => screen.getByRole('button', { name: 'Origem' }).focus());
+		advance(1999);
+		expect(toastVisible('Combinado')).toBe(true);
+		advance(1);
+		expect(toastVisible('Combinado')).toBe(false);
+	});
+
+	it('pilha que transborda vira região rolável focável com label do AdsProvider', () => {
+		render(
+			<AdsProvider labels={{ toast: { region: 'Notifications' } }}>
+				<AdsToastProvider>
+					<Capture />
+				</AdsToastProvider>
+			</AdsProvider>,
+		);
+		show('Alto', { duration: null });
+		const viewport = document.querySelector('.ads-toast-viewport') as HTMLElement;
+		expect(viewport).not.toHaveAttribute('role');
+		expect(viewport).not.toHaveAttribute('tabindex');
+		Object.defineProperties(viewport, {
+			clientHeight: { configurable: true, value: 100 },
+			scrollHeight: { configurable: true, value: 400 },
+		});
+		fireEvent(window, new Event('resize'));
+		expect(viewport).toHaveAttribute('data-scrollable', 'true');
+		expect(viewport).toHaveAttribute('tabindex', '0');
+		expect(screen.getByRole('region', { name: 'Notifications' })).toBe(viewport);
+		Object.defineProperty(viewport, 'scrollHeight', { configurable: true, value: 100 });
+		fireEvent(window, new Event('resize'));
+		expect(viewport).not.toHaveAttribute('data-scrollable');
+		expect(viewport).not.toHaveAttribute('role');
+		expect(viewport).not.toHaveAttribute('tabindex');
+	});
+
+	it('ResizeObserver reavalia o transbordo quando o conteúdo muda de altura', () => {
+		const callbacks: ResizeObserverCallback[] = [];
+		class FakeResizeObserver {
+			constructor(callback: ResizeObserverCallback) {
+				callbacks.push(callback);
+			}
+			observe() {}
+			unobserve() {}
+			disconnect() {}
+		}
+		vi.stubGlobal('ResizeObserver', FakeResizeObserver);
+		try {
+			setup();
+			show('Observado', { duration: null });
+			const viewport = document.querySelector('.ads-toast-viewport') as HTMLElement;
+			Object.defineProperties(viewport, {
+				clientHeight: { configurable: true, value: 100 },
+				scrollHeight: { configurable: true, value: 400 },
+			});
+			act(() => callbacks.forEach((callback) => callback([], {} as ResizeObserver)));
+			expect(viewport).toHaveAttribute('data-scrollable', 'true');
+		} finally {
+			vi.unstubAllGlobals();
+		}
 	});
 });

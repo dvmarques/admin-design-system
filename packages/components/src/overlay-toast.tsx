@@ -21,11 +21,17 @@ export type AdsToastVariant = keyof typeof toastVariants;
 export interface AdsToastLabels {
 	/** Nome acessível do controle de fechar. Padrão: `Fechar notificação`. */
 	close?: string;
+	/**
+	 * Nome acessível da região rolável da pilha do `AdsToastProvider`, exposto quando a pilha
+	 * transborda a altura da viewport. Padrão: `Notificações`.
+	 */
+	region?: string;
 }
 
 /** Interno: padrões pt-BR dos labels do toast, compartilhados com o provider. */
 export const defaultAdsToastLabels = {
 	close: 'Fechar notificação',
+	region: 'Notificações',
 } satisfies Required<AdsToastLabels>;
 
 /** Ação opcional do toast (ex.: Desfazer); acioná-la dispensa o toast. */
@@ -54,6 +60,11 @@ interface AdsToastSurfaceProps extends Omit<HTMLAttributes<HTMLDivElement>, 'tit
 	closeIcon?: ReactNode;
 	closeLabel: string;
 	dismissible: boolean;
+	/**
+	 * Interno: com `false` (pilha do provider), a superfície visual não é região viva — quem
+	 * anuncia são as regiões persistentes do provider. O solo mantém o padrão `true`.
+	 */
+	live?: boolean;
 	onAction?: (() => void) | undefined;
 	onClose?: (() => void) | undefined;
 	ref?: Ref<HTMLDivElement> | undefined;
@@ -71,6 +82,7 @@ export function AdsToastSurface({
 	closeIcon,
 	closeLabel,
 	dismissible,
+	live = true,
 	onAction,
 	onClose,
 	ref,
@@ -82,17 +94,21 @@ export function AdsToastSurface({
 		<div
 			{...props}
 			ref={ref}
-			aria-atomic="true"
-			aria-live={isError ? 'assertive' : 'polite'}
+			aria-atomic={live ? 'true' : undefined}
+			aria-live={live ? (isError ? 'assertive' : 'polite') : undefined}
 			className={classNames(
 				'ads-toast flex items-start gap-3 rounded-lg border bg-surface-raised p-4 font-sans text-text shadow-lg max-md:p-3',
 				toastVariants[variant],
 				className,
 			)}
 			data-variant={variant}
-			role={isError ? 'alert' : 'status'}
+			role={live ? (isError ? 'alert' : 'status') : undefined}
 		>
-			<AdsTypography as="div" className="min-w-0 flex-1" variant="bodySmall">
+			<AdsTypography
+				as="div"
+				className={live ? 'min-w-0 flex-1' : 'ads-toast-message min-w-0 flex-1'}
+				variant="bodySmall"
+			>
 				{children}
 			</AdsTypography>
 			{action ? (

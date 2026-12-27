@@ -1259,6 +1259,7 @@ function ToastProviderControls({
 }) {
 	const toast = useAdsToast();
 	const [items, setItems] = useState(['Ana Souza', 'Bia Lima', 'Caio Prado']);
+	const [dialogOpen, setDialogOpen] = useState(false);
 	return (
 		<div style={{ display: 'grid', gap: '1rem', width: '100%' }}>
 			<AdsField label="Posição da pilha">
@@ -1309,6 +1310,36 @@ function ToastProviderControls({
 					Disparar 6 (fila)
 				</AdsButton>
 			</div>
+			<div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+				<AdsButton
+					onClick={() => {
+						const id = toast.info('Registro pronto para desfazer.', {
+							action: { label: 'Desfazer', onAction: () => undefined },
+							duration: null,
+						});
+						window.setTimeout(
+							() => toast.update(id, { action: null, message: 'Ação de desfazer removida.' }),
+							1500,
+						);
+					}}
+					variant="secondary"
+				>
+					Atualizar removendo ação
+				</AdsButton>
+				<AdsButton onClick={() => setDialogOpen(true)} variant="secondary">
+					Abrir diálogo com toast
+				</AdsButton>
+			</div>
+			<AdsDialog
+				description="O toast continua anunciado e operável com o diálogo aberto."
+				onOpenChange={setDialogOpen}
+				open={dialogOpen}
+				title="Diálogo com toast"
+			>
+				<AdsButton onClick={() => toast.success('Toast disparado no diálogo.', { duration: null })}>
+					Disparar toast no diálogo
+				</AdsButton>
+			</AdsDialog>
 			<p role="status">Itens: {items.join(', ') || 'nenhum'}</p>
 			<AdsButton
 				disabled={items.length === 0}

@@ -19,9 +19,9 @@ export default defineConfig({
 			// 7ddd8c3); pisos ~0,3 p.p. abaixo do medido, só para ruído de
 			// arredondamento. O piso só sobe: ao melhorar a cobertura, suba o
 			// piso na mesma PR.
-			// Medido: global linhas 97,10 / statements 94,38 / funções 95,15 /
-			// branches 90,82; admin 96,47/93,15/95,44/90,69; components
-			// 97,29/94,78/94,93/90,73; highlighted-code 100/99,35/100/95,28.
+			// Medido: global linhas 97,13 / statements 94,33 / funções 95,12 /
+			// branches 90,74; admin 96,47/93,15/95,44/90,69; components
+			// 97,33/94,69/94,89/90,62; highlighted-code 100/99,35/100/95,28.
 			// tokens tem 2 linhas-fonte geradas sem cobertura (0%) e fica fora
 			// do piso por pacote; o global continua valendo.
 			thresholds: {

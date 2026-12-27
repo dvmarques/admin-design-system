@@ -115,10 +115,49 @@ function describeDeclaration(checker, declaration) {
 	return text;
 }
 
+// Natureza pública do export: valor, tipo ou ambos. A assinatura sozinha
+// não distingue `export { Widget }` de `export type { Widget }` (o segundo
+// elimina a disponibilidade em runtime), nem um símbolo só-valor de um
+// classe/enum/mesclado valor+tipo. A cadeia de aliases é percorrida elo a
+// elo: se qualquer elo for exclusivamente de tipo (`export type { ... }`,
+// `export { type X }`, `import type` + reexport, inclusive num reexport
+// intermediário), o export final é só tipo, mesmo que o símbolo de origem
+// tenha significado de valor.
+function exportNature(checker, symbol) {
+	let typeOnly = false;
+	let current = symbol;
+	const seen = new Set();
+	while (current && !seen.has(current)) {
+		seen.add(current);
+		for (const declaration of current.declarations ?? []) {
+			if (
+				declaration.isTypeOnly ||
+				declaration.parent?.isTypeOnly ||
+				declaration.parent?.parent?.isTypeOnly
+			) {
+				typeOnly = true;
+			}
+		}
+		if (!(current.flags & ts.SymbolFlags.Alias)) break;
+		current = checker.getImmediateAliasedSymbol(current);
+	}
+	if (typeOnly) return 'tipo';
+	const flags = current?.flags ?? 0;
+	const hasValue = Boolean(flags & ts.SymbolFlags.Value);
+	const hasType = Boolean(flags & ts.SymbolFlags.Type);
+	if (hasValue && hasType) return 'valor+tipo';
+	if (hasValue) return 'valor';
+	if (hasType) return 'tipo';
+	// Namespace exportado: objeto em runtime e escopo de tipos.
+	if (flags & ts.SymbolFlags.Namespace) return 'valor+tipo';
+	return 'valor';
+}
+
 function describeExport(checker, symbol) {
 	const aliased = aliasedSymbol(checker, symbol);
 	const declarations = aliased.declarations ?? [];
 	const declaration = declarations[0];
+	const nature = ` // natureza: ${exportNature(checker, symbol)}`;
 	if (
 		declaration &&
 		(ts.isInterfaceDeclaration(declaration) || ts.isTypeAliasDeclaration(declaration))
@@ -128,15 +167,15 @@ function describeExport(checker, symbol) {
 		// declaração de origem não carrega o nome público, então registrá-lo
 		// explicitamente — renomear o alias é quebra para consumidores.
 		if (aliased.name !== symbol.name) {
-			return `export type ${symbol.name} = ${aliased.name};\n${described}`;
+			return `export type ${symbol.name} = ${aliased.name};\n${described}${nature}`;
 		}
-		return described;
+		return `${described}${nature}`;
 	}
 	const type = checker.getTypeOfSymbolAtLocation(symbol, declaration);
 	const typeText = normalizeTypeText(
 		checker.typeToString(type, undefined, ts.TypeFormatFlags.NoTruncation),
 	);
-	return `export const ${symbol.name}: ${typeText};`;
+	return `export const ${symbol.name}: ${typeText};${nature}`;
 }
 
 // Declarações que podem compor a superfície pública quando referenciadas.
@@ -156,31 +195,27 @@ function declarationStatement(declaration) {
 	return ts.isVariableDeclaration(declaration) ? declaration.parent.parent : declaration;
 }
 
-function referencedIdentifiers(node) {
-	const identifiers = [];
+// Nomes referenciados por uma declaração, sem reduzir nomes qualificados ao
+// identificador inicial: em `Models.InternalProps` (ou `Models.Sub.Deep`),
+// quem compõe a superfície é o membro final, não o namespace/módulo.
+// `getSymbolAtLocation` sobre o nome completo resolve esse membro em
+// referências de tipo, heritage, `typeof` e import types qualificados.
+function referencedNames(node) {
+	const names = [];
 	const visit = (current) => {
-		if (ts.isTypeReferenceNode(current) || ts.isExpressionWithTypeArguments(current)) {
-			const name = ts.isTypeReferenceNode(current) ? current.typeName : current.expression;
-			let entity = name;
-			while (ts.isQualifiedName(entity) || ts.isPropertyAccessExpression(entity)) {
-				entity = ts.isQualifiedName(entity) ? entity.left : entity.expression;
-			}
-			if (ts.isIdentifier(entity)) identifiers.push(entity);
-		}
-		if (ts.isTypeQueryNode(current)) {
-			let entity = current.exprName;
-			while (ts.isQualifiedName(entity)) entity = entity.left;
-			identifiers.push(entity);
-		}
-		if (ts.isImportTypeNode(current) && current.qualifier) {
-			let entity = current.qualifier;
-			while (ts.isQualifiedName(entity)) entity = entity.left;
-			identifiers.push(entity);
+		if (ts.isTypeReferenceNode(current)) {
+			names.push(current.typeName);
+		} else if (ts.isExpressionWithTypeArguments(current)) {
+			names.push(current.expression);
+		} else if (ts.isTypeQueryNode(current)) {
+			names.push(current.exprName);
+		} else if (ts.isImportTypeNode(current) && current.qualifier) {
+			names.push(current.qualifier);
 		}
 		ts.forEachChild(current, visit);
 	};
 	visit(node);
-	return identifiers;
+	return names;
 }
 
 // Coleta transitivamente as declarações internas (dentro de packages/*/dist)
@@ -193,8 +228,8 @@ function collectInternalDeclarations(checker, rootDir, exportSymbols) {
 	const found = new Map();
 	const queue = [];
 	const enqueueFrom = (node) => {
-		for (const identifier of referencedIdentifiers(node)) {
-			const symbol = checker.getSymbolAtLocation(identifier);
+		for (const name of referencedNames(node)) {
+			const symbol = checker.getSymbolAtLocation(name);
 			if (symbol) queue.push(symbol);
 		}
 	};

@@ -322,8 +322,12 @@ entrypoints publicados dos 4 pacotes (incluindo
 `@dvmarques/admin-ds-components/masked-input`), gerado por
 `scripts/api-snapshot.mjs` a partir dos `.d.ts` do build. Inclui também as
 declarações internas alcançáveis a partir dos exports (ex.: uma interface
-base não exportada estendida por props públicas), porque mudá-las pode
-quebrar consumidores sem alterar nenhum export nominal. O arquivo é tratado
+base não exportada estendida por props públicas, inclusive via referências
+qualificadas por namespace), porque mudá-las pode quebrar consumidores sem
+alterar nenhum export nominal. Cada export registra também sua natureza
+(`valor`, `tipo` ou `valor+tipo`): trocar `export { Widget }` por
+`export type { Widget }` elimina a disponibilidade em runtime e aparece
+como diff, mesmo sem mudança de assinatura. O arquivo é tratado
 como gate, não como documentação comum: uma PR só com o snapshot executa o
 fluxo completo da CI, incluindo o `check:api`.
 

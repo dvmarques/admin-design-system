@@ -98,6 +98,12 @@ export { AdsPopover, AdsTooltip } from './overlay-anchored.js';
 export type { AdsOverlayPlacement, AdsPopoverProps, AdsTooltipProps } from './overlay-anchored.js';
 export { AdsAlert } from './alert.js';
 export type { AdsAlertProps, AdsAlertVariant, AdsAlertAppearance } from './alert.js';
+export { AdsContextBanner, AdsPermissionNotice } from './context-banner.js';
+export type {
+	AdsContextBannerProps,
+	AdsContextBannerVariant,
+	AdsPermissionNoticeProps,
+} from './context-banner.js';
 export { AdsToast } from './overlay-toast.js';
 export type { AdsToastProps, AdsToastVariant } from './overlay-toast.js';
 export { AdsBreadcrumb, AdsNav } from './navigation.js';

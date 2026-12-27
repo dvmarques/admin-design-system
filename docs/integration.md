@@ -125,6 +125,45 @@ Sem `open`, o componente controla internamente o fechamento e `defaultOpen` defi
 
 Por padrão, `error` usa `role="alert"` e as demais variantes usam `role="status"`; o consumidor pode sobrescrever `role` conforme a urgência real. Evite remontar a mesma mensagem repetidamente, pois isso pode gerar anúncios duplicados. Algumas combinações de leitor de tela não anunciam uma região `status` que já nasce com conteúdo; para mensagens que exigem atenção imediata, use a variante `error` ou mova o foco. Ao fechar pelo botão, o foco não se perde: ele vai para o elemento passado em `returnFocusRef` (por exemplo, o campo ou botão que originou a mensagem) ou, sem ele, para o próximo elemento focável após o alerta (ou o último antes dele). O foco só é movido se o botão de fechar o tinha e nenhum outro elemento o assumiu. Traduções de códigos e estados específicos de negócio pertencem aos adaptadores das aplicações consumidoras, não ao design system.
 
+## Contexto perigoso e permissão: AdsContextBanner e AdsPermissionNotice
+
+Use `AdsContextBanner` no topo da página ou do shell para sinalizar o contexto em que a pessoa está operando — ambiente de homologação (`variant="warning"`, padrão), impersonação (`variant="danger"`) ou somente leitura (`variant="info"`) — antes que uma ação seja tomada por engano. Ele reutiliza `AdsAlert` (tokens, ícone, fechamento e foco), mas **não é dispensável por padrão**: um contexto perigoso precisa continuar visível enquanto durar. Só use `dismissible` quando esconder o aviso for seguro. `actions` recebe a saída do contexto, como encerrar a impersonação. O banner nunca move o foco; `danger` usa `role="alert"` e as demais variantes `role="status"`, como `AdsAlert`. Para um aviso puramente persistente, que não deve ser anunciado como região live a cada página, passe `role="note"`.
+
+```tsx
+import { AdsButton, AdsContextBanner } from '@dvmarques/admin-ds-components';
+
+export function ImpersonationBanner({ onLeave }: { onLeave: () => void }) {
+	return (
+		<AdsContextBanner
+			actions={
+				<AdsButton onClick={onLeave} size="sm" variant="secondary">
+					Sair da impersonação
+				</AdsButton>
+			}
+			title="Você está agindo como outra pessoa"
+			variant="danger"
+		>
+			As ações serão registradas em nome da conta acessada.
+		</AdsContextBanner>
+	);
+}
+```
+
+Para uma ação bloqueada por falta de permissão, use `AdsPermissionNotice`: ele explica o bloqueio e oferece solicitar acesso, em vez de apenas desabilitar ou esconder o controle sem explicação. Nomeie a ação bloqueada e o acesso necessário no conteúdo; `onRequestAccess` mostra o botão "Solicitar acesso" (`requestAccessLabel` personaliza o texto) e `actions` aceita ações extras. A biblioteca não conhece o modelo de permissões da aplicação: decidir quem pode fazer o quê e o que a solicitação dispara continua com o consumidor.
+
+```tsx
+import { AdsPermissionNotice } from '@dvmarques/admin-ds-components';
+
+export function ApprovePaymentsNotice({ onRequestAccess }: { onRequestAccess: () => void }) {
+	return (
+		<AdsPermissionNotice onRequestAccess={onRequestAccess}>
+			Você não tem permissão para aprovar pagamentos. Solicite acesso ao perfil financeiro para
+			continuar.
+		</AdsPermissionNotice>
+	);
+}
+```
+
 ## Breadcrumb persistente no shell
 
 Passe uma composição React pela prop opcional `breadcrumb` de `AdsAdminShell.Main`. A faixa acompanha o header nos layouts standard e sidebar-header, inclusive na rolagem móvel. A aplicação fornece os itens, links e página atual; o shell não consulta o roteador.

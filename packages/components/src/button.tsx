@@ -1,4 +1,4 @@
-import { forwardRef, type ButtonHTMLAttributes } from 'react';
+import type { ButtonHTMLAttributes, Ref } from 'react';
 import { classNames } from './class-names.js';
 import { AdsLoadingIndicator } from './loading-indicator.js';
 
@@ -19,6 +19,8 @@ export type AdsButtonVariant = keyof typeof buttonVariants;
 export type AdsButtonSize = keyof typeof buttonSizes;
 
 export interface AdsButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+	/** Ref to the native button (React 19 ref as a prop). */
+	ref?: Ref<HTMLButtonElement> | undefined;
 	isLoading?: boolean;
 	loadingLabel?: string;
 	size?: AdsButtonSize;
@@ -35,20 +37,18 @@ export function adsButtonClassName(variant: AdsButtonVariant, size: AdsButtonSiz
 }
 
 /** A native button with design-system variants, sizes, and loading state. */
-export const AdsButton = forwardRef<HTMLButtonElement, AdsButtonProps>(function AdsButton(
-	{
-		children,
-		className,
-		disabled = false,
-		isLoading = false,
-		loadingLabel = 'Carregando',
-		size = 'md',
-		type = 'button',
-		variant = 'primary',
-		...props
-	}: AdsButtonProps,
+export function AdsButton({
+	children,
+	className,
+	disabled = false,
+	isLoading = false,
+	loadingLabel = 'Carregando',
 	ref,
-) {
+	size = 'md',
+	type = 'button',
+	variant = 'primary',
+	...props
+}: AdsButtonProps) {
 	return (
 		<button
 			{...props}
@@ -78,4 +78,4 @@ export const AdsButton = forwardRef<HTMLButtonElement, AdsButtonProps>(function 
 			</span>
 		</button>
 	);
-});
+}

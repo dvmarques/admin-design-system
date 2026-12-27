@@ -60,6 +60,8 @@ import {
 	AdsTooltip,
 	AdsToast,
 	AdsAlert,
+	AdsContextBanner,
+	AdsPermissionNotice,
 	AdsEmptyState,
 	AdsProgress,
 	AdsTable,
@@ -2166,6 +2168,53 @@ export function AlertDemo() {
 	);
 }
 
+export function ContextBannerDemo() {
+	const [message, setMessage] = useState('Contexto de demonstração ativo.');
+	return (
+		<div style={{ display: 'grid', gap: '1rem', width: '100%' }}>
+			<AdsContextBanner title="Ambiente de homologação">
+				Os dados exibidos não são reais e as ações não afetam a produção.
+			</AdsContextBanner>
+			<AdsContextBanner
+				actions={
+					<AdsButton
+						onClick={() => setMessage('Impersonação encerrada no exemplo.')}
+						size="sm"
+						variant="secondary"
+					>
+						Sair da impersonação
+					</AdsButton>
+				}
+				title="Você está agindo como outra pessoa"
+				variant="danger"
+			>
+				{message}
+			</AdsContextBanner>
+			<AdsContextBanner role="note" title="Somente leitura" variant="info">
+				Você pode consultar os registros, mas não alterá-los neste contexto.
+			</AdsContextBanner>
+		</div>
+	);
+}
+
+export function PermissionNoticeDemo() {
+	const [message, setMessage] = useState('Nenhuma solicitação enviada.');
+	return (
+		<div style={{ display: 'grid', gap: '1rem', width: '100%' }}>
+			<AdsPermissionNotice
+				onRequestAccess={() => setMessage('Solicitação de acesso registrada no exemplo.')}
+			>
+				Você não tem permissão para aprovar pagamentos. Solicite acesso ao perfil financeiro para
+				continuar.
+			</AdsPermissionNotice>
+			<AdsPermissionNotice title="Aprovação restrita">
+				Somente administradores podem aprovar pagamentos acima do limite.
+			</AdsPermissionNotice>
+			<p role="status">{message}</p>
+		</div>
+	);
+}
+
 export function ComboboxDemo() {
 	const stateOptions = [
 		{ value: 'SP', label: 'São Paulo', description: 'Sudeste' },
@@ -2598,6 +2647,8 @@ export const catalogDemos = {
 	Tooltip: TooltipDemo,
 	Toast: ToastDemo,
 	Alert: AlertDemo,
+	ContextBanner: ContextBannerDemo,
+	PermissionNotice: PermissionNoticeDemo,
 	EmptyState: EmptyStateDemo,
 	Progress: ProgressDemo,
 	Table: TableDemo,

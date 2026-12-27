@@ -422,6 +422,22 @@ export const catalogEntries = [
 		href: '/catalogo/alert',
 	},
 	{
+		name: 'AdsContextBanner',
+		group: 'Feedback',
+		slug: 'context-banner',
+		demo: 'ContextBanner',
+		description: 'Banner persistente de contexto: homologação, impersonação ou somente leitura.',
+		href: '/catalogo/context-banner',
+	},
+	{
+		name: 'AdsPermissionNotice',
+		group: 'Feedback',
+		slug: 'permission-notice',
+		demo: 'PermissionNotice',
+		description: 'Explica ação bloqueada por falta de permissão e oferece solicitar acesso.',
+		href: '/catalogo/permission-notice',
+	},
+	{
 		name: 'AdsToast',
 		group: 'Feedback',
 		slug: 'toast',

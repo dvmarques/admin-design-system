@@ -1,7 +1,8 @@
 'use client';
 
-import { forwardRef, useId, useRef, useState, type ChangeEvent, type HTMLAttributes } from 'react';
+import { useId, useRef, useState, type ChangeEvent, type HTMLAttributes, type Ref } from 'react';
 import { useNativeFormReset } from './use-native-form-reset.js';
+import { useCombinedRef } from './ref-utils.js';
 import { AdsButton } from './button.js';
 import { classNames } from './class-names.js';
 
@@ -48,6 +49,8 @@ export interface AdsFileUploadProps extends Omit<
 	selectLabel?: string;
 	emptyLabel?: string;
 	clearLabel?: string;
+	/** Ref to the hidden native file input (React 19 ref as a prop). */
+	ref?: Ref<HTMLInputElement> | undefined;
 }
 
 function fileMatchesAccept(file: File, accept?: string): boolean {
@@ -86,207 +89,200 @@ function selectionForCallbacks(
  * File selection and validation only. Transport and security checks belong to the consumer.
  * Native form reset reconciles the local list without calling `onFilesChange`; mirror state in the form `onReset` when needed.
  */
-export const AdsFileUpload = forwardRef<HTMLInputElement, AdsFileUploadProps>(
-	function AdsFileUpload(
-		{
-			files,
-			defaultFiles = [],
-			onFilesChange,
-			onReject,
-			shouldAcceptSelection,
-			accept,
-			multiple = false,
-			maxFiles,
-			maxSizeBytes,
-			disabled = false,
-			isLoading = false,
-			error,
-			label = 'Arquivos',
-			selectLabel,
-			emptyLabel = 'Nenhum arquivo selecionado',
-			clearLabel = 'Limpar seleção',
-			className,
-			...props
-		},
-		forwardedRef,
-	) {
-		const [internalFiles, setInternalFiles] = useState<File[]>(() => [...defaultFiles]);
-		const [rejections, setRejections] = useState<AdsFileRejection[]>([]);
-		const [selectionVeto, setSelectionVeto] = useState(false);
-		const inputRef = useRef<HTMLInputElement | null>(null);
-		const triggerRef = useRef<HTMLButtonElement>(null);
-		const inputId = useId();
-		const feedbackId = useId();
-		const selected = files === undefined ? internalFiles : files;
-		const blocked = disabled || isLoading;
-		const vetoMessage = selectionVeto && !error ? DEFAULT_SELECTION_VETO_MESSAGE : '';
-		const visibleError = error || vetoMessage || rejections.map((item) => item.message).join(' ');
-		const selectionLabel = selectLabel ?? (multiple ? 'Selecionar arquivos' : 'Selecionar arquivo');
+export function AdsFileUpload({
+	files,
+	defaultFiles = [],
+	onFilesChange,
+	onReject,
+	shouldAcceptSelection,
+	accept,
+	multiple = false,
+	maxFiles,
+	maxSizeBytes,
+	disabled = false,
+	isLoading = false,
+	error,
+	label = 'Arquivos',
+	selectLabel,
+	emptyLabel = 'Nenhum arquivo selecionado',
+	clearLabel = 'Limpar seleção',
+	className,
+	ref: forwardedRef,
+	...props
+}: AdsFileUploadProps) {
+	const [internalFiles, setInternalFiles] = useState<File[]>(() => [...defaultFiles]);
+	const [rejections, setRejections] = useState<AdsFileRejection[]>([]);
+	const [selectionVeto, setSelectionVeto] = useState(false);
+	const inputRef = useRef<HTMLInputElement | null>(null);
+	const combinedInputRef = useCombinedRef(inputRef, forwardedRef);
+	const triggerRef = useRef<HTMLButtonElement>(null);
+	const inputId = useId();
+	const feedbackId = useId();
+	const selected = files === undefined ? internalFiles : files;
+	const blocked = disabled || isLoading;
+	const vetoMessage = selectionVeto && !error ? DEFAULT_SELECTION_VETO_MESSAGE : '';
+	const visibleError = error || vetoMessage || rejections.map((item) => item.message).join(' ');
+	const selectionLabel = selectLabel ?? (multiple ? 'Selecionar arquivos' : 'Selecionar arquivo');
 
-		useNativeFormReset(inputRef, () => {
-			if (files === undefined) setInternalFiles([...defaultFiles]);
-			setRejections([]);
-			setSelectionVeto(false);
-		});
+	useNativeFormReset(inputRef, () => {
+		if (files === undefined) setInternalFiles([...defaultFiles]);
+		setRejections([]);
+		setSelectionVeto(false);
+	});
 
-		function commit(next: File[], reason: AdsFileChangeReason) {
-			if (files === undefined) setInternalFiles(next);
-			setRejections([]);
-			setSelectionVeto(false);
-			onFilesChange?.(next, reason);
-		}
+	function commit(next: File[], reason: AdsFileChangeReason) {
+		if (files === undefined) setInternalFiles(next);
+		setRejections([]);
+		setSelectionVeto(false);
+		onFilesChange?.(next, reason);
+	}
 
-		function handleSelection(event: ChangeEvent<HTMLInputElement>) {
-			const incoming = Array.from(event.currentTarget.files ?? []);
-			// The same file must trigger change again on the next selection.
-			event.currentTarget.value = '';
-			if (blocked || incoming.length === 0) return;
+	function handleSelection(event: ChangeEvent<HTMLInputElement>) {
+		const incoming = Array.from(event.currentTarget.files ?? []);
+		// The same file must trigger change again on the next selection.
+		event.currentTarget.value = '';
+		if (blocked || incoming.length === 0) return;
 
-			const accepted: File[] = [];
-			const rejected: AdsFileRejection[] = [];
-			const capacity = Math.min(multiple ? Infinity : 1, Math.max(0, maxFiles ?? Infinity));
+		const accepted: File[] = [];
+		const rejected: AdsFileRejection[] = [];
+		const capacity = Math.min(multiple ? Infinity : 1, Math.max(0, maxFiles ?? Infinity));
 
-			for (const file of incoming) {
-				let reason: AdsFileRejectionReason | undefined;
-				let message: string | undefined;
-				if (!fileMatchesAccept(file, accept)) {
-					reason = 'type';
-					message = file.name + ': tipo de arquivo não permitido.';
-				} else if (maxSizeBytes !== undefined && file.size > maxSizeBytes) {
-					reason = 'size';
-					message = file.name + ': tamanho máximo excedido.';
-				} else if (accepted.length >= capacity) {
-					reason = 'count';
-					message = file.name + ': quantidade máxima de arquivos excedida.';
-				}
-
-				if (reason && message) rejected.push({ file, reason, message });
-				else accepted.push(file);
+		for (const file of incoming) {
+			let reason: AdsFileRejectionReason | undefined;
+			let message: string | undefined;
+			if (!fileMatchesAccept(file, accept)) {
+				reason = 'type';
+				message = file.name + ': tipo de arquivo não permitido.';
+			} else if (maxSizeBytes !== undefined && file.size > maxSizeBytes) {
+				reason = 'size';
+				message = file.name + ': tamanho máximo excedido.';
+			} else if (accepted.length >= capacity) {
+				reason = 'count';
+				message = file.name + ': quantidade máxima de arquivos excedida.';
 			}
 
-			const selection = selectionForCallbacks(incoming, accepted, rejected);
-			const allowSelection = shouldAcceptSelection?.(selection) !== false;
-
-			setSelectionVeto(!allowSelection && accepted.length > 0 && rejected.length === 0);
-			if (allowSelection && accepted.length) commit(accepted, 'select');
-			setRejections(rejected);
-			if (rejected.length) onReject?.(selection.rejections as AdsFileRejection[]);
+			if (reason && message) rejected.push({ file, reason, message });
+			else accepted.push(file);
 		}
 
-		function removeAt(index: number) {
-			if (blocked) return;
-			triggerRef.current?.focus();
-			commit(
-				selected.filter((_, itemIndex) => itemIndex !== index),
-				'remove',
-			);
-		}
+		const selection = selectionForCallbacks(incoming, accepted, rejected);
+		const allowSelection = shouldAcceptSelection?.(selection) !== false;
 
-		function clear() {
-			if (blocked) return;
-			triggerRef.current?.focus();
-			commit([], 'clear');
-		}
+		setSelectionVeto(!allowSelection && accepted.length > 0 && rejected.length === 0);
+		if (allowSelection && accepted.length) commit(accepted, 'select');
+		setRejections(rejected);
+		if (rejected.length) onReject?.(selection.rejections as AdsFileRejection[]);
+	}
 
-		return (
-			<div
-				{...props}
-				aria-busy={isLoading || undefined}
-				className={classNames(
-					'ads-file-upload box-border min-w-0 rounded-md border border-border bg-surface p-4 font-sans text-text',
-					disabled && 'opacity-60',
-					className,
-				)}
-				data-state={
-					visibleError ? 'error' : isLoading ? 'loading' : selected.length ? 'selected' : 'empty'
-				}
-			>
-				<div className="flex min-w-0 flex-wrap items-center gap-3">
-					<AdsButton
-						aria-describedby={visibleError ? feedbackId : undefined}
-						disabled={blocked}
-						onClick={() => inputRef.current?.click()}
-						ref={triggerRef}
-						type="button"
-						variant="secondary"
-					>
-						{selectionLabel}
-					</AdsButton>
-					<span className="text-sm font-medium">{label}</span>
-				</div>
-				<input
-					accept={accept}
-					aria-describedby={visibleError ? feedbackId : undefined}
-					aria-invalid={Boolean(visibleError) || undefined}
-					aria-label={label}
-					className="sr-only"
-					disabled={blocked}
-					id={inputId}
-					multiple={multiple}
-					onChange={handleSelection}
-					ref={(node) => {
-						inputRef.current = node;
-						if (typeof forwardedRef === 'function') forwardedRef(node);
-						else if (forwardedRef) forwardedRef.current = node;
-					}}
-					tabIndex={-1}
-					type="file"
-				/>
-				{selected.length ? (
-					<ul className="mt-3 flex min-w-0 list-none flex-col gap-2 p-0">
-						{selected.map((file, index) => (
-							<li
-								className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-surface-muted p-2"
-								key={file.name + ':' + file.size + ':' + file.lastModified + ':' + index}
-							>
-								<span className="min-w-0 break-words text-sm">
-									<strong>{file.name}</strong>
-									{' · '}
-									{formatBytes(file.size)}
-									{' · '}
-									{file.type || 'Tipo não informado'}
-								</span>
-								<AdsButton
-									aria-label={'Remover ' + file.name}
-									disabled={blocked}
-									onClick={() => removeAt(index)}
-									size="sm"
-									type="button"
-									variant="ghost"
-								>
-									Remover
-								</AdsButton>
-							</li>
-						))}
-					</ul>
-				) : null}
-				<div aria-live="polite" className="mt-2 text-sm text-text-muted" role="status">
-					{isLoading
-						? 'Enviando arquivos...'
-						: selected.length
-							? selected.length === 1
-								? '1 arquivo selecionado'
-								: selected.length + ' arquivos selecionados'
-							: emptyLabel}
-				</div>
-				{selected.length > 0 ? (
-					<AdsButton
-						className="mt-2"
-						disabled={blocked}
-						onClick={clear}
-						size="sm"
-						type="button"
-						variant="ghost"
-					>
-						{clearLabel}
-					</AdsButton>
-				) : null}
-				{visibleError ? (
-					<p className="mt-2 break-words text-sm text-form-invalid" id={feedbackId} role="alert">
-						{visibleError}
-					</p>
-				) : null}
-			</div>
+	function removeAt(index: number) {
+		if (blocked) return;
+		triggerRef.current?.focus();
+		commit(
+			selected.filter((_, itemIndex) => itemIndex !== index),
+			'remove',
 		);
-	},
-);
+	}
+
+	function clear() {
+		if (blocked) return;
+		triggerRef.current?.focus();
+		commit([], 'clear');
+	}
+
+	return (
+		<div
+			{...props}
+			aria-busy={isLoading || undefined}
+			className={classNames(
+				'ads-file-upload box-border min-w-0 rounded-md border border-border bg-surface p-4 font-sans text-text',
+				disabled && 'opacity-60',
+				className,
+			)}
+			data-state={
+				visibleError ? 'error' : isLoading ? 'loading' : selected.length ? 'selected' : 'empty'
+			}
+		>
+			<div className="flex min-w-0 flex-wrap items-center gap-3">
+				<AdsButton
+					aria-describedby={visibleError ? feedbackId : undefined}
+					disabled={blocked}
+					onClick={() => inputRef.current?.click()}
+					ref={triggerRef}
+					type="button"
+					variant="secondary"
+				>
+					{selectionLabel}
+				</AdsButton>
+				<span className="text-sm font-medium">{label}</span>
+			</div>
+			<input
+				accept={accept}
+				aria-describedby={visibleError ? feedbackId : undefined}
+				aria-invalid={Boolean(visibleError) || undefined}
+				aria-label={label}
+				className="sr-only"
+				disabled={blocked}
+				id={inputId}
+				multiple={multiple}
+				onChange={handleSelection}
+				ref={combinedInputRef}
+				tabIndex={-1}
+				type="file"
+			/>
+			{selected.length ? (
+				<ul className="mt-3 flex min-w-0 list-none flex-col gap-2 p-0">
+					{selected.map((file, index) => (
+						<li
+							className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-surface-muted p-2"
+							key={file.name + ':' + file.size + ':' + file.lastModified + ':' + index}
+						>
+							<span className="min-w-0 break-words text-sm">
+								<strong>{file.name}</strong>
+								{' · '}
+								{formatBytes(file.size)}
+								{' · '}
+								{file.type || 'Tipo não informado'}
+							</span>
+							<AdsButton
+								aria-label={'Remover ' + file.name}
+								disabled={blocked}
+								onClick={() => removeAt(index)}
+								size="sm"
+								type="button"
+								variant="ghost"
+							>
+								Remover
+							</AdsButton>
+						</li>
+					))}
+				</ul>
+			) : null}
+			<div aria-live="polite" className="mt-2 text-sm text-text-muted" role="status">
+				{isLoading
+					? 'Enviando arquivos...'
+					: selected.length
+						? selected.length === 1
+							? '1 arquivo selecionado'
+							: selected.length + ' arquivos selecionados'
+						: emptyLabel}
+			</div>
+			{selected.length > 0 ? (
+				<AdsButton
+					className="mt-2"
+					disabled={blocked}
+					onClick={clear}
+					size="sm"
+					type="button"
+					variant="ghost"
+				>
+					{clearLabel}
+				</AdsButton>
+			) : null}
+			{visibleError ? (
+				<p className="mt-2 break-words text-sm text-form-invalid" id={feedbackId} role="alert">
+					{visibleError}
+				</p>
+			) : null}
+		</div>
+	);
+}

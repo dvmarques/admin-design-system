@@ -56,6 +56,13 @@ function exportsOf(path) {
 		)
 			for (const e of node.declarationList.declarations)
 				if (ts.isIdentifier(e.name)) result.push(e.name.text);
+		// Componentes declarados como função exportada (ref como prop), ex.: masked-input.
+		if (
+			ts.isFunctionDeclaration(node) &&
+			node.name &&
+			node.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)
+		)
+			result.push(node.name.text);
 	}
 	return result;
 }

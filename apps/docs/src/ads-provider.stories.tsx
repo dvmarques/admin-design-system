@@ -14,6 +14,8 @@ import {
 const meta = {
 	title: 'Foundation/AdsProvider',
 	component: AdsProvider,
+	// `children` é obrigatório na API; as stories compõem a subárvore no `render`.
+	args: { children: null },
 	tags: ['autodocs'],
 	parameters: {
 		docs: {

@@ -80,3 +80,13 @@ O provider SHALL funcionar nos temas claro e escuro sem CSS novo, preservar nome
 
 - **WHEN** o consumidor importa o pacote `admin` e passa `labels` com chaves de componentes administrativos ao `AdsProvider`
 - **THEN** o TypeScript aceita e completa essas chaves com os tipos de labels de cada componente
+
+#### Scenario: Fronteira cliente mínima da tabela
+
+- **WHEN** um Server Component renderiza `AdsTableHead`, `AdsTableBody`, `AdsTableRow`, `AdsTableHeader`, `AdsTableCell` ou `AdsTableCaption`, sozinhos ou como filhos de `AdsTable`
+- **THEN** as partes renderizam no servidor, sem fronteira cliente própria; só a raiz `AdsTable` mudou de fronteira (Client Component, para ler a `density` do provider), sem wrapper DOM novo e sem mudar classes, props ou precedência
+
+#### Scenario: Contrato de tipos do aumento verificável
+
+- **WHEN** o consumidor importa `@dvmarques/admin-ds-admin` e passa ao `AdsProvider` labels das sete chaves administrativas, misturados com labels de `components` e com callbacks tipados
+- **THEN** o TypeScript aceita os overrides parciais e rejeita grupos/chaves inexistentes e callbacks incompatíveis, conforme fixture de tipos que consome só as entradas públicas e as declarações emitidas no build; sem importar o pacote admin, as chaves administrativas são rejeitadas

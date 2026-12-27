@@ -18,3 +18,4 @@
 - [x] 4.1 Formatar os arquivos alterados e confirmar `npm run format`.
 - [x] 4.2 Executar lint, typecheck, testes unitários, cobertura (pisos), build, `verify:distribution`, `check:deadcode` e `test:ci`; recalibrar budgets só pela regra do repo se a medição exigir. E2E fica para a CI.
 - [x] 4.3 Executar `openspec validate --all --strict` com a versão 2.2.0 fixada.
+- [x] 4.4 Revisão técnica da PR: stories do provider compilando com `children` obrigatório (`args: { children: null }` no meta, render functions mantidas); fronteira cliente mínima da tabela (só `AdsTable` em `data-table-root.tsx`, partes apresentacionais sem diretiva, `verify-package` e smoke RSC conferindo); fixture de tipos do aumento de `AdsLabels` pelas entradas públicas e declarações emitidas, no `typecheck` do admin, com prova por mutação temporária.

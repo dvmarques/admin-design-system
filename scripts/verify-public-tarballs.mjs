@@ -278,13 +278,18 @@ async function main() {
 			consumer,
 			'app/page.tsx',
 			[
-				"import { AdsTypography } from '@dvmarques/admin-ds-components';",
+				// Página Server Component (sem 'use client'): as partes apresentacionais da
+				// tabela renderizam no servidor; só a raiz AdsTable é Client Component e
+				// recebe as partes como filhos por composição.
+				"import { AdsTable, AdsTableBody, AdsTableCaption, AdsTableCell, AdsTableHead, AdsTableHeader, AdsTableRow, AdsTypography } from '@dvmarques/admin-ds-components';",
 				"import { AdsMetricCard } from '@dvmarques/admin-ds-admin';",
 				"import { tokenValues } from '@dvmarques/admin-ds-tokens';",
 				"import { ClientProbe } from './client-probe';",
 				'export default function Page() {',
 				'  return <main><AdsTypography variant="heading1">Teste externo</AdsTypography>',
 				'    <AdsMetricCard title="Métrica" value="42" />',
+				'    <table data-testid="server-table-parts"><AdsTableCaption>Partes no servidor</AdsTableCaption><AdsTableHead><AdsTableRow interactive={false}><AdsTableHeader>Nome</AdsTableHeader></AdsTableRow></AdsTableHead><AdsTableBody><AdsTableRow><AdsTableCell>Ana</AdsTableCell></AdsTableRow></AdsTableBody></table>',
+				'    <AdsTable aria-label="Clientes"><AdsTableBody><AdsTableRow><AdsTableCell>Bia</AdsTableCell></AdsTableRow></AdsTableBody></AdsTable>',
 				'    <span data-testid="tokens">{Object.keys(tokenValues).length}</span>',
 				'    <ClientProbe /></main>;',
 				'}',
@@ -361,6 +366,11 @@ async function main() {
 		});
 		await page.goto(url, { waitUntil: 'networkidle' });
 		assert.equal(await page.locator('h1').innerText(), 'Teste externo');
+		assert.match(
+			await page.locator('[data-testid="server-table-parts"]').innerText(),
+			/Partes no servidor/,
+		);
+		assert.match(await page.getByRole('table', { name: 'Clientes' }).innerText(), /Bia/);
 		assert.equal(await page.locator('[data-testid="counter"]').innerText(), '0');
 		await page.getByRole('button', { name: 'Incrementar' }).click();
 		assert.equal(await page.locator('[data-testid="counter"]').innerText(), '1');

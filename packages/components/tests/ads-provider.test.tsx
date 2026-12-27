@@ -1,8 +1,17 @@
 import { render, screen } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 import axe from 'axe-core';
 import { describe, expect, it } from 'vitest';
 import { AdsProvider, useAdsContext } from '../src/ads-provider';
-import { AdsTable, AdsTableBody, AdsTableCell, AdsTableRow } from '../src/data-table';
+import {
+	AdsTableBody,
+	AdsTableCaption,
+	AdsTableCell,
+	AdsTableHead,
+	AdsTableHeader,
+	AdsTableRow,
+} from '../src/data-table';
+import { AdsTable } from '../src/data-table-root';
 import { AdsDatePicker } from '../src/date-picker';
 import { AdsPagination } from '../src/pagination';
 import { AdsThemeControl } from '../src/theme-control';
@@ -166,21 +175,58 @@ describe('componentes de components lendo o provider', () => {
 		rerender(<main data-density="compact">{table}</main>);
 		expect(screen.getByRole('table', { name: 'Clientes' })).not.toHaveAttribute('data-density');
 
+		// Precedência: provider vence o ancestral CSS (o atributo próprio sobrescreve a herança).
 		rerender(
-			<AdsProvider density="compact">
-				<AdsTable aria-label="Clientes" density="comfortable">
-					<AdsTableBody>
-						<AdsTableRow>
-							<AdsTableCell>Ana</AdsTableCell>
-						</AdsTableRow>
-					</AdsTableBody>
-				</AdsTable>
-			</AdsProvider>,
+			<main data-density="comfortable">
+				<AdsProvider density="compact">{table}</AdsProvider>
+			</main>,
+		);
+		expect(screen.getByRole('table', { name: 'Clientes' })).toHaveAttribute(
+			'data-density',
+			'compact',
+		);
+
+		// E a prop local vence provider e ancestral.
+		rerender(
+			<main data-density="compact">
+				<AdsProvider density="compact">
+					<AdsTable aria-label="Clientes" density="comfortable">
+						<AdsTableBody>
+							<AdsTableRow>
+								<AdsTableCell>Ana</AdsTableCell>
+							</AdsTableRow>
+						</AdsTableBody>
+					</AdsTable>
+				</AdsProvider>
+			</main>,
 		);
 		expect(screen.getByRole('table', { name: 'Clientes' })).toHaveAttribute(
 			'data-density',
 			'comfortable',
 		);
+	});
+
+	it('partes apresentacionais da tabela renderizam no servidor sem a raiz cliente', () => {
+		// Sem AdsTable/AdsProvider: Head/Body/Row/Header/Cell/Caption são Server Components
+		// (módulo sem 'use client', conferido no verify-package sobre o dist).
+		const html = renderToString(
+			<table>
+				<AdsTableCaption>Clientes</AdsTableCaption>
+				<AdsTableHead>
+					<AdsTableRow interactive={false}>
+						<AdsTableHeader>Nome</AdsTableHeader>
+					</AdsTableRow>
+				</AdsTableHead>
+				<AdsTableBody>
+					<AdsTableRow>
+						<AdsTableCell>Ana</AdsTableCell>
+					</AdsTableRow>
+				</AdsTableBody>
+			</table>,
+		);
+		expect(html).toContain('ads-table-caption');
+		expect(html).toContain('ads-table-head');
+		expect(html).toContain('Ana');
 	});
 
 	it.each(['light', 'dark'] as const)('sem violações axe no tema %s', async (theme) => {

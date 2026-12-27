@@ -24,4 +24,4 @@ Nenhuma: defaults pt-BR, props locais e contratos existentes permanecem; a leitu
 
 ## Impact
 
-Pacotes `components` (exports novos; `AdsTable` passa a Client Component para ler o contexto) e `admin` (leitura do contexto e aumento de tipos), catálogo, Storybook e docs. Adição compatível, sem dependências novas; budgets só se a medição exigir, pela regra de `docs/bundle-measurement.md`.
+Pacotes `components` (exports novos; só a raiz `AdsTable` passa a Client Component para ler o contexto, com as partes apresentacionais da tabela permanecendo em Server Components) e `admin` (leitura do contexto, aumento de tipos e fixture de tipos do aumento consumindo só as entradas públicas), catálogo, Storybook e docs. Adição compatível, sem dependências novas; budgets só se a medição exigir, pela regra de `docs/bundle-measurement.md`.

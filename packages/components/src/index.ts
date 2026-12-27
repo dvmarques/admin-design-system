@@ -163,8 +163,9 @@ export type {
 	AdsPaginationPage,
 	AdsPaginationProps,
 } from './pagination.js';
+export { AdsTable } from './data-table-root.js';
+export type { AdsTableProps } from './data-table-root.js';
 export {
-	AdsTable,
 	AdsTableBody,
 	AdsTableCaption,
 	AdsTableCell,
@@ -180,7 +181,6 @@ export type {
 	AdsTableDensity,
 	AdsTableHeadProps,
 	AdsTableHeaderProps,
-	AdsTableProps,
 	AdsTableRowProps,
 } from './data-table.js';
 export {

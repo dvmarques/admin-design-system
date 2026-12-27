@@ -5,7 +5,7 @@ import type { AdsFormControlBase, AdsFormSize } from './form-types.js';
 export interface AdsInputProps
 	extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size' | 'className'>, AdsFormControlBase {
 	/** Ref to the native input (React 19 ref as a prop). */
-	ref?: Ref<HTMLInputElement>;
+	ref?: Ref<HTMLInputElement> | undefined;
 	size?: AdsFormSize;
 }
 

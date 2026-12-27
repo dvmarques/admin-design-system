@@ -10,6 +10,7 @@ import {
 	type ReactNode,
 } from 'react';
 import { useNativeFormReset } from './use-native-form-reset.js';
+import { useCombinedRef } from './ref-utils.js';
 import { AdsInput, type AdsInputProps } from './input.js';
 import { classNames } from './class-names.js';
 
@@ -108,6 +109,7 @@ export function AdsPasswordInput({
 	const [visible, setVisible] = useState(false);
 	const [uncontrolledValue, setUncontrolledValue] = useState(String(defaultValue ?? ''));
 	const inputRef = useRef<HTMLInputElement | null>(null);
+	const combinedInputRef = useCombinedRef(inputRef, forwardedRef);
 	const selectionRef = useRef<{ start: number; end: number } | null>(null);
 	const password = String(value ?? uncontrolledValue);
 	const strength = evaluateStrength(password);
@@ -125,12 +127,6 @@ export function AdsPasswordInput({
 		},
 		props.form,
 	);
-
-	function setRefs(node: HTMLInputElement | null) {
-		inputRef.current = node;
-		if (typeof forwardedRef === 'function') forwardedRef(node);
-		else if (forwardedRef) forwardedRef.current = node;
-	}
 
 	function handleChange(event: ChangeEvent<HTMLInputElement>) {
 		if (value === undefined) setUncontrolledValue(event.target.value);
@@ -177,7 +173,7 @@ export function AdsPasswordInput({
 					className={classNames(showVisibilityToggle ? 'pr-20' : undefined, className)}
 					disabled={disabled}
 					onChange={handleChange}
-					ref={setRefs}
+					ref={combinedInputRef}
 					type={visible ? 'text' : 'password'}
 					{...(value === undefined ? { defaultValue } : { value })}
 				/>

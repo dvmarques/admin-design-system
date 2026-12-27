@@ -2,13 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { useNativeFormReset } from './use-native-form-reset.js';
+import { useCombinedRef } from './ref-utils.js';
 import { classNames } from './class-names.js';
 import { formControlClasses } from './form-control-classes.js';
 import { AdsIcon } from './icon.js';
 import {
 	OptionVisual,
 	SelectedDescription,
-	assignRef,
 	defaultOptionMatch,
 	enabledIndicesOf,
 	selectedDescriptionIds,
@@ -94,6 +94,7 @@ function ComboboxInput({
 	const [activeIndex, setActiveIndex] = useState(-1);
 	const rootRef = useRef<HTMLDivElement>(null);
 	const inputRef = useRef<HTMLInputElement>(null);
+	const combinedInputRef = useCombinedRef(inputRef, forwardedRef);
 	const retryRef = useRef<HTMLButtonElement>(null);
 	const keyboardNavigationRef = useRef(false);
 	const ignoreNextFocusRef = useRef(false);
@@ -312,10 +313,7 @@ function ComboboxInput({
 					placeholder={placeholder}
 					readOnly={readOnly}
 					required={required}
-					ref={(node) => {
-						inputRef.current = node;
-						assignRef(forwardedRef, node);
-					}}
+					ref={combinedInputRef}
 					role="combobox"
 					type="text"
 					value={text}
@@ -503,6 +501,7 @@ export interface AdsComboboxComponent {
 	(props: AdsComboboxPopoverProps): ReactElement | null;
 	/** Campo editável com lista de sugestões (padrão); o `ref` aponta ao `input`. */
 	(props: AdsComboboxProps): ReactElement | null;
+	displayName?: string;
 }
 
 /**
@@ -516,3 +515,4 @@ export const AdsCombobox = function AdsCombobox(props: AdsComboboxProps | AdsCom
 	delete inputProps.presentation;
 	return <ComboboxInput {...inputProps} />;
 } as unknown as AdsComboboxComponent;
+AdsCombobox.displayName = 'AdsCombobox';

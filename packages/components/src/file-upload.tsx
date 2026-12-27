@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState, type ChangeEvent, type HTMLAttributes, type Ref } from 'react';
 import { useNativeFormReset } from './use-native-form-reset.js';
+import { useCombinedRef } from './ref-utils.js';
 import { AdsButton } from './button.js';
 import { classNames } from './class-names.js';
 
@@ -49,7 +50,7 @@ export interface AdsFileUploadProps extends Omit<
 	emptyLabel?: string;
 	clearLabel?: string;
 	/** Ref to the hidden native file input (React 19 ref as a prop). */
-	ref?: Ref<HTMLInputElement>;
+	ref?: Ref<HTMLInputElement> | undefined;
 }
 
 function fileMatchesAccept(file: File, accept?: string): boolean {
@@ -113,6 +114,7 @@ export function AdsFileUpload({
 	const [rejections, setRejections] = useState<AdsFileRejection[]>([]);
 	const [selectionVeto, setSelectionVeto] = useState(false);
 	const inputRef = useRef<HTMLInputElement | null>(null);
+	const combinedInputRef = useCombinedRef(inputRef, forwardedRef);
 	const triggerRef = useRef<HTMLButtonElement>(null);
 	const inputId = useId();
 	const feedbackId = useId();
@@ -223,11 +225,7 @@ export function AdsFileUpload({
 				id={inputId}
 				multiple={multiple}
 				onChange={handleSelection}
-				ref={(node) => {
-					inputRef.current = node;
-					if (typeof forwardedRef === 'function') forwardedRef(node);
-					else if (forwardedRef) forwardedRef.current = node;
-				}}
+				ref={combinedInputRef}
 				tabIndex={-1}
 				type="file"
 			/>

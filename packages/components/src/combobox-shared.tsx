@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type Ref } from 'react';
+import { useState } from 'react';
 import { AdsAvatar } from './avatar.js';
 import { AdsIcon } from './icon.js';
 import type { AdsComboboxOption } from './combobox-types.js';
@@ -82,9 +82,4 @@ export function stepEnabledIndex(
 				? enabled.length - 1
 				: (position - 1 + enabled.length) % enabled.length;
 	return enabled[next]!;
-}
-
-export function assignRef<T>(ref: Ref<T> | undefined, node: T | null) {
-	if (typeof ref === 'function') ref(node);
-	else if (ref) (ref as { current: T | null }).current = node;
 }

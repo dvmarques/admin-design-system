@@ -20,7 +20,7 @@ export type AdsButtonSize = keyof typeof buttonSizes;
 
 export interface AdsButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 	/** Ref to the native button (React 19 ref as a prop). */
-	ref?: Ref<HTMLButtonElement>;
+	ref?: Ref<HTMLButtonElement> | undefined;
 	isLoading?: boolean;
 	loadingLabel?: string;
 	size?: AdsButtonSize;

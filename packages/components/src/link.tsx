@@ -7,7 +7,7 @@ export interface AdsLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
 	/** Consumer component that forwards anchor attributes and ref to one native anchor. */
 	as?: 'a' | Exclude<ElementType, string>;
 	/** Ref to the native anchor (React 19 ref as a prop). */
-	ref?: Ref<HTMLAnchorElement>;
+	ref?: Ref<HTMLAnchorElement> | undefined;
 }
 
 /** A text link with native navigation and theme-aware styling. */

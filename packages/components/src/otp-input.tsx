@@ -13,6 +13,7 @@ import {
 	type SyntheticEvent,
 } from 'react';
 import { useNativeFormReset } from './use-native-form-reset.js';
+import { useCombinedRef } from './ref-utils.js';
 import { classNames } from './class-names.js';
 import type { AdsFormControlBase, AdsFormSize } from './form-types.js';
 
@@ -42,7 +43,7 @@ export interface AdsOTPInputProps
 	onComplete?: (value: string) => void;
 	size?: AdsFormSize;
 	/** Ref to the native input (React 19 ref as a prop). */
-	ref?: Ref<HTMLInputElement>;
+	ref?: Ref<HTMLInputElement> | undefined;
 }
 
 const sizes: Record<AdsFormSize, string> = {
@@ -88,6 +89,7 @@ export function AdsOTPInput({
 	const [uncontrolledValue, setUncontrolledValue] = useState(() => normalize(defaultValue, count));
 	const currentValue = normalize(value === undefined ? uncontrolledValue : value, count);
 	const inputRef = useRef<HTMLInputElement | null>(null);
+	const combinedInputRef = useCombinedRef(inputRef, forwardedRef);
 	const composing = useRef(false);
 	const [focused, setFocused] = useState(false);
 	const [caret, setCaret] = useState(currentValue.length);
@@ -111,12 +113,6 @@ export function AdsOTPInput({
 		},
 		props.form,
 	);
-
-	function setRef(node: HTMLInputElement | null) {
-		inputRef.current = node;
-		if (typeof forwardedRef === 'function') forwardedRef(node);
-		else if (forwardedRef) forwardedRef.current = node;
-	}
 
 	function syncSelection(node: HTMLInputElement) {
 		setCaret(Math.min(node.selectionStart ?? node.value.length, count));
@@ -187,7 +183,7 @@ export function AdsOTPInput({
 				onFocus={handleFocus}
 				onSelect={handleSelect}
 				readOnly={readOnly}
-				ref={setRef}
+				ref={combinedInputRef}
 				style={{ opacity: 0, cursor: 'text', zIndex: 1 }}
 				type="text"
 				value={currentValue}

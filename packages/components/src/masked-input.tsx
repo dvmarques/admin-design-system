@@ -11,6 +11,7 @@ import {
 	type RefAttributes,
 } from 'react';
 import { useNativeFormReset } from './use-native-form-reset.js';
+import { assignRef, detachRef } from './ref-utils.js';
 import { IMaskInput } from 'react-imask';
 import { classNames } from './class-names.js';
 import { formControlClasses } from './form-control-classes.js';
@@ -101,9 +102,9 @@ export interface AdsMaskedInputProps
 	/** Called for accepted edits or an uncontrolled reset that changes the value; not for mount or controlled value updates. */
 	onValueChange?: (values: AdsMaskedInputValues) => void;
 	/** Same element as `ref`: the underlying HTML input. */
-	inputRef?: Ref<HTMLInputElement>;
+	inputRef?: Ref<HTMLInputElement> | undefined;
 	/** Ref to the underlying HTML input (React 19 ref as a prop). */
-	ref?: Ref<HTMLInputElement>;
+	ref?: Ref<HTMLInputElement> | undefined;
 }
 
 interface MaskEngine {
@@ -135,11 +136,6 @@ function pickMaskOptions(options: AdsMaskOptions) {
 	const rest: Record<string, unknown> = { ...options };
 	for (const key of blockedMaskKeys) delete rest[key];
 	return rest;
-}
-
-function assignRef<T>(ref: Ref<T> | undefined, node: T | null) {
-	if (typeof ref === 'function') ref(node);
-	else if (ref) (ref as { current: T | null }).current = node;
 }
 
 /**
@@ -181,11 +177,11 @@ export function AdsMaskedInput({
 	// Both refs point at the HTML input; the engine's own component ref never leaks out.
 	useLayoutEffect(() => {
 		const node = nodeRef.current;
-		assignRef(forwardedRef, node);
-		assignRef(inputRef, node);
+		const cleanupForwarded = assignRef(forwardedRef, node);
+		const cleanupInput = assignRef(inputRef, node);
 		return () => {
-			assignRef(forwardedRef, null);
-			assignRef(inputRef, null);
+			detachRef(forwardedRef, cleanupForwarded);
+			detachRef(inputRef, cleanupInput);
 		};
 	}, [forwardedRef, inputRef]);
 
@@ -315,3 +311,4 @@ export function AdsMaskedInput({
 		/>
 	);
 }
+AdsMaskedInput.displayName = 'AdsMaskedInput';

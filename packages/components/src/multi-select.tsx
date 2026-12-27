@@ -10,6 +10,7 @@ import {
 	type Ref,
 } from 'react';
 import { useNativeFormReset } from './use-native-form-reset.js';
+import { useCombinedRef } from './ref-utils.js';
 import { classNames } from './class-names.js';
 import type { AdsFormControlBase, AdsFormSize } from './form-types.js';
 
@@ -42,7 +43,7 @@ export interface AdsMultiSelectProps
 	error?: string;
 	emptyText?: string;
 	/** Ref to the editable native input (React 19 ref as a prop). */
-	ref?: Ref<HTMLInputElement>;
+	ref?: Ref<HTMLInputElement> | undefined;
 }
 
 const normalize = (text: string) =>
@@ -95,6 +96,7 @@ export function AdsMultiSelect({
 	const [activeIndex, setActiveIndex] = useState(-1);
 	const rootRef = useRef<HTMLDivElement>(null);
 	const inputRef = useRef<HTMLInputElement>(null);
+	const combinedInputRef = useCombinedRef(inputRef, forwardedRef);
 	const generatedId = useId().replaceAll(':', '');
 	const inputId = id ?? 'ads-multi-select-' + generatedId;
 	const listId = inputId + '-list';
@@ -279,11 +281,7 @@ export function AdsMultiSelect({
 					}}
 					placeholder={selected.length ? '' : placeholder}
 					readOnly={readOnly}
-					ref={(node) => {
-						inputRef.current = node;
-						if (typeof forwardedRef === 'function') forwardedRef(node);
-						else if (forwardedRef) forwardedRef.current = node;
-					}}
+					ref={combinedInputRef}
 					required={required && selected.length === 0}
 					role="combobox"
 					type="text"

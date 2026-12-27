@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useNativeFormReset } from './use-native-form-reset.js';
+import { useCombinedRef } from './ref-utils.js';
 import { AdsCombobox, type AdsComboboxOption, type AdsComboboxProps } from './combobox.js';
 
 export interface AdsAutocompleteProps extends Omit<
@@ -30,6 +31,7 @@ export function AdsAutocomplete({
 	inputValue,
 	defaultInputValue,
 	disabled,
+	ref: forwardedRef,
 	...props
 }: AdsAutocompleteProps) {
 	const [typedQuery, setTypedQuery] = useState(defaultInputValue ?? '');
@@ -56,6 +58,7 @@ export function AdsAutocomplete({
 	} | null>(null);
 	const generation = useRef(0);
 	const resetRef = useRef<HTMLInputElement>(null);
+	const combinedRef = useCombinedRef(resetRef, forwardedRef);
 	const loadOptionsRef = useRef(loadOptions);
 	const onLoadErrorRef = useRef(onLoadError);
 	useEffect(() => {
@@ -173,7 +176,7 @@ export function AdsAutocomplete({
 	return (
 		<AdsCombobox
 			{...props}
-			ref={resetRef}
+			ref={combinedRef}
 			{...(defaultInputValue !== undefined ? { defaultInputValue } : {})}
 			{...(disabled !== undefined ? { disabled } : {})}
 			emptyText={

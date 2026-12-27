@@ -10,7 +10,8 @@
 // Sem `--write`, apenas verifica: regenera em memória e falha se divergir do
 // snapshot versionado. Com `--write`, atualiza o arquivo (mudança intencional
 // de API deve vir acompanhada do diff do snapshot na PR).
-// `--root <dir>` e `--snapshot <path>` existem para os testes com fixtures;
+// `--root <dir>`, `--snapshot <path>` e `--no-lib` existem para os testes
+// com fixtures (sem lib padrão, cada programa custa ~1s a menos);
 // os padrões são a raiz do repositório e docs/api-snapshot.md.
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -32,9 +33,30 @@ export function normalizeTypeText(text) {
 		text,
 	);
 	const tokens = [];
+	// Pilha de interpolações de template: ao fechar `${...}`, o scanner
+	// precisa reescanear o trecho seguinte como texto literal
+	// (reScanTemplateToken), senão ele é tokenizado como código e o
+	// whitespace interno do literal é normalizado ("a  b" viraria "a b").
+	const templateDepths = [];
 	for (;;) {
-		const kind = scanner.scan();
+		let kind = scanner.scan();
 		if (kind === ts.SyntaxKind.EndOfFileToken) break;
+		if (
+			kind === ts.SyntaxKind.CloseBraceToken &&
+			templateDepths.length > 0 &&
+			templateDepths[templateDepths.length - 1] === 0
+		) {
+			kind = scanner.reScanTemplateToken();
+			if (kind === ts.SyntaxKind.TemplateTail) templateDepths.pop();
+		} else if (kind === ts.SyntaxKind.TemplateHead) {
+			templateDepths.push(0);
+		} else if (kind === ts.SyntaxKind.TemplateMiddle) {
+			// Continua na mesma interpolação; profundidade já é 0.
+		} else if (templateDepths.length > 0 && kind === ts.SyntaxKind.OpenBraceToken) {
+			templateDepths[templateDepths.length - 1] += 1;
+		} else if (templateDepths.length > 0 && kind === ts.SyntaxKind.CloseBraceToken) {
+			templateDepths[templateDepths.length - 1] -= 1;
+		}
 		const tokenText = scanner.getTokenText();
 		if (!tokenText.trim()) continue;
 		const isComment =
@@ -101,7 +123,14 @@ function describeExport(checker, symbol) {
 		declaration &&
 		(ts.isInterfaceDeclaration(declaration) || ts.isTypeAliasDeclaration(declaration))
 	) {
-		return declarations.map((item) => describeDeclaration(checker, item)).join('\n');
+		const described = declarations.map((item) => describeDeclaration(checker, item)).join('\n');
+		// Reexport com alias (`export type { Internal as Public }`): a
+		// declaração de origem não carrega o nome público, então registrá-lo
+		// explicitamente — renomear o alias é quebra para consumidores.
+		if (aliased.name !== symbol.name) {
+			return `export type ${symbol.name} = ${aliased.name};\n${described}`;
+		}
+		return described;
 	}
 	const type = checker.getTypeOfSymbolAtLocation(symbol, declaration);
 	const typeText = normalizeTypeText(
@@ -174,19 +203,31 @@ function collectInternalDeclarations(checker, rootDir, exportSymbols) {
 			enqueueFrom(declarationStatement(declaration));
 		}
 	}
+	// Deduplicação por símbolo, registrando TODAS as declarações associadas:
+	// interfaces mescladas e overloads têm várias declarações sob o mesmo
+	// arquivo#nome, e descartar as complementares esconderia mudanças nelas
+	// (e nas dependências só alcançáveis por elas).
+	const seenDeclarations = new Set();
 	while (queue.length > 0) {
 		const symbol = aliasedSymbol(checker, queue.shift());
 		if (exported.has(symbol)) continue;
 		for (const declaration of symbol.declarations ?? []) {
-			if (!isSurfaceDeclaration(declaration)) continue;
+			if (!isSurfaceDeclaration(declaration) || seenDeclarations.has(declaration)) continue;
 			const fileName = declaration.getSourceFile().fileName;
 			if (!fileName.startsWith(packagesDir + path.sep)) continue;
+			seenDeclarations.add(declaration);
 			const name = declaration.name?.getText() ?? symbol.name;
 			const id = `${path.relative(rootDir, fileName).split(path.sep).join('/')}#${name}`;
-			if (found.has(id)) continue;
-			found.set(id, { id, declaration });
+			if (!found.has(id)) found.set(id, { id, declarations: [] });
+			found.get(id).declarations.push(declaration);
 			enqueueFrom(declarationStatement(declaration));
 		}
+	}
+	for (const entry of found.values()) {
+		entry.declarations.sort(
+			(a, b) =>
+				a.getSourceFile().fileName.localeCompare(b.getSourceFile().fileName) || a.pos - b.pos,
+		);
 	}
 	return [...found.values()].sort((a, b) => a.id.localeCompare(b.id));
 }
@@ -210,17 +251,31 @@ async function entrypointsOf(rootDir, packageDir) {
 export async function generateApiSnapshot({
 	rootDir = defaultRoot,
 	packages = defaultPackages,
+	noLib = false,
 } = {}) {
 	const sections = [];
+	// Um programa por entrypoint (programa único muda a ordem de uniões
+	// resolvidas no snapshot), mas reutilizando o anterior via `oldProgram`:
+	// as libs do TypeScript são reaproveitadas em vez de reparseadas a cada
+	// seção. `noLib` só para fixtures de teste: no gate real a lib compõe
+	// assinaturas resolvidas (ex.: arrays, DOM) e removê-la degrada a saída.
+	let previousProgram;
 	for (const packageDir of packages) {
 		for (const entry of await entrypointsOf(rootDir, packageDir)) {
-			const program = ts.createProgram([entry.typesPath], {
-				module: ts.ModuleKind.NodeNext,
-				moduleResolution: ts.ModuleResolutionKind.NodeNext,
-				target: ts.ScriptTarget.ES2022,
-				skipLibCheck: true,
-				types: [],
-			});
+			const program = ts.createProgram(
+				[entry.typesPath],
+				{
+					module: ts.ModuleKind.NodeNext,
+					moduleResolution: ts.ModuleResolutionKind.NodeNext,
+					target: ts.ScriptTarget.ES2022,
+					skipLibCheck: true,
+					types: [],
+					noLib,
+				},
+				undefined,
+				previousProgram,
+			);
+			previousProgram = program;
 			const checker = program.getTypeChecker();
 			const sourceFile = program.getSourceFile(entry.typesPath);
 			if (!sourceFile) {
@@ -236,8 +291,12 @@ export async function generateApiSnapshot({
 					'',
 					'// Tipos internos alcançáveis a partir dos exports acima.',
 					...internal.map(
-						({ id, declaration }) =>
-							`// ${id}\n${describeDeclaration(checker, declarationStatement(declaration))}`,
+						({ id, declarations }) =>
+							`// ${id}\n${declarations
+								.map((declaration) =>
+									describeDeclaration(checker, declarationStatement(declaration)),
+								)
+								.join('\n')}`,
 					),
 				);
 			}
@@ -257,8 +316,13 @@ export async function generateApiSnapshot({
 	].join('\n');
 }
 
-export async function verifyApiSnapshot({ rootDir = defaultRoot, snapshotPath, packages } = {}) {
-	const content = await generateApiSnapshot({ rootDir, packages });
+export async function verifyApiSnapshot({
+	rootDir = defaultRoot,
+	snapshotPath,
+	packages,
+	noLib,
+} = {}) {
+	const content = await generateApiSnapshot({ rootDir, packages, noLib });
 	let current = '';
 	try {
 		current = await readFile(snapshotPath, 'utf8');
@@ -277,13 +341,14 @@ async function main(argv) {
 	const snapshotPath = option('--snapshot')
 		? path.resolve(option('--snapshot'))
 		: path.join(rootDir, 'docs', 'api-snapshot.md');
+	const noLib = argv.includes('--no-lib');
 	if (argv.includes('--write')) {
-		const content = await generateApiSnapshot({ rootDir });
+		const content = await generateApiSnapshot({ rootDir, noLib });
 		await writeFile(snapshotPath, content);
 		console.log(`Snapshot atualizado: ${path.relative(rootDir, snapshotPath)}`);
 		return;
 	}
-	const { ok } = await verifyApiSnapshot({ rootDir, snapshotPath });
+	const { ok } = await verifyApiSnapshot({ rootDir, snapshotPath, noLib });
 	if (!ok) {
 		console.error(
 			'API pública divergiu de docs/api-snapshot.md.\n' +

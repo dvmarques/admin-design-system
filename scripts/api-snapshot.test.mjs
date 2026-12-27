@@ -69,7 +69,9 @@ const baseFiles = {
 	`,
 };
 
-const generate = (rootDir) => generateApiSnapshot({ rootDir, packages: ['fixture'] });
+// Fixtures não usam tipos da lib padrão: noLib evita reparseá-la a cada
+// programa (custo dominante da suíte). O gate real mantém a lib.
+const generate = (rootDir) => generateApiSnapshot({ rootDir, packages: ['fixture'], noLib: true });
 
 test('snapshot inclui exports, reexports e entrypoints secundários', async (t) => {
 	const { rootDir } = await makeFixture(t, baseFiles);
@@ -102,7 +104,7 @@ test('mudança só na base interna altera o snapshot e falha a verificação', a
 	await mkdir(path.dirname(snapshotPath), { recursive: true });
 	await writeFile(snapshotPath, await generate(rootDir));
 	assert.equal(
-		(await verifyApiSnapshot({ rootDir, snapshotPath, packages: ['fixture'] })).ok,
+		(await verifyApiSnapshot({ rootDir, snapshotPath, packages: ['fixture'], noLib: true })).ok,
 		true,
 	);
 
@@ -110,7 +112,12 @@ test('mudança só na base interna altera o snapshot e falha a verificação', a
 		'packages/fixture/dist/widget.d.ts',
 		baseFiles['widget.d.ts'].replace('unmountOnCollapse?: boolean', 'unmountOnCollapse: boolean'),
 	);
-	const result = await verifyApiSnapshot({ rootDir, snapshotPath, packages: ['fixture'] });
+	const result = await verifyApiSnapshot({
+		rootDir,
+		snapshotPath,
+		packages: ['fixture'],
+		noLib: true,
+	});
 	assert.equal(result.ok, false);
 	assert.match(result.content, /unmountOnCollapse: boolean;/);
 });
@@ -237,7 +244,7 @@ test('CLI: --write grava, divergência sai com código não zero, estável sai z
 	}
 	const snapshotPath = path.join(rootDir, 'docs', 'api-snapshot.md');
 	await mkdir(path.dirname(snapshotPath), { recursive: true });
-	const args = ['--root', rootDir, '--snapshot', snapshotPath];
+	const args = ['--root', rootDir, '--snapshot', snapshotPath, '--no-lib'];
 
 	await execFileAsync(process.execPath, [scriptPath, ...args, '--write']);
 	await execFileAsync(process.execPath, [scriptPath, ...args]);
@@ -251,4 +258,101 @@ test('CLI: --write grava, divergência sai com código não zero, estável sai z
 		assert.match(error.stderr, /API pública divergiu/);
 		return true;
 	});
+});
+
+test('renomear alias reexportado altera o snapshot (interface e type alias)', async (t) => {
+	const files = {
+		'index.d.ts': `
+			export type { InternalProps as PublicProps, InternalSize as PublicSize } from './internal.js';
+		`,
+		'internal.d.ts': `
+			export interface InternalProps { label: string; }
+			export type InternalSize = 'sm' | 'lg';
+		`,
+		'extra.d.ts': baseFiles['extra.d.ts'],
+	};
+	const { rootDir, write } = await makeFixture(t, files);
+	const before = await generate(rootDir);
+	assert.match(before, /export type PublicProps = InternalProps;/);
+	assert.match(before, /export type PublicSize = InternalSize;/);
+
+	await write(
+		'packages/fixture/dist/index.d.ts',
+		files['index.d.ts'].replace('as PublicProps', 'as RenamedProps'),
+	);
+	const renamedInterface = await generate(rootDir);
+	assert.notEqual(renamedInterface, before);
+	assert.match(renamedInterface, /export type RenamedProps = InternalProps;/);
+
+	await write(
+		'packages/fixture/dist/index.d.ts',
+		files['index.d.ts'].replace('as PublicSize', 'as RenamedSize'),
+	);
+	const renamedAlias = await generate(rootDir);
+	assert.notEqual(renamedAlias, before);
+	assert.match(renamedAlias, /export type RenamedSize = InternalSize;/);
+});
+
+test('declarações mescladas e overloads internos entram por completo', async (t) => {
+	const widget = `
+		interface Merged { first?: string; }
+		interface Merged { second?: OnlyInSecond; }
+		type OnlyInSecond = 'x' | 'y';
+		declare function internalFn(value: string): string;
+		declare function internalFn(value: number): number;
+		export interface WidgetProps extends Merged { label: string; }
+		export type WidgetSize = 'sm';
+		export declare const Widget: (props: WidgetProps) => unknown;
+		export declare const api: typeof internalFn;
+	`;
+	const { rootDir, write } = await makeFixture(t, {
+		...baseFiles,
+		'widget.d.ts': widget,
+		'index.d.ts': `${baseFiles['index.d.ts']}\nexport { api } from './widget.js';\n`,
+	});
+	const before = await generate(rootDir);
+	// As duas declarações mescladas e a dependência só da segunda.
+	assert.match(before, /interface Merged \{ first\?: string; \}/);
+	assert.match(before, /interface Merged \{ second\?: OnlyInSecond; \}/);
+	assert.match(before, /#OnlyInSecond/);
+	// Os dois overloads internos.
+	assert.match(before, /declare function internalFn\(value: string\): string;/);
+	assert.match(before, /declare function internalFn\(value: number\): number;/);
+
+	// Alterar só a segunda declaração mesclada muda o snapshot.
+	await write(
+		'packages/fixture/dist/widget.d.ts',
+		widget.replace('second?: OnlyInSecond', 'second: OnlyInSecond'),
+	);
+	assert.notEqual(await generate(rootDir), before);
+
+	// Alterar só o segundo overload também.
+	await write(
+		'packages/fixture/dist/widget.d.ts',
+		widget.replace(
+			'declare function internalFn(value: number): number;',
+			'declare function internalFn(value: number): string;',
+		),
+	);
+	assert.notEqual(await generate(rootDir), before);
+});
+
+test('template literal com interpolação preserva o texto literal', async (t) => {
+	assert.notEqual(
+		normalizeTypeText('type X = `${string}a  b`;'),
+		normalizeTypeText('type X = `${string}a b`;'),
+	);
+	assert.equal(
+		normalizeTypeText('type X = `pre  ${A} mid  ${B} post  `;'),
+		'type X = `pre  ${A} mid  ${B} post  `;',
+	);
+
+	const files = {
+		...baseFiles,
+		'shared.d.ts': 'export type SharedTone = `${string}a  b`;\n',
+	};
+	const { rootDir, write } = await makeFixture(t, files);
+	const before = await generate(rootDir);
+	await write('packages/fixture/dist/shared.d.ts', 'export type SharedTone = `${string}a b`;\n');
+	assert.notEqual(await generate(rootDir), before);
 });

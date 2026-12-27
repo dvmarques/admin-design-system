@@ -13,7 +13,7 @@ import {
 } from 'react';
 import { mergeAdsLabels, useAdsContextState } from './ads-provider.js';
 import { classNames } from './class-names.js';
-import { OverlayPortal } from './overlay-utils.js';
+import { OverlayPortal, restoreToastFocus, useToastRegionNavigation } from './overlay-utils.js';
 import {
 	AdsToastSurface,
 	defaultAdsToastLabels,
@@ -221,28 +221,31 @@ function AdsToastItem({
 
 	// Reconcilia o foco real após cada render (conteúdo/controles podem ter mudado via update),
 	// antes do efeito que arma o temporizador: se o controle focado sumiu e o foco caiu no
-	// body, ele vai para outro controle do toast ou de volta a quem disparou; se já está em
-	// outro elemento, nada é roubado. Sem isso, `focused` ficaria preso em `true` e o
-	// auto-dismiss pausaria para sempre.
-	// Sem lista de dependências de propósito: reconcilia a cada render do item. Não chama
-	// setState — quem lê o foco para pausar é o efeito do temporizador, direto do DOM.
+	// body, ele vai para outro controle do toast ou de volta a quem disparou (ou ao modal, se a
+	// origem estiver inerte/desconectada); se já está em outro elemento, nada é roubado.
+	// O estado `focused` é sincronizado com o foco real ao fim da reconciliação, de forma
+	// idempotente: remover o controle focado sem blur não pode deixar `focused` preso em
+	// `true`, senão restaurar o controle e refocá-lo não mudaria o estado e o temporizador
+	// expiraria com o foco dentro. Roda quando o registro ou o estado de foco mudam; o
+	// setState só dispara quando o valor realmente muda, então a segunda passagem é no-op.
 	useLayoutEffect(() => {
 		const root = rootRef.current;
 		if (!root) return;
 		const active = document.activeElement;
 		if (active && root.contains(active)) {
 			hadFocusRef.current = true;
-			return;
-		}
-		if (hadFocusRef.current && (!active || active === document.body)) {
+		} else if (hadFocusRef.current && (!active || active === document.body)) {
 			hadFocusRef.current = false;
-			const target = eligibleControl(root) ?? (origin?.isConnected ? origin : null);
-			target?.focus();
+			const target = eligibleControl(root);
+			if (target) target.focus();
+			else restoreToastFocus(origin);
 			hadFocusRef.current = root.contains(document.activeElement);
-			return;
+		} else {
+			hadFocusRef.current = false;
 		}
-		hadFocusRef.current = false;
-	});
+		const focusInside = root.contains(document.activeElement);
+		if (focused !== focusInside) setFocused(focusInside);
+	}, [focused, origin, record]);
 
 	// Anúncio: reporta o texto (explícito ou extraído do renderizado) para a região persistente
 	// do provider. Só roda com o toast visível — em fila, o item nem monta, então não anuncia;
@@ -255,13 +258,13 @@ function AdsToastItem({
 	}, [onAnnounce, record.announcement, record.id, record.message, record.variant]);
 
 	// Ao sair da pilha, o anúncio sai da região; ao desmontar com foco dentro, ele volta a quem
-	// disparou o toast (se ainda existir). Layout effect: o cleanup passivo roda depois da
-	// remoção, quando o foco já caiu no body.
+	// disparou o toast — ou à camada modal, se a origem estiver inerte/desconectada. Layout
+	// effect: o cleanup passivo roda depois da remoção, quando o foco já caiu no body.
 	useLayoutEffect(
 		() => () => {
 			onAnnouncementRemove(record.id);
 			const root = rootRef.current;
-			if (root?.contains(document.activeElement) && origin?.isConnected) origin.focus();
+			if (root?.contains(document.activeElement)) restoreToastFocus(origin);
 		},
 		[onAnnouncementRemove, origin, record.id],
 	);
@@ -330,7 +333,8 @@ function AdsToastItem({
 /**
  * Pilha imperativa de toasts: monte uma vez na raiz (dentro do `AdsProvider`, se houver, para
  * herdar `labels.toast`) e dispare de qualquer descendente com `useAdsToast`. Sem provider, o
- * `AdsToast` declarativo continua funcionando sozinho.
+ * `AdsToast` declarativo continua funcionando sozinho. Com um modal aberto, `F6`/`Shift+F6`
+ * alterna o foco entre o modal e as notificações (o `Tab` continua preso a cada região).
  */
 export function AdsToastProvider({
 	children,
@@ -345,6 +349,7 @@ export function AdsToastProvider({
 	const [records, setRecords] = useState<ToastRecord[]>([]);
 	const [announcements, setAnnouncements] = useState<Record<string, ToastAnnouncement>>({});
 	const [scrollable, setScrollable] = useState(false);
+	useToastRegionNavigation();
 	const recordsRef = useRef<ToastRecord[]>([]);
 	const counterRef = useRef(0);
 	const viewportRef = useRef<HTMLDivElement>(null);
@@ -458,12 +463,19 @@ export function AdsToastProvider({
 	const visible = records.slice(0, visibleLimit);
 
 	// A pilha só vira região rolável focável quando transborda a altura máxima: sem transbordo,
-	// nenhum tab stop nem landmark extra e a sombra dos toasts não é cortada.
+	// nenhum tab stop nem landmark extra e a sombra dos toasts não é cortada. A altura do
+	// conteúdo soma o `offsetHeight` dos itens (mais o gap), não o `scrollHeight`: o deslocamento
+	// da animação de entrada infla o `scrollHeight` na medição e prenderia a pilha como rolável.
 	useLayoutEffect(() => {
 		const viewport = viewportRef.current;
 		if (!viewport) return;
 		const measure = () => {
-			setScrollable(viewport.scrollHeight > viewport.clientHeight + 1);
+			const items = viewport.querySelectorAll<HTMLElement>('.ads-toast-provider-item');
+			const gap = Number.parseFloat(getComputedStyle(viewport).rowGap) || 0;
+			const contentHeight =
+				Array.from(items).reduce((sum, item) => sum + item.offsetHeight, 0) +
+				gap * Math.max(0, items.length - 1);
+			setScrollable(contentHeight > viewport.clientHeight + 1);
 		};
 		measure();
 		window.addEventListener('resize', measure);
@@ -493,8 +505,11 @@ export function AdsToastProvider({
 		<ToastContext.Provider value={api}>
 			{children}
 			<OverlayPortal layer="toast">
+				{/* Com toasts visíveis, a pilha é um landmark nomeado (descobrível por navegação de
+				    landmarks e pelo F6 durante um modal); vazia, nenhum landmark. O tab stop da
+				    região só existe quando ela rola. */}
 				<div
-					aria-label={scrollable ? labels.region : undefined}
+					aria-label={visible.length > 0 ? labels.region : undefined}
 					className={classNames(
 						'ads-toast-viewport pointer-events-none fixed z-[var(--ads-layer-toast)] flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-3 max-md:inset-x-4 max-md:w-auto',
 						positionClasses[position],
@@ -502,7 +517,7 @@ export function AdsToastProvider({
 					data-position={position}
 					data-scrollable={scrollable || undefined}
 					ref={viewportRef}
-					role={scrollable ? 'region' : undefined}
+					role={visible.length > 0 ? 'region' : undefined}
 					tabIndex={scrollable ? 0 : undefined}
 				>
 					{visible.map((record) => (

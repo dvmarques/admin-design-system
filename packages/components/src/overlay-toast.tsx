@@ -1,11 +1,11 @@
 'use client';
 
-import type { HTMLAttributes, ReactNode, Ref } from 'react';
+import { useLayoutEffect, useRef, type HTMLAttributes, type ReactNode, type Ref } from 'react';
 import { mergeAdsLabels, useAdsContextState } from './ads-provider.js';
 import { classNames } from './class-names.js';
 import { AdsIcon } from './icon.js';
 import { AdsIconSlot } from './icons/slot.js';
-import { OverlayPortal } from './overlay-utils.js';
+import { OverlayPortal, restoreToastFocus, useToastRegionNavigation } from './overlay-utils.js';
 import { AdsTypography } from './typography.js';
 
 const toastVariants = {
@@ -22,8 +22,8 @@ export interface AdsToastLabels {
 	/** Nome acessível do controle de fechar. Padrão: `Fechar notificação`. */
 	close?: string;
 	/**
-	 * Nome acessível da região rolável da pilha do `AdsToastProvider`, exposto quando a pilha
-	 * transborda a altura da viewport. Padrão: `Notificações`.
+	 * Nome acessível do landmark da pilha do `AdsToastProvider`, exposto enquanto há toasts
+	 * visíveis (a região só vira tab stop quando rola). Padrão: `Notificações`.
 	 */
 	region?: string;
 }
@@ -148,18 +148,68 @@ export function AdsToast({
 	closeLabel,
 	closeIcon,
 	dismissible = true,
+	onBlur,
 	onClose,
+	onFocus,
 	open = true,
 	variant = 'info',
 	...props
 }: AdsToastProps) {
 	const adsContext = useAdsContextState();
+	useToastRegionNavigation(open);
+	const rootRef = useRef<HTMLDivElement>(null);
+	// O foco esteve dentro e não saiu para outro elemento: ao fechar/desmontar com um modal
+	// aberto, o retorno seguro é a camada modal, não o body atrás do `inert`.
+	const hadFocusRef = useRef(false);
+	useLayoutEffect(() => {
+		if (!open) return;
+		const root = rootRef.current;
+		return () => {
+			const active = document.activeElement;
+			if (hadFocusRef.current && (!active || active === document.body || root?.contains(active)))
+				restoreToastFocus(null);
+			hadFocusRef.current = false;
+		};
+	}, [open]);
+	// Se o controle focado some numa atualização (ex.: `dismissible` desligado), o foco vai a
+	// outro controle do toast ou de volta ao modal, sem roubar de quem já mudou de elemento.
+	useLayoutEffect(() => {
+		const root = rootRef.current;
+		if (!root) return;
+		const active = document.activeElement;
+		if (active && root.contains(active)) {
+			hadFocusRef.current = true;
+		} else if (hadFocusRef.current && (!active || active === document.body)) {
+			hadFocusRef.current = false;
+			const candidates = root.querySelectorAll<HTMLElement>(
+				'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+			);
+			const target = Array.from(candidates).find((candidate) => candidate.tabIndex >= 0);
+			if (target) target.focus();
+			else restoreToastFocus(null);
+			hadFocusRef.current = root.contains(document.activeElement);
+		} else {
+			hadFocusRef.current = false;
+		}
+	});
 	if (!open) return null;
 	const labels = mergeAdsLabels(defaultAdsToastLabels, adsContext?.labels.toast);
 	return (
 		<OverlayPortal layer="toast">
 			<AdsToastSurface
 				{...props}
+				onBlur={(event) => {
+					if (!event.currentTarget.contains(event.relatedTarget as Node)) {
+						const target = event.target as Node;
+						if (event.relatedTarget || target.isConnected) hadFocusRef.current = false;
+					}
+					onBlur?.(event);
+				}}
+				onFocus={(event) => {
+					hadFocusRef.current = true;
+					onFocus?.(event);
+				}}
+				ref={rootRef}
 				className={classNames(
 					'fixed bottom-4 right-4 z-[var(--ads-layer-toast)] w-[min(24rem,calc(100vw-2rem))] max-md:inset-x-4 max-md:bottom-4 max-md:right-auto max-md:w-auto',
 					className,

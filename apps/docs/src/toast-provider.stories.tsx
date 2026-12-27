@@ -19,7 +19,7 @@ const meta = {
 		docs: {
 			description: {
 				component:
-					'Pilha imperativa de toasts com fila, auto-dismiss com pausa em hover/foco, ação opcional e atualização no lugar. Monte uma vez na raiz e dispare com useAdsToast; o AdsToast declarativo continua funcionando sem provider.',
+					'Pilha imperativa de toasts com fila, auto-dismiss com pausa em hover/foco, ação opcional e atualização no lugar. Monte uma vez na raiz e dispare com useAdsToast; o AdsToast declarativo continua funcionando sem provider. Com um modal aberto, F6/Shift+F6 alterna o foco entre o modal e as notificações.',
 			},
 		},
 	},

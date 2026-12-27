@@ -30,7 +30,7 @@ O provider MUST empilhar os toasts visíveis sem sobreposição e MUST limitar q
 
 ### Requirement: Auto-dismiss configurável com pausa
 
-Cada toast MUST ser removido após sua duração (`duration` em ms, por toast ou padrão do provider de 5000 ms), salvo duração persistente (`null`/`Infinity`). Hover e foco dentro do toast MUST pausar a contagem de forma independente, retomando pelo tempo restante ao sair de ambos. A pausa por foco MUST ser reconciliada com o foco real após alterações de conteúdo/controles, antes de armar o temporizador.
+Cada toast MUST ser removido após sua duração (`duration` em ms, por toast ou padrão do provider de 5000 ms), salvo duração persistente (`null`/`Infinity`). Hover e foco dentro do toast MUST pausar a contagem de forma independente, retomando pelo tempo restante ao sair de ambos. A pausa por foco MUST ser reconciliada com o foco real após alterações de controles, antes de armar o temporizador, inclusive na restauração sem blur: restaurar MUST NOT roubar o foco e refocar MUST pausar de novo.
 
 #### Scenario: Toast expira sozinho
 
@@ -41,6 +41,11 @@ Cada toast MUST ser removido após sua duração (`duration` em ms, por toast ou
 
 - **WHEN** o ponteiro permanece sobre um toast durante parte da duração e depois sai
 - **THEN** o toast só expira após consumir o tempo restante fora do hover
+
+#### Scenario: Controle removido e restaurado volta a pausar ao refocar
+
+- **WHEN** o único controle focado de um toast é removido por `update` sem blur, o foco volta à origem, o controle é restaurado e o usuário o refoca antes da expiração
+- **THEN** a restauração não rouba o foco, o toast permanece além da duração enquanto focado e, ao sair, expira pelo tempo restante
 
 #### Scenario: Toast persistente
 
@@ -72,7 +77,7 @@ Um toast MAY oferecer uma ação (`action` com `label` e `onAction`), exibida co
 
 ### Requirement: Posição configurável da pilha
 
-O provider MUST aceitar `position` (quatro cantos e centros superior/inferior), com padrão `bottom-right`. Em telas estreitas, a pilha MUST ocupar a largura disponível sem overflow horizontal. A altura MUST ser limitada a `calc(100dvh - 2rem)` (com fallback) e, ao transbordar, a pilha MUST rolar verticalmente por teclado, toque e roda, preservando ordem, largura e `pointer-events` só nos toasts.
+O provider MUST aceitar `position` (quatro cantos e centros superior/inferior), com padrão `bottom-right`, sem overflow horizontal em telas estreitas. Com toasts visíveis, a pilha MUST ser um landmark nomeado; vazia, MUST NOT expor landmark. A altura MUST ser limitada a `calc(100dvh - 2rem)` (com fallback) e, ao transbordar, a pilha MUST rolar por teclado, toque e roda; o tab stop da região MUST existir só quando ela rola.
 
 #### Scenario: Pilha no canto superior esquerdo
 
@@ -87,7 +92,7 @@ O provider MUST aceitar `position` (quatro cantos e centros superior/inferior), 
 #### Scenario: Pilha alta em viewport estreita
 
 - **WHEN** quatro toasts visíveis transbordam a altura de uma viewport estreita e baixa
-- **THEN** a pilha rola verticalmente dentro de `calc(100dvh - 2rem)`, sem overflow horizontal, a região rolável é focável e nomeada, e o último controle de fechar continua alcançável por teclado
+- **THEN** a pilha rola verticalmente dentro de `calc(100dvh - 2rem)`, sem overflow horizontal, a região é um landmark nomeado e focável, e o último controle de fechar continua alcançável por teclado
 
 ### Requirement: Anúncio acessível na pilha
 
@@ -114,7 +119,7 @@ O texto anunciado MUST ser o `announcement` explícito quando informado (vazio s
 
 ### Requirement: Foco e labels na pilha
 
-O nome do fechar MUST vir de `labels.toast.close` do `AdsProvider`, com o `closeLabel` do toast vencendo, e a região rolável da pilha MUST ser nomeada por `labels.toast.region`. Dispensar um toast com foco MUST devolver o foco a quem o disparou, se ainda existir. Entrada MUST respeitar movimento reduzido e a variante MUST ser distinguível em cores forçadas.
+O nome do fechar MUST vir de `labels.toast.close` do `AdsProvider`, com o `closeLabel` do toast vencendo, e o landmark da pilha MUST ser nomeado por `labels.toast.region` enquanto há toasts visíveis. Dispensar um toast com foco MUST devolver o foco a quem o disparou, se ainda puder recebê-lo; com um modal aberto e a origem inerte ou desconectada, MUST devolver ao elemento lembrado do modal. Entrada MUST respeitar movimento reduzido e a variante MUST ser distinguível em cores forçadas.
 
 #### Scenario: Fechar traduzido pelo provider de labels
 
@@ -130,3 +135,24 @@ O nome do fechar MUST vir de `labels.toast.close` do `AdsProvider`, com o `close
 
 - **WHEN** o usuário está com o foco na ação de um toast e um `update` remove a ação (`action: null`)
 - **THEN** o foco vai para o controle de fechar do mesmo toast, a contagem reinicia pela duração cheia e continua pausada enquanto o foco estiver dentro, mesmo se o hover sair
+
+## MODIFIED Requirements
+
+### Requirement: Toast permanece disponível com um modal aberto
+
+Um toast MUST NOT ficar inerte por causa de um modal aberto. Com um modal aberto, `F6`/`Shift+F6` MUST alternar o foco entre a camada modal superior e as notificações operáveis, sem liberar o `Tab` para a página; nas notificações, o `Tab` MUST ciclar só entre os controles dos toasts. O retorno MUST ir ao elemento lembrado do modal (ou ao primeiro elegível/painel), inclusive ao dispensar com origem inerte/desconectada. Sem modal ou toast operável, o `F6` MUST NOT ser interceptado.
+
+#### Scenario: Toast exibido com um diálogo aberto
+
+- **WHEN** um toast está visível enquanto um diálogo está aberto
+- **THEN** o toast continua anunciado a tecnologias assistivas e o seu controle de fechar continua operável
+
+#### Scenario: F6 alcança ação e fechar durante o modal e volta
+
+- **WHEN** um toast com ação está visível com um diálogo aberto e o usuário pressiona `F6`, tabula entre ação e fechar e pressiona `Shift+F6`
+- **THEN** o foco entra nas notificações, cicla só entre os controles do toast e volta ao elemento do diálogo de onde saiu, com o resto da página inerte o tempo todo
+
+#### Scenario: Origem inerte ou desconectada ao dispensar no modal
+
+- **WHEN** um toast disparado da página é dispensado pelas notificações com um diálogo aberto e a origem está inerte ou foi removida do DOM
+- **THEN** o foco volta ao elemento lembrado do diálogo, sem cair no `body` nem na página inerte

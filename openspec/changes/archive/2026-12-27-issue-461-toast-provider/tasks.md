@@ -21,3 +21,10 @@
 - [x] 4.2 Anúncio acessível: regiões anunciadoras polida/assertiva persistentes e vazias na camada toast, um nó por toast visível (simultâneas, repetidas, mudança de severidade, fila sem anunciar), superfície visual da pilha sem papel vivo e solo intacto, `announcement` explícito vencendo a extração do texto apresentado; limitações e validação com tecnologia assistiva real pendente documentadas.
 - [x] 4.3 Pilha vertical: `max-height: calc(100dvh - 2rem)` com fallback, rolagem vertical por teclado/toque/roda ao transbordar, sem overflow horizontal, preservando posições, ordem, largura e `pointer-events`, cores forçadas e movimento reduzido.
 - [x] 4.4 E2E dedicado `e2e/toast-provider.spec.ts` com demo determinístico e relógio controlado (`page.clock`, sem sleeps arbitrários): FIFO/promoção, expiração, pausa hover/foco, remoção de controle focado, persistente→sucesso no mesmo nó, Desfazer, retorno de foco, modal, posições, pilha alta estreita e axe nos dois temas.
+
+## 5. Segunda revisão técnica (1 P1 + 2 P2)
+
+- [x] 5.1 P1 foco/pausa: sincronizar `focused` com o foco real na reconciliação (idempotente, sem roubar foco); testes unitários de remoção sem blur e restauração de fechar e ação únicos, refoco antes da expiração, permanência além da duração e retomada pelo restante; E2E de remoção/restauração de fechar e ação.
+- [x] 5.2 P2 cross-browser: `toast-provider.spec.ts` no `testMatch` de Firefox/WebKit em `playwright.config.ts`, toque via CDP separado como exclusivo do Chromium com skip documentado, demais comportamentos nos três navegadores.
+- [x] 5.3 P2 modal por teclado: `F6`/`Shift+F6` entre a camada modal e as notificações integrado ao trap de `overlay-utils`, `Tab` cíclico dentro das notificações, retorno ao elemento lembrado/modal com origem inerte ou desconectada, landmark nomeado da pilha, documentação em `docs/integration.md` e na spec, E2E só com teclado real (sem `.focus()` para o toast).
+- [x] 5.4 Validação completa da segunda revisão (lint, format, typecheck, cobertura, build, `check:api`, `check:deadcode`, `inspect:packages`, OpenSpec strict e E2E local do spec), com budgets recalibrados só pela regra se a medição exigir.

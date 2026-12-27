@@ -682,6 +682,67 @@ describe('AdsToastProvider e useAdsToast', () => {
 		expect(toastVisible('Sem controles')).toBe(false);
 	});
 
+	it('restaurar o fechar removido sem blur não dessincroniza a pausa por foco', () => {
+		setup();
+		const origin = screen.getByRole('button', { name: 'Origem' });
+		origin.focus();
+		const id = show('Fechar restaurado', { duration: 3000 });
+		advance(1000);
+		act(() => screen.getByRole('button', { name: 'Fechar notificação' }).focus());
+		advance(10_000);
+		expect(toastVisible('Fechar restaurado')).toBe(true);
+		// Remove o único controle focado (sem blur): o foco volta à origem e a contagem retoma.
+		act(() => toast.update(id, { dismissible: false }));
+		expect(screen.queryByRole('button', { name: 'Fechar notificação' })).not.toBeInTheDocument();
+		expect(document.activeElement).toBe(origin);
+		advance(1000);
+		// Restaura o fechar sem roubar o foco; repetir a restauração é idempotente.
+		act(() => toast.update(id, { dismissible: true }));
+		act(() => toast.update(id, { dismissible: true }));
+		expect(screen.getByRole('button', { name: 'Fechar notificação' })).toBeVisible();
+		expect(document.activeElement).toBe(origin);
+		advance(1000);
+		// Refocar antes da expiração pausa de novo, além da duração cheia.
+		act(() => screen.getByRole('button', { name: 'Fechar notificação' }).focus());
+		advance(10_000);
+		expect(toastVisible('Fechar restaurado')).toBe(true);
+		// Sair retoma pelo tempo restante (2000 ms), não pela duração cheia.
+		act(() => origin.focus());
+		advance(1999);
+		expect(toastVisible('Fechar restaurado')).toBe(true);
+		advance(1);
+		expect(toastVisible('Fechar restaurado')).toBe(false);
+	});
+
+	it('restaurar a ação removida sem blur não dessincroniza a pausa por foco', () => {
+		setup();
+		const origin = screen.getByRole('button', { name: 'Origem' });
+		origin.focus();
+		const action = { label: 'Desfazer', onAction: () => undefined };
+		const id = show('Ação restaurada', { action, dismissible: false, duration: 3000 });
+		advance(1000);
+		act(() => screen.getByRole('button', { name: 'Desfazer' }).focus());
+		advance(10_000);
+		expect(toastVisible('Ação restaurada')).toBe(true);
+		act(() => toast.update(id, { action: null }));
+		expect(screen.queryByRole('button', { name: 'Desfazer' })).not.toBeInTheDocument();
+		expect(document.activeElement).toBe(origin);
+		advance(1000);
+		act(() => toast.update(id, { action }));
+		act(() => toast.update(id, { action }));
+		expect(screen.getByRole('button', { name: 'Desfazer' })).toBeVisible();
+		expect(document.activeElement).toBe(origin);
+		advance(1000);
+		act(() => screen.getByRole('button', { name: 'Desfazer' }).focus());
+		advance(10_000);
+		expect(toastVisible('Ação restaurada')).toBe(true);
+		act(() => origin.focus());
+		advance(1999);
+		expect(toastVisible('Ação restaurada')).toBe(true);
+		advance(1);
+		expect(toastVisible('Ação restaurada')).toBe(false);
+	});
+
 	it('sem controles após o update, o hover sozinho mantém a pausa até sair', () => {
 		setup();
 		const origin = screen.getByRole('button', { name: 'Origem' });
@@ -813,22 +874,26 @@ describe('AdsToastProvider e useAdsToast', () => {
 				</AdsToastProvider>
 			</AdsProvider>,
 		);
-		show('Alto', { duration: null });
 		const viewport = document.querySelector('.ads-toast-viewport') as HTMLElement;
+		// Vazia, a pilha não é landmark; com toast visível, é região nomeada sem tab stop.
 		expect(viewport).not.toHaveAttribute('role');
+		show('Alto', { duration: null });
+		expect(screen.getByRole('region', { name: 'Notifications' })).toBe(viewport);
 		expect(viewport).not.toHaveAttribute('tabindex');
+		const [item] = visualItems();
 		Object.defineProperties(viewport, {
 			clientHeight: { configurable: true, value: 100 },
-			scrollHeight: { configurable: true, value: 400 },
 		});
+		Object.defineProperty(item, 'offsetHeight', { configurable: true, value: 400 });
 		fireEvent(window, new Event('resize'));
 		expect(viewport).toHaveAttribute('data-scrollable', 'true');
 		expect(viewport).toHaveAttribute('tabindex', '0');
 		expect(screen.getByRole('region', { name: 'Notifications' })).toBe(viewport);
-		Object.defineProperty(viewport, 'scrollHeight', { configurable: true, value: 100 });
+		Object.defineProperty(item, 'offsetHeight', { configurable: true, value: 100 });
 		fireEvent(window, new Event('resize'));
 		expect(viewport).not.toHaveAttribute('data-scrollable');
-		expect(viewport).not.toHaveAttribute('role');
+		// Sem transbordo o landmark permanece, mas o tab stop da região some.
+		expect(viewport).toHaveAttribute('role', 'region');
 		expect(viewport).not.toHaveAttribute('tabindex');
 	});
 
@@ -847,10 +912,11 @@ describe('AdsToastProvider e useAdsToast', () => {
 			setup();
 			show('Observado', { duration: null });
 			const viewport = document.querySelector('.ads-toast-viewport') as HTMLElement;
+			const [item] = visualItems();
 			Object.defineProperties(viewport, {
 				clientHeight: { configurable: true, value: 100 },
-				scrollHeight: { configurable: true, value: 400 },
 			});
+			Object.defineProperty(item, 'offsetHeight', { configurable: true, value: 400 });
 			act(() => callbacks.forEach((callback) => callback([], {} as ResizeObserver)));
 			expect(viewport).toHaveAttribute('data-scrollable', 'true');
 		} finally {

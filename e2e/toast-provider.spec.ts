@@ -33,6 +33,15 @@ async function announcementTexts(region: ReturnType<typeof polite>) {
 	return region.evaluate((element) => Array.from(element.children, (child) => child.textContent));
 }
 
+/** Avança só com Tab real até o elemento receber foco (sem `.focus()` para saltar ao alvo). */
+async function tabUntilFocused(page: Page, locator: ReturnType<Page['getByRole']>, max = 160) {
+	for (let step = 0; step < max; step += 1) {
+		if (await locator.evaluate((element) => element === document.activeElement)) return;
+		await page.keyboard.press('Tab');
+	}
+	await expect(locator).toBeFocused();
+}
+
 test('AdsToastProvider: fila FIFO promove em ordem e a duração só conta após a promoção', async ({
 	page,
 }) => {
@@ -193,38 +202,186 @@ test('AdsToastProvider: fechar pelo teclado devolve o foco a quem disparou', asy
 	await expect(origin).toBeFocused();
 });
 
-test('AdsToastProvider: toast coexiste com modal e o fechar é operável por teclado', async ({
-	page,
-}) => {
+test('AdsToastProvider: F6 alterna entre modal e toast só com teclado real', async ({ page }) => {
 	const preview = await openDemo(page);
 	const opener = preview.getByRole('button', { name: 'Abrir diálogo com toast' });
-	await opener.click();
+	await tabUntilFocused(page, opener);
+	await page.keyboard.press('Enter');
 	const dialog = page.getByRole('dialog', { name: 'Diálogo com toast' });
 	await expect(dialog).toBeVisible();
+	// O relógio pausado congela o timeout do foco inicial do modal; 1 ms o libera.
+	await page.clock.runFor(1);
+	const dialogClose = dialog.getByRole('button', { name: 'Fechar', exact: true });
+	await expect(dialogClose).toBeFocused();
 
 	const trigger = dialog.getByRole('button', { name: 'Disparar toast no diálogo' });
-	await trigger.click();
+	await page.keyboard.press('Tab');
+	await expect(trigger).toBeFocused();
+	await page.keyboard.press('Enter');
 	await expect(itemWith(page, 'Toast disparado no diálogo.')).toBeVisible();
+	await expect(viewport(page)).not.toHaveAttribute('data-scrollable');
+	await expect(viewport(page)).not.toHaveAttribute('tabindex');
 	expect(await announcementTexts(polite(page))).toEqual(['Toast disparado no diálogo.']);
 	await expect(page.locator('[data-ads-overlay-layer="toast"]')).not.toHaveAttribute('inert');
+	await expect(trigger).toBeFocused();
+
+	// O Tab continua preso ao modal: dá a volta sem alcançar o toast nem a página.
+	await page.keyboard.press('Tab');
+	await expect(dialogClose).toBeFocused();
+	await page.keyboard.press('Shift+Tab');
+	await expect(trigger).toBeFocused();
+
+	// F6 entra nas notificações (ação primeiro); Tab cicla só entre ação e fechar.
+	const undo = page.getByRole('button', { name: 'Desfazer', exact: true });
+	const close = page.getByRole('button', { name: 'Fechar notificação' });
+	await page.keyboard.press('F6');
+	await expect(undo).toBeFocused();
+	await page.keyboard.press('Tab');
+	await expect(close).toBeFocused();
+	await page.keyboard.press('Tab');
+	await expect(undo).toBeFocused();
+	await page.keyboard.press('Shift+Tab');
+	await expect(close).toBeFocused();
+
+	// Shift+F6 volta ao elemento lembrado do modal, sem liberar a página.
+	await page.keyboard.press('Shift+F6');
+	await expect(trigger).toBeFocused();
 	await expect(dialog).toBeVisible();
 
-	// O Tab continua preso ao modal; o toast não fica inerte nem sai da árvore.
-	await page.keyboard.press('Tab');
-	expect(
-		await page.evaluate(() => Boolean(document.activeElement?.closest('[role="dialog"]'))),
-	).toBe(true);
-
-	const close = page.getByRole('button', { name: 'Fechar notificação' });
-	await close.focus();
+	// F6 de novo e acionar a ação dispensa o toast e devolve o foco ao disparador no modal.
+	await page.keyboard.press('F6');
+	await expect(undo).toBeFocused();
 	await page.keyboard.press('Enter');
 	await expect(items(page)).toHaveCount(0);
 	await expect(trigger).toBeFocused();
 	await expect(dialog).toBeVisible();
 
+	// Repetir pelo fechar: mesmo retorno seguro ao modal.
+	await page.keyboard.press('Enter');
+	await expect(itemWith(page, 'Toast disparado no diálogo.')).toBeVisible();
+	await page.keyboard.press('F6');
+	await page.keyboard.press('Tab');
+	await expect(close).toBeFocused();
+	await page.keyboard.press('Enter');
+	await expect(items(page)).toHaveCount(0);
+	await expect(trigger).toBeFocused();
+
 	await page.keyboard.press('Escape');
 	await expect(dialog).toBeHidden();
 	await expect(opener).toBeFocused();
+});
+
+test('AdsToastProvider: origem inerte no modal, dispensar volta ao elemento lembrado', async ({
+	page,
+}) => {
+	const preview = await openDemo(page);
+	// Toast disparado da página: a origem fica inerte quando o diálogo abre.
+	await preview.getByRole('button', { name: 'Sucesso', exact: true }).click();
+	await expect(itemWith(page, 'Registro salvo com sucesso.')).toBeVisible();
+	await preview.getByRole('button', { name: 'Abrir diálogo com toast' }).click();
+	const dialog = page.getByRole('dialog', { name: 'Diálogo com toast' });
+	await expect(dialog).toBeVisible();
+	await page.clock.runFor(1);
+	await expect(dialog.getByRole('button', { name: 'Fechar', exact: true })).toBeFocused();
+	const trigger = dialog.getByRole('button', { name: 'Disparar toast no diálogo' });
+	await page.keyboard.press('Tab');
+	await expect(trigger).toBeFocused();
+
+	await page.keyboard.press('F6');
+	const close = page.getByRole('button', { name: 'Fechar notificação' });
+	await expect(close).toBeFocused();
+	await page.keyboard.press('Enter');
+	await expect(items(page)).toHaveCount(0);
+	// Não cai no body nem na origem inerte: volta ao elemento lembrado do modal.
+	await expect(trigger).toBeFocused();
+	await expect(dialog).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(dialog).toBeHidden();
+});
+
+test('AdsToastProvider: origem desconectada, dispensar volta ao modal', async ({ page }) => {
+	const preview = await openDemo(page);
+	const origin = preview.getByRole('button', { name: 'Sucesso', exact: true });
+	await origin.click();
+	await expect(itemWith(page, 'Registro salvo com sucesso.')).toBeVisible();
+	await origin.evaluate((element) => element.remove());
+	await preview.getByRole('button', { name: 'Abrir diálogo com toast' }).click();
+	const dialog = page.getByRole('dialog', { name: 'Diálogo com toast' });
+	await expect(dialog).toBeVisible();
+	await page.clock.runFor(1);
+	await expect(dialog.getByRole('button', { name: 'Fechar', exact: true })).toBeFocused();
+	const trigger = dialog.getByRole('button', { name: 'Disparar toast no diálogo' });
+	await page.keyboard.press('Tab');
+	await expect(trigger).toBeFocused();
+
+	await page.keyboard.press('F6');
+	const close = page.getByRole('button', { name: 'Fechar notificação' });
+	await expect(close).toBeFocused();
+	await page.keyboard.press('Enter');
+	await expect(items(page)).toHaveCount(0);
+	await expect(trigger).toBeFocused();
+	await expect(dialog).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(dialog).toBeHidden();
+});
+
+test('AdsToastProvider: fechar removido e restaurado, refoco pausa pelo restante', async ({
+	page,
+}) => {
+	const preview = await openDemo(page);
+	const origin = preview.getByRole('button', { name: 'Remover e restaurar fechar' });
+	await origin.click();
+	await expect(itemWith(page, 'O fechar será removido e restaurado.')).toBeVisible();
+	const close = page.getByRole('button', { name: 'Fechar notificação' });
+	await close.focus();
+	await page.clock.runFor(999);
+	await expect(close).toBeFocused();
+	await page.clock.runFor(1);
+	await expect(close).toHaveCount(0);
+	await expect(origin).toBeFocused();
+
+	await page.clock.runFor(1000);
+	await expect(close).toBeVisible();
+	// A restauração não rouba o foco de volta.
+	await expect(origin).toBeFocused();
+	await page.clock.runFor(4000);
+	await close.focus();
+	await page.clock.runFor(10_000);
+	await expect(itemWith(page, 'O fechar será removido e restaurado.')).toBeVisible();
+	await origin.focus();
+	await page.clock.runFor(1999);
+	await expect(items(page)).toHaveCount(1);
+	await page.clock.runFor(1);
+	await expect(items(page)).toHaveCount(0);
+});
+
+test('AdsToastProvider: ação removida e restaurada, refoco pausa pelo restante', async ({
+	page,
+}) => {
+	const preview = await openDemo(page);
+	const origin = preview.getByRole('button', { name: 'Remover e restaurar ação' });
+	await origin.click();
+	await expect(itemWith(page, 'A ação será removida e restaurada.')).toBeVisible();
+	const undo = page.getByRole('button', { name: 'Desfazer', exact: true });
+	await undo.focus();
+	await page.clock.runFor(999);
+	await expect(undo).toBeFocused();
+	await page.clock.runFor(1);
+	await expect(undo).toHaveCount(0);
+	await expect(origin).toBeFocused();
+
+	await page.clock.runFor(1000);
+	await expect(undo).toBeVisible();
+	await expect(origin).toBeFocused();
+	await page.clock.runFor(4000);
+	await undo.focus();
+	await page.clock.runFor(10_000);
+	await expect(itemWith(page, 'A ação será removida e restaurada.')).toBeVisible();
+	await origin.focus();
+	await page.clock.runFor(1999);
+	await expect(items(page)).toHaveCount(1);
+	await page.clock.runFor(1);
+	await expect(items(page)).toHaveCount(0);
 });
 
 test('AdsToastProvider: as seis posições posicionam a pilha', async ({ page }) => {
@@ -259,7 +416,7 @@ test('AdsToastProvider: as seis posições posicionam a pilha', async ({ page })
 	}
 });
 
-test('AdsToastProvider: pilha alta em viewport estreita rola por teclado, roda e toque', async ({
+test('AdsToastProvider: pilha alta em viewport estreita rola por teclado e roda', async ({
 	page,
 }) => {
 	await page.setViewportSize({ width: 320, height: 240 });
@@ -309,8 +466,34 @@ test('AdsToastProvider: pilha alta em viewport estreita rola por teclado, roda e
 	await page.mouse.wheel(0, 300);
 	await expect.poll(() => stack.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
 
+	// O último fechar continua alcançável e entra na área visível ao receber foco.
+	const lastClose = items(page).nth(3).getByRole('button', { name: 'Fechar notificação' });
+	await lastClose.focus();
+	await expect(lastClose).toBeFocused();
+	const closeBox = (await lastClose.boundingBox())!;
+	expect(closeBox.y).toBeGreaterThanOrEqual(box.y);
+	expect(closeBox.y + closeBox.height).toBeLessThanOrEqual(box.y + box.height + 1);
+});
+
+test('AdsToastProvider: pilha alta rola por toque (CDP, só Chromium)', async ({
+	browserName,
+	page,
+}) => {
+	// `Input.dispatchTouchEvent` é do protocolo DevTools: só o Chromium o expõe. Teclado, roda,
+	// foco, timer e anúncio da pilha rodam nos três navegadores nos demais testes deste spec.
+	test.skip(
+		browserName !== 'chromium',
+		'Simulação de toque via CDP é exclusiva do Chromium; Firefox/WebKit cobrem teclado e roda.',
+	);
+	await page.setViewportSize({ width: 320, height: 240 });
+	const preview = await openDemo(page);
+	await preview.getByRole('button', { name: 'Disparar 6 (fila)' }).click();
+	await expect(items(page)).toHaveCount(4);
+	const stack = viewport(page);
+	await expect(stack).toHaveAttribute('data-scrollable', 'true');
+	const box = (await stack.boundingBox())!;
+
 	// Toque: arrastar para cima sobre a pilha rola o conteúdo.
-	await stack.evaluate((element) => element.scrollTo(0, 0));
 	const client = await page.context().newCDPSession(page);
 	const centerX = box.x + box.width / 2;
 	const startY = box.y + box.height - 40;
@@ -327,14 +510,6 @@ test('AdsToastProvider: pilha alta em viewport estreita rola por teclado, roda e
 	await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 	await client.detach();
 	await expect.poll(() => stack.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
-
-	// O último fechar continua alcançável e entra na área visível ao receber foco.
-	const lastClose = items(page).nth(3).getByRole('button', { name: 'Fechar notificação' });
-	await lastClose.focus();
-	await expect(lastClose).toBeFocused();
-	const closeBox = (await lastClose.boundingBox())!;
-	expect(closeBox.y).toBeGreaterThanOrEqual(box.y);
-	expect(closeBox.y + closeBox.height).toBeLessThanOrEqual(box.y + box.height + 1);
 });
 
 for (const theme of ['light', 'dark'] as const) {

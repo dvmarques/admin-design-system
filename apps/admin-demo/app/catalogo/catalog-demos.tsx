@@ -1329,14 +1329,46 @@ function ToastProviderControls({
 				<AdsButton onClick={() => setDialogOpen(true)} variant="secondary">
 					Abrir diálogo com toast
 				</AdsButton>
+				<AdsButton
+					onClick={() => {
+						const id = toast.info('O fechar será removido e restaurado.', { duration: 6000 });
+						window.setTimeout(() => toast.update(id, { dismissible: false }), 1000);
+						window.setTimeout(() => toast.update(id, { dismissible: true }), 2000);
+					}}
+					variant="secondary"
+				>
+					Remover e restaurar fechar
+				</AdsButton>
+				<AdsButton
+					onClick={() => {
+						const action = { label: 'Desfazer', onAction: () => undefined };
+						const id = toast.info('A ação será removida e restaurada.', {
+							action,
+							dismissible: false,
+							duration: 6000,
+						});
+						window.setTimeout(() => toast.update(id, { action: null }), 1000);
+						window.setTimeout(() => toast.update(id, { action }), 2000);
+					}}
+					variant="secondary"
+				>
+					Remover e restaurar ação
+				</AdsButton>
 			</div>
 			<AdsDialog
-				description="O toast continua anunciado e operável com o diálogo aberto."
+				description="O toast continua anunciado e operável com o diálogo aberto. Use F6 para alternar entre o diálogo e as notificações."
 				onOpenChange={setDialogOpen}
 				open={dialogOpen}
 				title="Diálogo com toast"
 			>
-				<AdsButton onClick={() => toast.success('Toast disparado no diálogo.', { duration: null })}>
+				<AdsButton
+					onClick={() =>
+						toast.success('Toast disparado no diálogo.', {
+							action: { label: 'Desfazer', onAction: () => undefined },
+							duration: null,
+						})
+					}
+				>
 					Disparar toast no diálogo
 				</AdsButton>
 			</AdsDialog>

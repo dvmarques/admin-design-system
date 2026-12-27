@@ -298,5 +298,33 @@ Na CI, o Vitest com cobertura usa timeout de 30 segundos por teste; o comando lo
 
 O pipeline executa as suítes de CI e Vitest uma vez com as coberturas, em vez
 de repetir os testes apenas para coletar dados; o comando local `test:quality`
-permanece inalterado. Não há limite mínimo de cobertura nem serviço externo;
-os relatórios servem como evidência para inspeção.
+permanece inalterado. Não há serviço externo de cobertura.
+
+### Piso de cobertura (catraca)
+
+`test:coverage` falha se a cobertura cair abaixo dos `thresholds` de
+`vitest.config.ts` — globais e por pacote (`admin`, `components` e
+`highlighted-code`; `tokens` tem apenas linhas-fonte geradas e fica fora do
+piso por pacote). Como a CI roda `test:coverage` no job **Qualidade rápida**,
+o piso é gate efetivo de PR.
+
+Regra da catraca: **o piso só sobe**. Os pisos iniciais foram medidos em
+26/12/2026 com `npm run test:coverage` na `develop` (`d028e4a`) — global:
+linhas 96,94%, statements 93,99%, funções 94,74%, branches 90,49% — e travados
+cerca de 0,3 p.p. abaixo do medido, só para ruído de arredondamento. Ao
+melhorar a cobertura, suba o piso correspondente na mesma PR; baixar o piso
+exige justificativa explícita na PR.
+
+## Snapshot da API pública
+
+`docs/api-snapshot.md` registra os exports e assinaturas de todos os
+entrypoints publicados dos 4 pacotes (incluindo
+`@dvmarques/admin-ds-components/masked-input`), gerado por
+`scripts/api-snapshot.mjs` a partir dos `.d.ts` do build.
+
+- `npm run check:api` regenera em memória e falha se a API divergir do
+  snapshot. Roda encadeado no `verify:distribution` (job de distribuição/E2E
+  da CI e workflows de release, após o build) e no `test:quality` local.
+- Mudança intencional de API: `npm run build && npm run update:api` e revise
+  o diff do snapshot na PR — é ele que torna adições, remoções e mudanças de
+  assinatura visíveis na revisão.

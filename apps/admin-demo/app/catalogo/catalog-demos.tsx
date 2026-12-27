@@ -78,6 +78,7 @@ import {
 	AdsList,
 	AdsListItem,
 	ThemeToggle,
+	AdsProvider,
 	AdsThemeControl,
 	type AdsThemePreference,
 	StyleFixture,
@@ -2215,6 +2216,64 @@ export function PermissionNoticeDemo() {
 	);
 }
 
+export function ProviderDemo() {
+	const [locale, setLocale] = useState<'pt-BR' | 'en-US'>('en-US');
+	const [density, setDensity] = useState<'comfortable' | 'compact'>('compact');
+	const english = locale === 'en-US';
+	return (
+		<div style={{ display: 'grid', gap: '1rem', width: '100%' }}>
+			<div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+				<AdsButton
+					onClick={() => setLocale(english ? 'pt-BR' : 'en-US')}
+					size="sm"
+					variant="secondary"
+				>
+					Locale: {locale}
+				</AdsButton>
+				<AdsButton
+					onClick={() => setDensity(density === 'compact' ? 'comfortable' : 'compact')}
+					size="sm"
+					variant="secondary"
+				>
+					Density: {density}
+				</AdsButton>
+			</div>
+			<AdsProvider
+				density={density}
+				labels={
+					english
+						? {
+								datePicker: { openCalendar: 'Open calendar' },
+								pagination: {
+									next: 'Next page',
+									nextText: 'Next',
+									previous: 'Previous page',
+									previousText: 'Previous',
+								},
+								themeControl: { group: 'Theme', system: 'System' },
+							}
+						: undefined
+				}
+				locale={locale}
+			>
+				<div style={{ display: 'grid', gap: '1rem' }}>
+					<AdsThemeControl />
+					<AdsDatePicker aria-label={english ? 'Date' : 'Data'} />
+					<AdsTable aria-label={english ? 'Customers' : 'Clientes'}>
+						<AdsTableBody>
+							<AdsTableRow>
+								<AdsTableCell>Ana</AdsTableCell>
+								<AdsTableCell>ana@example.com</AdsTableCell>
+							</AdsTableRow>
+						</AdsTableBody>
+					</AdsTable>
+					<AdsPagination onPageChange={() => undefined} page={2} pageCount={5} />
+				</div>
+			</AdsProvider>
+		</div>
+	);
+}
+
 export function ComboboxDemo() {
 	const stateOptions = [
 		{ value: 'SP', label: 'São Paulo', description: 'Sudeste' },
@@ -2661,6 +2720,7 @@ export const catalogDemos = {
 	ListFlow: ListFlowDemo,
 	BulkActionBar: BulkActionBarDemo,
 	StepForm: StepFormDemo,
+	Provider: ProviderDemo,
 	ThemeControl: ThemeControlDemo,
 	AccountMenu: AccountMenuDemo,
 	NotificationCenter: NotificationCenterDemo,

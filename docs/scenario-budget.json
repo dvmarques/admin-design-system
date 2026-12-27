@@ -9,7 +9,7 @@
 	},
 	"components-public": {
 		"entry": "scripts/scenarios/components.mjs",
-		"bytes": 34300,
+		"bytes": 34750,
 		"gzipBytes": 12450,
 		"cssFiles": ["packages/tokens/dist/tokens.css", "packages/components/dist/styles.css"],
 		"cssBytes": 65500,
@@ -33,8 +33,8 @@
 	},
 	"admin-public": {
 		"entry": "scripts/scenarios/admin.mjs",
-		"bytes": 76300,
-		"gzipBytes": 25850,
+		"bytes": 77450,
+		"gzipBytes": 26150,
 		"cssFiles": [
 			"packages/tokens/dist/tokens.css",
 			"packages/components/dist/styles.css",

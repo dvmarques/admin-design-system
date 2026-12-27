@@ -75,6 +75,45 @@ export default function Page() {
 
 Para compor `AdsAdminShell`, importe `@dvmarques/admin-ds-admin/styles.css` depois de `components/styles.css` no layout. Para realce, importe o CSS de `highlighted-code` depois de tokens e use `AdsHighlightedCodeSnippet` somente no cliente. Elementos sem eventos podem ficar em Server Components **quando a API o permitir**; callbacks, hooks, efeitos e renderizações de portal exigem fronteiras Client. O exemplo acima é um caso mínimo estático de tema claro; não implementa persistência.
 
+## Locale, labels e density: AdsProvider
+
+`AdsProvider` (de `@dvmarques/admin-ds-components`) define, para a subárvore, o `locale` (padrão `pt-BR`), os textos de interface (`labels`, override parcial por componente e por chave sobre os padrões pt-BR) e a `density` padrão de tabelas e paginação (`comfortable` ou `compact`). Ele não renderiza DOM próprio e é opcional: sem provider, cada componente mantém exatamente o comportamento e os padrões atuais. A prop local de cada componente (`labels`, `locale`, `density`) continua vencendo o provider por chave, e providers aninhados herdam do externo sobrescrevendo parcialmente. As traduções são do consumidor: o design system não traz catálogos de mensagens nem decide o idioma da aplicação.
+
+```tsx
+'use client';
+
+import { AdsDatePicker, AdsPagination, AdsProvider } from '@dvmarques/admin-ds-components';
+import { AdsSmartTable } from '@dvmarques/admin-ds-admin';
+
+export function CustomersPage() {
+	return (
+		<AdsProvider
+			density="compact"
+			labels={{
+				pagination: {
+					next: 'Next page',
+					nextText: 'Next',
+					previous: 'Previous page',
+					previousText: 'Previous',
+				},
+				smartTable: { emptyTitle: 'No records found' },
+			}}
+			locale="en-US"
+		>
+			<AdsDatePicker aria-label="Date" />
+			<AdsSmartTable caption="Customers" columns={columns} getRowId={(row) => row.id} rows={rows} />
+			<AdsPagination onPageChange={setPage} page={page} pageCount={pageCount} />
+		</AdsProvider>
+	);
+}
+```
+
+As chaves de `labels` são os nomes dos componentes sem o prefixo `Ads`, em camelCase: `datePicker`, `pagination`, `themeControl` e `timePicker` (pacote `components`) e `accountMenu`, `bulkActionBar`, `filterBar`, `notificationCenter`, `organizationSwitcher`, `smartTable` e `stepForm` (pacote `admin`). Importar qualquer coisa de `@dvmarques/admin-ds-admin` carrega a tipagem das chaves administrativas em `AdsLabels`; sem esse import, elas funcionam em runtime, mas o TypeScript as rejeita. Componentes do consumidor leem os valores efetivos com `useAdsContext()` (`locale`, `density` e os overrides de `labels` acumulados), que sem provider retorna os padrões sem erro.
+
+O `locale` do provider vale para `AdsDatePicker`, `AdsFilterBar`, `AdsNotificationCenter`; a prop `locale` local vence onde existe. `AdsSparkline` mantém o formatador padrão pt-BR e a prop `formatValue`, para preservar seu contrato de Server Component. Sem provider e sem prop, o `AdsNotificationCenter` continua formatando datas no locale do runtime, como antes. A `density` do provider vale para `AdsTable`, `AdsSmartTable` e `AdsPagination` sem prop local; sem provider definindo densidade, a tabela continua herdando `data-density` de um ancestral. Textos que hoje não têm prop `labels` (por exemplo os de `AdsPasswordInput` e `AdsConfirmDialog`) e os `labels` de dados de `AdsSparkline` não são afetados pelo provider.
+
+`AdsProvider` é um Client Component: coloque-o numa fronteira cliente (por exemplo um componente `Providers` importado pelo layout) e passe os filhos normalmente — Server Components filhos continuam renderizando no servidor por composição. Só a raiz `AdsTable` também é Client Component desde esta fundação, para ler a density do contexto; filhos e conteúdo continuam podendo vir do servidor, mas props-função passadas a ela (por exemplo handlers em `containerProps`) precisam nascer numa fronteira cliente. As partes apresentacionais da tabela — `AdsTableHead`, `AdsTableBody`, `AdsTableRow`, `AdsTableHeader`, `AdsTableCell` e `AdsTableCaption` — não mudaram de fronteira: continuam utilizáveis em Server Components, sozinhas ou como filhos de `AdsTable` por composição, sem wrapper DOM novo.
+
 ## Tema, fonte e hidratação
 
 Os tokens respeitam `data-theme="light"` e `data-theme="dark"`; sem atributo explícito, o CSS acompanha `prefers-color-scheme`. `AdsThemeControl` apresenta a preferência `light/dark/system`, mas a aplicação precisa persistir a escolha, resolver `system` contra o ambiente e aplicar o tema efetivo. Em SSR, o servidor não sabe necessariamente o esquema local do sistema; o admin demo usa fallback inicial claro e script antes da primeira pintura, com comportamento diferente na exportação estática. Copiar apenas o controle visual não copia esse gerenciamento. Revise a política CSP e teste hidratação em claro/escuro.
@@ -2039,7 +2078,13 @@ Ao trocar `labels.previousText` ou `labels.nextText`, atualize também
 `labels.previous` ou `labels.next`: o nome acessível deve conter o texto
 visível, inclusive com `previousContent`/`nextContent` customizados. Exemplo:
 `labels={{ previousText: "Voltar", previous: "Voltar uma página", nextText: "Avançar", next: "Avançar uma página" }}`.
-No modo de setas sem texto, mantenha nomes acessíveis descritivos.
+Se um nível (provider ou prop local) muda só o texto, sem o nome correspondente
+no mesmo nível, o nome acessível deriva do texto efetivo em vez de herdar um
+nome incompatível do nível anterior ou o padrão pt-BR; um nome herdado que já
+contém o novo texto, e nomes explícitos definidos no mesmo nível ou na prop
+local, são preservados. Sem nenhum override, valem os padrões
+"Anterior"/"Página anterior" e "Próxima"/"Próxima página". No modo de setas
+sem texto, mantenha nomes acessíveis descritivos.
 
 ```tsx
 <AdsPagination

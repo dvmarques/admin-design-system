@@ -5,6 +5,7 @@ import { useNativeFormReset } from './use-native-form-reset.js';
 import { classNames } from './class-names.js';
 import { AdsSelect } from './select.js';
 import type { AdsFormSize, AdsValidationState } from './form-types.js';
+import { mergeAdsLabels, useAdsContextState } from './ads-provider.js';
 
 export interface AdsTimePickerLabels {
 	hour?: string;
@@ -128,7 +129,8 @@ export function AdsTimePicker({
 	validationState = 'default',
 	value,
 }: AdsTimePickerProps) {
-	const labels = { ...defaults, ...customLabels };
+	const adsContext = useAdsContextState();
+	const labels = mergeAdsLabels(defaults, adsContext?.labels.timePicker, customLabels);
 	const controlled = value !== undefined;
 	const [innerValue, setInnerValue] = useState<string | null>(defaultValue);
 	const current = controlled ? value : innerValue;

@@ -1,60 +1,12 @@
-import type {
-	HTMLAttributes,
-	TableHTMLAttributes,
-	TdHTMLAttributes,
-	ThHTMLAttributes,
-} from 'react';
+import type { HTMLAttributes, TdHTMLAttributes, ThHTMLAttributes } from 'react';
+import type { AdsDensity } from './ads-provider.js';
 import { classNames } from './class-names.js';
 
-export type AdsTableDensity = 'comfortable' | 'compact';
-
-export interface AdsTableProps extends TableHTMLAttributes<HTMLTableElement> {
-	/**
-	 * Densidade das células. Só define `data-density`; sem a prop, vale a densidade herdada de um
-	 * ancestral ou a confortável (padrão).
-	 */
-	density?: AdsTableDensity;
-	/** Alterna a cor de fundo das linhas do corpo. */
-	striped?: boolean;
-	/** Permite quebrar texto longo nas células e reduzir a largura intrínseca. */
-	wrap?: boolean;
-	containerClassName?: string;
-	/** HTML attributes for the scroll container, for example to make it a labelled, focusable region. */
-	containerProps?: Omit<
-		HTMLAttributes<HTMLDivElement>,
-		'className' | 'children' | 'dangerouslySetInnerHTML'
-	>;
-}
-
-export function AdsTable({
-	className,
-	containerClassName,
-	containerProps,
-	density,
-	striped,
-	wrap,
-	...props
-}: AdsTableProps) {
-	return (
-		<div
-			{...containerProps}
-			className={classNames('ads-table-container w-full overflow-x-auto', containerClassName)}
-		>
-			<table
-				{...props}
-				data-density={density}
-				data-striped={striped ? '' : undefined}
-				data-wrap={wrap ? '' : undefined}
-				className={classNames(
-					wrap
-						? 'ads-table w-full border-collapse text-left text-sm text-text'
-						: 'ads-table w-full min-w-max border-collapse text-left text-sm text-text',
-					className,
-				)}
-			/>
-		</div>
-	);
-}
+/**
+ * Densidade das células. Import só de tipo: módulo apresentacional, sem `'use client'`, para as
+ * partes da tabela seguirem em Server Components; só a raiz lê o contexto.
+ */
+export type AdsTableDensity = AdsDensity;
 
 export type AdsTableHeadProps = HTMLAttributes<HTMLTableSectionElement>;
 export function AdsTableHead({ className, ...props }: AdsTableHeadProps) {

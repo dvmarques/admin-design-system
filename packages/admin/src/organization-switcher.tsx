@@ -20,6 +20,7 @@ import {
 	type HTMLAttributes,
 	type Ref,
 } from 'react';
+import { resolveAdsLabels, useAdsProviderState } from './ads-context.js';
 import { useOptionalAdminShellContext } from './admin-shell-state.js';
 import { classNames } from './class-names.js';
 import { getInitials, useGuardedAction, useOpenState } from './panel-utils.js';
@@ -158,7 +159,12 @@ export function AdsOrganizationSwitcher({
 	value,
 	...props
 }: AdsOrganizationSwitcherProps) {
-	const labels = { ...defaultLabels, ...labelsProp };
+	const adsContext = useAdsProviderState();
+	const labels = resolveAdsLabels(
+		defaultLabels,
+		adsContext?.labels.organizationSwitcher,
+		labelsProp,
+	);
 	const shell = useOptionalAdminShellContext();
 	const collapsed = collapsedProp ?? Boolean(shell?.collapsed && shell.isDesktop);
 	const [open, setOpen] = useOpenState(openProp, defaultOpen, onOpenChange);

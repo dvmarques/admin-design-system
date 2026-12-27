@@ -9,5 +9,10 @@
 	],
 	"ignoreExportsUsedInFile": true,
 	"ignoreDependencies": ["next"],
-	"entry": ["e2e/**/*.spec.ts", "visual-audit/**/*.spec.ts"]
+	"entry": ["e2e/**/*.spec.ts", "visual-audit/**/*.spec.ts"],
+	"workspaces": {
+		"packages/admin": {
+			"entry": ["src/index.ts", "tests/*.types.tsx"]
+		}
+	}
 }

@@ -34,6 +34,7 @@ import type { AdsFormSize, AdsValidationState } from './form-types.js';
 import { AdsIcon } from './icon.js';
 import { AdsInput } from './input.js';
 import { AdsPopover, type AdsOverlayPlacement } from './overlay-anchored.js';
+import { mergeAdsLabels, useAdsContextState } from './ads-provider.js';
 
 /** A date range of ISO `YYYY-MM-DD` strings; `null` marks a missing end. */
 export interface AdsDateRange {
@@ -76,7 +77,7 @@ interface AdsDatePickerBaseProps {
 	id?: string;
 	isDateDisabled?: (date: string) => boolean;
 	labels?: AdsDatePickerLabels;
-	/** BCP 47 tag. Defaults to `pt-BR`. */
+	/** BCP 47 tag. Defaults to the `AdsProvider` locale, or `pt-BR`. */
 	locale?: string;
 	/** Latest selectable date, ISO `YYYY-MM-DD`. */
 	max?: string;
@@ -376,9 +377,11 @@ export function AdsDatePicker(props: AdsDatePickerProps) {
 		validationState = 'default',
 	} = props;
 	const isRange = props.mode === 'range';
-	const locale = useMemo(() => resolveLocale(props.locale ?? 'pt-BR'), [props.locale]);
+	const adsContext = useAdsContextState();
+	const localeProp = props.locale ?? adsContext?.locale;
+	const locale = useMemo(() => resolveLocale(localeProp ?? 'pt-BR'), [localeProp]);
 	const firstDay = props.firstDayOfWeek ?? defaultFirstDayOfWeek(locale);
-	const labels = { ...defaultLabels, ...props.labels };
+	const labels = mergeAdsLabels(defaultLabels, adsContext?.labels.datePicker, props.labels);
 	const placeholder = props.placeholder ?? formatPlaceholder(locale);
 	const minIso = parseIso(min) ? min : undefined;
 	const maxIso = parseIso(max) ? max : undefined;

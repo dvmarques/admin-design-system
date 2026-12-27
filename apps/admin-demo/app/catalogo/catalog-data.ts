@@ -684,6 +684,15 @@ export const catalogEntries = [
 		href: '/catalogo/organization-switcher',
 	},
 	{
+		name: 'AdsProvider',
+		group: 'Básicos',
+		slug: 'provider',
+		demo: 'Provider',
+		description:
+			'Fundação de locale, labels e density para a subárvore; sem provider, valem os padrões pt-BR.',
+		href: '/catalogo/provider',
+	},
+	{
 		name: 'AdsThemeControl',
 		group: 'Básicos',
 		slug: 'theme-control',

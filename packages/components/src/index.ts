@@ -1,3 +1,11 @@
+export { AdsContext, AdsProvider, useAdsContext } from './ads-provider.js';
+export type {
+	AdsContextState,
+	AdsContextValue,
+	AdsDensity,
+	AdsLabels,
+	AdsProviderProps,
+} from './ads-provider.js';
 export { AdsButton } from './button.js';
 export type { AdsButtonProps, AdsButtonSize, AdsButtonVariant } from './button.js';
 export { AdsLink } from './link.js';
@@ -155,8 +163,9 @@ export type {
 	AdsPaginationPage,
 	AdsPaginationProps,
 } from './pagination.js';
+export { AdsTable } from './data-table-root.js';
+export type { AdsTableProps } from './data-table-root.js';
 export {
-	AdsTable,
 	AdsTableBody,
 	AdsTableCaption,
 	AdsTableCell,
@@ -172,7 +181,6 @@ export type {
 	AdsTableDensity,
 	AdsTableHeadProps,
 	AdsTableHeaderProps,
-	AdsTableProps,
 	AdsTableRowProps,
 } from './data-table.js';
 export {

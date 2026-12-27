@@ -346,6 +346,18 @@
 				"success": "Contexto não tem variante de sucesso; não inferir da família feedback"
 			}
 		},
+		"AdsProvider": {
+			"profile": "composition",
+			"review": "Pendente",
+			"states": ["default"],
+			"notApplicable": {
+				"data": "Provider não recebe dados; a demo mostra componentes reais sob locale, labels e density definidos",
+				"empty": "Provider não renderiza DOM próprio nem estado vazio",
+				"loading": "Provider não tem estado de carregamento próprio",
+				"error": "Provider não expõe estado de erro próprio",
+				"overflow": "Provider não renderiza DOM próprio; overflow é dos componentes demonstrados"
+			}
+		},
 		"AdsPermissionNotice": {
 			"profile": "feedback",
 			"review": "Pendente",

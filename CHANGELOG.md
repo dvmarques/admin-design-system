@@ -12,6 +12,7 @@ para distinguir mudanças públicas de manutenção interna.
 
 #### Added
 
+- Novo `AdsNumberInput`: moeda BRL, percentual como fração (0,15 = 15%), decimal e inteiro via `Intl.NumberFormat`, com valor numérico (`null` quando vazio), locale do `AdsProvider`, edição tolerante a colagem e commit com arredondamento e limites. (#462)
 - Novos `AdsToastProvider` e `useAdsToast`: pilha com fila, auto-dismiss pausado em hover/foco, ação (Desfazer), atualização carregamento→sucesso/erro, posição e rolagem ao transbordar; anúncio em regiões persistentes e `F6` alterna entre modal e notificações. (#461)
 - Novos `AdsContextBanner` (homologação/impersonação, não dispensável por padrão) e `AdsPermissionNotice` (ação bloqueada + solicitar acesso), sobre `AdsAlert`. (#469)
 - Novo `AdsProvider` define `locale`, `labels` e `density` para a subárvore, com prop local vencendo e padrões pt-BR sem provider; na paginação, texto sem nome acessível correspondente deriva o nome do texto. Só `AdsTable` vira Client Component; suas partes continuam Server Components. (#465)

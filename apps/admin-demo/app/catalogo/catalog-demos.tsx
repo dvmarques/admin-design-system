@@ -22,6 +22,7 @@ import {
 	AdsSkeleton,
 	AdsSparkline,
 	AdsInput,
+	AdsNumberInput,
 	AdsOTPInput,
 	AdsFileUpload,
 	AdsPasswordInput,
@@ -2351,6 +2352,42 @@ export function ContextBannerDemo() {
 	);
 }
 
+export function NumberInputDemo() {
+	const [price, setPrice] = useState<number | null>(1234.5);
+	const [discount, setDiscount] = useState<number | null>(0.15);
+	const [quantity, setQuantity] = useState<number | null>(3);
+	const total =
+		price === null || quantity === null ? null : price * quantity * (1 - (discount ?? 0));
+	const totalText =
+		total === null
+			? 'informe preço e quantidade'
+			: new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(total);
+	return (
+		<div style={{ display: 'grid', gap: '1rem', maxWidth: '24rem', width: '100%' }}>
+			<AdsField description="Cole um valor como R$ 1.234,56 para testar." label="Preço unitário">
+				<AdsNumberInput format="currency" min={0} onValueChange={setPrice} value={price} />
+			</AdsField>
+			<AdsField description="O valor é a fração: 0,15 exibe 15%." label="Desconto">
+				<AdsNumberInput
+					format="percent"
+					max={1}
+					maximumFractionDigits={1}
+					min={0}
+					onValueChange={setDiscount}
+					value={discount}
+				/>
+			</AdsField>
+			<AdsField description="Setas ↑/↓ ajustam de 1 em 1." label="Quantidade">
+				<AdsNumberInput format="integer" min={0} onValueChange={setQuantity} value={quantity} />
+			</AdsField>
+			<AdsField label="Peso (kg)">
+				<AdsNumberInput defaultValue={72.5} maximumFractionDigits={2} min={0} />
+			</AdsField>
+			<p role="status">Total com desconto: {totalText}</p>
+		</div>
+	);
+}
+
 export function PermissionNoticeDemo() {
 	const [message, setMessage] = useState('Nenhuma solicitação enviada.');
 	return (
@@ -2832,6 +2869,7 @@ export const catalogDemos = {
 	OTPInput: OTPInputDemo,
 	PasswordInput: PasswordInputDemo,
 	MaskedInput: MaskedInputDemo,
+	NumberInput: NumberInputDemo,
 	FileUpload: FileUploadDemo,
 	Textarea: TextareaDemo,
 	Select: SelectDemo,

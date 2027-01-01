@@ -82,7 +82,9 @@ export function evaluateExpression(expression, allowed) {
 				['AND', 'OR', 'WITH'].includes(exception)
 			)
 				throw new Error('exception');
-			status = 'review';
+			// WITH never improves the base status: restricted stays restricted,
+			// allowed becomes review (exception needs human review).
+			if (severity[status] < severity.review) status = 'review';
 			selected += ' WITH ' + exception;
 		}
 		return { status, selected };

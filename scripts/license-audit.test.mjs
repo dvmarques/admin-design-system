@@ -50,6 +50,8 @@ test('SPDX AND, OR, precedence, parentheses and WITH are conservative', () => {
 		['MIT AND (Apache-2.0 OR GPL-3.0-only)', 'allowed'],
 		['MIT OR (GPL-3.0-only AND )', 'review'],
 		['MIT WITH Classpath-exception-2.0', 'review'],
+		['GPL-2.0-only WITH Classpath-exception-2.0', 'restricted'],
+		['GPL-3.0-only WITH Classpath-exception-2.0', 'restricted'],
 		['MIT / GPL-3.0-only', 'review'],
 		['MPL-2.0', 'review'],
 		[null, 'review'],

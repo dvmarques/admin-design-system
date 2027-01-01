@@ -159,7 +159,12 @@ function reconcileComponents(entries, components) {
 	return { byIdentity, groups };
 }
 
-export function evaluateInventory(lock, sbom, policy, today = new Date().toISOString().slice(0, 10)) {
+export function evaluateInventory(
+	lock,
+	sbom,
+	policy,
+	today = new Date().toISOString().slice(0, 10),
+) {
 	validatePolicy(policy);
 	if (!validDate(today)) throw new Error('Data de avaliação inválida');
 	if (
@@ -313,16 +318,11 @@ function main() {
 		...evaluateInventory(JSON.parse(rawLock), sbom, config),
 	};
 	writeFileSync(output, JSON.stringify(report, null, 2) + '\n');
-	const message =
-		'Licenças (' +
-		report.mode +
-		'): ' +
-		JSON.stringify(report.counts) +
-		'; pendências: ' +
-		report.blockers;
+	const countsJson = JSON.stringify(report.counts);
+	const message = `Licenças (${report.mode}): ${countsJson}; pendências: ${report.blockers}`;
 	console.log(message);
 	if (process.env.GITHUB_STEP_SUMMARY)
-		appendFileSync(process.env.GITHUB_STEP_SUMMARY, '### Licenças de terceiros\n\n' + message + '\n');
+		appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Licenças de terceiros\n\n${message}\n`);
 	process.exitCode = exitFor(report, enforce);
 }
 

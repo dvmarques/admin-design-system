@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { evaluateExpression, evaluateInventory, exitFor, validatePolicy } from './license-audit.mjs';
+import {
+	evaluateExpression,
+	evaluateInventory,
+	exitFor,
+	validatePolicy,
+} from './license-audit.mjs';
 
 const policy = { schemaVersion: 1, allowed: ['MIT', 'Apache-2.0'], exceptions: [] };
 const today = '2027-01-01';
@@ -93,7 +98,7 @@ test('exceptions are specific and expire, with no wildcard or invalid date', () 
 	);
 });
 
-test('missing component, mismatched version and invalid policy fail; disagreement is review', () => {
+test('invalid inventory fails and license disagreement requires review', () => {
 	const missing = bomFor(lock);
 	missing.components.pop();
 	assert.throws(() => evaluateInventory(lock, missing, policy, today));

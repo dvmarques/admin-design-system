@@ -43,6 +43,8 @@ export type { AdsPageHeaderProps } from './page-header.js';
 export type { AdsSurfaceProps, AdsSurfaceVariant } from './surface.js';
 export { AdsInput } from './input.js';
 export type { AdsInputProps } from './input.js';
+export { AdsNumberInput } from './number-input.js';
+export type { AdsNumberFormat, AdsNumberInputProps } from './number-input.js';
 export { AdsOTPInput } from './otp-input.js';
 export type { AdsOTPInputProps } from './otp-input.js';
 export { AdsPasswordInput } from './password-input.js';

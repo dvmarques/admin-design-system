@@ -81,6 +81,7 @@ Todos os links abaixo abrem exemplos executáveis. As famílias compartilham com
 | `AdsSelectionGroup`         | Formulários | `/catalogo/selection-group`          | `form.stories.tsx`                                                  |
 | `AdsTimePicker`             | Formulários | `/catalogo/time-picker`              | `time-picker.stories.tsx`                                           |
 | `AdsDatePicker`             | Formulários | `/catalogo/date-picker`              | `date-picker.stories.tsx`                                           |
+| `AdsNumberInput`            | Formulários | `/catalogo/number-input`             | `number-input.stories.tsx`                                          |
 | `AdsBreadcrumb`             | Navegação   | `/catalogo/breadcrumb`               | `navigation.stories.tsx`                                            |
 | `AdsNav`                    | Navegação   | `/catalogo/nav`                      | `navigation.stories.tsx`                                            |
 | `AdsTabs`                   | Navegação   | `/catalogo/tabs`                     | `navigation.stories.tsx`                                            |

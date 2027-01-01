@@ -25,9 +25,9 @@ export default defineConfig({
 			// tokens tem 2 linhas-fonte geradas sem cobertura (0%) e fica fora
 			// do piso por pacote; o global continua valendo.
 			thresholds: {
-				lines: 96.8,
-				statements: 94.1,
-				functions: 94.8,
+				lines: 96.9,
+				statements: 94.2,
+				functions: 95.1,
 				branches: 90.5,
 				'packages/admin/src/**': {
 					lines: 96.2,
@@ -36,9 +36,9 @@ export default defineConfig({
 					branches: 90.4,
 				},
 				'packages/components/src/**': {
-					lines: 97.0,
-					statements: 94.5,
-					functions: 94.6,
+					lines: 97.1,
+					statements: 94.6,
+					functions: 95.0,
 					branches: 90.4,
 				},
 				'packages/highlighted-code/src/**': {

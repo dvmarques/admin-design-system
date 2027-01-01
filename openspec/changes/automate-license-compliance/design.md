@@ -12,7 +12,7 @@ A CI possui Security Gate com npm audit. O npm já fornece SBOM; o lockfile v3 p
 
 - Usar npm SBOM CycloneDX com lockfile e todos os workspaces; cruzar entradas pela identidade `nome@versão` do SBOM npm 11.19.1, preservando todos os caminhos, escopos e origens do lockfile; identidades compartilhadas com proveniência divergente exigem revisão. Manter a licença bruta do lockfile para não perder cláusulas WITH. Divergências e lacunas requerem revisão, não aprovação automática.
 - Política inicial conservadora: allowlist, revisão e restrição; expressões OR permitem alternativa explicitamente escolhida, AND exige todas as obrigações e WITH é revisada. Sem parser externo inicialmente; sintaxe não reconhecida permanece em revisão. Exceções exatas por caminho/pacote/versão/expressão/escopo, justificativa, responsável e validade.
-- Modo advisory na primeira etapa, com erro técnico bloqueante. Modo enforce disponível para teste e ativação posterior; política e inventário dependem de aprovação humana antes de ativar. Reutilizar o job SCA, preservar os checks existentes.
+- Modo advisory na primeira etapa, com erro técnico bloqueante. Política aprovada em 2027-01-01; configurar enforce no job SCA após revisão e registro dos aceites específicos, preservando os checks existentes. Confirmar o modo obrigatório na CI final.
 - Não tratar inventário como prova de licença real; verificar tarballs, fontes, ícones, avisos e atribuições separadamente. Rollback: remover a etapa ou voltar ao modo advisory sem desabilitar npm audit.
 
 ## Risks / Trade-offs

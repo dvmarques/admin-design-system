@@ -70,9 +70,9 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Auditar dependências de produção e desenvolvimento
         run: node ./scripts/security-audit.mjs --output reports/security/npm-audit-summary.json
-      - name: Inventariar e avaliar licenças (advisory)
+      - name: Inventariar e avaliar licenças (enforce)
         if: always() && steps.install.outcome == 'success'
-        run: npm run check:licenses
+        run: npm run check:licenses:enforce
       - name: Publicar relatório de licenças
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

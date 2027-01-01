@@ -167,3 +167,32 @@ e [Pages](https://github.com/dvmarques/admin-design-system/actions/runs/53209932
 concluíram com sucesso, incluindo OpenSpec estrito e smoke dos tarballs com
 a nova checagem de assets. O diagnóstico temporário foi removido do workflow
 após coleta; não é parte do gate permanente.
+
+## Política aprovada e aceites — 2027-01-01
+
+O mantenedor aprovou a política proposta nesta data. A configuração versionada
+é a fonte operacional: BlueOak-1.0.0 foi incluída na allowlist (4 ocorrências),
+e as demais 35 ocorrências recebem aceites específicos, com validade até
+2027-04-01, owner `dvmarques` e evidências. São 29 casos condicionais de
+licença e 6 casos de proveniência. Não foram adicionadas exceções para GPL,
+AGPL, SSPL, licenças desconhecidas ou ausentes.
+
+Os aceites limitam o uso ao contexto atual documentado: tooling/testes e demo,
+sem incorporar pacotes condicionais nos tarballs públicos da biblioteca;
+Inter tem atribuição explícita no Pages. Redistribuição de código/dados MPL,
+LGPL, CC-BY ou de outros materiais exige nova verificação das obrigações. Não
+há certificação jurídica ou comprovação de ausência de todo código minificado.
+
+Para wasm-util, o commit [efb17cc](https://github.com/toyobayashi/wasm-util/blob/efb17cc128a30fb16b58127738f09c8871a3f7d1/package.json)
+confirma a versão 0.10.3 e a declaração MIT; LICENSE, LICENSE.md e LICENSE.txt
+não foram encontrados nessa revisão. O aviso MIT do upstream atual, blob
+`772a335c052c7df8835f91bf47bb1e2845ba201e`, está preservado integralmente em
+`licenses/wasm-util-LICENSE.txt` como referência complementar, não como prova
+de aviso presente na publicação 0.10.3. O aceite das duas ocorrências é para
+uso no toolchain de desenvolvimento, sem redistribuição de wasm-util. Antes
+de redistribuir código, obter e preservar a atribuição aplicável à versão.
+
+O Security Gate foi configurado para executar `npm run check:licenses:enforce`.
+Resultado esperado para o inventário atual: 581 permitidas, 35 com exceção,
+zero em revisão ou restritas. A confirmação real do modo obrigatório depende
+da execução no novo SHA. O modo advisory continua disponível para diagnóstico.

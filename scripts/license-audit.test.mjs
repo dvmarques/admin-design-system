@@ -18,7 +18,7 @@ const lock = {
 function bomFor(input) {
 	return {
 		bomFormat: 'CycloneDX',
-		metadata: { component: { name: 'fixture', version: '1.0.0' } },
+		metadata: { component: { 'bom-ref': 'fixture@1.0.0', name: 'checkout', version: '1.0.0' } },
 		components: Object.entries(input.packages)
 			.filter(([path, entry]) => path && !entry.link)
 			.map(([path, entry]) => ({
@@ -58,14 +58,28 @@ test('inventory preserves workspaces, unknowns, development and optional peers',
 
 test('exceptions are specific and expire, with no wildcard or invalid date', () => {
 	const exception = {
-		path: 'node_modules/b', package: 'b', version: '2.0.0', scope: 'development',
-		license: 'GPL-3.0-only', owner: 'maintainer', justification: 'Revisão específica de licença e escopo.',
-		evidence: 'Issue de exemplo', reviewBy: '2027-01-02',
+		path: 'node_modules/b',
+		package: 'b',
+		version: '2.0.0',
+		scope: 'development',
+		license: 'GPL-3.0-only',
+		owner: 'maintainer',
+		justification: 'Revisão específica de licença e escopo.',
+		evidence: 'Issue de exemplo',
+		reviewBy: '2027-01-02',
 	};
 	const accepted = { ...policy, exceptions: [exception] };
 	assert.equal(evaluateInventory(lock, bomFor(lock), accepted, today).counts.excepted, 1);
 	assert.equal(evaluateInventory(lock, bomFor(lock), accepted, '2027-01-03').counts.excepted, 0);
-	assert.equal(evaluateInventory(lock, bomFor(lock), { ...policy, exceptions: [{ ...exception, version: '9.0.0' }] }, today).counts.excepted, 0);
+	assert.equal(
+		evaluateInventory(
+			lock,
+			bomFor(lock),
+			{ ...policy, exceptions: [{ ...exception, version: '9.0.0' }] },
+			today,
+		).counts.excepted,
+		0,
+	);
 	assert.throws(() => validatePolicy({ ...policy, exceptions: [{ ...exception, reviewBy: '2027-02-30' }] }));
 });
 

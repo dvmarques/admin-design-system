@@ -5,10 +5,12 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 function validDate(value) {
-	return typeof value === 'string' &&
+	return (
+		typeof value === 'string' &&
 		/^\d{4}-\d{2}-\d{2}$/.test(value) &&
 		!Number.isNaN(Date.parse(value + 'T00:00:00Z')) &&
-		new Date(value + 'T00:00:00Z').toISOString().slice(0, 10) === value;
+		new Date(value + 'T00:00:00Z').toISOString().slice(0, 10) === value
+	);
 }
 
 export function validatePolicy(policy) {
@@ -36,7 +38,13 @@ export function validatePolicy(policy) {
 		) {
 			throw new Error('Exceção de licença inválida');
 		}
-		const key = JSON.stringify([entry.path, entry.package, entry.version, entry.license, entry.scope]);
+		const key = JSON.stringify([
+			entry.path,
+			entry.package,
+			entry.version,
+			entry.license,
+			entry.scope,
+		]);
 		if (keys.has(key)) throw new Error('Exceção de licença duplicada');
 		keys.add(key);
 	}
@@ -68,7 +76,11 @@ export function evaluateExpression(expression, allowed) {
 		if (tokens[index] === 'WITH') {
 			index++;
 			const exception = tokens[index++];
-			if (!exception || !/^[A-Za-z0-9.-]+$/.test(exception) || ['AND', 'OR', 'WITH'].includes(exception))
+			if (
+				!exception ||
+				!/^[A-Za-z0-9.-]+$/.test(exception) ||
+				['AND', 'OR', 'WITH'].includes(exception)
+			)
 				throw new Error('exception');
 			status = 'review';
 			selected += ' WITH ' + exception;
@@ -115,15 +127,21 @@ export function evaluateInventory(lock, sbom, policy, today = new Date().toISOSt
 		sbom?.bomFormat !== 'CycloneDX' ||
 		!Array.isArray(sbom.components) ||
 		sbom.metadata?.component?.version !== lock.packages[''].version ||
-		sbom.metadata.component.name !== lock.packages[''].name
+		sbom.metadata.component['bom-ref'] !==
+			lock.packages[''].name + '@' + lock.packages[''].version
 	) {
 		throw new Error('Lockfile ou SBOM inválido/incompleto');
 	}
 	const components = new Map();
 	for (const component of sbom.components) {
 		const paths = component?.properties?.filter((p) => p.name === 'cdx:npm:package:path') ?? [];
-		if (paths.length !== 1 || typeof paths[0].value !== 'string' || !paths[0].value ||
-			typeof component.version !== 'string' || components.has(paths[0].value))
+		if (
+			paths.length !== 1 ||
+			typeof paths[0].value !== 'string' ||
+			!paths[0].value ||
+			typeof component.version !== 'string' ||
+			components.has(paths[0].value)
+		)
 			throw new Error('Componente SBOM sem caminho/versão únicos');
 		components.set(paths[0].value, component);
 	}
@@ -148,17 +166,39 @@ export function evaluateInventory(lock, sbom, policy, today = new Date().toISOSt
 			(item) => item?.expression ?? item?.license?.id ?? item?.license?.name ?? null,
 		);
 		const evaluation = evaluateExpression(license, policy.allowed);
-		const metadataMatches = license !== null && sbomLicenses.length === 1 && sbomLicenses[0] === license;
-		const status = metadataMatches ? evaluation.status : evaluation.status === 'restricted' ? 'restricted' : 'review';
-		const exception = status !== 'allowed' && license !== null && policy.exceptions.find(
-			(item) => item.path === path && item.package === name && item.version === entry.version &&
-				item.license === license && item.scope === scope && item.reviewBy >= today,
-		);
+		const metadataMatches =
+			license !== null && sbomLicenses.length === 1 && sbomLicenses[0] === license;
+		const status = metadataMatches
+			? evaluation.status
+			: evaluation.status === 'restricted'
+				? 'restricted'
+				: 'review';
+		const exception =
+			status !== 'allowed' &&
+			license !== null &&
+			policy.exceptions.find(
+				(item) =>
+					item.path === path &&
+					item.package === name &&
+					item.version === entry.version &&
+					item.license === license &&
+					item.scope === scope &&
+					item.reviewBy >= today,
+			);
 		inventory.push({
-			path, package: name, version: entry.version, scope, optional: entry.optional === true,
-			devOptional: entry.devOptional === true, peer: entry.peer === true,
-			license, sbomLicenses, metadataMatches, selected: evaluation.selected ?? null,
-			status: exception ? 'excepted' : status, exception: exception || null,
+			path,
+			package: name,
+			version: entry.version,
+			scope,
+			optional: entry.optional === true,
+			devOptional: entry.devOptional === true,
+			peer: entry.peer === true,
+			license,
+			sbomLicenses,
+			metadataMatches,
+			selected: evaluation.selected ?? null,
+			status: exception ? 'excepted' : status,
+			exception: exception || null,
 		});
 	}
 	if (components.size || inventory.length === 0)
@@ -166,9 +206,13 @@ export function evaluateInventory(lock, sbom, policy, today = new Date().toISOSt
 	inventory.sort((a, b) => a.path.localeCompare(b.path));
 	const counts = { allowed: 0, review: 0, restricted: 0, excepted: 0 };
 	for (const item of inventory) counts[item.status]++;
-	return { workspacePaths: workspacePaths.sort(), counts, inventory, blockers: inventory.filter(
-		(item) => item.status === 'review' || item.status === 'restricted',
-	).length };
+	return {
+		workspacePaths: workspacePaths.sort(),
+		counts,
+		inventory,
+		blockers: inventory.filter((item) => item.status === 'review' || item.status === 'restricted')
+			.length,
+	};
 }
 
 export function exitFor(report, enforce) {
@@ -181,32 +225,48 @@ function main() {
 	if (enforce) args.shift();
 	if (args.length !== 2 || args[0] !== '--output' || !args[1])
 		throw new Error('Uso: node scripts/license-audit.mjs [--enforce] --output ARQUIVO');
+	const output = args[1];
+	mkdirSync(dirname(output), { recursive: true });
+	// A failed rerun must not leave the previous successful report in place.
+	writeFileSync(output, JSON.stringify({ schemaVersion: 1, status: 'technical-error' }, null, 2) + '\n');
 	const root = fileURLToPath(new URL('../', import.meta.url));
 	const rawLock = readFileSync(resolve(root, 'package-lock.json'), 'utf8');
-	const config = JSON.parse(readFileSync(new URL('../.github/security/license-policy.json', import.meta.url), 'utf8'));
+	const config = JSON.parse(
+		readFileSync(new URL('../.github/security/license-policy.json', import.meta.url), 'utf8'),
+	);
 	const npmCli = process.env.npm_execpath;
 	const flags = [
-		'sbom', '--sbom-format=cyclonedx', '--package-lock-only', '--include=dev',
-		'--include=optional', '--include=peer',
+		'sbom',
+		'--sbom-format=cyclonedx',
+		'--package-lock-only',
+		'--include=dev',
+		'--include=optional',
+		'--include=peer',
 	];
 	// npm run supplies npm_execpath, avoiding shell invocation on Windows.
 	if (!npmCli) throw new Error('Execute por npm run check:licenses');
 	const result = spawnSync(process.execPath, [npmCli, ...flags], {
-		cwd: root, encoding: 'utf8', timeout: 180000, maxBuffer: 40 * 1024 * 1024,
+		cwd: root,
+		encoding: 'utf8',
+		timeout: 180000,
+		maxBuffer: 40 * 1024 * 1024,
 	});
 	if (result.error || result.status !== 0 || typeof result.stdout !== 'string')
 		throw new Error('Falha operacional ao gerar npm SBOM (exit ' + result.status + ')');
 	const sbom = JSON.parse(result.stdout);
 	const report = {
-		schemaVersion: 1, mode: enforce ? 'enforce' : 'advisory',
-		commit: process.env.GITHUB_SHA ?? null, node: process.version,
+		schemaVersion: 1,
+		status: 'complete',
+		mode: enforce ? 'enforce' : 'advisory',
+		commit: process.env.GITHUB_SHA ?? null,
+		node: process.version,
 		lockSha256: createHash('sha256').update(rawLock).digest('hex'),
-		policy: config, ...evaluateInventory(JSON.parse(rawLock), sbom, config),
+		policy: config,
+		...evaluateInventory(JSON.parse(rawLock), sbom, config),
 	};
-	const output = args[1];
-	mkdirSync(dirname(output), { recursive: true });
 	writeFileSync(output, JSON.stringify(report, null, 2) + '\n');
-	const message = 'Licenças (' + report.mode + '): ' + JSON.stringify(report.counts) +
+	const message =
+		'Licenças (' + report.mode + '): ' + JSON.stringify(report.counts) +
 		'; pendências: ' + report.blockers;
 	console.log(message);
 	if (process.env.GITHUB_STEP_SUMMARY)

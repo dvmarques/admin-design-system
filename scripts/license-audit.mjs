@@ -192,12 +192,7 @@ export function evaluateInventory(
 		const occurrences = groups.get(identity);
 		const sources = new Set(
 			occurrences.map(({ entry }) =>
-				JSON.stringify([
-					entry.license,
-					entry.integrity,
-					entry.resolved,
-					entry.inBundle === true,
-				]),
+				JSON.stringify([entry.license, entry.integrity, entry.resolved, entry.inBundle === true]),
 			),
 		);
 		const provenanceMatches = sources.size === 1;

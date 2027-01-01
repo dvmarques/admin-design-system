@@ -66,6 +66,7 @@ export interface AdsNumberInputProps
 interface FormatConfig {
 	formatter: Intl.NumberFormat;
 	editableFormatter: Intl.NumberFormat;
+	currencySymbol: string;
 	decimalSeparator: string;
 	groupSeparator: string;
 	maximumFractionDigits: number;
@@ -116,6 +117,7 @@ function buildConfig(
 	return {
 		formatter,
 		editableFormatter,
+		currencySymbol: parts.find((part) => part.type === 'currency')?.value ?? '',
 		decimalSeparator: parts.find((part) => part.type === 'decimal')?.value ?? '.',
 		groupSeparator: parts.find((part) => part.type === 'group')?.value ?? ',',
 		maximumFractionDigits: maximum,
@@ -123,38 +125,114 @@ function buildConfig(
 }
 
 /**
- * Interpreta o texto digitado/colado de forma tolerante: remove símbolo de moeda, `%`,
- * espaços e separadores de milhar, e aceita vírgula ou ponto como separador decimal
- * (o último dos dois, quando ambos aparecem; um separador de milhar do locale só é
- * decimal quando não forma agrupamento válido, ex. `1234.56` em pt-BR).
+ * Interpreta o texto digitado/colado com gramática estrita: só dígitos, os separadores
+ * `.`/`,` (ou o separador de agrupamento do locale, quando é espaço), um sinal
+ * (`-`/`−`/`+` no início, `-`/`−` no fim ou parênteses contábeis), o símbolo/código da
+ * moeda configurada (com `format="currency"`) e `%` no fim (com `format="percent"`).
+ * Qualquer outro caractere invalida o texto inteiro — nada é removido silenciosamente
+ * (`abc123` não vira `123`).
+ *
+ * Precedência dos separadores: o separador decimal do locale é sempre decimal e só pode
+ * aparecer uma vez (`1,2,3` em pt-BR é inválido). O separador de agrupamento do locale
+ * forma milhar quando o agrupamento é válido (primeiro grupo de 1–3 dígitos, demais com
+ * 3): em pt-BR, `1.234` é `1234` e `1.234.567` é `1234567`. Fora de um agrupamento
+ * válido, um único separador de agrupamento é aceito como decimal alternativo
+ * (`1234.56` e `1.5` em pt-BR, `1234,56` em en-US). Com os dois separadores, o decimal
+ * é o último e o outro precisa formar agrupamento válido (`1.234,56`, `1,234.56`).
  * Retorna `undefined` para texto inválido e `null` para vazio ou só o sinal.
  */
-function parseText(text: string, config: FormatConfig, format: AdsNumberFormat) {
-	const trimmed = text.trim();
-	if (trimmed === '') return null;
-	const negative = /^[-−(]/.test(trimmed) || /[-−)]$/.test(trimmed);
-	const cleaned = trimmed.replace(/[^\d.,]/g, '');
-	if (cleaned === '') return trimmed === '-' || trimmed === '−' ? null : undefined;
+function isValidGrouping(integerPart: string, separator: string) {
+	const groups = integerPart.split(separator);
+	return (
+		groups.length > 1 &&
+		groups[0] !== undefined &&
+		groups[0].length >= 1 &&
+		groups[0].length <= 3 &&
+		groups.slice(1).every((group) => group.length === 3)
+	);
+}
 
-	const lastComma = cleaned.lastIndexOf(',');
-	const lastDot = cleaned.lastIndexOf('.');
+function parseText(text: string, config: FormatConfig, format: AdsNumberFormat, currency: string) {
+	let rest = text.trim();
+	if (rest === '') return null;
+
+	// Sinal: parênteses contábeis, prefixo ou sufixo — nunca mais de um.
+	let negative = false;
+	if (rest.startsWith('(') || rest.endsWith(')')) {
+		if (!rest.startsWith('(') || !rest.endsWith(')')) return undefined;
+		negative = true;
+		rest = rest.slice(1, -1).trim();
+	}
+	if (/^[-−+]/.test(rest)) {
+		if (negative) return undefined;
+		negative = rest[0] !== '+';
+		rest = rest.slice(1).trim();
+	} else if (/[-−]$/.test(rest)) {
+		if (negative) return undefined;
+		negative = true;
+		rest = rest.slice(0, -1).trim();
+	}
+	if (rest === '') return null;
+
+	// Símbolo/código da moeda configurada ou `%`, uma única vez e na borda.
+	if (format === 'currency') {
+		const symbol = config.currencySymbol;
+		const code = currency.toUpperCase();
+		if (symbol !== '' && rest.startsWith(symbol)) rest = rest.slice(symbol.length).trim();
+		else if (symbol !== '' && rest.endsWith(symbol)) rest = rest.slice(0, -symbol.length).trim();
+		else if (rest.toUpperCase().startsWith(code)) rest = rest.slice(code.length).trim();
+		else if (rest.toUpperCase().endsWith(code)) rest = rest.slice(0, -code.length).trim();
+	} else if (format === 'percent' && rest.endsWith('%')) {
+		rest = rest.slice(0, -1).trim();
+	}
+	if (rest === '') return undefined;
+
+	// Separador de agrupamento em espaço (ex. fr-FR) vira o separador canônico do locale
+	// apenas entre dígitos; qualquer outro caractere fora de dígitos/./, invalida.
+	const groupSeparator = config.groupSeparator;
+	if (groupSeparator !== '.' && groupSeparator !== ',' && groupSeparator.trim() === '') {
+		rest = rest.replace(/[\u00a0\u202f ](?=\d)/g, groupSeparator);
+	}
+	const allowed = new Set(['.', ',', groupSeparator]);
+	if (![...rest].every((char) => /\d/.test(char) || allowed.has(char))) return undefined;
+	if (!/\d/.test(rest)) return undefined;
+
+	const decimalSeparator = config.decimalSeparator;
+	const separators = ['.', ',', groupSeparator].filter(
+		(separator, index, all) => separator !== '' && all.indexOf(separator) === index,
+	);
+	const present = separators.filter((separator) => rest.includes(separator));
 	let normalized: string;
-	if (lastComma >= 0 && lastDot >= 0) {
-		const decimalIndex = Math.max(lastComma, lastDot);
-		normalized =
-			cleaned.slice(0, decimalIndex).replace(/[.,]/g, '') +
-			'.' +
-			cleaned.slice(decimalIndex + 1).replace(/[.,]/g, '');
-	} else if (lastComma >= 0 || lastDot >= 0) {
-		const separator = lastComma >= 0 ? ',' : '.';
-		const occurrences = cleaned.split(separator).length - 1;
-		const [integerPart = '', fractionPart = ''] = cleaned.split(separator);
-		const isGrouping =
-			separator === config.groupSeparator &&
-			(occurrences > 1 || (fractionPart.length === 3 && integerPart.length <= 3));
-		normalized = isGrouping ? cleaned.replaceAll(separator, '') : `${integerPart}.${fractionPart}`;
+	if (present.length === 0) {
+		normalized = rest;
+	} else if (present.length === 2) {
+		// Dois separadores: o decimal é o que aparece por último, uma única vez; o outro
+		// precisa formar agrupamento válido na parte inteira.
+		const [first, second] = present as [string, string];
+		const decimal = rest.lastIndexOf(first) > rest.lastIndexOf(second) ? first : second;
+		const grouping = decimal === first ? second : first;
+		if (rest.split(decimal).length !== 2) return undefined;
+		const [integerPart = '', fractionPart = ''] = rest.split(decimal);
+		if (!isValidGrouping(integerPart, grouping)) return undefined;
+		normalized = `${integerPart.replaceAll(grouping, '')}.${fractionPart}`;
 	} else {
-		normalized = cleaned;
+		const separator = present[0] as string;
+		const occurrences = rest.split(separator).length - 1;
+		if (separator === decimalSeparator) {
+			if (occurrences !== 1) return undefined;
+			normalized = rest.replace(separator, '.');
+		} else if (occurrences > 1) {
+			if (!isValidGrouping(rest, separator)) return undefined;
+			normalized = rest.replaceAll(separator, '');
+		} else {
+			const [integerPart = '', fractionPart = ''] = rest.split(separator);
+			const grouping =
+				fractionPart.length === 3 &&
+				integerPart.length >= 1 &&
+				integerPart.length <= 3 &&
+				integerPart !== '0';
+			normalized = grouping ? integerPart + fractionPart : `${integerPart}.${fractionPart}`;
+		}
 	}
 	if (!/^\d*(\.\d*)?$/.test(normalized) || normalized === '.') return undefined;
 	const parsed = Number(normalized);
@@ -163,10 +241,28 @@ function parseText(text: string, config: FormatConfig, format: AdsNumberFormat) 
 	return format === 'percent' ? signed / 100 : signed;
 }
 
+/**
+ * Arredonda como o `Intl.NumberFormat` (halfExpand: empates para longe de zero, também
+ * nos negativos) sem o erro binário clássico (`1.005 * 100 = 100.4999…`) e sem quebrar
+ * com notação científica: o deslocamento é feito sobre a representação decimal, então
+ * `0.0000001` e valores muito grandes não viram `NaN`.
+ */
 function roundTo(value: number, fractionDigits: number) {
-	const factor = 10 ** fractionDigits;
-	// O deslocamento em string evita o erro binário clássico (1.005 * 100 = 100.4999…).
-	return Math.round(Number(`${value}e${fractionDigits}`)) / factor;
+	if (!Number.isFinite(value) || value === 0) return value;
+	const sign = value < 0 ? '-' : '';
+	const [mantissa = '', exponentText] = Math.abs(value).toString().split('e');
+	const exponent = exponentText === undefined ? 0 : Number(exponentText);
+	const [integerPart = '', fractionPart = ''] = mantissa.split('.');
+	const digits = (integerPart + fractionPart).replace(/^0+/, '');
+	if (digits === '') return 0;
+	// value = digits × 10^power; escalar por 10^fractionDigits só muda o expoente.
+	const power = exponent - fractionPart.length + fractionDigits;
+	if (power >= 0) return value;
+	const cut = digits.length + power;
+	const kept = cut > 0 ? digits.slice(0, cut) : '0';
+	const dropped = cut > 0 ? digits.slice(cut) : '0'.repeat(-cut) + digits;
+	const rounded = dropped[0] !== undefined && dropped[0] >= '5' ? BigInt(kept) + 1n : BigInt(kept);
+	return Number(`${sign}${rounded.toString()}e${-fractionDigits}`);
 }
 
 /**
@@ -184,6 +280,7 @@ export function AdsNumberInput({
 	currency = 'BRL',
 	defaultValue,
 	disabled,
+	form,
 	format = 'decimal',
 	inputMode,
 	locale: localeProp,
@@ -264,7 +361,7 @@ export function AdsNumberInput({
 	const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
 		const text = event.target.value;
 		setDraft(text);
-		const parsed = parseText(text, config, format);
+		const parsed = parseText(text, config, format, currency);
 		if (parsed === undefined) {
 			setInvalid(true);
 		} else {
@@ -273,18 +370,16 @@ export function AdsNumberInput({
 		}
 		onChange?.(event);
 	};
-	const commitDraft = () => {
-		if (draft === null) return;
-		const parsed = parseText(draft, config, format);
+	const commitDraft = (): number | null => {
+		if (draft === null) return current;
+		const parsed = parseText(draft, config, format, currency);
 		setDraft(null);
-		if (parsed === undefined) {
-			// Texto inválido não commita: volta ao valor de quando o campo ganhou foco.
-			setInvalid(false);
-			emit(focusValueRef.current);
-			return;
-		}
 		setInvalid(false);
-		emit(commitValue(parsed));
+		// Texto inválido não commita: volta ao valor de quando o campo ganhou foco. O
+		// resultado é o mesmo para valor, texto editável e campo oculto.
+		const committed = parsed === undefined ? focusValueRef.current : commitValue(parsed);
+		emit(committed);
+		return committed;
 	};
 	const handleBlur = (event: FocusEvent<HTMLInputElement>) => {
 		commitDraft();
@@ -293,13 +388,11 @@ export function AdsNumberInput({
 	const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
 		if (event.key === 'Enter' && draft !== null) {
 			event.preventDefault();
-			commitDraft();
-			// Mantém o foco e volta ao texto editável do valor já commitado.
-			const parsed = parseText(draft, config, format);
-			setDraft(editableText(parsed === undefined ? current : commitValue(parsed)));
+			// Mantém o foco e volta ao texto editável do mesmo valor commitado.
+			setDraft(editableText(commitDraft()));
 		} else if ((event.key === 'ArrowUp' || event.key === 'ArrowDown') && !disabled && !readOnly) {
 			event.preventDefault();
-			const base = parseText(draft ?? '', config, format) ?? current ?? 0;
+			const base = parseText(draft ?? '', config, format, currency) ?? current ?? 0;
 			const increment = (step ?? (format === 'percent' ? 0.01 : 1)) * (event.shiftKey ? 10 : 1);
 			const next = commitValue(base + (event.key === 'ArrowUp' ? increment : -increment));
 			emit(next);
@@ -325,6 +418,7 @@ export function AdsNumberInput({
 					formControlClasses(size, invalid ? 'error' : validationState, className),
 				)}
 				disabled={disabled}
+				form={form}
 				inputMode={inputMode ?? (format === 'integer' ? 'numeric' : 'decimal')}
 				onBlur={handleBlur}
 				onChange={handleChange}
@@ -340,6 +434,7 @@ export function AdsNumberInput({
 			{name ? (
 				<input
 					disabled={disabled}
+					form={form}
 					name={name}
 					type="hidden"
 					value={current === null ? '' : String(current)}

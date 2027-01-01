@@ -36,7 +36,7 @@ O valor MUST ser `number | null` em `value`/`defaultValue`, com vazio representa
 
 ### Requirement: Edição tolerante e commit com limites
 
-Durante a edição, o texto MUST ser livre: digitação e colagem aceitam vírgula ou ponto como separador decimal, símbolo de moeda, `%`, espaços e separadores de milhar, sem máscara nem limite. No blur ou Enter, o sistema MUST arredondar o valor às casas máximas do formato, limitá-lo a `min`/`max` e a zero quando `allowNegative` é falso, e reformatar o texto. Texto inválido MUST marcar `aria-invalid` durante a edição e o commit MUST restaurar o valor de quando o campo ganhou foco.
+Durante a edição, o texto MUST ser livre, sem máscara nem limite, mas a gramática MUST ser estrita: só dígitos, separadores, um sinal, o símbolo/código da moeda configurada, `%` no percentual e espaços nas bordas; qualquer outro caractere MUST invalidar o texto inteiro, sem remoção silenciosa. O separador decimal do locale MUST aparecer no máximo uma vez; o de agrupamento MUST formar milhar quando válido e, fora disso, um único separador de agrupamento MUST ser aceito como decimal alternativo.
 
 #### Scenario: Colagem monetária
 
@@ -52,6 +52,25 @@ Durante a edição, o texto MUST ser livre: digitação e colagem aceitam vírgu
 
 - **WHEN** a pessoa substitui o valor por texto sem dígitos e sai do campo
 - **THEN** o campo volta a exibir o valor anterior, sem `aria-invalid`
+
+#### Scenario: Caracteres inválidos e separadores repetidos
+
+- **WHEN** a pessoa cola `abc123` ou digita `1,2,3` em pt-BR e confirma com Enter ou blur
+- **THEN** nenhum valor parcial é emitido, o campo restaura o valor de quando ganhou foco e texto, valor e campo oculto concordam
+
+#### Scenario: Precedência do agrupamento
+
+- **WHEN** a pessoa digita `1.234` em pt-BR
+- **THEN** o valor emitido é `1234`, pois o agrupamento de milhar do locale é válido
+
+### Requirement: Commit com arredondamento e limites
+
+No blur ou Enter, o sistema MUST arredondar às casas máximas do formato com halfExpand do `Intl.NumberFormat` (empates para longe de zero, sem `NaN` em valores extremos), limitar a `min`/`max` e a zero quando `allowNegative` é falso, e reformatar. Texto inválido MUST marcar `aria-invalid` e o commit MUST restaurar o valor de quando o campo ganhou foco, com texto, valor e campo oculto em concordância. Com `form`, o campo oculto do `name` MUST pertencer ao mesmo formulário externo.
+
+#### Scenario: Empate negativo e formulário externo
+
+- **WHEN** a pessoa digita `-1,005` em moeda e sai do campo, com `name` e `form` de um formulário externo
+- **THEN** o valor commitado é `-1.01`, a exibição é `-R$ 1,01` e o `FormData` do formulário externo recebe `-1.01`
 
 ### Requirement: Ajuste por teclado e semântica de spinbutton
 

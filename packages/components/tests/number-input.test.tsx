@@ -271,6 +271,166 @@ describe('AdsNumberInput', () => {
 		expect(input).toHaveValue(`R$${NBSP}10,00`);
 	});
 
+	it('rejeita caracteres inválidos sem conversão silenciosa', async () => {
+		const user = userEvent.setup();
+		const onValueChange = vi.fn();
+		const { container } = render(
+			<AdsNumberInput
+				aria-label="Valor"
+				defaultValue={10}
+				format="currency"
+				name="valor"
+				onValueChange={onValueChange}
+			/>,
+		);
+		const input = screen.getByRole('spinbutton', { name: 'Valor' });
+		await user.click(input);
+		await user.clear(input);
+		await user.paste('abc123');
+		expect(input).toHaveAttribute('aria-invalid', 'true');
+		expect(onValueChange).not.toHaveBeenCalledWith(123);
+		await user.tab();
+		expect(input).toHaveValue(`R$${NBSP}10,00`);
+		expect(container.querySelector('input[name="valor"]')).toHaveValue('10');
+
+		// Símbolo de outra moeda também não é removido em silêncio.
+		await user.click(input);
+		await user.clear(input);
+		await user.paste('$ 123,45');
+		expect(input).toHaveAttribute('aria-invalid', 'true');
+		await user.tab();
+		expect(input).toHaveValue(`R$${NBSP}10,00`);
+	});
+
+	it('valida quantidade e posição dos separadores, com precedência do agrupamento', async () => {
+		const user = userEvent.setup();
+		const onValueChange = vi.fn();
+		render(<AdsNumberInput aria-label="Valor" onValueChange={onValueChange} />);
+		const input = screen.getByRole('spinbutton', { name: 'Valor' });
+
+		// Decimal do locale repetido é inválido: nenhum segmento é descartado.
+		await user.click(input);
+		await user.paste('1,2,3');
+		expect(input).toHaveAttribute('aria-invalid', 'true');
+		expect(onValueChange).not.toHaveBeenCalled();
+
+		// Agrupamento válido do locale vence: 1.234 em pt-BR é milhar.
+		await user.clear(input);
+		await user.paste('1.234');
+		expect(input).not.toHaveAttribute('aria-invalid', 'true');
+		expect(onValueChange).toHaveBeenLastCalledWith(1234);
+		await user.clear(input);
+		await user.paste('1.234.567');
+		expect(onValueChange).toHaveBeenLastCalledWith(1234567);
+
+		// Agrupamento inválido com separador repetido também é rejeitado.
+		await user.clear(input);
+		await user.paste('1.23.456');
+		expect(input).toHaveAttribute('aria-invalid', 'true');
+		await user.tab();
+		// Restaura o valor de quando o campo ganhou foco (vazio), não o último válido.
+		expect(input).toHaveValue('');
+	});
+
+	it('Enter após entrada inválida restaura texto, valor e campo oculto em concordância', async () => {
+		const user = userEvent.setup();
+		const onValueChange = vi.fn();
+		const { container } = render(
+			<AdsNumberInput
+				aria-label="Valor"
+				defaultValue={10}
+				name="valor"
+				onValueChange={onValueChange}
+			/>,
+		);
+		const input = screen.getByRole('spinbutton', { name: 'Valor' });
+		await user.click(input);
+		await user.clear(input);
+		await user.type(input, '20');
+		expect(onValueChange).toHaveBeenLastCalledWith(20);
+		await user.clear(input);
+		await user.type(input, 'abc{Enter}');
+		// Volta ao valor do foco (10), não ao último válido digitado (20).
+		expect(onValueChange).toHaveBeenLastCalledWith(10);
+		expect(input).toHaveValue('10');
+		expect(container.querySelector('input[name="valor"]')).toHaveValue('10');
+		await user.tab();
+		expect(input).toHaveValue('10');
+		expect(container.querySelector('input[name="valor"]')).toHaveValue('10');
+	});
+
+	it('valores muito pequenos e grandes não viram NaN no commit nem no formulário', async () => {
+		const user = userEvent.setup();
+		const onValueChange = vi.fn();
+		const { container } = render(
+			<AdsNumberInput
+				aria-label="Medida"
+				maximumFractionDigits={7}
+				name="medida"
+				onValueChange={onValueChange}
+			/>,
+		);
+		const input = screen.getByRole('spinbutton', { name: 'Medida' });
+		await user.type(input, '0,0000001');
+		await user.tab();
+		expect(onValueChange).toHaveBeenLastCalledWith(0.0000001);
+		expect(container.querySelector('input[name="medida"]')).toHaveValue('1e-7');
+		expect(input).toHaveValue('0,0000001');
+
+		await user.click(input);
+		await user.clear(input);
+		await user.paste('12345678901234567890,12');
+		await user.tab();
+		const hidden = container.querySelector('input[name="medida"]');
+		expect(hidden).not.toHaveValue('NaN');
+		expect(Number(hidden?.getAttribute('value'))).toBeGreaterThan(1e19);
+	});
+
+	it('empates de arredondamento vão para longe de zero, como o Intl', async () => {
+		const user = userEvent.setup();
+		const onValueChange = vi.fn();
+		const { container } = render(
+			<AdsNumberInput
+				aria-label="Valor"
+				format="currency"
+				name="valor"
+				onValueChange={onValueChange}
+			/>,
+		);
+		const input = screen.getByRole('spinbutton', { name: 'Valor' });
+		await user.type(input, '1,005');
+		await user.tab();
+		expect(onValueChange).toHaveBeenLastCalledWith(1.01);
+		expect(input).toHaveValue(`R$${NBSP}1,01`);
+		expect(container.querySelector('input[name="valor"]')).toHaveValue('1.01');
+
+		await user.click(input);
+		await user.clear(input);
+		await user.type(input, '-1,005');
+		await user.tab();
+		expect(onValueChange).toHaveBeenLastCalledWith(-1.01);
+		expect(input).toHaveValue(`-R$${NBSP}1,01`);
+		expect(container.querySelector('input[name="valor"]')).toHaveValue('-1.01');
+	});
+
+	it('propaga form ao campo oculto para formulário externo', () => {
+		const { container } = render(
+			<>
+				<form id="externo" />
+				<AdsNumberInput
+					aria-label="Valor"
+					defaultValue={12.5}
+					form="externo"
+					format="currency"
+					name="preco"
+				/>
+			</>,
+		);
+		const form = container.querySelector('form');
+		expect(form).not.toBeNull();
+		expect(new FormData(form as HTMLFormElement).get('preco')).toBe('12.5');
+	});
+
 	it.each(['light', 'dark'] as const)('sem violações axe no tema %s', async (theme) => {
 		const { container } = render(
 			<div data-theme={theme}>

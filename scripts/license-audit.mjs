@@ -174,8 +174,7 @@ export function evaluateInventory(
 		sbom?.bomFormat !== 'CycloneDX' ||
 		!Array.isArray(sbom.components) ||
 		sbom.metadata?.component?.version !== lock.packages[''].version ||
-		sbom.metadata.component['bom-ref'] !==
-			lock.packages[''].name + '@' + lock.packages[''].version
+		sbom.metadata.component['bom-ref'] !== lock.packages[''].name + '@' + lock.packages[''].version
 	) {
 		throw new Error('Lockfile ou SBOM inválido/incompleto');
 	}

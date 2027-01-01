@@ -107,3 +107,36 @@ identifica a revisão usada nessa conferência; ela não identifica a revisão d
 importação das skills. Os caminhos originais e os hashes de importação permanecem
 em `skills-lock.json`; os textos atuais são adaptações locais para a identidade
 do Admin Design System.
+
+## Auditoria automatizada (#480)
+
+Execute `npm run check:licenses` na raiz (npm 11 fixado pelo projeto). O comando
+gera um SBOM CycloneDX do lockfile, incluindo dependências de desenvolvimento,
+peers e opcionais, e confere os caminhos e versões do inventário. O sumário
+JSON é gerado em `test-results/license-summary.json` (não versionar). Na
+integração CI, o Security Gate usa o modo informativo e publica o relatório.
+Falhas técnicas retornam código diferente de zero em ambos os modos.
+
+A política inicial em `.github/security/license-policy.json` permite MIT, ISC,
+BSD-2/3-Clause, 0BSD e Apache-2.0, sem dispensar atribuições. Licenças fora da
+lista exigem revisão; GPL, AGPL, SSPL e UNLICENSED são restritas. Expressões AND
+exigem todas as condições; OR registra a alternativa selecionada; WITH e
+sintaxes não reconhecidas exigem revisão. Divergências entre SBOM e lockfile
+não são automaticamente aprovadas. A origem é declaratória, não certificação.
+
+`npm run check:licenses:enforce` retorna falha se houver pendências não aceitas.
+Antes de habilitá-lo na CI, revisar o inventário e obter aprovação do mantenedor.
+Exceções são específicas por path, package, version, license e scope, com
+owner, justification, evidence e reviewBy (YYYY-MM-DD); não usar curingas.
+
+Os escopos do lockfile indicam desenvolvimento ou runtime/indeterminado, mas
+não provam distribuição. Variantes opcionais de outras plataformas permanecem
+no inventário. Revisar separadamente os tarballs reais (`npm pack` após build),
+dependências incorporadas ao CSS/JS, fontes, SVGs e outros assets e os avisos
+de terceiros. O SBOM não substitui essa revisão nem o parecer humano.
+
+Inventário preliminar em 01/01/2027, commit c88217ff: declarações LGPL em
+variantes opcionais de Sharp/libvips, MPL em axe-core e Lightning CSS, OFL em
+Inter, CC-BY em caniuse-lite e BlueOak em dependências transitivas. Não são
+incompatibilidades confirmadas; exigir revisão de uso e distribuição. O
+inventário completo deve ser regenerado, não mantido manualmente.

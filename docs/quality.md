@@ -286,6 +286,15 @@ a regressão e ignoradas por Git, ESLint e Prettier. Se uma execução for
 interrompida antes da limpeza automática, remova somente a pasta temporária
 correspondente antes de repetir o teste.
 
+`npm run lint` também executa o knip (`npm run check:deadcode`), que detecta
+arquivos, exports e dependências sem uso; é assim que o gate de código morto
+roda no job **Qualidade rápida** da CI, que chama os passos individualmente e
+não executa `test:quality`. Para rodar só o ESLint, use `npm run lint:eslint`.
+O plugin Playwright do knip fica desligado em `knip.json` porque os configs do
+Playwright exigem build do admin demo, ausente nesse job; os specs E2E, de
+auditoria visual e de páginas, além dos scripts de setup/teardown e do servidor
+de páginas, são declarados como entrypoints explícitos.
+
 ## Cobertura na CI
 
 O job **Qualidade rápida** publica dois artefatos por 14 dias:

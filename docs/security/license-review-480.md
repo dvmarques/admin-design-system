@@ -38,14 +38,14 @@ A allowlist e as exceções vigentes permanecem inalteradas nesta revisão.
 
 ## Proposta de decisões por grupo
 
-| Grupo | Ocorrências | Recomendação |
-| --- | ---: | --- |
-| BlueOak-1.0.0 | 4 | Incluir na allowlist após aprovação; preservar texto ou link quando redistribuído. |
-| Sharp/libvips LGPL e expressões AND | 14 | Aceite condicionado ao uso separado no demo/build; sem libvips incorporado nos tarballs do ADS. Se redistribuir binários, verificar avisos, código-fonte e obrigações de combinação/relink conforme a licença aplicável. |
-| MPL-2.0 (axe-core, Lightning CSS e variantes) | 13 | Aceite condicionado a testes/tooling e não incorporação de código MPL em artefatos sem tratamento; se houver distribuição, preservar avisos e disponibilização do código coberto. CSS gerado pelo compilador não é automaticamente MPL. |
-| Inter OFL-1.1 | 1 | Aceite para fonte não modificada com copyright e licença original publicados no Pages; verificar a nova cópia. Não aplicar exceção genérica a fontes. |
-| caniuse-lite CC-BY-4.0 | 1 | Aceite condicionado a dados de compatibilidade usados pelo Next/build; se dados forem redistribuídos, atribuir autores/origem, licença e indicar alterações. |
-| Proveniência divergente | 6 | Não suprimir pelo nome. Comparar os três pacotes embutidos em oxide-wasm32-wasi 4.3.5 com as versões independentes, incluindo manifests, avisos, conteúdo e integridade do tarball pai. |
+| Grupo                                         | Ocorrências | Recomendação                                                                                                                                                                                                                            |
+| --------------------------------------------- | ----------: | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| BlueOak-1.0.0                                 |           4 | Incluir na allowlist após aprovação; preservar texto ou link quando redistribuído.                                                                                                                                                      |
+| Sharp/libvips LGPL e expressões AND           |          14 | Aceite condicionado ao uso separado no demo/build; sem libvips incorporado nos tarballs do ADS. Se redistribuir binários, verificar avisos, código-fonte e obrigações de combinação/relink conforme a licença aplicável.                |
+| MPL-2.0 (axe-core, Lightning CSS e variantes) |          13 | Aceite condicionado a testes/tooling e não incorporação de código MPL em artefatos sem tratamento; se houver distribuição, preservar avisos e disponibilização do código coberto. CSS gerado pelo compilador não é automaticamente MPL. |
+| Inter OFL-1.1                                 |           1 | Aceite para fonte não modificada com copyright e licença original publicados no Pages; verificar a nova cópia. Não aplicar exceção genérica a fontes.                                                                                   |
+| caniuse-lite CC-BY-4.0                        |           1 | Aceite condicionado a dados de compatibilidade usados pelo Next/build; se dados forem redistribuídos, atribuir autores/origem, licença e indicar alterações.                                                                            |
+| Proveniência divergente                       |           6 | Não suprimir pelo nome. Comparar os três pacotes embutidos em oxide-wasm32-wasi 4.3.5 com as versões independentes, incluindo manifests, avisos, conteúdo e integridade do tarball pai.                                                 |
 
 As 6 ocorrências correspondem a três identidades repetidas; as entradas
 embutidas não declaram integridade/resolved individual porque estão no tarball
@@ -79,47 +79,47 @@ tarballs upstream nesta revisão.
 Lista gerada do lockfile neste SHA para evidência histórica, não inventário
 operacional paralelo. O relatório da CI continua sendo a fonte dinâmica.
 
-| Caminho | Versão | Licença | Escopo | Motivo |
-| --- | --- | --- | --- | --- |
-| `node_modules/@emnapi/runtime` | 1.11.3 | MIT | runtime/indeterminado, opcional | proveniência divergente |
-| `node_modules/@fontsource/inter` | 5.3.2 | OFL-1.1 | runtime/indeterminado | licença fora da allowlist |
-| `node_modules/@img/sharp-libvips-darwin-arm64` | 1.3.5 | LGPL-3.0-or-later | runtime/indeterminado, opcional | licença fora da allowlist |
-| `node_modules/@img/sharp-libvips-darwin-x64` | 1.3.5 | LGPL-3.0-or-later | runtime/indeterminado, opcional | licença fora da allowlist |
-| `node_modules/@img/sharp-libvips-linux-arm` | 1.3.5 | LGPL-3.0-or-later | runtime/indeterminado, opcional | licença fora da allowlist |
-| `node_modules/@img/sharp-libvips-linux-arm64` | 1.3.5 | LGPL-3.0-or-later | runtime/indeterminado, opcional | licença fora da allowlist |
-| `node_modules/@img/sharp-libvips-linux-ppc64` | 1.3.5 | LGPL-3.0-or-later | runtime/indeterminado, opcional | licença fora da allowlist |
-| `node_modules/@img/sharp-libvips-linux-riscv64` | 1.3.5 | LGPL-3.0-or-later | runtime/indeterminado, opcional | licença fora da allowlist |
-| `node_modules/@img/sharp-libvips-linux-s390x` | 1.3.5 | LGPL-3.0-or-later | runtime/indeterminado, opcional | licença fora da allowlist |
-| `node_modules/@img/sharp-libvips-linux-x64` | 1.3.5 | LGPL-3.0-or-later | runtime/indeterminado, opcional | licença fora da allowlist |
-| `node_modules/@img/sharp-libvips-linuxmusl-arm64` | 1.3.5 | LGPL-3.0-or-later | runtime/indeterminado, opcional | licença fora da allowlist |
-| `node_modules/@img/sharp-libvips-linuxmusl-x64` | 1.3.5 | LGPL-3.0-or-later | runtime/indeterminado, opcional | licença fora da allowlist |
-| `node_modules/@img/sharp-wasm32` | 0.35.6 | Apache-2.0 AND LGPL-3.0-or-later AND MIT | runtime/indeterminado, opcional | licença fora da allowlist |
-| `node_modules/@img/sharp-win32-arm64` | 0.35.6 | Apache-2.0 AND LGPL-3.0-or-later | runtime/indeterminado, opcional | licença fora da allowlist |
-| `node_modules/@img/sharp-win32-ia32` | 0.35.6 | Apache-2.0 AND LGPL-3.0-or-later | runtime/indeterminado, opcional | licença fora da allowlist |
-| `node_modules/@img/sharp-win32-x64` | 0.35.6 | Apache-2.0 AND LGPL-3.0-or-later | runtime/indeterminado, opcional | licença fora da allowlist |
-| `node_modules/@isaacs/nonrecursive-glob-match` | 1.1.0 | BlueOak-1.0.0 | dev | licença fora da allowlist |
-| `node_modules/@tailwindcss/oxide-wasm32-wasi/node_modules/@emnapi/runtime` | 1.11.3 | MIT | dev, opcional, embutido | proveniência divergente |
-| `node_modules/@tailwindcss/oxide-wasm32-wasi/node_modules/@tybys/wasm-util` | 0.10.3 | MIT | dev, opcional, embutido | proveniência divergente |
-| `node_modules/@tailwindcss/oxide-wasm32-wasi/node_modules/tslib` | 2.8.1 | 0BSD | dev, opcional, embutido | proveniência divergente |
-| `node_modules/@tybys/wasm-util` | 0.10.3 | MIT | dev, opcional | proveniência divergente |
-| `node_modules/axe-core` | 4.14.1 | MPL-2.0 | dev | licença fora da allowlist |
-| `node_modules/caniuse-lite` | 1.0.30001835 | CC-BY-4.0 | runtime/indeterminado | licença fora da allowlist |
-| `node_modules/graceful-fs` | 4.2.12 | BlueOak-1.0.0 | dev | licença fora da allowlist |
-| `node_modules/lightningcss` | 1.33.0 | MPL-2.0 | dev | licença fora da allowlist |
-| `node_modules/lightningcss-android-arm64` | 1.33.0 | MPL-2.0 | dev, opcional | licença fora da allowlist |
-| `node_modules/lightningcss-darwin-arm64` | 1.33.0 | MPL-2.0 | dev, opcional | licença fora da allowlist |
-| `node_modules/lightningcss-darwin-x64` | 1.33.0 | MPL-2.0 | dev, opcional | licença fora da allowlist |
-| `node_modules/lightningcss-freebsd-x64` | 1.33.0 | MPL-2.0 | dev, opcional | licença fora da allowlist |
-| `node_modules/lightningcss-linux-arm-gnueabihf` | 1.33.0 | MPL-2.0 | dev, opcional | licença fora da allowlist |
-| `node_modules/lightningcss-linux-arm64-gnu` | 1.33.0 | MPL-2.0 | dev, opcional | licença fora da allowlist |
-| `node_modules/lightningcss-linux-arm64-musl` | 1.33.0 | MPL-2.0 | dev, opcional | licença fora da allowlist |
-| `node_modules/lightningcss-linux-x64-gnu` | 1.33.0 | MPL-2.0 | dev, opcional | licença fora da allowlist |
-| `node_modules/lightningcss-linux-x64-musl` | 1.33.0 | MPL-2.0 | dev, opcional | licença fora da allowlist |
-| `node_modules/lightningcss-win32-arm64-msvc` | 1.33.0 | MPL-2.0 | dev, opcional | licença fora da allowlist |
-| `node_modules/lightningcss-win32-x64-msvc` | 1.33.0 | MPL-2.0 | dev, opcional | licença fora da allowlist |
-| `node_modules/lru-cache` | 11.6.0 | BlueOak-1.0.0 | dev | licença fora da allowlist |
-| `node_modules/minimatch` | 11.0.9 | BlueOak-1.0.0 | dev | licença fora da allowlist |
-| `node_modules/tslib` | 2.8.1 | 0BSD | runtime/indeterminado, opcional | proveniência divergente |
+| Caminho                                                                     | Versão       | Licença                                  | Escopo                          | Motivo                    |
+| --------------------------------------------------------------------------- | ------------ | ---------------------------------------- | ------------------------------- | ------------------------- |
+| `node_modules/@emnapi/runtime`                                              | 1.11.3       | MIT                                      | runtime/indeterminado, opcional | proveniência divergente   |
+| `node_modules/@fontsource/inter`                                            | 5.3.2        | OFL-1.1                                  | runtime/indeterminado           | licença fora da allowlist |
+| `node_modules/@img/sharp-libvips-darwin-arm64`                              | 1.3.5        | LGPL-3.0-or-later                        | runtime/indeterminado, opcional | licença fora da allowlist |
+| `node_modules/@img/sharp-libvips-darwin-x64`                                | 1.3.5        | LGPL-3.0-or-later                        | runtime/indeterminado, opcional | licença fora da allowlist |
+| `node_modules/@img/sharp-libvips-linux-arm`                                 | 1.3.5        | LGPL-3.0-or-later                        | runtime/indeterminado, opcional | licença fora da allowlist |
+| `node_modules/@img/sharp-libvips-linux-arm64`                               | 1.3.5        | LGPL-3.0-or-later                        | runtime/indeterminado, opcional | licença fora da allowlist |
+| `node_modules/@img/sharp-libvips-linux-ppc64`                               | 1.3.5        | LGPL-3.0-or-later                        | runtime/indeterminado, opcional | licença fora da allowlist |
+| `node_modules/@img/sharp-libvips-linux-riscv64`                             | 1.3.5        | LGPL-3.0-or-later                        | runtime/indeterminado, opcional | licença fora da allowlist |
+| `node_modules/@img/sharp-libvips-linux-s390x`                               | 1.3.5        | LGPL-3.0-or-later                        | runtime/indeterminado, opcional | licença fora da allowlist |
+| `node_modules/@img/sharp-libvips-linux-x64`                                 | 1.3.5        | LGPL-3.0-or-later                        | runtime/indeterminado, opcional | licença fora da allowlist |
+| `node_modules/@img/sharp-libvips-linuxmusl-arm64`                           | 1.3.5        | LGPL-3.0-or-later                        | runtime/indeterminado, opcional | licença fora da allowlist |
+| `node_modules/@img/sharp-libvips-linuxmusl-x64`                             | 1.3.5        | LGPL-3.0-or-later                        | runtime/indeterminado, opcional | licença fora da allowlist |
+| `node_modules/@img/sharp-wasm32`                                            | 0.35.6       | Apache-2.0 AND LGPL-3.0-or-later AND MIT | runtime/indeterminado, opcional | licença fora da allowlist |
+| `node_modules/@img/sharp-win32-arm64`                                       | 0.35.6       | Apache-2.0 AND LGPL-3.0-or-later         | runtime/indeterminado, opcional | licença fora da allowlist |
+| `node_modules/@img/sharp-win32-ia32`                                        | 0.35.6       | Apache-2.0 AND LGPL-3.0-or-later         | runtime/indeterminado, opcional | licença fora da allowlist |
+| `node_modules/@img/sharp-win32-x64`                                         | 0.35.6       | Apache-2.0 AND LGPL-3.0-or-later         | runtime/indeterminado, opcional | licença fora da allowlist |
+| `node_modules/@isaacs/nonrecursive-glob-match`                              | 1.1.0        | BlueOak-1.0.0                            | dev                             | licença fora da allowlist |
+| `node_modules/@tailwindcss/oxide-wasm32-wasi/node_modules/@emnapi/runtime`  | 1.11.3       | MIT                                      | dev, opcional, embutido         | proveniência divergente   |
+| `node_modules/@tailwindcss/oxide-wasm32-wasi/node_modules/@tybys/wasm-util` | 0.10.3       | MIT                                      | dev, opcional, embutido         | proveniência divergente   |
+| `node_modules/@tailwindcss/oxide-wasm32-wasi/node_modules/tslib`            | 2.8.1        | 0BSD                                     | dev, opcional, embutido         | proveniência divergente   |
+| `node_modules/@tybys/wasm-util`                                             | 0.10.3       | MIT                                      | dev, opcional                   | proveniência divergente   |
+| `node_modules/axe-core`                                                     | 4.14.1       | MPL-2.0                                  | dev                             | licença fora da allowlist |
+| `node_modules/caniuse-lite`                                                 | 1.0.30001835 | CC-BY-4.0                                | runtime/indeterminado           | licença fora da allowlist |
+| `node_modules/graceful-fs`                                                  | 4.2.12       | BlueOak-1.0.0                            | dev                             | licença fora da allowlist |
+| `node_modules/lightningcss`                                                 | 1.33.0       | MPL-2.0                                  | dev                             | licença fora da allowlist |
+| `node_modules/lightningcss-android-arm64`                                   | 1.33.0       | MPL-2.0                                  | dev, opcional                   | licença fora da allowlist |
+| `node_modules/lightningcss-darwin-arm64`                                    | 1.33.0       | MPL-2.0                                  | dev, opcional                   | licença fora da allowlist |
+| `node_modules/lightningcss-darwin-x64`                                      | 1.33.0       | MPL-2.0                                  | dev, opcional                   | licença fora da allowlist |
+| `node_modules/lightningcss-freebsd-x64`                                     | 1.33.0       | MPL-2.0                                  | dev, opcional                   | licença fora da allowlist |
+| `node_modules/lightningcss-linux-arm-gnueabihf`                             | 1.33.0       | MPL-2.0                                  | dev, opcional                   | licença fora da allowlist |
+| `node_modules/lightningcss-linux-arm64-gnu`                                 | 1.33.0       | MPL-2.0                                  | dev, opcional                   | licença fora da allowlist |
+| `node_modules/lightningcss-linux-arm64-musl`                                | 1.33.0       | MPL-2.0                                  | dev, opcional                   | licença fora da allowlist |
+| `node_modules/lightningcss-linux-x64-gnu`                                   | 1.33.0       | MPL-2.0                                  | dev, opcional                   | licença fora da allowlist |
+| `node_modules/lightningcss-linux-x64-musl`                                  | 1.33.0       | MPL-2.0                                  | dev, opcional                   | licença fora da allowlist |
+| `node_modules/lightningcss-win32-arm64-msvc`                                | 1.33.0       | MPL-2.0                                  | dev, opcional                   | licença fora da allowlist |
+| `node_modules/lightningcss-win32-x64-msvc`                                  | 1.33.0       | MPL-2.0                                  | dev, opcional                   | licença fora da allowlist |
+| `node_modules/lru-cache`                                                    | 11.6.0       | BlueOak-1.0.0                            | dev                             | licença fora da allowlist |
+| `node_modules/minimatch`                                                    | 11.0.9       | BlueOak-1.0.0                            | dev                             | licença fora da allowlist |
+| `node_modules/tslib`                                                        | 2.8.1        | 0BSD                                     | runtime/indeterminado, opcional | proveniência divergente   |
 
 ## Fontes consultadas
 

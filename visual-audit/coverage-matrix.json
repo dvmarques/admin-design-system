@@ -255,6 +255,10 @@
 			"profile": "complexField",
 			"review": "Aprovado (Usuário desta conversa, 15/11/2026)"
 		},
+		"AdsNumberInput": {
+			"profile": "complexField",
+			"review": "Pendente"
+		},
 		"AdsBreadcrumb": {
 			"profile": "navigation",
 			"review": "Aprovado (Usuário desta conversa, 15/11/2026)",

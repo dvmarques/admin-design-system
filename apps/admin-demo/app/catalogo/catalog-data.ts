@@ -165,6 +165,15 @@ export const catalogEntries = [
 		href: '/catalogo/masked-input',
 	},
 	{
+		name: 'AdsNumberInput',
+		group: 'Formulários',
+		slug: 'number-input',
+		demo: 'NumberInput',
+		description:
+			'Entrada numérica e monetária com Intl.NumberFormat: moeda BRL, percentual como fração, decimal e inteiro, com valor numérico e locale do AdsProvider.',
+		href: '/catalogo/number-input',
+	},
+	{
 		name: 'AdsFileUpload',
 		group: 'Formulários',
 		slug: 'file-upload',

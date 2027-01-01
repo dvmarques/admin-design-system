@@ -110,7 +110,7 @@ export function CustomersPage() {
 
 As chaves de `labels` são os nomes dos componentes sem o prefixo `Ads`, em camelCase: `datePicker`, `pagination`, `themeControl`, `timePicker` e `toast` (pacote `components`) e `accountMenu`, `bulkActionBar`, `filterBar`, `notificationCenter`, `organizationSwitcher`, `smartTable` e `stepForm` (pacote `admin`). Importar qualquer coisa de `@dvmarques/admin-ds-admin` carrega a tipagem das chaves administrativas em `AdsLabels`; sem esse import, elas funcionam em runtime, mas o TypeScript as rejeita. Componentes do consumidor leem os valores efetivos com `useAdsContext()` (`locale`, `density` e os overrides de `labels` acumulados), que sem provider retorna os padrões sem erro.
 
-O `locale` do provider vale para `AdsDatePicker`, `AdsFilterBar`, `AdsNotificationCenter`; a prop `locale` local vence onde existe. `AdsSparkline` mantém o formatador padrão pt-BR e a prop `formatValue`, para preservar seu contrato de Server Component. Sem provider e sem prop, o `AdsNotificationCenter` continua formatando datas no locale do runtime, como antes. A `density` do provider vale para `AdsTable`, `AdsSmartTable` e `AdsPagination` sem prop local; sem provider definindo densidade, a tabela continua herdando `data-density` de um ancestral. Textos que hoje não têm prop `labels` (por exemplo os de `AdsPasswordInput` e `AdsConfirmDialog`) e os `labels` de dados de `AdsSparkline` não são afetados pelo provider.
+O `locale` do provider vale para `AdsDatePicker`, `AdsNumberInput`, `AdsFilterBar`, `AdsNotificationCenter`; a prop `locale` local vence onde existe. `AdsSparkline` mantém o formatador padrão pt-BR e a prop `formatValue`, para preservar seu contrato de Server Component. Sem provider e sem prop, o `AdsNotificationCenter` continua formatando datas no locale do runtime, como antes. A `density` do provider vale para `AdsTable`, `AdsSmartTable` e `AdsPagination` sem prop local; sem provider definindo densidade, a tabela continua herdando `data-density` de um ancestral. Textos que hoje não têm prop `labels` (por exemplo os de `AdsPasswordInput` e `AdsConfirmDialog`) e os `labels` de dados de `AdsSparkline` não são afetados pelo provider.
 
 `AdsProvider` é um Client Component: coloque-o numa fronteira cliente (por exemplo um componente `Providers` importado pelo layout) e passe os filhos normalmente — Server Components filhos continuam renderizando no servidor por composição. Só a raiz `AdsTable` também é Client Component desde esta fundação, para ler a density do contexto; filhos e conteúdo continuam podendo vir do servidor, mas props-função passadas a ela (por exemplo handlers em `containerProps`) precisam nascer numa fronteira cliente. As partes apresentacionais da tabela — `AdsTableHead`, `AdsTableBody`, `AdsTableRow`, `AdsTableHeader`, `AdsTableCell` e `AdsTableCaption` — não mudaram de fronteira: continuam utilizáveis em Server Components, sozinhas ou como filhos de `AdsTable` por composição, sem wrapper DOM novo.
 
@@ -206,6 +206,38 @@ O anúncio é separado da superfície visual: o provider mantém duas regiões a
 Nada rouba o foco, inclusive com um modal aberto (pilha e regiões anunciadoras não ficam inertes). Hover e foco pausam o auto-dismiss de forma independente. Se um `update` remover o controle focado (`action: null`, `dismissible: false` ou troca da mensagem), o foco vai para outro controle elegível do mesmo toast (ação e fechar primeiro, depois os interativos da mensagem em ordem de tabulação; candidato oculto, inerte ou desabilitado — inclusive por `fieldset` — é pulado) ou volta ao elemento focado quando o toast foi disparado, se ainda existir — sem roubar o foco de quem já mudou para outro elemento — e a contagem reinicia pela duração cheia. Restaurar o controle removido não rouba o foco de volta, e refocá-lo pausa a contagem de novo, retomando pelo tempo restante ao sair. Ao dispensar um toast que contém o foco, o foco também volta a quem o disparou.
 
 Com um modal (`AdsDialog`/`AdsDrawer`) aberto, o `Tab` continua preso ao modal e não alcança os toasts: use **`F6`** para alternar o foco entre a camada modal e as notificações, e **`Shift+F6`** para o caminho inverso (navegação por regiões). Dentro das notificações, `Tab`/`Shift+Tab` ciclam só entre os controles dos toasts (ação, fechar, interativos da mensagem e a região rolável, quando houver), sem liberar o foco para o resto da página, que permanece inerte. Voltar com `F6`/`Shift+F6` retorna ao elemento do modal de onde você saiu; se ele tiver sido removido ou desabilitado, o retorno cai no primeiro controle do modal (ou no painel). Dispensar o toast pelas notificações devolve o foco a quem o disparou; se a origem estiver inerte (disparada da página antes do modal) ou desconectada, o retorno é para esse mesmo elemento lembrado do modal. Com mais de uma região de notificação (pilha do provider e `AdsToast` solo, por exemplo), `F6`/`Shift+F6` ciclam modal → pilha → solo → modal. Sem modal aberto, ou sem toast operável, o `F6` não é interceptado e continua do navegador; `Ctrl`/`Alt`/`Meta+F6` também não são assumidos, e `Escape` nas notificações continua fechando o modal e devolvendo o foco a quem o abriu. Para o atalho ser descobrível, mencione-o onde o diálogo dispara toasts com ação — por exemplo na `description` do diálogo: "Use F6 para alternar entre o diálogo e as notificações". Em teclados onde as teclas de função exigem `Fn`, vale a combinação equivalente da plataforma. A validação desse percurso com tecnologia assistiva real segue pendente, como a do anúncio. O nome acessível do fechar vem de `labels.toast.close` do `AdsProvider`, com o `closeLabel` do toast vencendo (o mesmo vale para o `AdsToast` solo). Não use toast como único registro de erro que exige ação: para isso, combine com `AdsAlert` inline ou com o estado da tela.
+
+## Valores numéricos e monetários: AdsNumberInput
+
+Use `AdsNumberInput` para preço, desconto, quantidade e medidas, em vez de montar símbolo de moeda com `AdsInputGroup` + `AdsInput` de texto. `format` aceita `currency` (moeda `BRL` por padrão, troque com `currency`), `percent`, `decimal` (padrão) e `integer`, formatados com `Intl.NumberFormat` no locale do `AdsProvider` (a prop `locale` local vence). O valor é numérico: `value`/`defaultValue` são `number | null` (vazio é `null`, nunca `0`) e `onValueChange` emite o número a cada edição válida e no commit. **Percentual usa fração**, como o `Intl`: `0.15` exibe `15%` e digitar `20` emite `0.2`; a edição acontece em pontos percentuais.
+
+Durante a edição o texto é livre, mas a gramática é estrita: ao focar, símbolo e milhar saem; digitação e colagem aceitam vírgula ou ponto, o símbolo/código da moeda configurada, `%` no percentual, espaços nas bordas e separadores de milhar (`R$ 1.234,56` colado vira `1234.56`), e qualquer outro caractere invalida o texto inteiro — nada é removido em silêncio (`abc123` não vira `123`). Precedência dos separadores: o decimal do locale é sempre decimal e só aparece uma vez (`1,2,3` em pt-BR é inválido); o separador de milhar do locale forma agrupamento quando ele é válido, então `1.234` em pt-BR é `1234`; fora de um agrupamento válido, um único separador de milhar é aceito como decimal alternativo (`1234.56` em pt-BR). No blur ou Enter, o valor é arredondado às casas do formato (`minimumFractionDigits`/`maximumFractionDigits`), limitado a `min`/`max` — e a zero com `allowNegative={false}` — e reformatado; texto inválido marca `aria-invalid` e o commit restaura o valor de quando o campo ganhou foco. Setas ↑/↓ aplicam `step` (padrão `1`, ou `0.01` em percentual; Shift multiplica por 10), sem steppers visuais. Com `name`, o formulário recebe o valor bruto numérico em campo oculto. Para máscara durante a digitação (telefone, documento), continue com `AdsMaskedInput`.
+
+```tsx
+import { useState } from 'react';
+import { AdsField, AdsNumberInput } from '@dvmarques/admin-ds-components';
+
+export function PriceFields() {
+	const [price, setPrice] = useState<number | null>(1234.5);
+	const [discount, setDiscount] = useState<number | null>(0.15);
+	return (
+		<>
+			<AdsField label="Preço">
+				<AdsNumberInput format="currency" min={0} onValueChange={setPrice} value={price} />
+			</AdsField>
+			<AdsField description="0,15 exibe 15%." label="Desconto">
+				<AdsNumberInput
+					format="percent"
+					max={1}
+					min={0}
+					onValueChange={setDiscount}
+					value={discount}
+				/>
+			</AdsField>
+		</>
+	);
+}
+```
 
 ## Contexto perigoso e permissão: AdsContextBanner e AdsPermissionNotice
 

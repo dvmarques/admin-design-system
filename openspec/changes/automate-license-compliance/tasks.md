@@ -11,7 +11,7 @@
 - [x] Integrar em modo advisory ao Security Gate e comprovar execução.
 - [x] Configurar enforce após revisão do inventário e aprovação do mantenedor.
 - [x] Documentar comandos, limites, critérios e procedimento de revisão.
-- [ ] Executar `npm run format`, `npm run lint`, `npm run build`, `npm run typecheck`, `npm run test:quality`, `npm run test:e2e` e `openspec.cmd validate --all --strict` (ou equivalente Linux); conferir CI no SHA final. Nenhuma mudança visual ou de API prevista.
+- [x] Executar `npm run format`, `npm run lint`, `npm run build`, `npm run typecheck`, `npm run test:quality`, `npm run test:e2e` e `openspec.cmd validate --all --strict` (ou equivalente Linux); conferir CI no SHA final. Nenhuma mudança visual ou de API prevista.
 
 ## Evidências de validação
 
@@ -20,3 +20,4 @@
 - [Triagem de licenças e proposta de política](../../../docs/security/license-review-480.md): 39 ocorrências classificadas por grupo, com ações e pendências explícitas. Adicionadas checagens de distribuição e cópias de avisos no Pages; confirmar CI no novo SHA.
 - [Evidência de proveniência](https://github.com/dvmarques/admin-design-system/actions/runs/53209932796/job/164776191927): três pares de tarballs com integridade e conteúdo idênticos; dois pares com avisos idênticos, wasm-util sem aviso separado. [CI](https://github.com/dvmarques/admin-design-system/actions/runs/53209932784) e [Pages](https://github.com/dvmarques/admin-design-system/actions/runs/53209932798) aprovados no SHA `33edb3b`. Aceites, revisão da atribuição e CI final pendentes.
 - Política aprovada em 2027-01-01: BlueOak na allowlist, 35 exceções específicas com revisão em 2027-04-01. O modo obrigatório foi configurado; comprovar execução real na CI final. Wasm-util aceito somente no toolchain, aviso MIT upstream preservado como referência complementar; revisar antes de redistribuir.
+- SHA `bd1b018b7cf57e1a2f74357f5e8c0e5393f6c723`: [CI completa](https://github.com/dvmarques/admin-design-system/actions/runs/53211215318), [Security Gate enforce](https://github.com/dvmarques/admin-design-system/actions/runs/53211216858) e [Pages](https://github.com/dvmarques/admin-design-system/actions/runs/53211215272) aprovados. Execução real: 581 permitidas, 35 exceptuadas, zero em revisão ou restritas, [relatório](https://github.com/dvmarques/admin-design-system/actions/runs/53211216858/artifacts/18429976772). Validações equivalentes executadas na CI por etapas (format, lint, build dos workspaces, typecheck, testes Node/Vitest/release, API/distribuição, E2E e OpenSpec estrito); comandos agregados locais não executados. Todas as tarefas de implementação concluídas; archive/sync e nova CI dependem de autorização e revisão conforme lifecycle.

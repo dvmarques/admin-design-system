@@ -117,6 +117,48 @@ export function evaluateExpression(expression, allowed) {
 	}
 }
 
+function lockEntries(lock) {
+	const entries = [];
+	for (const [path, entry] of Object.entries(lock.packages)) {
+		if (!path || entry.link) continue;
+		const dependency = path.includes('node_modules/');
+		const name =
+			entry.name ?? (dependency ? path.slice(path.lastIndexOf('node_modules/') + 13) : null);
+		if (!name || typeof entry.version !== 'string' || !entry.version)
+			throw new Error('Identidade inválida no lockfile: ' + path);
+		entries.push({ path, entry, dependency, name, identity: name + '@' + entry.version });
+	}
+	return entries;
+}
+
+function reconcileComponents(entries, components) {
+	const byIdentity = new Map();
+	for (const component of components) {
+		const id = component?.['bom-ref'];
+		if (
+			typeof id !== 'string' ||
+			!id ||
+			typeof component.version !== 'string' ||
+			!component.version
+		)
+			throw new Error('Componente SBOM sem identidade/versão: ' + id);
+		if (byIdentity.has(id)) throw new Error('Identidade SBOM duplicada: ' + id);
+		byIdentity.set(id, component);
+	}
+	const groups = new Map();
+	for (const item of entries) {
+		const component = byIdentity.get(item.identity);
+		if (!component || component.version !== item.entry.version)
+			throw new Error('SBOM não cobre identidade do lockfile: ' + item.path);
+		if (!groups.has(item.identity)) groups.set(item.identity, []);
+		groups.get(item.identity).push(item);
+	}
+	for (const id of byIdentity.keys()) {
+		if (!groups.has(id)) throw new Error('Componente SBOM fora do lockfile: ' + id);
+	}
+	return { byIdentity, groups };
+}
+
 export function evaluateInventory(lock, sbom, policy, today = new Date().toISOString().slice(0, 10)) {
 	validatePolicy(policy);
 	if (!validDate(today)) throw new Error('Data de avaliação inválida');
@@ -132,34 +174,28 @@ export function evaluateInventory(lock, sbom, policy, today = new Date().toISOSt
 	) {
 		throw new Error('Lockfile ou SBOM inválido/incompleto');
 	}
-	const components = new Map();
-	for (const component of sbom.components) {
-		const paths = component?.properties?.filter((p) => p.name === 'cdx:npm:package:path') ?? [];
-		if (
-			paths.length !== 1 ||
-			typeof paths[0].value !== 'string' ||
-			!paths[0].value ||
-			typeof component.version !== 'string' ||
-			components.has(paths[0].value)
-		)
-			throw new Error('Componente SBOM sem caminho/versão únicos');
-		components.set(paths[0].value, component);
-	}
+	const entries = lockEntries(lock);
+	const { byIdentity, groups } = reconcileComponents(entries, sbom.components);
 	const inventory = [];
 	const workspacePaths = [];
-	for (const [path, entry] of Object.entries(lock.packages)) {
-		if (!path || entry.link) continue;
-		const component = components.get(path);
-		if (!component || component.version !== entry.version)
-			throw new Error('SBOM não cobre caminho/versão do lockfile: ' + path);
-		components.delete(path);
-		if (!path.includes('node_modules/')) {
+	for (const { path, entry, dependency, name, identity } of entries) {
+		if (!dependency) {
 			workspacePaths.push(path);
 			continue;
 		}
-		const name = entry.name ?? path.slice(path.lastIndexOf('node_modules/') + 13);
-		if (!name || typeof entry.version !== 'string' || !entry.version)
-			throw new Error('Dependência inválida no lockfile: ' + path);
+		const component = byIdentity.get(identity);
+		const occurrences = groups.get(identity);
+		const sources = new Set(
+			occurrences.map(({ entry }) =>
+				JSON.stringify([
+					entry.license,
+					entry.integrity,
+					entry.resolved,
+					entry.inBundle === true,
+				]),
+			),
+		);
+		const provenanceMatches = sources.size === 1;
 		const license = typeof entry.license === 'string' ? entry.license : null;
 		const scope = entry.dev === true ? 'development' : 'runtime-or-unknown';
 		const sbomLicenses = (Array.isArray(component.licenses) ? component.licenses : []).map(
@@ -168,11 +204,12 @@ export function evaluateInventory(lock, sbom, policy, today = new Date().toISOSt
 		const evaluation = evaluateExpression(license, policy.allowed);
 		const metadataMatches =
 			license !== null && sbomLicenses.length === 1 && sbomLicenses[0] === license;
-		const status = metadataMatches
-			? evaluation.status
-			: evaluation.status === 'restricted'
-				? 'restricted'
-				: 'review';
+		const status =
+			metadataMatches && provenanceMatches
+				? evaluation.status
+				: evaluation.status === 'restricted'
+					? 'restricted'
+					: 'review';
 		const exception =
 			status !== 'allowed' &&
 			license !== null &&
@@ -193,21 +230,29 @@ export function evaluateInventory(lock, sbom, policy, today = new Date().toISOSt
 			optional: entry.optional === true,
 			devOptional: entry.devOptional === true,
 			peer: entry.peer === true,
+			bundled: entry.inBundle === true,
 			license,
+			sbomRef: identity,
+			sbomOccurrences: occurrences.length,
 			sbomLicenses,
 			metadataMatches,
+			provenanceMatches,
 			selected: evaluation.selected ?? null,
 			status: exception ? 'excepted' : status,
 			exception: exception || null,
 		});
 	}
-	if (components.size || inventory.length === 0)
-		throw new Error('Inventário vazio ou SBOM com componentes fora do lockfile');
+	if (inventory.length === 0) throw new Error('Inventário vazio');
 	inventory.sort((a, b) => a.path.localeCompare(b.path));
 	const counts = { allowed: 0, review: 0, restricted: 0, excepted: 0 };
 	for (const item of inventory) counts[item.status]++;
 	return {
 		workspacePaths: workspacePaths.sort(),
+		coverage: {
+			lockfileOccurrences: entries.length,
+			sbomIdentities: byIdentity.size,
+			sharedIdentities: [...groups.values()].filter((items) => items.length > 1).length,
+		},
 		counts,
 		inventory,
 		blockers: inventory.filter((item) => item.status === 'review' || item.status === 'restricted')
@@ -228,7 +273,10 @@ function main() {
 	const output = args[1];
 	mkdirSync(dirname(output), { recursive: true });
 	// A failed rerun must not leave the previous successful report in place.
-	writeFileSync(output, JSON.stringify({ schemaVersion: 1, status: 'technical-error' }, null, 2) + '\n');
+	writeFileSync(
+		output,
+		JSON.stringify({ schemaVersion: 1, status: 'technical-error' }, null, 2) + '\n',
+	);
 	const root = fileURLToPath(new URL('../', import.meta.url));
 	const rawLock = readFileSync(resolve(root, 'package-lock.json'), 'utf8');
 	const config = JSON.parse(
@@ -266,8 +314,12 @@ function main() {
 	};
 	writeFileSync(output, JSON.stringify(report, null, 2) + '\n');
 	const message =
-		'Licenças (' + report.mode + '): ' + JSON.stringify(report.counts) +
-		'; pendências: ' + report.blockers;
+		'Licenças (' +
+		report.mode +
+		'): ' +
+		JSON.stringify(report.counts) +
+		'; pendências: ' +
+		report.blockers;
 	console.log(message);
 	if (process.env.GITHUB_STEP_SUMMARY)
 		appendFileSync(process.env.GITHUB_STEP_SUMMARY, '### Licenças de terceiros\n\n' + message + '\n');

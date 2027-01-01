@@ -112,7 +112,10 @@ do Admin Design System.
 
 Execute `npm run check:licenses` na raiz (npm 11 fixado pelo projeto). O comando
 gera um SBOM CycloneDX do lockfile, incluindo dependências de desenvolvimento,
-peers e opcionais, e confere os caminhos e versões do inventário. O sumário
+peers e opcionais, e confere as identidades `nome@versão` do inventário. O npm
+11.19.1 agrupa identidades iguais no SBOM; o relatório preserva cada caminho,
+escopo e origem do lockfile. Divergências de proveniência exigem revisão,
+inclusive variantes empacotadas sem a mesma evidência de integridade. O sumário
 JSON é gerado em `test-results/license-summary.json` (não versionar). Na
 integração CI, o Security Gate usa o modo informativo e publica o relatório.
 Falhas técnicas retornam código diferente de zero em ambos os modos.

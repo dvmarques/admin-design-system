@@ -16,16 +16,24 @@ const lock = {
 	},
 };
 function bomFor(input) {
+	const components = new Map();
+	for (const [path, entry] of Object.entries(input.packages)) {
+		if (!path || entry.link) continue;
+		const name = entry.name ?? path.slice(path.lastIndexOf('node_modules/') + 13);
+		const id = name + '@' + entry.version;
+		if (components.has(id)) continue;
+		components.set(id, {
+			'bom-ref': id,
+			name,
+			version: entry.version,
+			properties: [],
+			licenses: entry.license ? [{ expression: entry.license }] : [],
+		});
+	}
 	return {
 		bomFormat: 'CycloneDX',
 		metadata: { component: { 'bom-ref': 'fixture@1.0.0', name: 'checkout', version: '1.0.0' } },
-		components: Object.entries(input.packages)
-			.filter(([path, entry]) => path && !entry.link)
-			.map(([path, entry]) => ({
-				version: entry.version,
-				properties: [{ name: 'cdx:npm:package:path', value: path }],
-				licenses: entry.license ? [{ expression: entry.license }] : [],
-			})),
+		components: [...components.values()],
 	};
 }
 
@@ -80,7 +88,9 @@ test('exceptions are specific and expire, with no wildcard or invalid date', () 
 		).counts.excepted,
 		0,
 	);
-	assert.throws(() => validatePolicy({ ...policy, exceptions: [{ ...exception, reviewBy: '2027-02-30' }] }));
+	assert.throws(() =>
+		validatePolicy({ ...policy, exceptions: [{ ...exception, reviewBy: '2027-02-30' }] }),
+	);
 });
 
 test('missing component, mismatched version and invalid policy fail; disagreement is review', () => {
@@ -101,4 +111,44 @@ test('correcting findings releases enforce mode', () => {
 	fixed.packages['node_modules/b'].license = 'MIT';
 	fixed.packages['node_modules/c'].license = 'Apache-2.0';
 	assert.equal(exitFor(evaluateInventory(fixed, bomFor(fixed), policy, today), true), 0);
+});
+
+test('npm 11 groups identical versions but the lockfile preserves every path', () => {
+	const repeated = structuredClone(lock);
+	repeated.packages['node_modules/other/node_modules/a'] = {
+		...repeated.packages['node_modules/a'],
+		dev: true,
+	};
+	const report = evaluateInventory(repeated, bomFor(repeated), policy, today);
+	const occurrences = report.inventory.filter((item) => item.package === 'a');
+	assert.equal(occurrences.length, 2);
+	assert.equal(report.coverage.sharedIdentities, 1);
+	assert.equal(report.coverage.lockfileOccurrences, 5);
+	assert.equal(report.coverage.sbomIdentities, 4);
+	assert.deepEqual(
+		occurrences.map((item) => item.scope),
+		['runtime-or-unknown', 'development'],
+	);
+	assert.ok(occurrences.every((item) => item.status === 'allowed'));
+});
+
+test('same SBOM identity with different provenance requires review', () => {
+	const repeated = structuredClone(lock);
+	repeated.packages['node_modules/other/node_modules/a'] = {
+		...repeated.packages['node_modules/a'],
+		inBundle: true,
+	};
+	const report = evaluateInventory(repeated, bomFor(repeated), policy, today);
+	const occurrences = report.inventory.filter((item) => item.package === 'a');
+	assert.ok(occurrences.every((item) => item.status === 'review'));
+	assert.ok(occurrences.every((item) => !item.provenanceMatches));
+});
+
+test('extra and duplicate SBOM identities fail closed', () => {
+	const extra = bomFor(lock);
+	extra.components.push({ 'bom-ref': 'unexpected@1.0.0', version: '1.0.0' });
+	assert.throws(() => evaluateInventory(lock, extra, policy, today), /fora do lockfile/);
+	const duplicate = bomFor(lock);
+	duplicate.components.push({ ...duplicate.components[0] });
+	assert.throws(() => evaluateInventory(lock, duplicate, policy, today), /duplicada/);
 });

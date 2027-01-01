@@ -134,3 +134,36 @@ operacional paralelo. O relatório da CI continua sendo a fonte dinâmica.
 
 As referências upstream descrevem as obrigações gerais; não comprovam por si
 a composição ou a licença efetiva de cada tarball na versão travada.
+
+## Evidência de proveniência — 2027-01-01
+
+[Security Gate, SHA `33edb3b`](https://github.com/dvmarques/admin-design-system/actions/runs/53209932796/job/164776191927):
+comparação de arquivos dos tarballs publicados, sem executar código dos pacotes.
+Foram conferidos SHA-512 do lockfile para o pacote pai oxide-wasm32-wasi 4.3.5
+e para cada tarball independente, manifests, caminhos e SHA-256 dos conteúdos.
+Os três pares não apresentam arquivos ausentes, extras ou diferentes.
+
+- `@emnapi/runtime@1.11.3` (MIT): 17 arquivos em cada cópia; LICENSE idêntico.
+- `tslib@2.8.1` (0BSD): 14 arquivos em cada cópia; LICENSE.txt e
+  CopyrightNotice.txt idênticos.
+- `@tybys/wasm-util@0.10.3` (MIT): 39 arquivos em cada cópia; nenhuma das duas
+  contém arquivo de aviso separado encontrado pelo diagnóstico. O manifest e
+  o conteúdo são idênticos, mas a ausência do aviso exige cuidado antes de
+  redistribuição. A [página npm](https://www.npmjs.com/package/@tybys/wasm-util/v/0.10.3)
+  declara MIT. O [LICENSE do repositório oficial](https://github.com/toyobayashi/wasm-util/blob/main/LICENSE)
+  consultado nesta data (blob `772a335c052c7df8835f91bf47bb1e2845ba201e`) traz
+  MIT e copyright de Toyobayashi; refs v0.10.3 e 0.10.3 não foram encontradas.
+  Não afirmar que o aviso upstream da branch main corresponde à revisão de
+  publicação sem evidência adicional.
+
+A divergência de proveniência entre as cópias foi explicada e a identidade
+de conteúdo comprovada para as seis ocorrências atuais. Recomenda-se aceite
+específico limitado à versão e evidência verificadas, não alteração genérica
+da regra de proveniência. A pendência de atribuição de wasm-util permanece
+explícita. Não foram registradas exceções nem ativado enforce nesta etapa.
+
+No mesmo SHA, [CI](https://github.com/dvmarques/admin-design-system/actions/runs/53209932784)
+e [Pages](https://github.com/dvmarques/admin-design-system/actions/runs/53209932798)
+concluíram com sucesso, incluindo OpenSpec estrito e smoke dos tarballs com
+a nova checagem de assets. O diagnóstico temporário foi removido do workflow
+após coleta; não é parte do gate permanente.

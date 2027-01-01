@@ -41,6 +41,15 @@ await rm(site, { recursive: true, force: true });
 await mkdir(site, { recursive: true });
 await cp(demo, site, { recursive: true });
 await cp(storybook, join(site, 'storybook'), { recursive: true });
+// O site público redistribui Inter e os ícones incorporados, mesmo com apps privados no npm.
+for (const directory of [site, join(site, 'storybook')]) {
+	await mkdir(join(directory, 'licenses'), { recursive: true });
+	await cp(
+		join(root, 'node_modules/@fontsource/inter/LICENSE'),
+		join(directory, 'licenses/Inter-OFL-1.1.txt'),
+	);
+	await cp(join(root, 'THIRD_PARTY_NOTICES.md'), join(directory, 'THIRD_PARTY_NOTICES.md'));
+}
 // Sem Jekyll: ele ignoraria os diretórios que começam com "_" (como `_next`).
 await writeFile(join(site, '.nojekyll'), '');
 console.log(`Site montado em ${site}`);

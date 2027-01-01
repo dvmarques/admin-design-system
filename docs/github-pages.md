@@ -63,6 +63,14 @@ Pages nem ativa restrições de scripts ou proteção contra embedding por outro
 O inventário, os riscos e as alternativas de hospedagem estão em
 [Políticas de segurança do Pages](security/pages-web-policies.md) (issue #269).
 
+## Licenças dos materiais publicados
+
+O montador de `site/` copia o aviso original da Inter a partir do pacote
+`@fontsource/inter` instalado e os avisos dos ícones para o demo e o Storybook.
+Os arquivos ficam em `licenses/Inter-OFL-1.1.txt` e `THIRD_PARTY_NOTICES.md`
+na raiz de cada aplicação. A cópia falha se o arquivo de origem estiver ausente.
+Veja [licenças e atribuições](licensing.md).
+
 ## Limitações
 
 - Não há preview por Pull Request (o GitHub Pages não oferece).

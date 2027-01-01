@@ -66,9 +66,21 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm install --global npm@11.19.1
-      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - id: install
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Auditar dependências de produção e desenvolvimento
         run: node ./scripts/security-audit.mjs --output reports/security/npm-audit-summary.json
+      - name: Inventariar e avaliar licenças (enforce)
+        if: always() && steps.install.outcome == 'success'
+        run: npm run check:licenses:enforce
+      - name: Publicar relatório de licenças
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: license-summary
+          path: test-results/license-summary.json
+          if-no-files-found: warn
+          retention-days: 14
       - name: Publicar sumário sanitizado
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

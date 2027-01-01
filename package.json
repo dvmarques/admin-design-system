@@ -33,7 +33,7 @@
 		"validate:impact:lint": "node scripts/validate-impact.mjs lint",
 		"validate:impact:types": "node scripts/validate-impact.mjs typecheck",
 		"validate:impact:test": "node scripts/validate-impact.mjs test",
-		"test:ci": "node --test ./scripts/ci-changed-paths.test.mjs ./scripts/ci-impact.test.mjs ./scripts/ci-scope.test.mjs ./scripts/validate-impact.test.mjs ./scripts/ci-metrics.test.mjs ./scripts/ci-workflow.test.mjs ./scripts/api-snapshot.test.mjs ./scripts/sync-agent-skills.test.mjs ./scripts/visual-baseline-transfer.test.mjs ./scripts/security-audit.test.mjs ./scripts/codeql-gate.test.mjs ./scripts/quality-budget.test.mjs ./scripts/masked-input-distribution.test.mjs ./scripts/npm-pack-output.test.mjs ./scripts/eslint-config.test.mjs ./scripts/codex-hooks.test.mjs ./scripts/visual-audit-human-review.test.mjs ./scripts/visual-audit-inventory.test.mjs ./scripts/visual-audit-report.test.mjs ./scripts/visual-audit-coverage.test.mjs ./scripts/visual-audit-coverage-report.test.mjs ./scripts/visual-audit-a11y-report.test.mjs",
+		"test:ci": "node --test ./scripts/ci-changed-paths.test.mjs ./scripts/ci-impact.test.mjs ./scripts/ci-scope.test.mjs ./scripts/validate-impact.test.mjs ./scripts/ci-metrics.test.mjs ./scripts/ci-workflow.test.mjs ./scripts/api-snapshot.test.mjs ./scripts/sync-agent-skills.test.mjs ./scripts/visual-baseline-transfer.test.mjs ./scripts/security-audit.test.mjs ./scripts/license-audit.test.mjs ./scripts/codeql-gate.test.mjs ./scripts/quality-budget.test.mjs ./scripts/masked-input-distribution.test.mjs ./scripts/npm-pack-output.test.mjs ./scripts/eslint-config.test.mjs ./scripts/codex-hooks.test.mjs ./scripts/visual-audit-human-review.test.mjs ./scripts/visual-audit-inventory.test.mjs ./scripts/visual-audit-report.test.mjs ./scripts/visual-audit-coverage.test.mjs ./scripts/visual-audit-coverage-report.test.mjs ./scripts/visual-audit-a11y-report.test.mjs",
 		"test:quality": "npm run generate --workspace @dvmarques/admin-ds-tokens && npm run test:quiet && npm run test:release && npm run test:ci && npm run check:agent-skills && npm run check:generated --workspace @dvmarques/admin-ds-tokens && npm run check:api",
 		"sync:agent-skills": "node ./scripts/sync-agent-skills.mjs",
 		"check:agent-skills": "node ./scripts/sync-agent-skills.mjs --check",
@@ -52,6 +52,8 @@
 		"verify:distribution": "node ./scripts/verify-public-tarballs.mjs && npm run verify:types && npm run check:api",
 		"audit:visual": "playwright test --config playwright.visual-audit.config.ts --reporter=list",
 		"verify:types": "attw --pack packages/tokens --profile esm-only --exclude-entrypoints ./styles.css && attw --pack packages/components --profile esm-only --exclude-entrypoints ./styles.css && attw --pack packages/highlighted-code --profile esm-only --exclude-entrypoints ./styles.css && attw --pack packages/admin --profile esm-only --exclude-entrypoints ./styles.css && publint packages/tokens && publint packages/components && publint packages/highlighted-code && publint packages/admin",
+		"check:licenses": "node ./scripts/license-audit.mjs --output test-results/license-summary.json",
+		"check:licenses:enforce": "node ./scripts/license-audit.mjs --enforce --output test-results/license-summary.json",
 		"check:deadcode": "knip",
 		"check:api": "node ./scripts/api-snapshot.mjs",
 		"update:api": "node ./scripts/api-snapshot.mjs --write"

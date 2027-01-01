@@ -143,3 +143,10 @@ variantes opcionais de Sharp/libvips, MPL em axe-core e Lightning CSS, OFL em
 Inter, CC-BY em caniuse-lite e BlueOak em dependências transitivas. Não são
 incompatibilidades confirmadas; exigir revisão de uso e distribuição. O
 inventário completo deve ser regenerado, não mantido manualmente.
+
+A triagem por grupo, os riscos por canal de distribuição e a proposta de política
+para aprovação estão em [revisão de licenças #480](security/license-review-480.md).
+O build do GitHub Pages copia a licença original da Inter e os avisos de ícones
+para o site e o subdiretório Storybook; a biblioteca npm permanece sem fontes
+incorporadas. O smoke dos tarballs verifica a ausência de assets binários
+inesperados. Essas verificações não certificam a origem de todo código minificado.

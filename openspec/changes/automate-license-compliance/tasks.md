@@ -2,7 +2,8 @@
 
 - [x] Conferir inventário lockfile e SBOM real em npm 11, incluindo workspaces e variantes opcionais.
 - [x] Implementar política, relatório, avaliação de expressões e exceções com evidências.
-- [ ] Revisar dependências não permissivas e assets, conferir avisos e tarballs reais.
+- [x] Triar as 39 ocorrências por licença, escopo, proveniência e grafo de dependências; documentar proposta de política.
+- [ ] Concluir verificação de distribuição e atribuições, comprovar os tarballs upstream com proveniência divergente e registrar aceites aprovados.
 
 ## 2. Validação e integração
 
@@ -15,4 +16,5 @@
 ## Evidências de validação
 
 - SHA `8012e65207180113879799a0823e11963c027b9c`: [Security Gate](https://github.com/dvmarques/admin-design-system/actions/runs/53207364398), auditoria em advisory concluída com 577 ocorrências permitidas, 39 em revisão, zero restritas e zero exceções; [relatório](https://github.com/dvmarques/admin-design-system/actions/runs/53207364398/artifacts/18428189844).
-- [CI](https://github.com/dvmarques/admin-design-system/actions/runs/53207364440): format, lint, tipos, distribuição, testes Node (incluindo os oito testes da auditoria), Vitest e E2E nos três navegadores aprovados. A validação estrita OpenSpec e a conferência do SHA final continuam pendentes; os comandos locais agregados não foram executados.
+- [CI](https://github.com/dvmarques/admin-design-system/actions/runs/53207364440): format, lint, tipos, distribuição, testes Node (incluindo os oito testes da auditoria), Vitest e E2E nos três navegadores aprovados. A [validação estrita OpenSpec](https://github.com/dvmarques/admin-design-system/actions/runs/53207364440/job/164768196759) também passou neste SHA; a conferência do SHA final continua pendente e os comandos locais agregados não foram executados.
+- [Triagem de licenças e proposta de política](../../../docs/security/license-review-480.md): 39 ocorrências classificadas por grupo, com ações e pendências explícitas. Adicionadas checagens de distribuição e cópias de avisos no Pages; confirmar CI no novo SHA.

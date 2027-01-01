@@ -174,6 +174,11 @@ async function main() {
 				),
 				name + ' tarball contains private/source files',
 			);
+			// Os pacotes de biblioteca não distribuem fontes, bibliotecas nativas ou WASM próprios.
+			const embeddedBinaries = entries.filter((path) =>
+				/\.(?:woff2?|ttf|otf|eot|node|dll|dylib|so|wasm)(?:\.\d+)*$/i.test(path),
+			);
+			assert.deepEqual(embeddedBinaries, [], name + ' contains unexpected binary assets');
 			const license = await readFile(join(root, 'packages', item, 'LICENSE.md'), 'utf8');
 			assert.match(license, /MIT License/);
 			assert.match(license, /Daniel Marques/);

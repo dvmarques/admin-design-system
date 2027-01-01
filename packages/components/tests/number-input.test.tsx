@@ -413,6 +413,80 @@ describe('AdsNumberInput', () => {
 		expect(container.querySelector('input[name="valor"]')).toHaveValue('-1.01');
 	});
 
+	it('formatos com zero casas usam separadores reais do locale (integer e percent)', async () => {
+		const user = userEvent.setup();
+		const onValueChange = vi.fn();
+		const { rerender } = render(
+			<AdsNumberInput aria-label="Quantidade" format="integer" onValueChange={onValueChange} />,
+		);
+		const input = screen.getByRole('spinbutton', { name: 'Quantidade' });
+
+		// pt-BR: 1.234 é agrupamento (1234), não decimal — mesmo sem casas decimais.
+		await user.click(input);
+		await user.paste('1.234');
+		expect(onValueChange).toHaveBeenLastCalledWith(1234);
+		await user.tab();
+		expect(input).toHaveValue('1.234');
+
+		// Decimal alternativo fora de agrupamento válido continua aceito e arredonda.
+		await user.click(input);
+		await user.clear(input);
+		await user.paste('1234.56');
+		expect(onValueChange).toHaveBeenLastCalledWith(1234.56);
+		await user.tab();
+		expect(onValueChange).toHaveBeenLastCalledWith(1235);
+
+		// Percentual pt-BR sem casas: 1.234% é 1234 pontos = fração 12,34.
+		rerender(<AdsNumberInput aria-label="Taxa" format="percent" onValueChange={onValueChange} />);
+		const percent = screen.getByRole('spinbutton', { name: 'Taxa' });
+		await user.click(percent);
+		await user.clear(percent);
+		await user.paste('1.234%');
+		expect(onValueChange).toHaveBeenLastCalledWith(12.34);
+		await user.tab();
+		expect(percent).toHaveValue('1.234%');
+
+		// Decimal alternativo no percentual: 12.34 em pt-BR são 12,34 pontos.
+		await user.click(percent);
+		await user.clear(percent);
+		await user.paste('12.34');
+		expect(onValueChange).toHaveBeenLastCalledWith(0.1234);
+
+		// en-US: 1,234 é agrupamento; 1,234% idem; decimal alternativo com vírgula.
+		rerender(
+			<AdsNumberInput
+				aria-label="Quantity"
+				format="integer"
+				locale="en-US"
+				onValueChange={onValueChange}
+			/>,
+		);
+		const quantity = screen.getByRole('spinbutton', { name: 'Quantity' });
+		await user.click(quantity);
+		await user.clear(quantity);
+		await user.paste('1,234');
+		expect(onValueChange).toHaveBeenLastCalledWith(1234);
+		await user.clear(quantity);
+		await user.paste('1234,56');
+		expect(onValueChange).toHaveBeenLastCalledWith(1234.56);
+
+		rerender(
+			<AdsNumberInput
+				aria-label="Rate"
+				format="percent"
+				locale="en-US"
+				onValueChange={onValueChange}
+			/>,
+		);
+		const rate = screen.getByRole('spinbutton', { name: 'Rate' });
+		await user.click(rate);
+		await user.clear(rate);
+		await user.paste('1,234%');
+		expect(onValueChange).toHaveBeenLastCalledWith(12.34);
+		await user.tab();
+		expect(rate).toHaveValue('1,234%');
+	});
+
 	it('propaga form ao campo oculto para formulário externo', () => {
 		const { container } = render(
 			<>
@@ -429,6 +503,92 @@ describe('AdsNumberInput', () => {
 		const form = container.querySelector('form');
 		expect(form).not.toBeNull();
 		expect(new FormData(form as HTMLFormElement).get('preco')).toBe('12.5');
+	});
+
+	it('sinais alternativos, código da moeda e agrupamento com espaço', async () => {
+		const user = userEvent.setup();
+		const onValueChange = vi.fn();
+		const { rerender } = render(
+			<AdsNumberInput aria-label="Valor" format="currency" onValueChange={onValueChange} />,
+		);
+		const input = screen.getByRole('spinbutton', { name: 'Valor' });
+		await user.click(input);
+
+		// Parênteses contábeis, sinal sufixo e sinal positivo explícito.
+		await user.paste('(1.234,56)');
+		expect(onValueChange).toHaveBeenLastCalledWith(-1234.56);
+		await user.clear(input);
+		await user.paste('250,75-');
+		expect(onValueChange).toHaveBeenLastCalledWith(-250.75);
+		await user.clear(input);
+		await user.paste('+42,5');
+		expect(onValueChange).toHaveBeenLastCalledWith(42.5);
+
+		// Código ISO nas bordas e símbolo no fim.
+		await user.clear(input);
+		await user.paste('BRL 99,90');
+		expect(onValueChange).toHaveBeenLastCalledWith(99.9);
+		await user.clear(input);
+		await user.paste('88,80 BRL');
+		expect(onValueChange).toHaveBeenLastCalledWith(88.8);
+		await user.clear(input);
+		await user.paste('77,70 R$');
+		expect(onValueChange).toHaveBeenLastCalledWith(77.7);
+
+		// Sinal duplicado, parêntese desequilibrado e só símbolo são inválidos.
+		for (const invalid of ['-(10,00)', '(10,00', 'R$', ',', '-'.repeat(400)]) {
+			await user.clear(input);
+			await user.paste(invalid);
+			expect(input).toHaveAttribute('aria-invalid', 'true');
+		}
+		// Overflow para Infinity também é rejeitado, sem emitir.
+		onValueChange.mockClear();
+		await user.clear(input);
+		await user.paste('9'.repeat(400));
+		expect(input).toHaveAttribute('aria-invalid', 'true');
+		expect(onValueChange).not.toHaveBeenCalled();
+
+		// fr-FR agrupa com espaço estreito; colagem com espaços comuns é aceita.
+		rerender(<AdsNumberInput aria-label="Montant" locale="fr-FR" onValueChange={onValueChange} />);
+		const montant = screen.getByRole('spinbutton', { name: 'Montant' });
+		await user.click(montant);
+		await user.clear(montant);
+		await user.paste('1 234 567,89');
+		expect(onValueChange).toHaveBeenLastCalledWith(1234567.89);
+	});
+
+	it('código de moeda inválido cai para BRL e casas decimais são limitadas', async () => {
+		const user = userEvent.setup();
+		const onValueChange = vi.fn();
+		const { rerender } = render(
+			<AdsNumberInput aria-label="Valor" currency="ZZ" format="currency" />,
+		);
+		expect(screen.getByRole('spinbutton', { name: 'Valor' })).toBeInTheDocument();
+
+		rerender(
+			<AdsNumberInput
+				aria-label="Medida"
+				maximumFractionDigits={Number.NaN}
+				minimumFractionDigits={-2}
+				onValueChange={onValueChange}
+			/>,
+		);
+		const input = screen.getByRole('spinbutton', { name: 'Medida' });
+		await user.type(input, '1,2345');
+		await user.tab();
+		expect(onValueChange).toHaveBeenLastCalledWith(1.235);
+
+		rerender(
+			<AdsNumberInput
+				aria-label="Medida"
+				maximumFractionDigits={0}
+				onValueChange={onValueChange}
+			/>,
+		);
+		await user.click(input);
+		await user.clear(input);
+		await user.paste('1.234');
+		expect(onValueChange).toHaveBeenLastCalledWith(1234);
 	});
 
 	it.each(['light', 'dark'] as const)('sem violações axe no tema %s', async (theme) => {

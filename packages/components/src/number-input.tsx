@@ -114,12 +114,21 @@ function buildConfig(
 		maximumFractionDigits: maximum,
 	});
 	const parts = formatter.formatToParts(12345.6);
+	// Separadores vêm de um formatter decimal auxiliar com pelo menos uma casa:
+	// formatos com zero casas (integer, percent, maximumFractionDigits=0) não têm
+	// parte decimal, e um fallback '.' conflitaria com o agrupamento pt-BR
+	// (`1.234` inteiro viraria 1,234). O símbolo da moeda segue do formatter real.
+	const separatorParts = new Intl.NumberFormat(locale, {
+		style: 'decimal',
+		minimumFractionDigits: 1,
+		maximumFractionDigits: 1,
+	}).formatToParts(12345.6);
 	return {
 		formatter,
 		editableFormatter,
 		currencySymbol: parts.find((part) => part.type === 'currency')?.value ?? '',
-		decimalSeparator: parts.find((part) => part.type === 'decimal')?.value ?? '.',
-		groupSeparator: parts.find((part) => part.type === 'group')?.value ?? ',',
+		decimalSeparator: separatorParts.find((part) => part.type === 'decimal')?.value ?? '.',
+		groupSeparator: separatorParts.find((part) => part.type === 'group')?.value ?? ',',
 		maximumFractionDigits: maximum,
 	};
 }

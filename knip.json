@@ -9,8 +9,19 @@
 	],
 	"ignoreExportsUsedInFile": true,
 	"ignoreDependencies": ["next"],
-	"entry": ["e2e/**/*.spec.ts", "visual-audit/**/*.spec.ts"],
+	"playwright": false,
 	"workspaces": {
+		".": {
+			"entry": [
+				"e2e/**/*.spec.ts",
+				"visual-audit/**/*.spec.ts",
+				"e2e-pages/**/*.spec.ts",
+				"scripts/visual-audit-setup.mjs",
+				"scripts/visual-audit-report.mjs",
+				"scripts/serve-pages-site.mjs",
+				"playwright.config.ts"
+			]
+		},
 		"packages/admin": {
 			"entry": ["src/index.ts", "tests/*.types.tsx"]
 		}

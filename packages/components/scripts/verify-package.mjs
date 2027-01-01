@@ -36,6 +36,7 @@ const clientModules = [
 	'select-placeholder',
 	'native-form-controls',
 	'masked-input',
+	'number-input',
 	'file-upload',
 ];
 const serverModules = ['navigation', 'select', 'selection-control', 'link', 'data-table'];

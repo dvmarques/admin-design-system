@@ -10,6 +10,11 @@ devem usar essa versão. Desde a 2.x, o CLI grava as skills em `.agents/skills`
 e cria symlinks em `.claude/skills`; no Windows, clone com `core.symlinks=true`. O CLI é instalado globalmente; não é uma dependência
 de runtime dos pacotes.
 
+O Muse também é um agente suportado, sem integração dedicada: a 2.2.0 não
+tem tool id próprio para ele no `init`, então ele usa as skills genéricas de
+`.agents/skills`, as políticas do `AGENTS.md` e o CLI fixado via `npx`,
+igual à CI. Nenhuma configuração adicional é necessária.
+
 Em ambientes sem o CLI global (Linux, sessões de agente na nuvem), não declare
 a validação como impossível: execute a versão fixada com `npx`, igual à CI.
 

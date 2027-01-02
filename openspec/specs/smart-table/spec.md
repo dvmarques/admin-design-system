@@ -481,7 +481,7 @@ Colunas com `footer` MUST ter o conteúdo renderizado em um rodapé `tfoot`, ali
 #### Scenario: Coluna oculta e estados
 
 - **WHEN** uma coluna com `footer` é ocultada, ou a tabela está carregando, em erro ou sem linhas
-- **THEN** o total dessa coluna não é exibido e, nos estados, nenhum rodapé é renderizado
+- **THEN** o total dessa coluna não é exibido e, nos estados, nenhum rodapé é renderizado, inclusive sem linhas com `emptyState` falsy (`false` ou texto vazio), com ou sem virtualização
 
 ### Requirement: Expansão e totais combinados com os demais recursos
 
@@ -495,7 +495,7 @@ Expansão e rodapé MUST funcionar com seleção, ordenação, visibilidade de c
 #### Scenario: Virtualização tem precedência
 
 - **WHEN** `virtualization` válida é combinada com as props de expansão e com `footer` nas colunas
-- **THEN** nenhuma coluna de expansão é exibida, `aria-rowcount` conta cabeçalho, todas as linhas e o rodapé (com `aria-rowindex` do rodapé após a última linha; sem `footer`, só cabeçalho e linhas) e o rodapé de totais fica fixo na base da região rolável, sem encobrir controles focados por teclado na borda inferior
+- **THEN** nenhuma coluna de expansão é exibida, `aria-rowcount` conta cabeçalho, todas as linhas e o rodapé (com `aria-rowindex` do rodapé após a última linha; sem `footer`, só cabeçalho e linhas) e o rodapé de totais fica fixo na base da região rolável, sem encobrir controles focados por teclado na borda inferior, com a reserva inferior de rolagem acompanhando a altura real do rodapé (inclusive conteúdo alto ou com quebra e mudanças de altura)
 
 #### Scenario: Acessibilidade
 

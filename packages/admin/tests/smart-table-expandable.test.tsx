@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import axe from 'axe-core';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -194,6 +194,21 @@ describe('AdsSmartTable rodapé de totais', () => {
 		expect(document.querySelector('tfoot')).not.toBeInTheDocument();
 	});
 
+	it('estado vazio falsy sem linhas não exibe rodapé, com ou sem virtualização', () => {
+		const { rerender } = render(<Harness emptyState={false} rows={[]} />);
+		expect(document.querySelector('tfoot')).not.toBeInTheDocument();
+		rerender(<Harness emptyState="" rows={[]} />);
+		expect(document.querySelector('tfoot')).not.toBeInTheDocument();
+		rerender(
+			<Harness emptyState={false} rows={[]} virtualization={{ rowHeight: 44, height: 200 }} />,
+		);
+		expect(document.querySelector('tfoot')).not.toBeInTheDocument();
+		// Só o cabeçalho conta nas linhas ARIA, sem rodapé fantasma.
+		expect(screen.getByRole('table', { name: 'Vendas' })).toHaveAttribute('aria-rowcount', '1');
+		rerender(<Harness emptyState="" rows={[]} virtualization={{ rowHeight: 44, height: 200 }} />);
+		expect(document.querySelector('tfoot')).not.toBeInTheDocument();
+	});
+
 	it('sem footer em nenhuma coluna, não há tfoot', () => {
 		render(<Harness columns={columns.map((column) => ({ ...column, footer: undefined }))} />);
 		expect(document.querySelector('tfoot')).not.toBeInTheDocument();
@@ -236,6 +251,41 @@ describe('AdsSmartTable expansão, totais e virtualização', () => {
 		const table = screen.getByRole('table', { name: 'Vendas' });
 		expect(table).toHaveAttribute('aria-rowcount', '4');
 		expect(table.querySelector('tfoot')).not.toBeInTheDocument();
+	});
+
+	it('reserva inferior acompanha a altura real do rodapé via ResizeObserver', () => {
+		let notify: (() => void) | undefined;
+		const disconnect = vi.fn();
+		const observe = vi.fn();
+		class FakeResizeObserver {
+			constructor(callback: () => void) {
+				notify = callback;
+			}
+			observe = observe;
+			disconnect = disconnect;
+		}
+		vi.stubGlobal('ResizeObserver', FakeResizeObserver);
+		let footerHeight = 88;
+		const rect = vi
+			.spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+			.mockImplementation(function (this: HTMLElement) {
+				return { height: this.tagName === 'TFOOT' ? footerHeight : 0 } as DOMRect;
+			});
+		try {
+			const { unmount } = render(<Harness virtualization={{ rowHeight: 44, height: 200 }} />);
+			const region = screen.getByRole('region', { name: 'Vendas' });
+			expect(observe).toHaveBeenCalledWith(document.querySelector('tfoot'));
+			expect(region.style.getPropertyValue('--ads-smart-table-foot-height')).toBe('88px');
+			// Reflow do conteúdo do rodapé: nova altura medida atualiza a reserva.
+			footerHeight = 120;
+			act(() => notify?.());
+			expect(region.style.getPropertyValue('--ads-smart-table-foot-height')).toBe('120px');
+			unmount();
+			expect(disconnect).toHaveBeenCalled();
+		} finally {
+			rect.mockRestore();
+			vi.unstubAllGlobals();
+		}
 	});
 
 	it('axe sem violações com detalhe aberto, nos temas claro e escuro', async () => {

@@ -346,6 +346,8 @@ export function AdsSmartTable<Row>({
 	const selectAllRef = useRef<HTMLSpanElement>(null);
 	const [scrollTop, setScrollTop] = useState(0);
 	const [focusedRowId, setFocusedRowId] = useState<string | null>(null);
+	const footerRef = useRef<HTMLTableSectionElement>(null);
+	const [footerHeight, setFooterHeight] = useState<number | null>(null);
 	const virtual = isValidVirtualization(virtualization) ? virtualization : undefined;
 
 	const hidden = new Set(hiddenColumnIds);
@@ -499,9 +501,34 @@ export function AdsSmartTable<Row>({
 	}
 
 	const showsRows = !body && !loading;
-	const hasFooter = showsRows && visibleColumns.some((column) => column.footer !== undefined);
+	const hasFooter =
+		showsRows &&
+		pageRows.length > 0 &&
+		visibleColumns.some((column) => column.footer !== undefined);
 	const widthStyle = (width: number | undefined): CSSProperties | undefined =>
 		width ? { width, minWidth: width, maxWidth: width } : undefined;
+
+	const isVirtualized = virtual !== undefined;
+	// O rodapé fixo pode ter altura livre (conteúdo do consumidor com quebra ou várias linhas):
+	// a reserva inferior da rolagem acompanha a altura real medida, não uma estimativa fixa.
+	useEffect(() => {
+		const footer = footerRef.current;
+		if (!isVirtualized || !hasFooter || !footer) {
+			setFooterHeight(null);
+			return;
+		}
+		const measure = () => {
+			const height = footer.getBoundingClientRect().height;
+			setFooterHeight((current) =>
+				current !== null && Math.abs(current - height) < 0.5 ? current : height,
+			);
+		};
+		measure();
+		if (typeof ResizeObserver === 'undefined') return;
+		const observer = new ResizeObserver(measure);
+		observer.observe(footer);
+		return () => observer.disconnect();
+	}, [hasFooter, isVirtualized]);
 
 	const renderRow = (index: number) => {
 		const { enabled, id, row } = pageRows[index]!;
@@ -665,7 +692,14 @@ export function AdsSmartTable<Row>({
 					'aria-labelledby': captionId,
 					onScroll: virtual ? (event) => setScrollTop(event.currentTarget.scrollTop) : undefined,
 					role: 'region',
-					style: virtual ? { maxHeight: virtual.height } : undefined,
+					style: virtual
+						? ({
+								maxHeight: virtual.height,
+								...(footerHeight !== null
+									? { '--ads-smart-table-foot-height': `${footerHeight}px` }
+									: {}),
+							} as CSSProperties)
+						: undefined,
 					tabIndex: 0,
 				}}
 			>
@@ -819,7 +853,7 @@ export function AdsSmartTable<Row>({
 					)}
 				</AdsTableBody>
 				{hasFooter ? (
-					<tfoot className="ads-smart-table-foot">
+					<tfoot className="ads-smart-table-foot" ref={footerRef}>
 						<StaticRow {...(virtual && { rowIndex: pageRows.length + 2 })}>
 							{expandable ? <AdsTableCell className="ads-smart-table-expand-cell" /> : null}
 							{selectable ? <AdsTableCell className="ads-smart-table-select-cell" /> : null}

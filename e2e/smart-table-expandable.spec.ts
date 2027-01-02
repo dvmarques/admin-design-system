@@ -74,15 +74,55 @@ test('SmartTable virtualizada: foco por Tab não fica sob o rodapé de totais fi
 			regionBottom: regionRect.bottom,
 		};
 	});
-	console.log(
-		geometry,
-		await region.evaluate((n) => ({ scrollTop: n.scrollTop, scrollY: window.scrollY })),
-	);
 	// Controle focado inteiro acima do rodapé e dentro da região visível.
 	expect(geometry.focusedBottom).toBeLessThanOrEqual(geometry.footTop + 1);
 	expect(geometry.focusedTop).toBeGreaterThanOrEqual(geometry.regionTop);
 	// Totais continuam fixos na base da região.
 	expect(Math.abs(geometry.footBottom - geometry.regionBottom)).toBeLessThan(2);
+
+	// Rodapé mais alto que a estimativa (conteúdo com quebra/várias linhas): a reserva
+	// inferior acompanha a altura real medida e o foco continua acima do rodapé.
+	const setFooterHeight = async (height: number) => {
+		await foot.evaluate((node, value) => {
+			node.querySelectorAll('td').forEach((cell) => {
+				(cell as HTMLElement).style.height = `${value}px`;
+			});
+		}, height);
+		await expect
+			.poll(async () =>
+				region.evaluate((node) => Number.parseFloat(getComputedStyle(node).scrollPaddingBottom)),
+			)
+			.toBeGreaterThanOrEqual(height - 1);
+	};
+	const expectFocusedAboveFooter = async (name: string) => {
+		const focusedButton = table.getByRole('button', { name, exact: true });
+		await expect(focusedButton).toBeFocused();
+		const boxes = await focusedButton.evaluate((node) => {
+			const footCell = node.closest('table')!.querySelector('tfoot td')!;
+			return {
+				focusedBottom: node.getBoundingClientRect().bottom,
+				footTop: footCell.getBoundingClientRect().top,
+			};
+		});
+		expect(boxes.focusedBottom).toBeLessThanOrEqual(boxes.footTop + 1);
+	};
+
+	await setFooterHeight(96);
+	await region.evaluate((node) => {
+		node.scrollTop = 0;
+	});
+	await table.getByRole('button', { name: 'Cliente 1', exact: true }).focus();
+	for (let i = 0; i < 8; i++) {
+		await page.keyboard.press('Tab');
+	}
+	await expectFocusedAboveFooter('Cliente 9');
+
+	// Reflow: rodapé encolhe e a reserva acompanha, sem prender o foco.
+	await setFooterHeight(64);
+	for (let i = 0; i < 4; i++) {
+		await page.keyboard.press('Tab');
+	}
+	await expectFocusedAboveFooter('Cliente 13');
 
 	// Último registro alcançável rolando até o fim, com o rodapé ainda visível.
 	await region.evaluate((node) => {

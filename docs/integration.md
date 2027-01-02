@@ -629,6 +629,43 @@ export default function AdminPage() {
 }
 ```
 
+### Paleta de comandos (Ctrl+K)
+
+Passe `commandPalette` ao `AdsAdminShell` para ativar a paleta de comandos: o shell gerencia
+abertura e recentes e registra Ctrl+K/Cmd+K (desligável com `shortcut={false}` dentro da
+configuração). Sem a prop, nenhum listener global é instalado. Os grupos vêm da mesma navegação
+estruturada da sidebar, como dados; `actions` acrescenta um grupo de ações. A busca filtra sem
+acentos/caixa sobre label, descrição, `keywords` e grupo; recentes vivem em memória, sem
+persistência automática (`recentIds`/`onRecentIdsChange` permitem controlar e persistir).
+Selecionar chama o `onSelect` do item e o da configuração e fecha a paleta; item com `href` e
+sem handlers navega pelo link nativo — com handlers, quem navega é a aplicação (o pacote não
+conhece o roteador). Para composição manual, `AdsCommandPalette` (também
+`AdsAdminShell.CommandPalette`) é controlado por `open`/`onOpenChange` e só registra o atalho
+com `shortcut`. Textos pela chave `commandPalette` de `AdsLabels` no `AdsProvider` ou pela prop
+`labels`.
+
+```tsx
+<AdsAdminShell
+	commandPalette={{
+		groups: [
+			{
+				label: 'Navegação',
+				items: [
+					{ id: 'clientes', label: 'Clientes', href: '/clientes', keywords: ['cadastro'] },
+					{ id: 'configuracoes', label: 'Configurações', href: '/configuracoes' },
+				],
+			},
+		],
+		actions: [{ id: 'novo-cliente', label: 'Novo cliente', href: '/clientes/novo' }],
+		onSelect: (item) => {
+			if (item.href) router.push(item.href);
+		},
+	}}
+>
+	{/* header, body, sidebar, main */}
+</AdsAdminShell>
+```
+
 ### Estilos e dependências
 
 Os estilos do shell ficam em `@dvmarques/admin-ds-admin/styles.css`, que deve ser importado

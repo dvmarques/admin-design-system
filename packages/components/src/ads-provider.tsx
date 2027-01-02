@@ -13,7 +13,7 @@ export type AdsDensity = 'comfortable' | 'compact';
 /**
  * Textos de interface por componente, como override parcial sobre os padrões pt-BR de cada um.
  * Só as chaves informadas mudam; as demais mantêm o padrão. O pacote administrativo do design
- * system acrescenta as chaves dos seus componentes (`accountMenu`, `bulkActionBar`, `filterBar`,
+ * system acrescenta as chaves dos seus componentes (`accountMenu`, `bulkActionBar`, `commandPalette`, `filterBar`,
  * `notificationCenter`, `organizationSwitcher`, `smartTable` e `stepForm`) a esta interface:
  * importar esse pacote carrega a tipagem delas.
  */

@@ -15,24 +15,24 @@ export default defineConfig({
 			include: ['packages/*/src/**/*.{ts,tsx}'],
 			exclude: ['**/*.d.ts', '**/*.stories.tsx'],
 			// Piso de cobertura com catraca (issue #453): medido em 01/01/2027
-			// com `npm run test:coverage` nesta change (#462, base develop
-			// 9a8470b); pisos ~0,3 p.p. abaixo do medido, só para ruído de
+			// com `npm run test:coverage` nesta change (#463, base develop
+			// 4eee9bb); pisos ~0,3 p.p. abaixo do medido, só para ruído de
 			// arredondamento. O piso só sobe: ao melhorar a cobertura, suba o
 			// piso na mesma PR.
-			// Medido: global linhas 97,19 / statements 94,55 / funções 95,41 /
-			// branches 90,58; admin 96,53/93,25/95,44/90,69; components
-			// 97,38/94,95/95,34/90,41; highlighted-code 100/99,35/100/95,28.
+			// Medido: global linhas 97,27 / statements 94,59 / funções 95,63 /
+			// branches 90,57; admin 96,66/93,54/96,05/90,43; components
+			// 97,46/94,94/95,38/90,49; highlighted-code 100/99,35/100/95,28.
 			// tokens tem 2 linhas-fonte geradas sem cobertura (0%) e fica fora
 			// do piso por pacote; o global continua valendo.
 			thresholds: {
 				lines: 96.9,
 				statements: 94.2,
-				functions: 95.1,
+				functions: 95.3,
 				branches: 90.5,
 				'packages/admin/src/**': {
-					lines: 96.2,
-					statements: 92.9,
-					functions: 95.1,
+					lines: 96.3,
+					statements: 93.2,
+					functions: 95.7,
 					branches: 90.4,
 				},
 				'packages/components/src/**': {

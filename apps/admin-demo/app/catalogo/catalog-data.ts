@@ -601,6 +601,14 @@ export const catalogEntries = [
 		href: '/catalogo/admin-shell',
 	},
 	{
+		name: 'AdsCommandPalette',
+		group: 'Admin',
+		slug: 'command-palette',
+		demo: 'CommandPalette',
+		description: 'Paleta Ctrl+K com busca de rotas/ações, recentes e teclado acessível.',
+		href: '/catalogo/command-palette',
+	},
+	{
 		name: 'AdsDashboardGrid',
 		group: 'Admin',
 		slug: 'dashboard-grid',

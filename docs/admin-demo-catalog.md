@@ -121,6 +121,7 @@ Todos os links abaixo abrem exemplos executáveis. As famílias compartilham com
 | `AdsList`                   | Dados       | `/catalogo/list`                     | `admin-flows.stories.tsx`, `data-display.stories.tsx`               |
 | `AdsListItem`               | Dados       | `/catalogo/list-item`                | `data-display.stories.tsx`                                          |
 | `AdsAdminShell`             | Admin       | `/catalogo/admin-shell`              | `admin-shell.stories.tsx`                                           |
+| `AdsCommandPalette`         | Admin       | `/catalogo/command-palette`          | `command-palette.stories.tsx`                                       |
 | `AdsDashboardGrid`          | Admin       | `/catalogo/dashboard-grid`           | `dashboard.stories.tsx`                                             |
 | `AdsDashboardPanel`         | Admin       | `/catalogo/dashboard-panel`          | `dashboard.stories.tsx`                                             |
 | `AdsMetricCard`             | Admin       | `/catalogo/metric-card`              | `dashboard.stories.tsx`                                             |

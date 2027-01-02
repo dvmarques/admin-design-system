@@ -553,6 +553,10 @@
 			"profile": "shell",
 			"review": "Aprovado (Usuário desta conversa, 15/11/2026)"
 		},
+		"AdsCommandPalette": {
+			"profile": "overlay",
+			"review": "Pendente"
+		},
 		"AdsDashboardGrid": {
 			"profile": "composition",
 			"review": "Aprovado (Usuário desta conversa, 15/11/2026)",

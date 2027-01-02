@@ -10,6 +10,10 @@ para distinguir mudanças públicas de manutenção interna.
 
 ### [0.1.9] - Em andamento
 
+#### Added
+
+- Nova `AdsCommandPalette`: paleta Ctrl+K integrada ao `AdsAdminShell` (prop opt-in `commandPalette`), com busca de rotas/ações da navegação estruturada sem acentos, recentes em memória e teclado combobox/listbox acessível. (#463)
+
 ### [0.1.8] - 01-jan-2027
 
 #### Added

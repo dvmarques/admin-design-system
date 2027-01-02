@@ -1,6 +1,7 @@
 import type { AdsLabels } from '@dvmarques/admin-ds-components';
 import type { AdsAccountMenuLabels } from './account-menu.js';
 import type { AdsBulkActionBarLabels } from './bulk-action-bar.js';
+import type { AdsCommandPaletteLabels } from './command-palette.js';
 import type { AdsFilterBarLabels } from './filter-bar.js';
 import type { AdsNotificationCenterLabels } from './notification-center.js';
 import type { AdsOrganizationSwitcherLabels } from './organization-switcher.js';
@@ -11,6 +12,7 @@ declare module '@dvmarques/admin-ds-components' {
 	interface AdsLabels {
 		accountMenu?: Partial<AdsAccountMenuLabels> | undefined;
 		bulkActionBar?: Partial<AdsBulkActionBarLabels> | undefined;
+		commandPalette?: Partial<AdsCommandPaletteLabels> | undefined;
 		filterBar?: AdsFilterBarLabels | undefined;
 		notificationCenter?: Partial<AdsNotificationCenterLabels> | undefined;
 		organizationSwitcher?: Partial<AdsOrganizationSwitcherLabels> | undefined;
@@ -28,6 +30,7 @@ export type AdsAdminLabels = Pick<
 	AdsLabels,
 	| 'accountMenu'
 	| 'bulkActionBar'
+	| 'commandPalette'
 	| 'filterBar'
 	| 'notificationCenter'
 	| 'organizationSwitcher'

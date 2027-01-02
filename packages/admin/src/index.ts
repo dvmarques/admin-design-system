@@ -62,6 +62,14 @@ export type {
 } from './smart-table.js';
 export { AdsBulkActionBar } from './bulk-action-bar.js';
 export type { AdsBulkActionBarLabels, AdsBulkActionBarProps } from './bulk-action-bar.js';
+export { AdsCommandPalette } from './command-palette.js';
+export type {
+	AdsAdminShellCommandPaletteProps,
+	AdsCommandPaletteGroup,
+	AdsCommandPaletteItem,
+	AdsCommandPaletteLabels,
+	AdsCommandPaletteProps,
+} from './command-palette.js';
 export { AdsConfirmDialog } from './confirm-dialog.js';
 export type { AdsConfirmDialogProps } from './confirm-dialog.js';
 export { AdsListFlow } from './list-flow.js';

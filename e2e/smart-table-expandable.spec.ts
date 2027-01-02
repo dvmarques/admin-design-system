@@ -32,3 +32,67 @@ test('SmartTable: linhas expansíveis por teclado e rodapé de totais no catálo
 
 	await expectNoAxeViolations(page);
 });
+
+test('SmartTable virtualizada: foco por Tab não fica sob o rodapé de totais fixo', async ({
+	page,
+}) => {
+	await page.goto('/catalogo/smart-table');
+	const preview = page.getByRole('region', { name: 'Demonstração interativa' });
+	const table = preview.getByRole('table', { name: 'Vendas virtualizadas com totais' });
+	await waitForHydration(table.getByRole('button', { name: 'Cliente 1', exact: true }));
+
+	// Cabeçalho + 100 linhas + rodapé; janela parcial com overscan zero.
+	await expect(table).toHaveAttribute('aria-rowcount', '102');
+	await expect(table.locator('tfoot tr')).toHaveAttribute('aria-rowindex', '102');
+	expect(await table.locator('tbody tr[aria-rowindex]').count()).toBeLessThan(20);
+
+	const region = preview.getByRole('region', { name: 'Vendas virtualizadas com totais' });
+	const foot = table.locator('tfoot');
+	await expect(foot.getByRole('cell', { name: '1000', exact: true })).toBeVisible();
+
+	// Tabula pelos controles das linhas: ao chegar à borda inferior, o navegador
+	// rola a região respeitando o espaço reservado ao rodapé fixo.
+	await table.getByRole('button', { name: 'Cliente 1', exact: true }).focus();
+	for (let i = 0; i < 8; i++) {
+		await page.keyboard.press('Tab');
+	}
+	const focused = table.getByRole('button', { name: 'Cliente 9', exact: true });
+	await expect(focused).toBeFocused();
+
+	const geometry = await focused.evaluate((node) => {
+		const foot = node.closest('table')!.querySelector('tfoot td')!;
+		const region = node.closest('.ads-smart-table-scroll')!;
+		const focusedRect = node.getBoundingClientRect();
+		const footRect = foot.getBoundingClientRect();
+		const regionRect = region.getBoundingClientRect();
+		return {
+			focusedTop: focusedRect.top,
+			focusedBottom: focusedRect.bottom,
+			footTop: footRect.top,
+			footBottom: footRect.bottom,
+			regionTop: regionRect.top,
+			regionBottom: regionRect.bottom,
+		};
+	});
+	console.log(
+		geometry,
+		await region.evaluate((n) => ({ scrollTop: n.scrollTop, scrollY: window.scrollY })),
+	);
+	// Controle focado inteiro acima do rodapé e dentro da região visível.
+	expect(geometry.focusedBottom).toBeLessThanOrEqual(geometry.footTop + 1);
+	expect(geometry.focusedTop).toBeGreaterThanOrEqual(geometry.regionTop);
+	// Totais continuam fixos na base da região.
+	expect(Math.abs(geometry.footBottom - geometry.regionBottom)).toBeLessThan(2);
+
+	// Último registro alcançável rolando até o fim, com o rodapé ainda visível.
+	await region.evaluate((node) => {
+		node.scrollTop = node.scrollHeight;
+	});
+	await expect(table.getByRole('cell', { name: 'Cliente 100', exact: true })).toBeVisible();
+	await expect(foot.getByRole('cell', { name: '1000', exact: true })).toBeVisible();
+	const lastBox = (await table
+		.getByRole('cell', { name: 'Cliente 100', exact: true })
+		.boundingBox())!;
+	const footBoxEnd = (await foot.boundingBox())!;
+	expect(lastBox.y + lastBox.height).toBeLessThanOrEqual(footBoxEnd.y + 1);
+});

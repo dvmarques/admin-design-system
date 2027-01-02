@@ -499,6 +499,7 @@ export function AdsSmartTable<Row>({
 	}
 
 	const showsRows = !body && !loading;
+	const hasFooter = showsRows && visibleColumns.some((column) => column.footer !== undefined);
 	const widthStyle = (width: number | undefined): CSSProperties | undefined =>
 		width ? { width, minWidth: width, maxWidth: width } : undefined;
 
@@ -658,7 +659,7 @@ export function AdsSmartTable<Row>({
 				{...(striped && { striped })}
 				{...(wrap && { wrap })}
 				aria-busy={loading ? true : undefined}
-				aria-rowcount={showsRows && virtual ? pageRows.length + 1 : undefined}
+				aria-rowcount={showsRows && virtual ? pageRows.length + 1 + (hasFooter ? 1 : 0) : undefined}
 				containerClassName="ads-smart-table-scroll"
 				containerProps={{
 					'aria-labelledby': captionId,
@@ -817,9 +818,9 @@ export function AdsSmartTable<Row>({
 						pageRows.map((_, index) => renderRow(index))
 					)}
 				</AdsTableBody>
-				{showsRows && visibleColumns.some((column) => column.footer !== undefined) ? (
+				{hasFooter ? (
 					<tfoot className="ads-smart-table-foot">
-						<StaticRow>
+						<StaticRow {...(virtual && { rowIndex: pageRows.length + 2 })}>
 							{expandable ? <AdsTableCell className="ads-smart-table-expand-cell" /> : null}
 							{selectable ? <AdsTableCell className="ads-smart-table-select-cell" /> : null}
 							{visibleColumns.map((column) => {

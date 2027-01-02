@@ -40,7 +40,7 @@ Colunas com `footer` MUST ter o conteúdo renderizado em um rodapé `tfoot`, ali
 
 ### Requirement: Expansão e totais combinados com os demais recursos
 
-Expansão e rodapé MUST funcionar com seleção, ordenação, visibilidade de colunas, densidade, `striped`, redimensionamento e paginação, sem alterar o estado controlado desses recursos. Com `striped`, a paridade das listras MUST acompanhar o índice dos dados, e a linha de detalhe MUST ficar fora das listras. Com virtualização válida, a expansão MUST NOT ser oferecida e o rodapé MUST continuar disponível, fixo na base da região rolável.
+Expansão e rodapé MUST funcionar com seleção, ordenação, visibilidade de colunas, densidade, `striped`, redimensionamento e paginação, sem alterar o estado controlado desses recursos. Com `striped`, a paridade das listras MUST acompanhar o índice dos dados, e a linha de detalhe MUST ficar fora das listras. Com virtualização válida, a expansão MUST NOT ser oferecida e o rodapé MUST continuar disponível, fixo na base da região rolável e contado nas linhas ARIA, sem encobrir o controle focado.
 
 #### Scenario: Seleção, ordenação e listras com detalhe aberto
 
@@ -50,7 +50,7 @@ Expansão e rodapé MUST funcionar com seleção, ordenação, visibilidade de c
 #### Scenario: Virtualização tem precedência
 
 - **WHEN** `virtualization` válida é combinada com as props de expansão e com `footer` nas colunas
-- **THEN** nenhuma coluna de expansão é exibida, a janela virtualizada e `aria-rowcount`/`aria-rowindex` permanecem como antes e o rodapé de totais fica fixo na base da região rolável
+- **THEN** nenhuma coluna de expansão é exibida, `aria-rowcount` conta cabeçalho, todas as linhas e o rodapé (com `aria-rowindex` do rodapé após a última linha; sem `footer`, só cabeçalho e linhas) e o rodapé de totais fica fixo na base da região rolável, sem encobrir controles focados por teclado na borda inferior
 
 #### Scenario: Acessibilidade
 

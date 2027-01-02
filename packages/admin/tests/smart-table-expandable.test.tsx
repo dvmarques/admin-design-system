@@ -206,8 +206,36 @@ describe('AdsSmartTable expansão, totais e virtualização', () => {
 		expect(screen.queryByRole('button', { name: /Expandir|Recolher/ })).not.toBeInTheDocument();
 		expect(screen.queryByText(/Detalhe de Ana/)).not.toBeInTheDocument();
 		const table = screen.getByRole('table', { name: 'Vendas' });
-		expect(table).toHaveAttribute('aria-rowcount', '4');
+		// Cabeçalho + 3 linhas + rodapé de totais.
+		expect(table).toHaveAttribute('aria-rowcount', '5');
+		const footRow = table.querySelector('tfoot tr')!;
+		expect(footRow).toHaveAttribute('aria-rowindex', '5');
 		expect(table.querySelector('tfoot')).toHaveTextContent('400');
+	});
+
+	it('janela parcial conta cabeçalho, todas as linhas e o rodapé', () => {
+		const many: Sale[] = Array.from({ length: 100 }, (_, i) => ({
+			id: `v${i + 1}`,
+			customer: `Cliente ${i + 1}`,
+			total: 1,
+		}));
+		render(<Harness rows={many} virtualization={{ rowHeight: 44, height: 132, overscan: 0 }} />);
+		const table = screen.getByRole('table', { name: 'Vendas' });
+		expect(table).toHaveAttribute('aria-rowcount', '102');
+		expect(table.querySelectorAll('tbody tr[aria-rowindex]').length).toBeLessThan(100);
+		expect(table.querySelector('tfoot tr')).toHaveAttribute('aria-rowindex', '102');
+	});
+
+	it('sem rodapé, a contagem virtualizada é só cabeçalho mais linhas', () => {
+		render(
+			<Harness
+				columns={columns.map((column) => ({ ...column, footer: undefined }))}
+				virtualization={{ rowHeight: 44, height: 200 }}
+			/>,
+		);
+		const table = screen.getByRole('table', { name: 'Vendas' });
+		expect(table).toHaveAttribute('aria-rowcount', '4');
+		expect(table.querySelector('tfoot')).not.toBeInTheDocument();
 	});
 
 	it('axe sem violações com detalhe aberto, nos temas claro e escuro', async () => {

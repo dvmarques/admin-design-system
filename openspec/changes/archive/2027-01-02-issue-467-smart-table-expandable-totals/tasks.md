@@ -5,6 +5,7 @@
 - [x] 1.3 Combinações: seleção, ordenação, colunas ocultas, densidade, `striped` pela paridade dos dados e redimensionamento; virtualização válida tem precedência sobre a expansão; estados de carregamento, erro e vazio sem detalhe nem rodapé
 - [x] 1.4 CSS só com tokens, incluindo foco visível, `forced-colors` e movimento reduzido, sem dependência nova
 - [x] 1.5 Testes unitários de expansão, totais, combinações, precedência da virtualização, textos do provider e axe
+- [x] 1.6 Revisão: rodapé virtualizado contado em `aria-rowcount`/`aria-rowindex` e espaço inferior de rolagem para o foco não ficar sob o rodapé fixo, com E2E de muitas linhas e overscan zero
 
 ## 2. Demonstração, documentação e testes
 

@@ -1063,6 +1063,11 @@
 		scroll-padding-top: calc(var(--ads-density-cell-padding-y) * 2 + 1.5rem);
 	}
 
+	/* Com rodapé fixo na base, o foco por teclado para acima dele, como já para abaixo do cabeçalho. */
+	.ads-smart-table[data-virtualized]:has(.ads-smart-table-foot) .ads-smart-table-scroll {
+		scroll-padding-bottom: calc(var(--ads-density-cell-padding-y) * 2 + 1.5rem);
+	}
+
 	.ads-smart-table[data-virtualized] .ads-table-head th {
 		position: sticky;
 		top: 0;

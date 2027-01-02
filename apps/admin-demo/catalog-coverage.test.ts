@@ -27,6 +27,9 @@ const exclusions = [
 	'getAdsPaginationItems',
 	'getAdsSmartTableCsv',
 	'useAdsAdminShell',
+	'useAdsContext',
+	'AdsContext',
+	'useAdsToast',
 ];
 // Pacotes opcionais incluídos no catálogo: todo export runtime é considerado UI e exige rota,
 // exceto os utilitários sem interface listados explicitamente (um novo export visual falha o teste).
@@ -59,17 +62,24 @@ function runtimeExports(path: string) {
 						.map((element) => element.name.text)
 				: [],
 		);
-	// Entradas opcionais como `masked-input.tsx` declaram o componente no próprio módulo.
-	const declared = source.statements
-		.filter(ts.isVariableStatement)
-		.filter((node) =>
-			node.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword),
-		)
-		.flatMap((node) =>
-			node.declarationList.declarations.flatMap((declaration) =>
-				ts.isIdentifier(declaration.name) ? [declaration.name.text] : [],
+	// Entradas opcionais como `masked-input.tsx` declaram o componente no próprio módulo
+	// (função exportada, ref como prop; variáveis exportadas também contam).
+	const isExported = (node: ts.Statement) =>
+		node.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword);
+	const declared = [
+		...source.statements
+			.filter(ts.isVariableStatement)
+			.filter(isExported)
+			.flatMap((node) =>
+				node.declarationList.declarations.flatMap((declaration) =>
+					ts.isIdentifier(declaration.name) ? [declaration.name.text] : [],
+				),
 			),
-		);
+		...source.statements
+			.filter(ts.isFunctionDeclaration)
+			.filter(isExported)
+			.flatMap((node) => (node.name ? [node.name.text] : [])),
+	];
 	return [...reexported, ...declared];
 }
 

@@ -37,13 +37,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
         with:
           languages: javascript-typescript
           build-mode: none
           queries: security-extended
       - id: analyze
-        uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
         with:
           output: codeql-results
       - name: Bloquear achados CodeQL high/critical não aceitos
@@ -66,9 +66,21 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm install --global npm@11.19.1
-      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - id: install
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Auditar dependências de produção e desenvolvimento
         run: node ./scripts/security-audit.mjs --output reports/security/npm-audit-summary.json
+      - name: Inventariar e avaliar licenças (enforce)
+        if: always() && steps.install.outcome == 'success'
+        run: npm run check:licenses:enforce
+      - name: Publicar relatório de licenças
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: license-summary
+          path: test-results/license-summary.json
+          if-no-files-found: warn
+          retention-days: 14
       - name: Publicar sumário sanitizado
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

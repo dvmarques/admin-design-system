@@ -56,6 +56,7 @@ test('anything global, unknown or undetectable runs everything', () => {
 		['package-lock.json'],
 		['mystery'],
 		['docs/integration.md'],
+		['docs/api-snapshot.md'],
 		[],
 	]) {
 		assert.deepEqual(scope(files).scope, everything, JSON.stringify(files));
@@ -94,6 +95,7 @@ test('docs_only agrees with the legacy documentation rule', () => {
 		['docs/quality.md', 'packages/components/src/a.tsx'],
 		['docs/integration.md'],
 		['docs/bundle-baseline.json'],
+		['docs/api-snapshot.md'],
 		['packages/tokens/README.md'],
 		['.github/workflows/ci.yml'],
 		['docs/sub/page.md'],

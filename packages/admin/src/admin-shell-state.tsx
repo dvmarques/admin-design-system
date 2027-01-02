@@ -109,37 +109,43 @@ export function AdsAdminShellStateProvider({
 	);
 
 	const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultMobileOpen);
-	const requestedOpen = mobileOpenProp ?? uncontrolledOpen;
+	const rawOpen = mobileOpenProp ?? uncontrolledOpen;
 	// Transient coordination only: marks that the current `true` already received a close request
 	// caused by the breakpoint. It is not a public source of truth for `mobileOpen`.
 	const [invalidated, setInvalidated] = useState(false);
+	// Um número por episódio invalidado pelo breakpoint: notifica uma vez por episódio,
+	// inclusive em ciclos repetidos mobile→desktop (estado interno redefinido na invalidação).
+	const [breakpointEpisode, setBreakpointEpisode] = useState(0);
+	if (!rawOpen && invalidated) setInvalidated(false);
+	if (isDesktop && rawOpen && !invalidated) {
+		setInvalidated(true);
+		setBreakpointEpisode((episode) => episode + 1);
+		if (mobileOpenProp === undefined) setUncontrolledOpen(false);
+	}
+	const requestedOpen = rawOpen && !invalidated;
 
 	const onMobileOpenChangeRef = useRef(onMobileOpenChange);
 	useEffect(() => {
 		onMobileOpenChangeRef.current = onMobileOpenChange;
 	});
 
+	const notifiedEpisode = useRef(0);
 	useEffect(() => {
-		if (!requestedOpen) {
-			if (invalidated) setInvalidated(false);
-			return;
-		}
-		if (isDesktop && !invalidated) {
-			setInvalidated(true);
-			if (mobileOpenProp === undefined) setUncontrolledOpen(false);
-			onMobileOpenChangeRef.current?.(false);
-		}
-	}, [invalidated, isDesktop, mobileOpenProp, requestedOpen]);
+		if (breakpointEpisode === 0 || breakpointEpisode === notifiedEpisode.current) return;
+		notifiedEpisode.current = breakpointEpisode;
+		onMobileOpenChangeRef.current?.(false);
+	}, [breakpointEpisode]);
 
 	const setMobileOpen = useCallback(
 		(next: boolean) => {
+			if (next && !isDesktop) setInvalidated(false);
 			if (mobileOpenProp === undefined) setUncontrolledOpen(next);
 			onMobileOpenChange?.(next);
 		},
-		[mobileOpenProp, onMobileOpenChange],
+		[isDesktop, mobileOpenProp, onMobileOpenChange],
 	);
 
-	const mobileOpen = requestedOpen && !isDesktop && !invalidated;
+	const mobileOpen = requestedOpen && !isDesktop;
 
 	const value = useMemo<AdminShellContextValue>(
 		() => ({

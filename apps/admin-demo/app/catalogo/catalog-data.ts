@@ -165,6 +165,15 @@ export const catalogEntries = [
 		href: '/catalogo/masked-input',
 	},
 	{
+		name: 'AdsNumberInput',
+		group: 'Formulários',
+		slug: 'number-input',
+		demo: 'NumberInput',
+		description:
+			'Entrada numérica e monetária com Intl.NumberFormat: moeda BRL, percentual como fração, decimal e inteiro, com valor numérico e locale do AdsProvider.',
+		href: '/catalogo/number-input',
+	},
+	{
 		name: 'AdsFileUpload',
 		group: 'Formulários',
 		slug: 'file-upload',
@@ -422,12 +431,37 @@ export const catalogEntries = [
 		href: '/catalogo/alert',
 	},
 	{
+		name: 'AdsContextBanner',
+		group: 'Feedback',
+		slug: 'context-banner',
+		demo: 'ContextBanner',
+		description: 'Banner persistente de contexto: homologação, impersonação ou somente leitura.',
+		href: '/catalogo/context-banner',
+	},
+	{
+		name: 'AdsPermissionNotice',
+		group: 'Feedback',
+		slug: 'permission-notice',
+		demo: 'PermissionNotice',
+		description: 'Explica ação bloqueada por falta de permissão e oferece solicitar acesso.',
+		href: '/catalogo/permission-notice',
+	},
+	{
 		name: 'AdsToast',
 		group: 'Feedback',
 		slug: 'toast',
 		demo: 'Toast',
-		description: 'Notificação acionada explicitamente e dispensável.',
+		description: 'Notificação declarativa isolada, acionada explicitamente e dispensável.',
 		href: '/catalogo/toast',
+	},
+	{
+		name: 'AdsToastProvider',
+		group: 'Feedback',
+		slug: 'toast-provider',
+		demo: 'ToastProvider',
+		description:
+			'Pilha imperativa com useAdsToast: fila, auto-dismiss com pausa, ação Desfazer e atualização.',
+		href: '/catalogo/toast-provider',
 	},
 	{
 		name: 'AdsEmptyState',
@@ -666,6 +700,15 @@ export const catalogEntries = [
 		description:
 			'Seletor opcional de organização no topo da sidebar: busca, estados, recolhida e exemplo sem o seletor.',
 		href: '/catalogo/organization-switcher',
+	},
+	{
+		name: 'AdsProvider',
+		group: 'Básicos',
+		slug: 'provider',
+		demo: 'Provider',
+		description:
+			'Fundação de locale, labels e density para a subárvore; sem provider, valem os padrões pt-BR.',
+		href: '/catalogo/provider',
 	},
 	{
 		name: 'AdsThemeControl',

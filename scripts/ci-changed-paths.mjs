@@ -3,6 +3,7 @@ const docsRootFiles = new Set(['CHANGELOG.md', 'AGENTS.md', 'CLAUDE.md', 'README
 const docsExceptions = [
 	/^docs\/integration\.md$/,
 	/^docs\/bundle-baseline\./,
+	/^docs\/api-snapshot\.md$/,
 	/^packages\/tokens\/README\.md$/,
 	/^\.github\//,
 ];

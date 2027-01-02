@@ -1,0 +1,29 @@
+{
+	"$schema": "https://unpkg.com/knip@6/schema.json",
+	"ignore": [
+		".claude/**",
+		".codex/**",
+		"scripts/scenarios/**",
+		"scripts/measure-integrated-bundles.mjs",
+		"scripts/visual-audit-inventory.mjs"
+	],
+	"ignoreExportsUsedInFile": true,
+	"ignoreDependencies": ["next"],
+	"playwright": false,
+	"workspaces": {
+		".": {
+			"entry": [
+				"e2e/**/*.spec.ts",
+				"visual-audit/**/*.spec.ts",
+				"e2e-pages/**/*.spec.ts",
+				"scripts/visual-audit-setup.mjs",
+				"scripts/visual-audit-report.mjs",
+				"scripts/serve-pages-site.mjs",
+				"playwright.config.ts"
+			]
+		},
+		"packages/admin": {
+			"entry": ["src/index.ts", "tests/*.types.tsx"]
+		}
+	}
+}

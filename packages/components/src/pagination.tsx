@@ -12,6 +12,12 @@ import {
 } from 'react';
 import { classNames } from './class-names.js';
 import { AdsButton, adsButtonClassName } from './button.js';
+import {
+	deriveAdsPaginationAccessibleName,
+	mergeAdsLabels,
+	useAdsContextState,
+	type AdsDensity,
+} from './ads-provider.js';
 
 /** Props the consumer must spread on the link it renders for a page, so the item keeps the library look and `aria-current`. */
 export interface AdsPaginationLinkProps {
@@ -32,8 +38,8 @@ export interface AdsPaginationProps extends Omit<HTMLAttributes<HTMLElement>, 'o
 	/** Renders the consumer's link (for example `next/link`) for an enabled page, previous or next target. */
 	renderPageLink?: (page: number, props: AdsPaginationLinkProps) => ReactNode;
 	siblingCount?: number;
-	/** Densidade visual; comfortable preserva os alvos originais de 40px. */
-	density?: 'comfortable' | 'compact';
+	/** Densidade visual; `comfortable` preserva os alvos originais de 40px. Sem a prop, vale a do `AdsProvider`. */
+	density?: AdsDensity;
 	/** Texto (padrão) ou setas para os controles de navegação. */
 	navigationMode?: 'text' | 'arrows';
 	previousContent?: ReactNode;
@@ -41,6 +47,11 @@ export interface AdsPaginationProps extends Omit<HTMLAttributes<HTMLElement>, 'o
 	showFirstLast?: boolean;
 	showPageJump?: boolean;
 	loading?: boolean;
+	/**
+	 * Textos e nomes acessíveis. Ao sobrescrever `previousText`/`nextText` sem o nome
+	 * correspondente (`previous`/`next`) no mesmo nível, o nome acessível deriva do texto
+	 * efetivo; nomes explícitos válidos são preservados.
+	 */
 	labels?: Partial<AdsPaginationLabels>;
 	'aria-label'?: string;
 }
@@ -135,7 +146,7 @@ export function AdsPagination({
 	renderPage,
 	renderPageLink,
 	siblingCount = 1,
-	density = 'comfortable',
+	density: densityProp,
 	navigationMode = 'text',
 	previousContent,
 	nextContent,
@@ -150,7 +161,45 @@ export function AdsPagination({
 	onFocusCapture,
 	...props
 }: AdsPaginationProps) {
-	const labels = { ...defaultLabels, ...labelOverrides };
+	const adsContext = useAdsContextState();
+	const density = densityProp ?? adsContext?.density ?? 'comfortable';
+	const providerLabels = adsContext?.labels.pagination;
+	const labels = mergeAdsLabels(defaultLabels, providerLabels, labelOverrides);
+	// Par texto/nome por nível (padrão < provider < prop local): texto novo sem nome no
+	// mesmo nível deriva o nome do texto; nome explícito ou herdado válido é preservado.
+	const resolveAccessibleName = (
+		localText: string | undefined,
+		localName: string | undefined,
+		providerText: string | undefined,
+		providerName: string | undefined,
+		effectiveName: string,
+		defaultName: string,
+	): string => {
+		if (localName !== undefined) return effectiveName;
+		if (localText !== undefined)
+			return (
+				deriveAdsPaginationAccessibleName(localText, providerName ?? defaultName) ?? defaultName
+			);
+		if (providerText !== undefined && providerName === undefined)
+			return deriveAdsPaginationAccessibleName(providerText, defaultName) ?? defaultName;
+		return effectiveName;
+	};
+	const previousAccessibleName = resolveAccessibleName(
+		labelOverrides?.previousText,
+		labelOverrides?.previous,
+		providerLabels?.previousText,
+		providerLabels?.previous,
+		labels.previous,
+		defaultLabels.previous,
+	);
+	const nextAccessibleName = resolveAccessibleName(
+		labelOverrides?.nextText,
+		labelOverrides?.next,
+		providerLabels?.nextText,
+		providerLabels?.next,
+		labels.next,
+		defaultLabels.next,
+	);
 	const jumpId = useId();
 	const count = Number.isFinite(pageCount) ? Math.max(0, Math.floor(pageCount)) : 0;
 	const safePage = Number.isFinite(page)
@@ -251,10 +300,12 @@ export function AdsPagination({
 			node.querySelector<HTMLElement>('[data-page] [aria-current="page"]')?.focus();
 		}
 	});
-	useEffect(() => {
+	const [syncedJump, setSyncedJump] = useState({ safePage, count });
+	if (syncedJump.safePage !== safePage || syncedJump.count !== count) {
+		setSyncedJump({ safePage, count });
 		setJumpValue(String(safePage));
 		setJumpError(false);
-	}, [safePage, count]);
+	}
 	useEffect(() => {
 		if (!count || page === safePage) {
 			correctionRef.current = null;
@@ -395,7 +446,7 @@ export function AdsPagination({
 							previousContent ?? (navigationMode === 'arrows' ? '‹' : labels.previousText),
 							safePage - 1,
 							safePage <= 1 || !count,
-							labels.previous,
+							previousAccessibleName,
 						)}
 					</li>
 					{items.map((item, index) => (
@@ -419,7 +470,7 @@ export function AdsPagination({
 							nextContent ?? (navigationMode === 'arrows' ? '›' : labels.nextText),
 							safePage + 1,
 							safePage >= count || !count,
-							labels.next,
+							nextAccessibleName,
 						)}
 					</li>
 					{showFirstLast ? (

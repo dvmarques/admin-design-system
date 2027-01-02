@@ -73,3 +73,23 @@ Medição de `@dvmarques/admin-ds-components` após `npm run build` e `npm run i
 | **Delta**                                    |            |  **+7 059** (~+2,23%) | **+2 019** (~+2,14%) |
 
 Cenário `admin-public` gzip **25 356 B** exigiu **25 350 → 25 400 B** após SmartTable/overscan no admin. Limites do pacote `components` inalterados (**323 400 / 96 700 B**); medição permanece abaixo dos tetos.
+
+## Issue #461 — AdsToastProvider imperativo (27/12/2026)
+
+Medição após `npm run build` e `npm run inspect:packages`, Linux, Node 24.22.1, npm 11.19.1. Base `7ddd8c3` medida em worktree limpo no mesmo ambiente.
+
+| Referência     | JS/CSS publicados (B) | Gzip por arquivo (B) | Dist completo (B) |
+| -------------- | --------------------: | -------------------: | ----------------: |
+| Base `7ddd8c3` |               333 841 |              100 896 |           778 380 |
+| Issue #461     |               344 818 |              104 254 |           807 870 |
+| **Delta**      |           **+10 977** |           **+3 358** |       **+29 490** |
+
+O delta é o módulo novo `toast-provider` (fila, timers, posições), a apresentação compartilhada do toast e o CSS da pilha (posições, animação de entrada, cores forçadas): CSS dos cenários `components-public`/`masked-input-public` 63 249 → 64 083 B minificado (gzip 11 154 → 11 278 B) e `admin-public` 110 414 → 111 248 B (gzip 17 119 → 17 247 B). O JS dos cenários não muda (a entrada não importa o provider e o tree-shaking o remove). Limites recalibrados só onde a medição estourou, medido + ~200 B arredondados: `components` 334 050 → 345 050 B e gzip 101 100 → 104 450 B (`browser-budget.json`), baseline de distribuição 707 800 → 734 650 B (limite com tolerância de 10%: 808 115 B), `components-public`/`masked-input-public` CSS gzip 11 200 → 11 500 B e `admin-public` CSS 110 500 → 111 450 B, gzip 17 150 → 17 450 B (`scenario-budget.json`).
+
+Revisão técnica da #461 (foco reconciliado, regiões anunciadoras persistentes, pilha rolável): medição de `components` **353 114 B** JS/CSS publicados (gzip **106 674 B**), dist completo **823 139 B**; CSS do cenário `admin-public` **111 629 B** (gzip 17 321 B). Limites recalibrados só onde a medição estourou, medido + ~200 B arredondados: `components` 345 050 → 353 350 B e gzip 104 450 → 106 900 B (`browser-budget.json`), baseline de distribuição 734 650 → 748 500 B (limite com tolerância de 10%: 823 350 B) e `admin-public` CSS 111 450 → 111 850 B (`scenario-budget.json`).
+
+Segunda revisão técnica da #461 (pausa reconciliada após restauração, F6 entre modal e notificações registrado pela camada toast, landmark da pilha): medição de `components` **363 195 B** JS/CSS publicados (gzip **109 393 B**), dist completo **841 637 B**; cenário `components-public` **34 687 B** minificado (gzip 12 387 B) e `admin-public` **77 418 B** (gzip 26 152 B) — o código de navegação por regiões é registrado pela camada toast e sai por tree-shaking de quem só usa diálogo, restando no trap apenas a cedência do `Tab` nas notificações. Limites recalibrados só onde a medição estourou, medido + ~200 B arredondados: `components` 353 350 → 363 400 B e gzip 106 900 → 109 600 B (`browser-budget.json`), baseline de distribuição 748 500 → 765 350 B (limite com tolerância de 10%: 841 885 B) e `admin-public` gzip 26 150 → 26 400 B (`scenario-budget.json`).
+
+Terceira revisão técnica da #461 (helper compartilhado `focusToastControl` sobre a elegibilidade existente): dist completo de `components` **842 238 B**, único orçamento estourado; baseline de distribuição 765 350 → 765 850 B (limite com tolerância de 10%: 842 435 B, medido + ~200 B). Demais limites inalterados.
+
+Issue #462 (`AdsNumberInput`): medição de `components` **379 113 B** JS/CSS publicados (gzip **114 340 B**), dist completo **878 183 B** (inclui a gramática estrita do parser pedida na revisão); cenários sem estouro (o JS dos cenários não importa o componente novo). Limites recalibrados só onde a medição estourou, medido + ~200 B arredondados: `components` 363 400 → 379 350 B e gzip 109 600 → 114 550 B (`browser-budget.json`), baseline de distribuição 765 850 → 798 550 B (limite com tolerância de 10%: 878 405 B). Segunda revisão (separadores via formatter auxiliar): medição **379 643 B**, dist **878 929 B**; limites 379 350 → 379 850 B e baseline 798 550 → 799 250 B (limite 879 175 B).

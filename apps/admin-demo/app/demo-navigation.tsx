@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { AdsAdminShell } from '@dvmarques/admin-ds-admin';
 import { AdsIcon, type AdsIconName } from '@dvmarques/admin-ds-components';
 import { catalogEntries } from './catalogo/catalog-data';
@@ -109,9 +109,11 @@ function NavigationLink({ item, pathname }: { item: NavigationItem; pathname: st
 function DemoNavigationGroup({ group, pathname }: { group: NavigationGroup; pathname: string }) {
 	const active = group.items.some((item) => item.href === canonicalCatalogPath(pathname));
 	const [expanded, setExpanded] = useState(active);
-	useEffect(() => {
+	const [previousRoute, setPreviousRoute] = useState({ active, pathname });
+	if (previousRoute.active !== active || previousRoute.pathname !== pathname) {
+		setPreviousRoute({ active, pathname });
 		if (active) setExpanded(true);
-	}, [active, pathname]);
+	}
 	return (
 		<AdsAdminShell.NavigationGroup
 			label={group.label}

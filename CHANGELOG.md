@@ -8,7 +8,28 @@ por versão e pelas changes correspondentes do OpenSpec. Consulte a
 [política editorial](docs/release-process.md#política-editorial-do-changelog-issue-286)
 para distinguir mudanças públicas de manutenção interna.
 
-### [0.1.8] - Em andamento
+### [0.1.9] - Em andamento
+
+### [0.1.8] - 01-jan-2027
+
+#### Added
+
+- Novo `AdsNumberInput`: moeda BRL, percentual como fração (0,15 = 15%), decimal e inteiro via `Intl.NumberFormat`, com valor numérico (`null` quando vazio), locale do `AdsProvider`, edição tolerante a colagem e commit com arredondamento e limites. (#462)
+- Novos `AdsToastProvider` e `useAdsToast`: pilha com fila, auto-dismiss pausado em hover/foco, ação (Desfazer), atualização carregamento→sucesso/erro, posição e rolagem ao transbordar; anúncio em regiões persistentes e `F6` alterna entre modal e notificações. (#461)
+- Novos `AdsContextBanner` (homologação/impersonação, não dispensável por padrão) e `AdsPermissionNotice` (ação bloqueada + solicitar acesso), sobre `AdsAlert`. (#469)
+- Novo `AdsProvider` define `locale`, `labels` e `density` para a subárvore, com prop local vencendo e padrões pt-BR sem provider; na paginação, texto sem nome acessível correspondente deriva o nome do texto. Só `AdsTable` vira Client Component; suas partes continuam Server Components. (#465)
+
+#### Changed
+
+- `highlighted-code` atualiza Shiki e seus pacotes de linguagens e temas para 4.8.2, sem mudança de API para consumidores. (#443)
+- Tooling: Next 16.5.3 e `@fontsource/inter` 5.3.2 no demo/docs e Storybook 11.1.0, Vite 8.4.5 e `typescript-eslint` 8.77.0 no desenvolvimento; contribuidores devem reinstalar dependências. (#442, #445)
+- Tooling: `@testing-library/jest-dom` 8.0.0 nos testes e `lucide-react` 1.96.0 no catálogo; pacotes publicados inalterados, exceto o Shiki acima. (#446, #447)
+
+#### Security
+
+- Corrigida vulnerabilidade crítica do servidor de desenvolvimento do Vite (GHSA-p4f5-76q4-ffq7) com a atualização para 8.3.7 e, na sequência, 8.4.5; afeta apenas o ambiente de desenvolvimento, sem impacto nos pacotes publicados. (#445)
+
+<!-- release-changelog-approved sha256:5f380964a59b1d94accc21e8972937a1d6d2d278c7489f138440df83252f2c58 -->
 
 ### [0.1.7] - 14-dez-2026
 

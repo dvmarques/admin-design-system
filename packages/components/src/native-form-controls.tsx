@@ -1,15 +1,20 @@
 'use client';
 
 import { useRef, type InputHTMLAttributes, type Ref, type SelectHTMLAttributes } from 'react';
-import { assignRef } from './combobox-shared.js';
+import { useCombinedRef } from './ref-utils.js';
 import { useNativeFormReset } from './use-native-form-reset.js';
 
 /** Internal client leaf. Uncontrolled selects remain native server-compatible elements. */
-type SelectProps = SelectHTMLAttributes<HTMLSelectElement> & { ref?: Ref<HTMLSelectElement> };
-type CheckedProps = InputHTMLAttributes<HTMLInputElement> & { ref?: Ref<HTMLInputElement> };
+type SelectProps = SelectHTMLAttributes<HTMLSelectElement> & {
+	ref?: Ref<HTMLSelectElement> | undefined;
+};
+type CheckedProps = InputHTMLAttributes<HTMLInputElement> & {
+	ref?: Ref<HTMLInputElement> | undefined;
+};
 
 export function NativeControlledSelect({ ref: consumerRef, ...props }: SelectProps) {
 	const ref = useRef<HTMLSelectElement>(null);
+	const combinedRef = useCombinedRef(ref, consumerRef);
 	function restoreSelection(select: HTMLSelectElement) {
 		const { multiple, value } = props;
 		if (value === undefined) return;
@@ -25,20 +30,13 @@ export function NativeControlledSelect({ ref: consumerRef, ...props }: SelectPro
 		}
 	}
 	useNativeFormReset(ref, restoreSelection, props.form);
-	return (
-		<select
-			{...props}
-			ref={(node) => {
-				assignRef(ref, node);
-				assignRef(consumerRef, node);
-			}}
-		/>
-	);
+	return <select {...props} ref={combinedRef} />;
 }
 
 /** Internal client leaf for controlled checkbox, radio and switch inputs. */
 export function NativeCheckedInput({ ref: consumerRef, ...props }: CheckedProps) {
 	const ref = useRef<HTMLInputElement>(null);
+	const combinedRef = useCombinedRef(ref, consumerRef);
 	useNativeFormReset(
 		ref,
 		(input) => {
@@ -46,13 +44,5 @@ export function NativeCheckedInput({ ref: consumerRef, ...props }: CheckedProps)
 		},
 		props.form,
 	);
-	return (
-		<input
-			{...props}
-			ref={(node) => {
-				assignRef(ref, node);
-				assignRef(consumerRef, node);
-			}}
-		/>
-	);
+	return <input {...props} ref={combinedRef} />;
 }

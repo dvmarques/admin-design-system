@@ -22,6 +22,7 @@ test('docs read by tests or scripts, nested docs and code are not docs', () => {
 		'docs/integration.md',
 		'docs/bundle-baseline.json',
 		'docs/bundle-baseline.md',
+		'docs/api-snapshot.md',
 		'packages/tokens/README.md',
 		'.github/workflows/ci.yml',
 		'docs/sub/page.md',
@@ -41,6 +42,13 @@ test('a PR with only docs skips heavy work', () => {
 test('a PR mixing docs and code runs the full flow', () => {
 	assert.equal(pr(['docs/quality.md', 'packages/components/src/button.tsx']), false);
 	assert.equal(pr(['docs/quality.md', 'docs/integration.md']), false);
+});
+
+test('a PR with only the API snapshot runs the full flow', () => {
+	// O snapshot é gate (check:api via verify:distribution), não documentação:
+	// sozinho ou com docs, não dispensa E2E nem a verificação de distribuição.
+	assert.equal(pr(['docs/api-snapshot.md']), false);
+	assert.equal(pr(['docs/api-snapshot.md', 'docs/quality.md']), false);
 });
 
 test('unknown or empty change lists run the full flow', () => {

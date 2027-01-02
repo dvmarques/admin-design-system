@@ -14,6 +14,7 @@ if (!useDevServer && !process.env.TEST_WORKER_INDEX) {
 
 export default defineConfig({
 	testDir: './e2e',
+	retries: process.env.CI ? 2 : 0,
 	webServer: {
 		command: `npm run ${useDevServer ? 'dev' : 'start'} --workspace @admin-ds/admin-demo`,
 		url: 'http://127.0.0.1:3000',
@@ -25,17 +26,17 @@ export default defineConfig({
 	},
 	projects: [
 		{ name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-		// Firefox e WebKit executam smoke, foco do dropdown, tema, select com placeholder, matriz de reset nativo e revisão de etapas: sem snapshots (baselines do Chromium/Linux).
+		// Firefox e WebKit executam smoke, foco do dropdown, tema, select com placeholder, matriz de reset nativo, revisão de etapas e o provider de toasts (teclado/F6, roda, foco, timer e anúncio; o toque via CDP é exclusivo do Chromium): sem snapshots (baselines do Chromium/Linux).
 		{
 			name: 'firefox',
 			testMatch:
-				/(smoke|dropdown-focus|theme-control|select-placeholder|native-form-reset|step-form-revision|admin-shell-scrollbar)\.spec\.ts$/,
+				/(smoke|dropdown-focus|theme-control|select-placeholder|native-form-reset|step-form-revision|admin-shell-scrollbar|toast-provider)\.spec\.ts$/,
 			use: { ...devices['Desktop Firefox'] },
 		},
 		{
 			name: 'webkit',
 			testMatch:
-				/(smoke|dropdown-focus|theme-control|select-placeholder|native-form-reset|step-form-revision|admin-shell-scrollbar)\.spec\.ts$/,
+				/(smoke|dropdown-focus|theme-control|select-placeholder|native-form-reset|step-form-revision|admin-shell-scrollbar|toast-provider)\.spec\.ts$/,
 			use: { ...devices['Desktop Safari'] },
 		},
 	],

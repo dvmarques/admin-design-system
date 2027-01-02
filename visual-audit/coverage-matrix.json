@@ -255,6 +255,10 @@
 			"profile": "complexField",
 			"review": "Aprovado (Usuário desta conversa, 15/11/2026)"
 		},
+		"AdsNumberInput": {
+			"profile": "complexField",
+			"review": "Pendente"
+		},
 		"AdsBreadcrumb": {
 			"profile": "navigation",
 			"review": "Aprovado (Usuário desta conversa, 15/11/2026)",
@@ -336,6 +340,38 @@
 				"empty": "Estado não exposto pelo próprio export nesta composição; não inferir da família feedback"
 			}
 		},
+		"AdsContextBanner": {
+			"profile": "feedback",
+			"review": "Pendente",
+			"states": ["default", "error", "mobile"],
+			"notApplicable": {
+				"loading": "Estado não exposto pelo próprio export nesta composição; não inferir da família feedback",
+				"empty": "Estado não exposto pelo próprio export nesta composição; não inferir da família feedback",
+				"success": "Contexto não tem variante de sucesso; não inferir da família feedback"
+			}
+		},
+		"AdsProvider": {
+			"profile": "composition",
+			"review": "Pendente",
+			"states": ["default"],
+			"notApplicable": {
+				"data": "Provider não recebe dados; a demo mostra componentes reais sob locale, labels e density definidos",
+				"empty": "Provider não renderiza DOM próprio nem estado vazio",
+				"loading": "Provider não tem estado de carregamento próprio",
+				"error": "Provider não expõe estado de erro próprio",
+				"overflow": "Provider não renderiza DOM próprio; overflow é dos componentes demonstrados"
+			}
+		},
+		"AdsPermissionNotice": {
+			"profile": "feedback",
+			"review": "Pendente",
+			"states": ["default", "error", "mobile"],
+			"notApplicable": {
+				"loading": "Estado não exposto pelo próprio export nesta composição; não inferir da família feedback",
+				"empty": "Estado não exposto pelo próprio export nesta composição; não inferir da família feedback",
+				"success": "Permissão negada não tem variante de sucesso; não inferir da família feedback"
+			}
+		},
 		"AdsToast": {
 			"profile": "feedback",
 			"review": "Aprovado (Usuário desta conversa, 15/11/2026)",
@@ -343,6 +379,14 @@
 			"notApplicable": {
 				"loading": "Estado não exposto pelo próprio export nesta composição; não inferir da família feedback",
 				"empty": "Estado não exposto pelo próprio export nesta composição; não inferir da família feedback"
+			}
+		},
+		"AdsToastProvider": {
+			"profile": "feedback",
+			"review": "Pendente",
+			"states": ["default", "open", "closed", "loading", "error", "success"],
+			"notApplicable": {
+				"empty": "Pilha vazia não renderiza estado visual próprio; não inferir da família feedback"
 			}
 		},
 		"AdsEmptyState": {

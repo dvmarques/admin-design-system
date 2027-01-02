@@ -10,6 +10,7 @@ import {
 	type KeyboardEvent,
 } from 'react';
 import { useNativeFormReset } from './use-native-form-reset.js';
+import { useCombinedRef } from './ref-utils.js';
 import { classNames } from './class-names.js';
 import { formControlClasses } from './form-control-classes.js';
 import { AdsIcon } from './icon.js';
@@ -17,7 +18,6 @@ import { AdsInput } from './input.js';
 import {
 	OptionVisual,
 	SelectedDescription,
-	assignRef,
 	defaultOptionMatch,
 	enabledIndicesOf,
 	selectedDescriptionIds,
@@ -125,8 +125,10 @@ export function ComboboxPopover({
 	}, [clearReported]);
 	const rootRef = useRef<HTMLSpanElement>(null);
 	const triggerElRef = useRef<HTMLButtonElement | null>(null);
+	const combinedTriggerRef = useCombinedRef(triggerElRef, triggerRef);
 	const panelRef = useRef<HTMLElement | null>(null);
 	const searchElRef = useRef<HTMLInputElement | null>(null);
+	const combinedSearchRef = useCombinedRef(searchElRef, searchInputRef);
 	const listElRef = useRef<HTMLUListElement | null>(null);
 	const validityRef = useRef<HTMLInputElement>(null);
 	const keyboardNavigationRef = useRef(false);
@@ -178,10 +180,13 @@ export function ComboboxPopover({
 		[controlledOpen, onOpenChange],
 	);
 
-	const setQuery = (next: string, reason: AdsComboboxQueryReason) => {
-		if (inputValue === undefined) setDraftQuery(next);
-		onInputValueChange?.(next, reason);
-	};
+	const setQuery = useCallback(
+		(next: string, reason: AdsComboboxQueryReason) => {
+			if (inputValue === undefined) setDraftQuery(next);
+			onInputValueChange?.(next, reason);
+		},
+		[inputValue, onInputValueChange],
+	);
 
 	const focusTrigger = () => triggerElRef.current?.focus({ preventScroll: true });
 
@@ -226,7 +231,7 @@ export function ComboboxPopover({
 			if (!current || current === document.body) focusTrigger();
 		}
 		previousOpen.current = open;
-	}, [open]);
+	}, [open, query, setQuery]);
 
 	// Foco inicial na pesquisa, na lista ou no painel; repete se o alvo surgir depois (fim do loading).
 	const focusTarget = searchable ? 'search' : listVisible ? 'list' : 'panel';
@@ -335,10 +340,7 @@ export function ComboboxPopover({
 				setOpen(true);
 			}
 		},
-		ref: (node: HTMLButtonElement | null) => {
-			triggerElRef.current = node;
-			assignRef(triggerRef, node);
-		},
+		ref: combinedTriggerRef,
 		type: 'button',
 	};
 
@@ -471,10 +473,7 @@ export function ComboboxPopover({
 								}}
 								onKeyDown={(event) => navigationKeys(event, false)}
 								placeholder={searchPlaceholder}
-								ref={(node) => {
-									searchElRef.current = node;
-									assignRef(searchInputRef, node);
-								}}
+								ref={combinedSearchRef}
 								size="sm"
 								type="search"
 								value={query}

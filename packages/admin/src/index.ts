@@ -1,3 +1,4 @@
+export type { AdsAdminLabels } from './ads-provider-labels.js';
 export { AdsAdminShell } from './admin-shell.js';
 export type {
 	AdsAdminShellNavigationProps,

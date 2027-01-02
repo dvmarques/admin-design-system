@@ -1,7 +1,6 @@
 'use client';
 
 import {
-	forwardRef,
 	useEffect,
 	useId,
 	useRef,
@@ -10,9 +9,11 @@ import {
 	type CompositionEvent,
 	type FocusEvent,
 	type InputHTMLAttributes,
+	type Ref,
 	type SyntheticEvent,
 } from 'react';
 import { useNativeFormReset } from './use-native-form-reset.js';
+import { useCombinedRef } from './ref-utils.js';
 import { classNames } from './class-names.js';
 import type { AdsFormControlBase, AdsFormSize } from './form-types.js';
 
@@ -41,6 +42,8 @@ export interface AdsOTPInputProps
 	/** Fired when a user edit transitions an incomplete code into a complete code. */
 	onComplete?: (value: string) => void;
 	size?: AdsFormSize;
+	/** Ref to the native input (React 19 ref as a prop). */
+	ref?: Ref<HTMLInputElement> | undefined;
 }
 
 const sizes: Record<AdsFormSize, string> = {
@@ -58,36 +61,35 @@ function normalize(value: string, length: number) {
  * selections, paste and OTP autofill remain native, including form submission.
  * The visual segments are hidden from assistive technology.
  */
-export const AdsOTPInput = forwardRef<HTMLInputElement, AdsOTPInputProps>(function AdsOTPInput(
-	{
-		['aria-describedby']: ariaDescribedBy,
-		['aria-invalid']: ariaInvalid,
-		autoComplete = 'one-time-code',
-		className,
-		defaultValue = '',
-		disabled,
-		id,
-		inputMode = 'numeric',
-		length = 6,
-		onBlur,
-		onChange,
-		onComplete,
-		onCompositionEnd,
-		onCompositionStart,
-		onFocus,
-		onSelect,
-		readOnly,
-		size = 'md',
-		validationState = 'default',
-		value,
-		...props
-	},
-	forwardedRef,
-) {
+export function AdsOTPInput({
+	['aria-describedby']: ariaDescribedBy,
+	['aria-invalid']: ariaInvalid,
+	autoComplete = 'one-time-code',
+	className,
+	defaultValue = '',
+	disabled,
+	id,
+	inputMode = 'numeric',
+	length = 6,
+	onBlur,
+	onChange,
+	onComplete,
+	onCompositionEnd,
+	onCompositionStart,
+	onFocus,
+	onSelect,
+	readOnly,
+	size = 'md',
+	validationState = 'default',
+	value,
+	ref: forwardedRef,
+	...props
+}: AdsOTPInputProps) {
 	const count = Number.isSafeInteger(length) && length > 0 ? length : 6;
 	const [uncontrolledValue, setUncontrolledValue] = useState(() => normalize(defaultValue, count));
 	const currentValue = normalize(value === undefined ? uncontrolledValue : value, count);
 	const inputRef = useRef<HTMLInputElement | null>(null);
+	const combinedInputRef = useCombinedRef(inputRef, forwardedRef);
 	const composing = useRef(false);
 	const [focused, setFocused] = useState(false);
 	const [caret, setCaret] = useState(currentValue.length);
@@ -111,12 +113,6 @@ export const AdsOTPInput = forwardRef<HTMLInputElement, AdsOTPInputProps>(functi
 		},
 		props.form,
 	);
-
-	function setRef(node: HTMLInputElement | null) {
-		inputRef.current = node;
-		if (typeof forwardedRef === 'function') forwardedRef(node);
-		else if (forwardedRef) forwardedRef.current = node;
-	}
 
 	function syncSelection(node: HTMLInputElement) {
 		setCaret(Math.min(node.selectionStart ?? node.value.length, count));
@@ -187,7 +183,7 @@ export const AdsOTPInput = forwardRef<HTMLInputElement, AdsOTPInputProps>(functi
 				onFocus={handleFocus}
 				onSelect={handleSelect}
 				readOnly={readOnly}
-				ref={setRef}
+				ref={combinedInputRef}
 				style={{ opacity: 0, cursor: 'text', zIndex: 1 }}
 				type="text"
 				value={currentValue}
@@ -225,4 +221,4 @@ export const AdsOTPInput = forwardRef<HTMLInputElement, AdsOTPInputProps>(functi
 			))}
 		</div>
 	);
-});
+}

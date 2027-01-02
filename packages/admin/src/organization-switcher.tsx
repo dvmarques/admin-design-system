@@ -12,13 +12,15 @@ import {
 	type AdsOverlayPlacement,
 } from '@dvmarques/admin-ds-components';
 import {
-	forwardRef,
+	useLayoutEffect,
 	useMemo,
 	useRef,
 	useState,
 	type ButtonHTMLAttributes,
 	type HTMLAttributes,
+	type Ref,
 } from 'react';
+import { resolveAdsLabels, useAdsProviderState } from './ads-context.js';
 import { useOptionalAdminShellContext } from './admin-shell-state.js';
 import { classNames } from './class-names.js';
 import { getInitials, useGuardedAction, useOpenState } from './panel-utils.js';
@@ -114,13 +116,11 @@ function normalize(text: string) {
 
 interface TriggerProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 	tooltip?: string | undefined;
+	ref?: Ref<HTMLButtonElement> | undefined;
 }
 
 /** Receives the ARIA props that `AdsPopover` injects, optionally behind a tooltip. */
-const TriggerButton = forwardRef<HTMLButtonElement, TriggerProps>(function TriggerButton(
-	{ tooltip, ...props },
-	ref,
-) {
+function TriggerButton({ tooltip, ref, ...props }: TriggerProps) {
 	const button = <button {...props} ref={ref} type="button" />;
 	return tooltip ? (
 		<AdsTooltip content={tooltip} describeTrigger={false} placement="right">
@@ -129,7 +129,7 @@ const TriggerButton = forwardRef<HTMLButtonElement, TriggerProps>(function Trigg
 	) : (
 		button
 	);
-});
+}
 
 /**
  * Optional organization switcher for the top of the sidebar. The application provides the
@@ -159,7 +159,12 @@ export function AdsOrganizationSwitcher({
 	value,
 	...props
 }: AdsOrganizationSwitcherProps) {
-	const labels = { ...defaultLabels, ...labelsProp };
+	const adsContext = useAdsProviderState();
+	const labels = resolveAdsLabels(
+		defaultLabels,
+		adsContext?.labels.organizationSwitcher,
+		labelsProp,
+	);
 	const shell = useOptionalAdminShellContext();
 	const collapsed = collapsedProp ?? Boolean(shell?.collapsed && shell.isDesktop);
 	const [open, setOpen] = useOpenState(openProp, defaultOpen, onOpenChange);
@@ -189,7 +194,9 @@ export function AdsOrganizationSwitcher({
 	);
 
 	const openRef = useRef(open);
-	openRef.current = open;
+	useLayoutEffect(() => {
+		openRef.current = open;
+	});
 	const finish = () => {
 		reset();
 		setOpen(false);

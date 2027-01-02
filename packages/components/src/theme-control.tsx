@@ -14,6 +14,7 @@ import { AdsDropdown } from './dropdown.js';
 import { AdsIcon, type AdsIconName } from './icon.js';
 import { AdsIconSlot } from './icons/slot.js';
 import { AdsTooltip, type AdsOverlayPlacement } from './overlay-anchored.js';
+import { mergeAdsLabels, useAdsContextState } from './ads-provider.js';
 
 /** A escolha da pessoa; `system` deixa a aplicação seguir o esquema de cores do sistema. */
 export type AdsThemePreference = 'light' | 'dark' | 'system';
@@ -131,7 +132,8 @@ export function AdsThemeControl({
 }: AdsThemeControlProps) {
 	const [internalValue, setInternalValue] = useState<AdsThemePreference>(defaultValue);
 	const current = value ?? internalValue;
-	const text = { ...defaultLabels, ...labels };
+	const adsContext = useAdsContextState();
+	const text = mergeAdsLabels(defaultLabels, adsContext?.labels.themeControl, labels);
 	const iconOnly = optionDisplay === 'icon';
 	const optionRefs = useRef<Partial<Record<AdsThemePreference, HTMLButtonElement | null>>>({});
 	const renderOptionIcon = (option: (typeof options)[number]) => {

@@ -23,6 +23,7 @@ import {
 	type MouseEvent,
 	type ReactNode,
 } from 'react';
+import { resolveAdsLabels, useAdsProviderState } from './ads-context.js';
 import { classNames } from './class-names.js';
 
 export interface AdsFilterOption {
@@ -130,7 +131,7 @@ export interface AdsFilterBarProps extends Omit<
 	/** Mantém a barra utilizável, define `aria-busy` e anuncia `labels.loading`. */
 	loading?: boolean;
 	labels?: AdsFilterBarLabels;
-	/** BCP 47 tag usada nos seletores e nos chips de data. Padrão: `pt-BR`. */
+	/** BCP 47 tag usada nos seletores e nos chips de data. Padrão: locale do `AdsProvider`, ou `pt-BR`. */
 	locale?: string;
 	/** Nome acessível da região. Padrão: "Filtros". */
 	'aria-label'?: string;
@@ -246,13 +247,15 @@ export function AdsFilterBar({
 	filters,
 	labels: labelsProp,
 	loading = false,
-	locale = 'pt-BR',
+	locale: localeProp,
 	onChange,
 	onExpandedChange,
 	value,
 	...props
 }: AdsFilterBarProps) {
-	const labels = { ...defaultLabels, ...labelsProp };
+	const adsContext = useAdsProviderState();
+	const locale = localeProp ?? adsContext?.locale ?? 'pt-BR';
+	const labels = resolveAdsLabels(defaultLabels, adsContext?.labels.filterBar, labelsProp);
 	const bodyId = useId();
 	const idBase = `ads-filter-bar-${bodyId.replace(/[^\w-]/g, '')}`;
 	const [expandedState, setExpandedState] = useState(defaultExpanded);

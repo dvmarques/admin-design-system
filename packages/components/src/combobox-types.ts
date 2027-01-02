@@ -56,6 +56,8 @@ export interface AdsComboboxProps
 	name?: string;
 	selectedOption?: AdsComboboxOption | null;
 	onRetry?: () => void;
+	/** Ref to the editable native input (React 19 ref as a prop); popover presentation has no input ref. */
+	ref?: Ref<HTMLInputElement> | undefined;
 }
 
 /** Contexto entregue a `renderTrigger` na apresentação `popover`. */

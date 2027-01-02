@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import axe from 'axe-core';
-import { useState } from 'react';
+import { createRef, useState } from 'react';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { AdsField, AdsMultiSelect } from '../src/index.js';
@@ -13,6 +13,14 @@ const options = [
 ];
 
 describe('AdsMultiSelect', () => {
+	it('forwards ref as a prop to the editable input', () => {
+		const ref = createRef<HTMLInputElement>();
+		const { unmount } = render(<AdsMultiSelect aria-label="Estados" options={options} ref={ref} />);
+		expect(ref.current).toBe(screen.getByRole('combobox', { name: 'Estados' }));
+		unmount();
+		expect(ref.current).toBeNull();
+	});
+
 	it('seleciona múltiplos valores, serializa cada valor e remove chips', () => {
 		const onValueChange = vi.fn();
 		const { container } = render(

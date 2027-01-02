@@ -25,6 +25,10 @@ for (const name of ['LICENSE.md', 'THIRD_PARTY_NOTICES.md']) {
 // Modules with state or effects must keep the directive; the server ones must stay usable from a
 // Server Component, so a stray directive would force every consumer page to become a client one.
 const clientModules = [
+	'ads-provider',
+	'toast-provider',
+	// Só a raiz da tabela lê o contexto; as partes apresentacionais ficam no módulo servidor.
+	'data-table-root',
 	'theme-toggle',
 	'tabs',
 	'accordion',
@@ -32,9 +36,10 @@ const clientModules = [
 	'select-placeholder',
 	'native-form-controls',
 	'masked-input',
+	'number-input',
 	'file-upload',
 ];
-const serverModules = ['navigation', 'select', 'selection-control', 'link'];
+const serverModules = ['navigation', 'select', 'selection-control', 'link', 'data-table'];
 for (const name of clientModules) {
 	const source = await readFile(new URL(`../dist/${name}.js`, import.meta.url), 'utf8');
 	if (!source.startsWith("'use client'"))
@@ -48,7 +53,7 @@ for (const name of serverModules) {
 		throw new Error(`Server module ${name} must not declare the client directive`);
 	// Client-only React APIs would fail when a Server Component imports the module (react-server condition).
 	const clientApi = source.match(
-		/\b(createContext|useContext|useState|useReducer|useEffect|useLayoutEffect|useRef|useId|useMemo|useCallback)\b/,
+		/\b(createContext|useContext|useAdsContext|useAdsContextState|useState|useReducer|useEffect|useLayoutEffect|useRef|useId|useMemo|useCallback)\b/,
 	);
 	if (clientApi) throw new Error(`Server module ${name} uses the client-only API ${clientApi[1]}`);
 }

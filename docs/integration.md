@@ -75,6 +75,45 @@ export default function Page() {
 
 Para compor `AdsAdminShell`, importe `@dvmarques/admin-ds-admin/styles.css` depois de `components/styles.css` no layout. Para realce, importe o CSS de `highlighted-code` depois de tokens e use `AdsHighlightedCodeSnippet` somente no cliente. Elementos sem eventos podem ficar em Server Components **quando a API o permitir**; callbacks, hooks, efeitos e renderizações de portal exigem fronteiras Client. O exemplo acima é um caso mínimo estático de tema claro; não implementa persistência.
 
+## Locale, labels e density: AdsProvider
+
+`AdsProvider` (de `@dvmarques/admin-ds-components`) define, para a subárvore, o `locale` (padrão `pt-BR`), os textos de interface (`labels`, override parcial por componente e por chave sobre os padrões pt-BR) e a `density` padrão de tabelas e paginação (`comfortable` ou `compact`). Ele não renderiza DOM próprio e é opcional: sem provider, cada componente mantém exatamente o comportamento e os padrões atuais. A prop local de cada componente (`labels`, `locale`, `density`) continua vencendo o provider por chave, e providers aninhados herdam do externo sobrescrevendo parcialmente. As traduções são do consumidor: o design system não traz catálogos de mensagens nem decide o idioma da aplicação.
+
+```tsx
+'use client';
+
+import { AdsDatePicker, AdsPagination, AdsProvider } from '@dvmarques/admin-ds-components';
+import { AdsSmartTable } from '@dvmarques/admin-ds-admin';
+
+export function CustomersPage() {
+	return (
+		<AdsProvider
+			density="compact"
+			labels={{
+				pagination: {
+					next: 'Next page',
+					nextText: 'Next',
+					previous: 'Previous page',
+					previousText: 'Previous',
+				},
+				smartTable: { emptyTitle: 'No records found' },
+			}}
+			locale="en-US"
+		>
+			<AdsDatePicker aria-label="Date" />
+			<AdsSmartTable caption="Customers" columns={columns} getRowId={(row) => row.id} rows={rows} />
+			<AdsPagination onPageChange={setPage} page={page} pageCount={pageCount} />
+		</AdsProvider>
+	);
+}
+```
+
+As chaves de `labels` são os nomes dos componentes sem o prefixo `Ads`, em camelCase: `datePicker`, `pagination`, `themeControl`, `timePicker` e `toast` (pacote `components`) e `accountMenu`, `bulkActionBar`, `filterBar`, `notificationCenter`, `organizationSwitcher`, `smartTable` e `stepForm` (pacote `admin`). Importar qualquer coisa de `@dvmarques/admin-ds-admin` carrega a tipagem das chaves administrativas em `AdsLabels`; sem esse import, elas funcionam em runtime, mas o TypeScript as rejeita. Componentes do consumidor leem os valores efetivos com `useAdsContext()` (`locale`, `density` e os overrides de `labels` acumulados), que sem provider retorna os padrões sem erro.
+
+O `locale` do provider vale para `AdsDatePicker`, `AdsNumberInput`, `AdsFilterBar`, `AdsNotificationCenter`; a prop `locale` local vence onde existe. `AdsSparkline` mantém o formatador padrão pt-BR e a prop `formatValue`, para preservar seu contrato de Server Component. Sem provider e sem prop, o `AdsNotificationCenter` continua formatando datas no locale do runtime, como antes. A `density` do provider vale para `AdsTable`, `AdsSmartTable` e `AdsPagination` sem prop local; sem provider definindo densidade, a tabela continua herdando `data-density` de um ancestral. Textos que hoje não têm prop `labels` (por exemplo os de `AdsPasswordInput` e `AdsConfirmDialog`) e os `labels` de dados de `AdsSparkline` não são afetados pelo provider.
+
+`AdsProvider` é um Client Component: coloque-o numa fronteira cliente (por exemplo um componente `Providers` importado pelo layout) e passe os filhos normalmente — Server Components filhos continuam renderizando no servidor por composição. Só a raiz `AdsTable` também é Client Component desde esta fundação, para ler a density do contexto; filhos e conteúdo continuam podendo vir do servidor, mas props-função passadas a ela (por exemplo handlers em `containerProps`) precisam nascer numa fronteira cliente. As partes apresentacionais da tabela — `AdsTableHead`, `AdsTableBody`, `AdsTableRow`, `AdsTableHeader`, `AdsTableCell` e `AdsTableCaption` — não mudaram de fronteira: continuam utilizáveis em Server Components, sozinhas ou como filhos de `AdsTable` por composição, sem wrapper DOM novo.
+
 ## Tema, fonte e hidratação
 
 Os tokens respeitam `data-theme="light"` e `data-theme="dark"`; sem atributo explícito, o CSS acompanha `prefers-color-scheme`. `AdsThemeControl` apresenta a preferência `light/dark/system`, mas a aplicação precisa persistir a escolha, resolver `system` contra o ambiente e aplicar o tema efetivo. Em SSR, o servidor não sabe necessariamente o esquema local do sistema; o admin demo usa fallback inicial claro e script antes da primeira pintura, com comportamento diferente na exportação estática. Copiar apenas o controle visual não copia esse gerenciamento. Revise a política CSP e teste hidratação em claro/escuro.
@@ -124,6 +163,120 @@ export function Feedback() {
 Sem `open`, o componente controla internamente o fechamento e `defaultOpen` define apenas o estado inicial; depois de fechado não há como reabrir nesse modo. Para reabrir (ou iniciar oculto e exibir depois), use o modo controlado com `open`. Com `open`, `onClose` solicita o fechamento e o consumidor deve atualizar o estado. Cada variante tem um ícone padrão distinto (`info`, `check`, `alertTriangle`, `alertCircle`). Use `icon={null}` para ocultar o ícone ou passe um `ReactNode` personalizado. `dismissible` é opcional (padrão `false`); `closeLabel` personaliza o nome acessível do botão. O botão de fechar não submete formulários.
 
 Por padrão, `error` usa `role="alert"` e as demais variantes usam `role="status"`; o consumidor pode sobrescrever `role` conforme a urgência real. Evite remontar a mesma mensagem repetidamente, pois isso pode gerar anúncios duplicados. Algumas combinações de leitor de tela não anunciam uma região `status` que já nasce com conteúdo; para mensagens que exigem atenção imediata, use a variante `error` ou mova o foco. Ao fechar pelo botão, o foco não se perde: ele vai para o elemento passado em `returnFocusRef` (por exemplo, o campo ou botão que originou a mensagem) ou, sem ele, para o próximo elemento focável após o alerta (ou o último antes dele). O foco só é movido se o botão de fechar o tinha e nenhum outro elemento o assumiu. Traduções de códigos e estados específicos de negócio pertencem aos adaptadores das aplicações consumidoras, não ao design system.
+
+## Notificações transitórias: AdsToastProvider e useAdsToast
+
+Para retorno transitório de operações (salvou, falhou, excluiu com Desfazer), monte `AdsToastProvider` uma vez na raiz — dentro do `AdsProvider`, se houver, para herdar `labels.toast` — e dispare de qualquer descendente com `useAdsToast()`. `show`/`info`/`success`/`warning`/`error` retornam o `id` do toast; `dismiss(id)` remove e `update(id, options)` atualiza no lugar. Usar o hook sem provider lança erro. O `AdsToast` declarativo continua disponível para um toast isolado controlado pela tela, sem provider.
+
+```tsx
+'use client';
+
+import { AdsButton, AdsToastProvider, useAdsToast } from '@dvmarques/admin-ds-components';
+
+function SaveButton() {
+	const toast = useAdsToast();
+	async function save() {
+		const id = toast.info('Salvando registro…', { dismissible: false, duration: null });
+		try {
+			await persist();
+			toast.update(id, { message: 'Registro salvo.', variant: 'success' });
+		} catch {
+			toast.update(id, { message: 'Falha ao salvar. Tente novamente.', variant: 'error' });
+		}
+	}
+	return <AdsButton onClick={save}>Salvar</AdsButton>;
+}
+
+export function Providers({ children }: { children: React.ReactNode }) {
+	return (
+		<AdsToastProvider position="bottom-right">
+			<SaveButton />
+			{children}
+		</AdsToastProvider>
+	);
+}
+```
+
+A pilha mostra no máximo `maxVisible` toasts (padrão 4); os excedentes aguardam em fila, fora do DOM, e são promovidos em ordem de chegada — o temporizador de cada um só começa na exibição. O auto-dismiss padrão é `duration` do provider (5000 ms), sobrescrevível por toast; `null` ou `Infinity` mantém o toast até o descarte manual. Hover ou foco dentro do toast pausa a contagem e a saída retoma pelo tempo restante. No `update`, informar `duration` reinicia o temporizador com esse valor; sem `duration`, mudar a variante adota o padrão do provider (é o que faz o carregamento persistente virar sucesso que expira) e manter a variante preserva a duração, reiniciando a contagem. `dismiss`/`update` de id desconhecido ou já removido são no-op, então uma operação assíncrona pode concluir depois do descarte manual sem erro. Disparar com `id` explícito já existente substitui o conteúdo no lugar, mantendo a posição na fila (útil para deduplicar avisos repetidos).
+
+`action: { label: 'Desfazer', onAction }` exibe um controle com esse nome acessível; acioná-lo executa `onAction` e dispensa o toast. `onDismiss` é chamado uma única vez em qualquer remoção (timeout, fechar, ação ou `dismiss`), mas não na desmontagem do provider nem quando um `id` repetido substitui o conteúdo. `position` aceita os quatro cantos e os centros superior/inferior (`bottom-right` é o padrão, o canto do `AdsToast` solo); em telas estreitas a pilha ocupa a largura disponível. Enquanto há toasts visíveis, a pilha é um landmark nomeado por `labels.toast.region` (padrão `Notificações`), descobrível por navegação de landmarks; vazia, nenhum landmark é exposto. Se a pilha ficar mais alta que a viewport, ela rola verticalmente dentro da altura disponível (sem overflow horizontal): só então a região vira focável por teclado (tab stop próprio), e a rolagem também responde a toque e roda sobre os toasts. Providers aninhados têm pilhas independentes e vale o mais interno — o recomendado é um único provider na raiz.
+
+O anúncio é separado da superfície visual: o provider mantém duas regiões anunciadoras persistentes e inicialmente vazias na camada de toast — assertiva (`role="alert"`) para erro e polida (`role="status"`) para as demais variantes — e os toasts visuais da pilha não são regiões vivas, então não há anúncio duplicado. Cada toast visível ocupa um nó na região da sua severidade, o que preserva mensagens simultâneas e repetidas; toast em fila só anuncia ao ser promovido, e `update` que muda mensagem ou variante reanuncia (inclusive mudando de região). Por padrão, o texto anunciado é extraído do texto apresentado da mensagem renderizada, sem clonar interativos (um link da mensagem entra como texto e continua operável no toast visual) e sem incluir os rótulos de ação/fechar. Para conteúdo rico, só com ícone ou com anúncio diferente do visual, passe `announcement: 'texto'` no disparo ou no `update` (`announcement: ''` suprime o anúncio; `announcement: null` no `update` volta à extração). Limitações: a extração lê o DOM no disparo, na promoção e no `update` — conteúdo que muda sozinho depois, sem `update`, não é reanunciado; `update` com o mesmo texto e a mesma variante também não reanuncia, e um `announcement` explícito anterior é mantido se o `update` trocar só a mensagem — e a validação com tecnologia assistiva real (leitores de tela e navegadores) segue pendente; os testes cobrem o contrato de DOM/regiões e o axe, não a fala efetiva. O `AdsToast` solo mantém o anúncio na própria superfície, como antes.
+
+Nada rouba o foco, inclusive com um modal aberto (pilha e regiões anunciadoras não ficam inertes). Hover e foco pausam o auto-dismiss de forma independente. Se um `update` remover o controle focado (`action: null`, `dismissible: false` ou troca da mensagem), o foco vai para outro controle elegível do mesmo toast (ação e fechar primeiro, depois os interativos da mensagem em ordem de tabulação; candidato oculto, inerte ou desabilitado — inclusive por `fieldset` — é pulado) ou volta ao elemento focado quando o toast foi disparado, se ainda existir — sem roubar o foco de quem já mudou para outro elemento — e a contagem reinicia pela duração cheia. Restaurar o controle removido não rouba o foco de volta, e refocá-lo pausa a contagem de novo, retomando pelo tempo restante ao sair. Ao dispensar um toast que contém o foco, o foco também volta a quem o disparou.
+
+Com um modal (`AdsDialog`/`AdsDrawer`) aberto, o `Tab` continua preso ao modal e não alcança os toasts: use **`F6`** para alternar o foco entre a camada modal e as notificações, e **`Shift+F6`** para o caminho inverso (navegação por regiões). Dentro das notificações, `Tab`/`Shift+Tab` ciclam só entre os controles dos toasts (ação, fechar, interativos da mensagem e a região rolável, quando houver), sem liberar o foco para o resto da página, que permanece inerte. Voltar com `F6`/`Shift+F6` retorna ao elemento do modal de onde você saiu; se ele tiver sido removido ou desabilitado, o retorno cai no primeiro controle do modal (ou no painel). Dispensar o toast pelas notificações devolve o foco a quem o disparou; se a origem estiver inerte (disparada da página antes do modal) ou desconectada, o retorno é para esse mesmo elemento lembrado do modal. Com mais de uma região de notificação (pilha do provider e `AdsToast` solo, por exemplo), `F6`/`Shift+F6` ciclam modal → pilha → solo → modal. Sem modal aberto, ou sem toast operável, o `F6` não é interceptado e continua do navegador; `Ctrl`/`Alt`/`Meta+F6` também não são assumidos, e `Escape` nas notificações continua fechando o modal e devolvendo o foco a quem o abriu. Para o atalho ser descobrível, mencione-o onde o diálogo dispara toasts com ação — por exemplo na `description` do diálogo: "Use F6 para alternar entre o diálogo e as notificações". Em teclados onde as teclas de função exigem `Fn`, vale a combinação equivalente da plataforma. A validação desse percurso com tecnologia assistiva real segue pendente, como a do anúncio. O nome acessível do fechar vem de `labels.toast.close` do `AdsProvider`, com o `closeLabel` do toast vencendo (o mesmo vale para o `AdsToast` solo). Não use toast como único registro de erro que exige ação: para isso, combine com `AdsAlert` inline ou com o estado da tela.
+
+## Valores numéricos e monetários: AdsNumberInput
+
+Use `AdsNumberInput` para preço, desconto, quantidade e medidas, em vez de montar símbolo de moeda com `AdsInputGroup` + `AdsInput` de texto. `format` aceita `currency` (moeda `BRL` por padrão, troque com `currency`), `percent`, `decimal` (padrão) e `integer`, formatados com `Intl.NumberFormat` no locale do `AdsProvider` (a prop `locale` local vence). O valor é numérico: `value`/`defaultValue` são `number | null` (vazio é `null`, nunca `0`) e `onValueChange` emite o número a cada edição válida e no commit. **Percentual usa fração**, como o `Intl`: `0.15` exibe `15%` e digitar `20` emite `0.2`; a edição acontece em pontos percentuais.
+
+Durante a edição o texto é livre, mas a gramática é estrita: ao focar, símbolo e milhar saem; digitação e colagem aceitam vírgula ou ponto, o símbolo/código da moeda configurada, `%` no percentual, espaços nas bordas e separadores de milhar (`R$ 1.234,56` colado vira `1234.56`), e qualquer outro caractere invalida o texto inteiro — nada é removido em silêncio (`abc123` não vira `123`). Precedência dos separadores: o decimal do locale é sempre decimal e só aparece uma vez (`1,2,3` em pt-BR é inválido); o separador de milhar do locale forma agrupamento quando ele é válido, então `1.234` em pt-BR é `1234`; fora de um agrupamento válido, um único separador de milhar é aceito como decimal alternativo (`1234.56` em pt-BR). No blur ou Enter, o valor é arredondado às casas do formato (`minimumFractionDigits`/`maximumFractionDigits`), limitado a `min`/`max` — e a zero com `allowNegative={false}` — e reformatado; texto inválido marca `aria-invalid` e o commit restaura o valor de quando o campo ganhou foco. Setas ↑/↓ aplicam `step` (padrão `1`, ou `0.01` em percentual; Shift multiplica por 10), sem steppers visuais. Com `name`, o formulário recebe o valor bruto numérico em campo oculto. Para máscara durante a digitação (telefone, documento), continue com `AdsMaskedInput`.
+
+```tsx
+import { useState } from 'react';
+import { AdsField, AdsNumberInput } from '@dvmarques/admin-ds-components';
+
+export function PriceFields() {
+	const [price, setPrice] = useState<number | null>(1234.5);
+	const [discount, setDiscount] = useState<number | null>(0.15);
+	return (
+		<>
+			<AdsField label="Preço">
+				<AdsNumberInput format="currency" min={0} onValueChange={setPrice} value={price} />
+			</AdsField>
+			<AdsField description="0,15 exibe 15%." label="Desconto">
+				<AdsNumberInput
+					format="percent"
+					max={1}
+					min={0}
+					onValueChange={setDiscount}
+					value={discount}
+				/>
+			</AdsField>
+		</>
+	);
+}
+```
+
+## Contexto perigoso e permissão: AdsContextBanner e AdsPermissionNotice
+
+Use `AdsContextBanner` no topo da página ou do shell para sinalizar o contexto em que a pessoa está operando — ambiente de homologação (`variant="warning"`, padrão), impersonação (`variant="danger"`) ou somente leitura (`variant="info"`) — antes que uma ação seja tomada por engano. Ele reutiliza `AdsAlert` (tokens, ícone, fechamento e foco), mas **não é dispensável por padrão**: um contexto perigoso precisa continuar visível enquanto durar. Só use `dismissible` quando esconder o aviso for seguro. `actions` recebe a saída do contexto, como encerrar a impersonação. O banner nunca move o foco; `danger` usa `role="alert"` e as demais variantes `role="status"`, como `AdsAlert`. Para um aviso puramente persistente, que não deve ser anunciado como região live a cada página, passe `role="note"`.
+
+```tsx
+import { AdsButton, AdsContextBanner } from '@dvmarques/admin-ds-components';
+
+export function ImpersonationBanner({ onLeave }: { onLeave: () => void }) {
+	return (
+		<AdsContextBanner
+			actions={
+				<AdsButton onClick={onLeave} size="sm" variant="secondary">
+					Sair da impersonação
+				</AdsButton>
+			}
+			title="Você está agindo como outra pessoa"
+			variant="danger"
+		>
+			As ações serão registradas em nome da conta acessada.
+		</AdsContextBanner>
+	);
+}
+```
+
+Para uma ação bloqueada por falta de permissão, use `AdsPermissionNotice`: ele explica o bloqueio e oferece solicitar acesso, em vez de apenas desabilitar ou esconder o controle sem explicação. Nomeie a ação bloqueada e o acesso necessário no conteúdo; `onRequestAccess` mostra o botão "Solicitar acesso" (`requestAccessLabel` personaliza o texto) e `actions` aceita ações extras. A biblioteca não conhece o modelo de permissões da aplicação: decidir quem pode fazer o quê e o que a solicitação dispara continua com o consumidor.
+
+```tsx
+import { AdsPermissionNotice } from '@dvmarques/admin-ds-components';
+
+export function ApprovePaymentsNotice({ onRequestAccess }: { onRequestAccess: () => void }) {
+	return (
+		<AdsPermissionNotice onRequestAccess={onRequestAccess}>
+			Você não tem permissão para aprovar pagamentos. Solicite acesso ao perfil financeiro para
+			continuar.
+		</AdsPermissionNotice>
+	);
+}
+```
 
 ## Breadcrumb persistente no shell
 
@@ -2000,7 +2153,13 @@ Ao trocar `labels.previousText` ou `labels.nextText`, atualize também
 `labels.previous` ou `labels.next`: o nome acessível deve conter o texto
 visível, inclusive com `previousContent`/`nextContent` customizados. Exemplo:
 `labels={{ previousText: "Voltar", previous: "Voltar uma página", nextText: "Avançar", next: "Avançar uma página" }}`.
-No modo de setas sem texto, mantenha nomes acessíveis descritivos.
+Se um nível (provider ou prop local) muda só o texto, sem o nome correspondente
+no mesmo nível, o nome acessível deriva do texto efetivo em vez de herdar um
+nome incompatível do nível anterior ou o padrão pt-BR; um nome herdado que já
+contém o novo texto, e nomes explícitos definidos no mesmo nível ou na prop
+local, são preservados. Sem nenhum override, valem os padrões
+"Anterior"/"Página anterior" e "Próxima"/"Próxima página". No modo de setas
+sem texto, mantenha nomes acessíveis descritivos.
 
 ```tsx
 <AdsPagination

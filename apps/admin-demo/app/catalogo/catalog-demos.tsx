@@ -22,6 +22,7 @@ import {
 	AdsSkeleton,
 	AdsSparkline,
 	AdsInput,
+	AdsNumberInput,
 	AdsOTPInput,
 	AdsFileUpload,
 	AdsPasswordInput,
@@ -59,7 +60,12 @@ import {
 	AdsPopover,
 	AdsTooltip,
 	AdsToast,
+	AdsToastProvider,
+	useAdsToast,
+	type AdsToastPosition,
 	AdsAlert,
+	AdsContextBanner,
+	AdsPermissionNotice,
 	AdsEmptyState,
 	AdsProgress,
 	AdsTable,
@@ -76,6 +82,7 @@ import {
 	AdsList,
 	AdsListItem,
 	ThemeToggle,
+	AdsProvider,
 	AdsThemeControl,
 	type AdsThemePreference,
 	StyleFixture,
@@ -1244,6 +1251,156 @@ export function ToastDemo() {
 	);
 }
 
+function ToastProviderControls({
+	onPositionChange,
+	position,
+}: {
+	onPositionChange: (position: AdsToastPosition) => void;
+	position: AdsToastPosition;
+}) {
+	const toast = useAdsToast();
+	const [items, setItems] = useState(['Ana Souza', 'Bia Lima', 'Caio Prado']);
+	const [dialogOpen, setDialogOpen] = useState(false);
+	return (
+		<div style={{ display: 'grid', gap: '1rem', width: '100%' }}>
+			<AdsField label="Posição da pilha">
+				<AdsSelect
+					value={position}
+					onChange={(event) => onPositionChange(event.target.value as AdsToastPosition)}
+				>
+					{[
+						'top-left',
+						'top-center',
+						'top-right',
+						'bottom-left',
+						'bottom-center',
+						'bottom-right',
+					].map((value) => (
+						<option key={value} value={value}>
+							{value}
+						</option>
+					))}
+				</AdsSelect>
+			</AdsField>
+			<div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+				<AdsButton onClick={() => toast.success('Registro salvo com sucesso.')}>Sucesso</AdsButton>
+				<AdsButton onClick={() => toast.error('Falha ao salvar. Tente novamente.')}>Erro</AdsButton>
+				<AdsButton
+					onClick={() => {
+						const id = toast.info('Salvando registro…', {
+							dismissible: false,
+							duration: null,
+						});
+						window.setTimeout(
+							() => toast.update(id, { message: 'Registro salvo.', variant: 'success' }),
+							1500,
+						);
+					}}
+					variant="secondary"
+				>
+					Carregamento → sucesso
+				</AdsButton>
+				<AdsButton
+					onClick={() => {
+						for (let index = 1; index <= 6; index += 1) {
+							toast.info(`Notificação ${index} da fila`, { duration: 4000 });
+						}
+					}}
+					variant="secondary"
+				>
+					Disparar 6 (fila)
+				</AdsButton>
+			</div>
+			<div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+				<AdsButton
+					onClick={() => {
+						const id = toast.info('Registro pronto para desfazer.', {
+							action: { label: 'Desfazer', onAction: () => undefined },
+							duration: null,
+						});
+						window.setTimeout(
+							() => toast.update(id, { action: null, message: 'Ação de desfazer removida.' }),
+							1500,
+						);
+					}}
+					variant="secondary"
+				>
+					Atualizar removendo ação
+				</AdsButton>
+				<AdsButton onClick={() => setDialogOpen(true)} variant="secondary">
+					Abrir diálogo com toast
+				</AdsButton>
+				<AdsButton
+					onClick={() => {
+						const id = toast.info('O fechar será removido e restaurado.', { duration: 6000 });
+						window.setTimeout(() => toast.update(id, { dismissible: false }), 1000);
+						window.setTimeout(() => toast.update(id, { dismissible: true }), 2000);
+					}}
+					variant="secondary"
+				>
+					Remover e restaurar fechar
+				</AdsButton>
+				<AdsButton
+					onClick={() => {
+						const action = { label: 'Desfazer', onAction: () => undefined };
+						const id = toast.info('A ação será removida e restaurada.', {
+							action,
+							dismissible: false,
+							duration: 6000,
+						});
+						window.setTimeout(() => toast.update(id, { action: null }), 1000);
+						window.setTimeout(() => toast.update(id, { action }), 2000);
+					}}
+					variant="secondary"
+				>
+					Remover e restaurar ação
+				</AdsButton>
+			</div>
+			<AdsDialog
+				description="O toast continua anunciado e operável com o diálogo aberto. Use F6 para alternar entre o diálogo e as notificações."
+				onOpenChange={setDialogOpen}
+				open={dialogOpen}
+				title="Diálogo com toast"
+			>
+				<AdsButton
+					onClick={() =>
+						toast.success('Toast disparado no diálogo.', {
+							action: { label: 'Desfazer', onAction: () => undefined },
+							duration: null,
+						})
+					}
+				>
+					Disparar toast no diálogo
+				</AdsButton>
+			</AdsDialog>
+			<p role="status">Itens: {items.join(', ') || 'nenhum'}</p>
+			<AdsButton
+				disabled={items.length === 0}
+				onClick={() => {
+					const [removed, ...rest] = items;
+					setItems(rest);
+					toast.success(`${removed} foi removido.`, {
+						action: { label: 'Desfazer', onAction: () => setItems(items) },
+						duration: 8000,
+					});
+				}}
+				variant="secondary"
+			>
+				Remover primeiro (Desfazer)
+			</AdsButton>
+		</div>
+	);
+}
+
+export function ToastProviderDemo() {
+	const [position, setPosition] = useState<AdsToastPosition>('bottom-right');
+	return (
+		<AdsToastProvider position={position}>
+			<ToastProviderControls onPositionChange={setPosition} position={position} />
+		</AdsToastProvider>
+	);
+}
+
 export function EmptyStateDemo() {
 	const [empty, setEmpty] = useState(true);
 	return empty ? (
@@ -2166,6 +2323,147 @@ export function AlertDemo() {
 	);
 }
 
+export function ContextBannerDemo() {
+	const [message, setMessage] = useState('Contexto de demonstração ativo.');
+	return (
+		<div style={{ display: 'grid', gap: '1rem', width: '100%' }}>
+			<AdsContextBanner title="Ambiente de homologação">
+				Os dados exibidos não são reais e as ações não afetam a produção.
+			</AdsContextBanner>
+			<AdsContextBanner
+				actions={
+					<AdsButton
+						onClick={() => setMessage('Impersonação encerrada no exemplo.')}
+						size="sm"
+						variant="secondary"
+					>
+						Sair da impersonação
+					</AdsButton>
+				}
+				title="Você está agindo como outra pessoa"
+				variant="danger"
+			>
+				{message}
+			</AdsContextBanner>
+			<AdsContextBanner role="note" title="Somente leitura" variant="info">
+				Você pode consultar os registros, mas não alterá-los neste contexto.
+			</AdsContextBanner>
+		</div>
+	);
+}
+
+export function NumberInputDemo() {
+	const [price, setPrice] = useState<number | null>(1234.5);
+	const [discount, setDiscount] = useState<number | null>(0.15);
+	const [quantity, setQuantity] = useState<number | null>(3);
+	const total =
+		price === null || quantity === null ? null : price * quantity * (1 - (discount ?? 0));
+	const totalText =
+		total === null
+			? 'informe preço e quantidade'
+			: new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(total);
+	return (
+		<div style={{ display: 'grid', gap: '1rem', maxWidth: '24rem', width: '100%' }}>
+			<AdsField description="Cole um valor como R$ 1.234,56 para testar." label="Preço unitário">
+				<AdsNumberInput format="currency" min={0} onValueChange={setPrice} value={price} />
+			</AdsField>
+			<AdsField description="O valor é a fração: 0,15 exibe 15%." label="Desconto">
+				<AdsNumberInput
+					format="percent"
+					max={1}
+					maximumFractionDigits={1}
+					min={0}
+					onValueChange={setDiscount}
+					value={discount}
+				/>
+			</AdsField>
+			<AdsField description="Setas ↑/↓ ajustam de 1 em 1." label="Quantidade">
+				<AdsNumberInput format="integer" min={0} onValueChange={setQuantity} value={quantity} />
+			</AdsField>
+			<AdsField label="Peso (kg)">
+				<AdsNumberInput defaultValue={72.5} maximumFractionDigits={2} min={0} />
+			</AdsField>
+			<p role="status">Total com desconto: {totalText}</p>
+		</div>
+	);
+}
+
+export function PermissionNoticeDemo() {
+	const [message, setMessage] = useState('Nenhuma solicitação enviada.');
+	return (
+		<div style={{ display: 'grid', gap: '1rem', width: '100%' }}>
+			<AdsPermissionNotice
+				onRequestAccess={() => setMessage('Solicitação de acesso registrada no exemplo.')}
+			>
+				Você não tem permissão para aprovar pagamentos. Solicite acesso ao perfil financeiro para
+				continuar.
+			</AdsPermissionNotice>
+			<AdsPermissionNotice title="Aprovação restrita">
+				Somente administradores podem aprovar pagamentos acima do limite.
+			</AdsPermissionNotice>
+			<p role="status">{message}</p>
+		</div>
+	);
+}
+
+export function ProviderDemo() {
+	const [locale, setLocale] = useState<'pt-BR' | 'en-US'>('en-US');
+	const [density, setDensity] = useState<'comfortable' | 'compact'>('compact');
+	const english = locale === 'en-US';
+	return (
+		<div style={{ display: 'grid', gap: '1rem', width: '100%' }}>
+			<div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+				<AdsButton
+					onClick={() => setLocale(english ? 'pt-BR' : 'en-US')}
+					size="sm"
+					variant="secondary"
+				>
+					Locale: {locale}
+				</AdsButton>
+				<AdsButton
+					onClick={() => setDensity(density === 'compact' ? 'comfortable' : 'compact')}
+					size="sm"
+					variant="secondary"
+				>
+					Density: {density}
+				</AdsButton>
+			</div>
+			<AdsProvider
+				density={density}
+				labels={
+					english
+						? {
+								datePicker: { openCalendar: 'Open calendar' },
+								pagination: {
+									next: 'Next page',
+									nextText: 'Next',
+									previous: 'Previous page',
+									previousText: 'Previous',
+								},
+								themeControl: { group: 'Theme', system: 'System' },
+							}
+						: undefined
+				}
+				locale={locale}
+			>
+				<div style={{ display: 'grid', gap: '1rem' }}>
+					<AdsThemeControl />
+					<AdsDatePicker aria-label={english ? 'Date' : 'Data'} />
+					<AdsTable aria-label={english ? 'Customers' : 'Clientes'}>
+						<AdsTableBody>
+							<AdsTableRow>
+								<AdsTableCell>Ana</AdsTableCell>
+								<AdsTableCell>ana@example.com</AdsTableCell>
+							</AdsTableRow>
+						</AdsTableBody>
+					</AdsTable>
+					<AdsPagination onPageChange={() => undefined} page={2} pageCount={5} />
+				</div>
+			</AdsProvider>
+		</div>
+	);
+}
+
 export function ComboboxDemo() {
 	const stateOptions = [
 		{ value: 'SP', label: 'São Paulo', description: 'Sudeste' },
@@ -2571,6 +2869,7 @@ export const catalogDemos = {
 	OTPInput: OTPInputDemo,
 	PasswordInput: PasswordInputDemo,
 	MaskedInput: MaskedInputDemo,
+	NumberInput: NumberInputDemo,
 	FileUpload: FileUploadDemo,
 	Textarea: TextareaDemo,
 	Select: SelectDemo,
@@ -2597,7 +2896,10 @@ export const catalogDemos = {
 	Popover: PopoverDemo,
 	Tooltip: TooltipDemo,
 	Toast: ToastDemo,
+	ToastProvider: ToastProviderDemo,
 	Alert: AlertDemo,
+	ContextBanner: ContextBannerDemo,
+	PermissionNotice: PermissionNoticeDemo,
 	EmptyState: EmptyStateDemo,
 	Progress: ProgressDemo,
 	Table: TableDemo,
@@ -2610,6 +2912,7 @@ export const catalogDemos = {
 	ListFlow: ListFlowDemo,
 	BulkActionBar: BulkActionBarDemo,
 	StepForm: StepFormDemo,
+	Provider: ProviderDemo,
 	ThemeControl: ThemeControlDemo,
 	AccountMenu: AccountMenuDemo,
 	NotificationCenter: NotificationCenterDemo,

@@ -1,3 +1,11 @@
+export { AdsContext, AdsProvider, useAdsContext } from './ads-provider.js';
+export type {
+	AdsContextState,
+	AdsContextValue,
+	AdsDensity,
+	AdsLabels,
+	AdsProviderProps,
+} from './ads-provider.js';
 export { AdsButton } from './button.js';
 export type { AdsButtonProps, AdsButtonSize, AdsButtonVariant } from './button.js';
 export { AdsLink } from './link.js';
@@ -35,6 +43,8 @@ export type { AdsPageHeaderProps } from './page-header.js';
 export type { AdsSurfaceProps, AdsSurfaceVariant } from './surface.js';
 export { AdsInput } from './input.js';
 export type { AdsInputProps } from './input.js';
+export { AdsNumberInput } from './number-input.js';
+export type { AdsNumberFormat, AdsNumberInputProps } from './number-input.js';
 export { AdsOTPInput } from './otp-input.js';
 export type { AdsOTPInputProps } from './otp-input.js';
 export { AdsPasswordInput } from './password-input.js';
@@ -98,8 +108,27 @@ export { AdsPopover, AdsTooltip } from './overlay-anchored.js';
 export type { AdsOverlayPlacement, AdsPopoverProps, AdsTooltipProps } from './overlay-anchored.js';
 export { AdsAlert } from './alert.js';
 export type { AdsAlertProps, AdsAlertVariant, AdsAlertAppearance } from './alert.js';
+export { AdsContextBanner, AdsPermissionNotice } from './context-banner.js';
+export type {
+	AdsContextBannerProps,
+	AdsContextBannerVariant,
+	AdsPermissionNoticeProps,
+} from './context-banner.js';
 export { AdsToast } from './overlay-toast.js';
-export type { AdsToastProps, AdsToastVariant } from './overlay-toast.js';
+export type {
+	AdsToastAction,
+	AdsToastLabels,
+	AdsToastProps,
+	AdsToastVariant,
+} from './overlay-toast.js';
+export { AdsToastProvider, useAdsToast } from './toast-provider.js';
+export type {
+	AdsToastApi,
+	AdsToastOptions,
+	AdsToastPosition,
+	AdsToastProviderProps,
+	AdsToastUpdateOptions,
+} from './toast-provider.js';
 export { AdsBreadcrumb, AdsNav } from './navigation.js';
 export { AdsTabs, AdsTabsList, AdsTabsPanel, AdsTabsTrigger } from './tabs.js';
 export {
@@ -149,8 +178,9 @@ export type {
 	AdsPaginationPage,
 	AdsPaginationProps,
 } from './pagination.js';
+export { AdsTable } from './data-table-root.js';
+export type { AdsTableProps } from './data-table-root.js';
 export {
-	AdsTable,
 	AdsTableBody,
 	AdsTableCaption,
 	AdsTableCell,
@@ -166,7 +196,6 @@ export type {
 	AdsTableDensity,
 	AdsTableHeadProps,
 	AdsTableHeaderProps,
-	AdsTableProps,
 	AdsTableRowProps,
 } from './data-table.js';
 export {

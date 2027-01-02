@@ -1,3 +1,4 @@
+import { createRef } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import axe from 'axe-core';
 import { describe, expect, it, vi } from 'vitest';
@@ -6,6 +7,15 @@ import { AdsLoadingIndicator } from '../src/loading-indicator';
 import { renderWithTheme } from './test-utils';
 
 describe('AdsButton', () => {
+	it('forwards ref as a prop to the native button and keeps its name', () => {
+		const ref = createRef<HTMLButtonElement>();
+		const { unmount } = render(<AdsButton ref={ref}>Salvar</AdsButton>);
+		expect(ref.current).toBe(screen.getByRole('button', { name: 'Salvar' }));
+		expect(AdsButton.name).toBe('AdsButton');
+		unmount();
+		expect(ref.current).toBeNull();
+	});
+
 	it('renders a native button with the default variant and type', () => {
 		render(<AdsButton>Salvar</AdsButton>);
 

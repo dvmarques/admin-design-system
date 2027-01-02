@@ -29,6 +29,7 @@ import {
 	type KeyboardEvent,
 	type ReactNode,
 } from 'react';
+import { resolveAdsLabels, useAdsProviderState } from './ads-context.js';
 import { classNames } from './class-names.js';
 import type { AdsSmartTableExport, AdsSmartTableExportValue } from './smart-table-export.js';
 import {
@@ -162,7 +163,7 @@ export interface AdsSmartTableProps<Row> extends Omit<
 	hiddenColumnIds?: readonly string[];
 	/** Habilita o seletor de colunas. Recebe a lista completa de colunas ocultas. */
 	onHiddenColumnsChange?: (ids: string[]) => void;
-	/** Densidade das células. Sem a prop, vale a herdada de um ancestral ou a confortável. */
+	/** Densidade das células. Sem a prop, vale a do `AdsProvider`, a herdada de um ancestral ou a confortável. */
 	density?: AdsTableDensity;
 	/** Alterna a cor de fundo das linhas de dados. */
 	striped?: boolean;
@@ -248,7 +249,7 @@ export function AdsSmartTable<Row>({
 	caption,
 	className,
 	columns,
-	density,
+	density: densityProp,
 	emptyState,
 	error,
 	filters,
@@ -281,7 +282,9 @@ export function AdsSmartTable<Row>({
 	onExport,
 	...props
 }: AdsSmartTableProps<Row>) {
-	const labels = { ...defaultLabels, ...labelOverrides };
+	const adsContext = useAdsProviderState();
+	const density = densityProp ?? adsContext?.density;
+	const labels = resolveAdsLabels(defaultLabels, adsContext?.labels.smartTable, labelOverrides);
 	const baseId = useId();
 	const captionId = `${baseId}-caption`;
 	const panelId = `${baseId}-columns`;

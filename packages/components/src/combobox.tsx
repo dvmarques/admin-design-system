@@ -1,22 +1,14 @@
 'use client';
 
-import {
-	forwardRef,
-	useCallback,
-	useEffect,
-	useRef,
-	useState,
-	type ReactElement,
-	type RefAttributes,
-} from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { useNativeFormReset } from './use-native-form-reset.js';
+import { useCombinedRef } from './ref-utils.js';
 import { classNames } from './class-names.js';
 import { formControlClasses } from './form-control-classes.js';
 import { AdsIcon } from './icon.js';
 import {
 	OptionVisual,
 	SelectedDescription,
-	assignRef,
 	defaultOptionMatch,
 	enabledIndicesOf,
 	selectedDescriptionIds,
@@ -50,47 +42,45 @@ export type {
 };
 
 /** Single-select ARIA combobox. The selected value and the input text are separate states. */
-const ComboboxInput = forwardRef<HTMLInputElement, AdsComboboxProps>(function ComboboxInput(
-	{
-		['aria-describedby']: describedBy,
-		['aria-invalid']: ariaInvalid,
-		className,
-		clearLabel = 'Limpar seleção',
-		clearable = true,
-		defaultInputValue,
-		defaultOpen = false,
-		defaultValue = null,
-		disabled,
-		emptyText = 'Nenhuma opção encontrada',
-		error,
-		filterOptions = true,
-		id,
-		inputValue,
-		loading = false,
-		loadingText = 'Buscando opções...',
-		name,
-		onBlur,
-		onFocus,
-		onInputValueChange,
-		onOpenChange,
-		onRetry,
-		onValueChange,
-		open: controlledOpen,
-		options,
-		placeholder = 'Selecione uma opção',
-		readOnly,
-		renderOption,
-		required,
-		selectedOption,
-		showOptionVisuals = true,
-		showSelectedDescription = false,
-		size = 'md',
-		validationState = 'default',
-		value,
-		...inputProps
-	},
-	forwardedRef,
-) {
+function ComboboxInput({
+	['aria-describedby']: describedBy,
+	['aria-invalid']: ariaInvalid,
+	className,
+	clearLabel = 'Limpar seleção',
+	clearable = true,
+	defaultInputValue,
+	defaultOpen = false,
+	defaultValue = null,
+	disabled,
+	emptyText = 'Nenhuma opção encontrada',
+	error,
+	filterOptions = true,
+	id,
+	inputValue,
+	loading = false,
+	loadingText = 'Buscando opções...',
+	name,
+	onBlur,
+	onFocus,
+	onInputValueChange,
+	onOpenChange,
+	onRetry,
+	onValueChange,
+	open: controlledOpen,
+	options,
+	placeholder = 'Selecione uma opção',
+	readOnly,
+	renderOption,
+	required,
+	selectedOption,
+	showOptionVisuals = true,
+	showSelectedDescription = false,
+	size = 'md',
+	validationState = 'default',
+	value,
+	ref: forwardedRef,
+	...inputProps
+}: AdsComboboxProps) {
 	const { selected, selectedValue, setCachedOption, setUncontrolledValue } = useComboboxSelection({
 		defaultValue,
 		options,
@@ -104,6 +94,7 @@ const ComboboxInput = forwardRef<HTMLInputElement, AdsComboboxProps>(function Co
 	const [activeIndex, setActiveIndex] = useState(-1);
 	const rootRef = useRef<HTMLDivElement>(null);
 	const inputRef = useRef<HTMLInputElement>(null);
+	const combinedInputRef = useCombinedRef(inputRef, forwardedRef);
 	const retryRef = useRef<HTMLButtonElement>(null);
 	const keyboardNavigationRef = useRef(false);
 	const ignoreNextFocusRef = useRef(false);
@@ -322,10 +313,7 @@ const ComboboxInput = forwardRef<HTMLInputElement, AdsComboboxProps>(function Co
 					placeholder={placeholder}
 					readOnly={readOnly}
 					required={required}
-					ref={(node) => {
-						inputRef.current = node;
-						assignRef(forwardedRef, node);
-					}}
+					ref={combinedInputRef}
 					role="combobox"
 					type="text"
 					value={text}
@@ -506,13 +494,13 @@ const ComboboxInput = forwardRef<HTMLInputElement, AdsComboboxProps>(function Co
 			) : null}
 		</div>
 	);
-});
+}
 
 export interface AdsComboboxComponent {
 	/** Apresentação botão → popover com pesquisa separada. */
 	(props: AdsComboboxPopoverProps): ReactElement | null;
 	/** Campo editável com lista de sugestões (padrão); o `ref` aponta ao `input`. */
-	(props: AdsComboboxProps & RefAttributes<HTMLInputElement>): ReactElement | null;
+	(props: AdsComboboxProps): ReactElement | null;
 	displayName?: string;
 }
 
@@ -520,13 +508,11 @@ export interface AdsComboboxComponent {
  * Single-select combobox. `presentation="input"` (padrão) é o campo editável com sugestões;
  * `presentation="popover"` é um botão que abre um painel com pesquisa separada e lista.
  */
-export const AdsCombobox = forwardRef<HTMLInputElement, AdsComboboxProps | AdsComboboxPopoverProps>(
-	function AdsCombobox(props, ref) {
-		if (props.presentation === 'popover') return <ComboboxPopover {...props} />;
-		// `presentation` seleciona o modo e não é um atributo do `input`.
-		const inputProps: AdsComboboxProps = { ...props };
-		delete inputProps.presentation;
-		return <ComboboxInput {...inputProps} ref={ref} />;
-	},
-) as unknown as AdsComboboxComponent;
+export const AdsCombobox = function AdsCombobox(props: AdsComboboxProps | AdsComboboxPopoverProps) {
+	if (props.presentation === 'popover') return <ComboboxPopover {...props} />;
+	// `presentation` seleciona o modo e não é um atributo do `input`.
+	const inputProps: AdsComboboxProps = { ...props };
+	delete inputProps.presentation;
+	return <ComboboxInput {...inputProps} />;
+} as unknown as AdsComboboxComponent;
 AdsCombobox.displayName = 'AdsCombobox';

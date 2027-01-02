@@ -12,6 +12,7 @@ para distinguir mudanças públicas de manutenção interna.
 
 #### Added
 
+- `AdsSmartTable` ganha linhas expansíveis controladas (`renderExpandedRow` + `expandedIds`/`onExpandedChange`) e rodapé de totais por coluna (campo `footer` em `tfoot`); com virtualização a expansão não é oferecida e o rodapé fica fixo na base. (#467)
 - Novos `AdsDescriptionList`/`AdsDescriptionItem` e `AdsTimeline`/`AdsTimelineItem`: padrão de página de detalhe com pares rótulo/valor semânticos (`dl`/`dt`/`dd`), densidades, ações por item e timeline de atividade/auditoria com avatar, badge e carimbo semântico. (#464)
 - Nova `AdsCommandPalette`: paleta Ctrl+K integrada ao `AdsAdminShell` (prop opt-in `commandPalette`), com busca de rotas/ações da navegação estruturada sem acentos, recentes em memória e teclado combobox/listbox acessível. (#463)
 

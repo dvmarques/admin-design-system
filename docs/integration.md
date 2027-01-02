@@ -2301,6 +2301,58 @@ Textos configuráveis em `labels.export` e `labels.resizeColumn`. Exemplos:
 `/componentes/tabela-avancada` no admin-demo e as stories Layout/SmartTable
 (Virtualized, ResizableColumns, ExportHook).
 
+### AdsSmartTable: linhas expansíveis e rodapé de totais
+
+Os dois recursos são opcionais e independentes; sem as props, a tabela se
+comporta como antes.
+
+```tsx
+const [expanded, setExpanded] = useState<string[]>([]);
+
+<AdsSmartTable<Venda>
+	caption="Vendas"
+	columns={[
+		{ id: 'cliente', label: 'Cliente', cell: (v) => v.cliente, footer: 'Total' },
+		{
+			id: 'valor',
+			label: 'Valor',
+			align: 'end',
+			cell: (v) => formatarMoeda(v.valor),
+			footer: formatarMoeda(vendas.reduce((soma, v) => soma + v.valor, 0)),
+		},
+	]}
+	rows={vendas}
+	getRowId={(v) => v.id}
+	getRowLabel={(v) => v.cliente}
+	expandedIds={expanded}
+	onExpandedChange={setExpanded}
+	renderExpandedRow={(v) => <p>{v.observacao}</p>}
+/>;
+```
+
+- **Linhas expansíveis.** `renderExpandedRow` com `onExpandedChange` habilita a
+  coluna de expansão: um botão por linha, com `aria-expanded` e `aria-controls`
+  para a linha de detalhe logo abaixo, ocupando todas as colunas e presente no
+  DOM só quando expandida. O estado é do consumidor (`expandedIds`), como
+  seleção e colunas; `onExpandedChange` recebe a lista completa, preservando
+  ids de outras páginas. `isRowExpandable` retira o botão de linhas sem
+  detalhe. Textos em `labels.expandRow`, `labels.collapseRow` e
+  `labels.expandColumn` (prop ou `AdsProvider`).
+- **Rodapé de totais.** O campo `footer` da coluna é renderizado em `tfoot`,
+  alinhado como as células da coluna e seguindo as colunas visíveis e as
+  larguras controladas. O cálculo é do consumidor — total da página ou total
+  geral, formatado como quiser; a tabela não soma valores e o rodapé não entra
+  em `onExport`. Em carregamento, erro e vazio o rodapé não aparece.
+- **Combinações.** Expansão e totais funcionam com seleção, ordenação, colunas
+  ocultas, densidade, `striped` (a paridade acompanha o índice dos dados, sem
+  inverter por causa do detalhe) e redimensionamento. Com virtualização
+  válida, a expansão não é oferecida — a altura fixa por linha é o contrato da
+  virtualização e o detalhe tem altura livre — e o rodapé de totais continua
+  disponível, fixo na base da região rolável.
+
+Exemplos: `/catalogo/smart-table` no admin-demo e a story
+Layout/SmartTable (ExpandableRowsAndTotals).
+
 ## Marca no topo da sidebar (opcional)
 
 Use `<AdsAdminShell layout="sidebar-header">` e passe `header` em

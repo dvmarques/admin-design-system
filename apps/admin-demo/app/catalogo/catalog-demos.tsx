@@ -1721,6 +1721,17 @@ export function SmartTableDemo() {
 	const [filters, setFilters] = useState<AdsFilterValues>({});
 	const [state, setState] = useState('ready');
 	const [page, setPage] = useState(1);
+	const [expanded, setExpanded] = useState<string[]>(['1']);
+	const manySales = Array.from({ length: 100 }, (_, i) => ({
+		id: String(i + 1),
+		customer: `Cliente ${i + 1}`,
+		total: 10,
+	}));
+	const sales = [
+		{ id: '1', customer: 'Ana', total: 100, note: 'Entregar pela manhã' },
+		{ id: '2', customer: 'Bruno', total: 250, note: 'Cliente retira' },
+		{ id: '3', customer: 'Carla', total: 50, note: 'Sem observações' },
+	];
 	const allRows = [
 		{ id: '1', name: 'Ana' },
 		{ id: '2', name: 'Bruno' },
@@ -1765,6 +1776,48 @@ export function SmartTableDemo() {
 				}
 			/>
 			<output aria-label="Seleção atual">{selected.join(', ') || 'Nenhuma seleção'}</output>
+			<AdsSmartTable
+				caption="Vendas de demonstração"
+				columns={[
+					{ id: 'customer', label: 'Cliente', cell: (row) => row.customer, footer: 'Total' },
+					{
+						id: 'total',
+						label: 'Valor',
+						align: 'end',
+						cell: (row) => row.total,
+						footer: sales.reduce((sum, row) => sum + row.total, 0),
+					},
+				]}
+				expandedIds={expanded}
+				getRowId={(row) => row.id}
+				getRowLabel={(row) => row.customer}
+				onExpandedChange={setExpanded}
+				renderExpandedRow={(row) => <p>Observação: {row.note}</p>}
+				rows={sales}
+				striped
+			/>
+			<AdsSmartTable
+				caption="Vendas virtualizadas com totais"
+				columns={[
+					{
+						id: 'customer',
+						label: 'Cliente',
+						cell: (row) => <button type="button">{row.customer}</button>,
+						footer: 'Total',
+					},
+					{
+						id: 'total',
+						label: 'Valor',
+						align: 'end',
+						cell: (row) => row.total,
+						footer: manySales.reduce((sum, row) => sum + row.total, 0),
+					},
+				]}
+				getRowId={(row) => row.id}
+				getRowLabel={(row) => row.customer}
+				rows={manySales}
+				virtualization={{ rowHeight: 44, height: 220, overscan: 0 }}
+			/>
 		</>
 	);
 }

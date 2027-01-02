@@ -677,7 +677,8 @@ export const catalogEntries = [
 		group: 'Admin',
 		slug: 'smart-table',
 		demo: 'SmartTable',
-		description: 'Seleção, ordenação, colunas, filtros, paginação e estados de dados.',
+		description:
+			'Seleção, ordenação, colunas, filtros, paginação, linhas expansíveis, totais e estados de dados.',
 		href: '/catalogo/smart-table',
 	},
 	{

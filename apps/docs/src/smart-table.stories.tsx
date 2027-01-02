@@ -297,6 +297,61 @@ export const ExportHook: Story = {
 	},
 };
 
+interface Sale {
+	id: string;
+	customer: string;
+	total: number;
+	note: string;
+}
+
+const sales: Sale[] = [
+	{ id: '1', customer: 'Ana Souza', total: 129.9, note: 'Entregar pela manhã.' },
+	{ id: '2', customer: 'Bruno Lima', total: 349.5, note: 'Cliente retira na loja.' },
+	{ id: '3', customer: 'Carla Dias', total: 89.9, note: 'Sem observações.' },
+];
+
+export const ExpandableRowsAndTotals: Story = {
+	args,
+	parameters: {
+		docs: {
+			description: {
+				story:
+					'`renderExpandedRow` + `expandedIds`/`onExpandedChange` habilitam linhas expansíveis controladas: botão com `aria-expanded`/`aria-controls`, detalhe logo abaixo da linha e estado do consumidor. O campo `footer` da coluna renderiza o rodapé de totais em `tfoot`, alinhado às colunas visíveis; o cálculo é do consumidor. Com virtualização válida a expansão não é oferecida (altura fixa por linha) e o rodapé fica fixo na base.',
+			},
+		},
+	},
+	render: () => {
+		const [expanded, setExpanded] = useState<string[]>(['1']);
+		const [selected, setSelected] = useState<string[]>([]);
+		const money = (value: number) =>
+			value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+		return (
+			<AdsSmartTable<Sale>
+				caption="Vendas"
+				columns={[
+					{ id: 'customer', label: 'Cliente', cell: (s) => s.customer, footer: 'Total' },
+					{
+						id: 'total',
+						label: 'Valor',
+						align: 'end',
+						cell: (s) => money(s.total),
+						footer: money(sales.reduce((sum, s) => sum + s.total, 0)),
+					},
+				]}
+				expandedIds={expanded}
+				getRowId={(s) => s.id}
+				getRowLabel={(s) => s.customer}
+				onExpandedChange={setExpanded}
+				onSelectionChange={setSelected}
+				renderExpandedRow={(s) => <p>{s.note}</p>}
+				rows={sales}
+				selectedIds={selected}
+				striped
+			/>
+		);
+	},
+};
+
 /** Listras e quebra podem ser habilitadas independentemente. */
 export const StripedWrap: Story = {
 	args,

@@ -20,6 +20,7 @@ import {
 	type AdsTableAlignment,
 } from '@dvmarques/admin-ds-components';
 import {
+	Fragment,
 	useEffect,
 	useId,
 	useRef,
@@ -81,6 +82,11 @@ export interface AdsSmartTableColumn<Row> {
 	 * conteúdo React vira `null`.
 	 */
 	exportValue?: (row: Row, index: number) => AdsSmartTableExportValue;
+	/**
+	 * Conteúdo do rodapé de totais desta coluna, alinhado como as células dela. O cálculo e a
+	 * formatação são do consumidor; a tabela não soma valores nem exporta o rodapé.
+	 */
+	footer?: ReactNode;
 }
 
 export interface AdsSmartTableLabels {
@@ -111,6 +117,12 @@ export interface AdsSmartTableLabels {
 	resizeColumn?: (column: string) => string;
 	/** Texto de valor da alça de redimensionamento, lido por tecnologia assistiva. */
 	resizeValue?: (width: number) => string;
+	/** Nome acessível do cabeçalho da coluna de expansão. */
+	expandColumn?: string;
+	/** Nome acessível do botão que expande uma linha. */
+	expandRow?: (rowLabel: string) => string;
+	/** Nome acessível do botão que recolhe uma linha expandida. */
+	collapseRow?: (rowLabel: string) => string;
 }
 
 const defaultLabels: Required<AdsSmartTableLabels> = {
@@ -138,6 +150,9 @@ const defaultLabels: Required<AdsSmartTableLabels> = {
 	export: 'Exportar',
 	resizeColumn: (column) => `Redimensionar coluna ${column}`,
 	resizeValue: (width) => `${width} px`,
+	expandColumn: 'Detalhes',
+	expandRow: (rowLabel) => `Expandir ${rowLabel}`,
+	collapseRow: (rowLabel) => `Recolher ${rowLabel}`,
 };
 
 export interface AdsSmartTableProps<Row> extends Omit<
@@ -196,6 +211,18 @@ export interface AdsSmartTableProps<Row> extends Omit<
 	onColumnWidthsChange?: (widths: Record<string, number>) => void;
 	/** Habilita o botão de exportação. A tabela só emite colunas visíveis e dados, sem gerar arquivo. */
 	onExport?: (data: AdsSmartTableExport<Row>) => void;
+	/**
+	 * Detalhe exibido abaixo da linha expandida, ocupando todas as colunas. Com
+	 * `onExpandedChange`, habilita a coluna de expansão. Com virtualização válida a expansão
+	 * não é oferecida: a altura fixa por linha é o contrato da virtualização.
+	 */
+	renderExpandedRow?: (row: Row, index: number) => ReactNode;
+	/** Ids das linhas expandidas; o estado é do consumidor, como seleção e colunas. */
+	expandedIds?: readonly string[];
+	/** Habilita a coluna de expansão. Recebe a lista completa de ids expandidos. */
+	onExpandedChange?: (ids: string[]) => void;
+	/** Quando `false`, a linha não ganha botão de expansão nem detalhe. Padrão: `true`. */
+	isRowExpandable?: (row: Row) => boolean;
 }
 
 const emptyIds: readonly string[] = [];
@@ -219,6 +246,27 @@ function StaticRow({ children, rowIndex }: { children: ReactNode; rowIndex?: num
 		<AdsTableRow aria-rowindex={rowIndex} interactive={false}>
 			{children}
 		</AdsTableRow>
+	);
+}
+
+function ExpandIndicator({ expanded }: { expanded: boolean }) {
+	return (
+		<svg
+			aria-hidden="true"
+			className="ads-smart-table-expand-icon"
+			data-expanded={expanded ? '' : undefined}
+			fill="none"
+			focusable="false"
+			height="16"
+			stroke="currentColor"
+			strokeLinecap="round"
+			strokeLinejoin="round"
+			strokeWidth="2"
+			viewBox="0 0 24 24"
+			width="16"
+		>
+			<path d="m9 6 6 6-6 6" />
+		</svg>
 	);
 }
 
@@ -280,6 +328,10 @@ export function AdsSmartTable<Row>({
 	columnWidths = emptyWidths,
 	onColumnWidthsChange,
 	onExport,
+	renderExpandedRow,
+	expandedIds = emptyIds,
+	onExpandedChange,
+	isRowExpandable,
 	...props
 }: AdsSmartTableProps<Row>) {
 	const adsContext = useAdsProviderState();
@@ -299,6 +351,9 @@ export function AdsSmartTable<Row>({
 	const hidden = new Set(hiddenColumnIds);
 	const visibleColumns = columns.filter((column) => !hidden.has(column.id));
 	const selectable = onSelectionChange !== undefined;
+	// Virtualização pressupõe altura fixa por linha; detalhe expandido tem altura livre.
+	const expandable = renderExpandedRow !== undefined && onExpandedChange !== undefined && !virtual;
+	const expanded = new Set(expandedIds);
 	const selected = new Set(selectedIds);
 	const hasError = error !== undefined && error !== false && error !== null;
 	const blocked = loading || hasError;
@@ -349,6 +404,13 @@ export function AdsSmartTable<Row>({
 		onSortChange(next);
 	};
 
+	const toggleExpanded = (id: string, open: boolean) => {
+		if (!onExpandedChange) return;
+		onExpandedChange(
+			open ? [...expandedIds.filter((x) => x !== id), id] : expandedIds.filter((x) => x !== id),
+		);
+	};
+
 	const toggleColumn = (id: string, visible: boolean) => {
 		if (!onHiddenColumnsChange) return;
 		onHiddenColumnsChange(
@@ -369,7 +431,7 @@ export function AdsSmartTable<Row>({
 	};
 
 	const selectedCount = selectedIds.length;
-	const colSpan = Math.max(1, visibleColumns.length + (selectable ? 1 : 0));
+	const colSpan = Math.max(1, visibleColumns.length + (selectable ? 1 : 0) + (expandable ? 1 : 0));
 	const showToolbar = selectable || onHiddenColumnsChange !== undefined || onExport !== undefined;
 	const hasTotal = totalItems !== undefined && Number.isSafeInteger(totalItems) && totalItems >= 0;
 	const validPageSize = pageSize !== undefined && Number.isSafeInteger(pageSize) && pageSize > 0;
@@ -444,52 +506,88 @@ export function AdsSmartTable<Row>({
 		const { enabled, id, row } = pageRows[index]!;
 		const isSelected = selected.has(id);
 		const rowLabel = getRowLabel ? getRowLabel(row) : id;
+		const canExpand = expandable && (isRowExpandable ? isRowExpandable(row) : true);
+		const isExpanded = canExpand && expanded.has(id);
+		const detailId = `${baseId}-detail-${index}`;
 		return (
-			<AdsTableRow
-				aria-rowindex={virtual ? index + 2 : undefined}
-				data-row-id={virtual ? id : undefined}
-				data-stripe={striped && virtual ? (index % 2 === 1 ? 'even' : 'odd') : undefined}
-				data-selected={isSelected ? '' : undefined}
-				key={id}
-				style={virtual ? { ...virtualRowStyle, height: virtual.rowHeight } : undefined}
-			>
-				{selectable ? (
-					<AdsTableCell className="ads-smart-table-select-cell">
-						{selectionMode === 'multiple' ? (
-							<AdsCheckbox
-								aria-label={labels.selectRow(rowLabel)}
-								checked={isSelected}
-								disabled={!enabled}
-								onChange={(event) => toggleRow(id, event.target.checked)}
-							/>
-						) : (
-							<AdsRadio
-								aria-label={labels.selectRow(rowLabel)}
-								checked={isSelected}
-								disabled={!enabled}
-								name={`${baseId}-selection`}
-								onChange={(event) => toggleRow(id, event.target.checked)}
-							/>
-						)}
-					</AdsTableCell>
-				) : null}
-				{visibleColumns.map((column) => {
-					const width = widthFor(column);
-					return (
-						<AdsTableCell
-							align={column.align ?? 'start'}
-							className={classNames(
-								column.cellClassName,
-								width !== undefined && 'ads-smart-table-fixed-width',
-							)}
-							key={column.id}
-							style={widthStyle(width)}
-						>
-							{column.cell(row, index)}
+			<Fragment key={id}>
+				<AdsTableRow
+					aria-rowindex={virtual ? index + 2 : undefined}
+					data-row-id={virtual ? id : undefined}
+					data-stripe={
+						striped && (virtual || expandable) ? (index % 2 === 1 ? 'even' : 'odd') : undefined
+					}
+					data-selected={isSelected ? '' : undefined}
+					style={virtual ? { ...virtualRowStyle, height: virtual.rowHeight } : undefined}
+				>
+					{expandable ? (
+						<AdsTableCell className="ads-smart-table-expand-cell">
+							{canExpand ? (
+								<button
+									aria-controls={detailId}
+									aria-expanded={isExpanded}
+									aria-label={
+										isExpanded ? labels.collapseRow(rowLabel) : labels.expandRow(rowLabel)
+									}
+									className="ads-smart-table-expand"
+									onClick={() => toggleExpanded(id, !isExpanded)}
+									type="button"
+								>
+									<ExpandIndicator expanded={isExpanded} />
+								</button>
+							) : null}
 						</AdsTableCell>
-					);
-				})}
-			</AdsTableRow>
+					) : null}
+					{selectable ? (
+						<AdsTableCell className="ads-smart-table-select-cell">
+							{selectionMode === 'multiple' ? (
+								<AdsCheckbox
+									aria-label={labels.selectRow(rowLabel)}
+									checked={isSelected}
+									disabled={!enabled}
+									onChange={(event) => toggleRow(id, event.target.checked)}
+								/>
+							) : (
+								<AdsRadio
+									aria-label={labels.selectRow(rowLabel)}
+									checked={isSelected}
+									disabled={!enabled}
+									name={`${baseId}-selection`}
+									onChange={(event) => toggleRow(id, event.target.checked)}
+								/>
+							)}
+						</AdsTableCell>
+					) : null}
+					{visibleColumns.map((column) => {
+						const width = widthFor(column);
+						return (
+							<AdsTableCell
+								align={column.align ?? 'start'}
+								className={classNames(
+									column.cellClassName,
+									width !== undefined && 'ads-smart-table-fixed-width',
+								)}
+								key={column.id}
+								style={widthStyle(width)}
+							>
+								{column.cell(row, index)}
+							</AdsTableCell>
+						);
+					})}
+				</AdsTableRow>
+				{isExpanded ? (
+					<AdsTableRow
+						className="ads-smart-table-detail-row"
+						data-stripe="odd"
+						id={detailId}
+						interactive={false}
+					>
+						<AdsTableCell className="ads-smart-table-detail-cell" colSpan={colSpan}>
+							{renderExpandedRow!(row, index)}
+						</AdsTableCell>
+					</AdsTableRow>
+				) : null}
+			</Fragment>
 		);
 	};
 
@@ -578,6 +676,11 @@ export function AdsSmartTable<Row>({
 				</AdsTableCaption>
 				<AdsTableHead>
 					<StaticRow {...(virtual && { rowIndex: 1 })}>
+						{expandable ? (
+							<AdsTableHeader className="ads-smart-table-expand-cell">
+								<span className="ads-smart-table-visually-hidden">{labels.expandColumn}</span>
+							</AdsTableHeader>
+						) : null}
 						{selectable ? (
 							<AdsTableHeader className="ads-smart-table-select-cell">
 								{selectionMode === 'multiple' ? (
@@ -714,6 +817,30 @@ export function AdsSmartTable<Row>({
 						pageRows.map((_, index) => renderRow(index))
 					)}
 				</AdsTableBody>
+				{showsRows && visibleColumns.some((column) => column.footer !== undefined) ? (
+					<tfoot className="ads-smart-table-foot">
+						<StaticRow>
+							{expandable ? <AdsTableCell className="ads-smart-table-expand-cell" /> : null}
+							{selectable ? <AdsTableCell className="ads-smart-table-select-cell" /> : null}
+							{visibleColumns.map((column) => {
+								const width = widthFor(column);
+								return (
+									<AdsTableCell
+										align={column.align ?? 'start'}
+										className={classNames(
+											'ads-smart-table-foot-cell',
+											width !== undefined && 'ads-smart-table-fixed-width',
+										)}
+										key={column.id}
+										style={widthStyle(width)}
+									>
+										{column.footer}
+									</AdsTableCell>
+								);
+							})}
+						</StaticRow>
+					</tfoot>
+				) : null}
 			</AdsTable>
 			{pagination ? (
 				<div className="ads-smart-table-pagination">

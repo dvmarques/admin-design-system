@@ -927,6 +927,80 @@
 		white-space: nowrap;
 	}
 
+	/* Coluna de expansão: mesma largura mínima da seleção, botão quadrado de 2rem. */
+	.ads-smart-table-expand-cell {
+		width: 1px;
+		white-space: nowrap;
+	}
+
+	.ads-smart-table-expand {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 2rem;
+		height: 2rem;
+		border: 0;
+		border-radius: var(--ads-radius-md);
+		background: transparent;
+		padding: 0;
+		color: var(--ads-color-text-muted);
+		cursor: pointer;
+	}
+
+	.ads-smart-table-expand:hover {
+		background-color: var(--ads-color-surface-hover);
+		color: var(--ads-color-text);
+	}
+
+	.ads-smart-table-expand:focus-visible {
+		outline: 2px solid var(--ads-color-focus-ring);
+		outline-offset: 2px;
+	}
+
+	.ads-smart-table-expand-icon {
+		flex-shrink: 0;
+		transition: transform var(--ads-motion-fast);
+	}
+
+	.ads-smart-table-expand-icon[data-expanded] {
+		transform: rotate(90deg);
+	}
+
+	@media (forced-colors: active) {
+		.ads-smart-table-expand {
+			color: ButtonText;
+		}
+	}
+
+	/* Detalhe expandido: fora das listras e do hover, com fundo próprio de tokens. */
+	.ads-smart-table-detail-row {
+		background-color: var(--ads-color-surface-muted);
+	}
+
+	.ads-smart-table-detail-cell {
+		white-space: normal;
+	}
+
+	/* Rodapé de totais: separador forte e peso de total, sem hover. */
+	.ads-smart-table-foot .ads-table-row {
+		border-top: 2px solid var(--ads-color-border);
+		background-color: var(--ads-color-surface-muted);
+	}
+
+	.ads-smart-table-foot-cell {
+		font-weight: 600;
+		color: var(--ads-color-text);
+	}
+
+	/* Na virtualização o rodapé acompanha o cabeçalho fixo, preso à base da região. */
+	.ads-smart-table[data-virtualized] .ads-smart-table-foot td {
+		position: sticky;
+		bottom: 0;
+		z-index: 1;
+		background-color: var(--ads-color-surface-muted);
+		box-shadow: inset 0 1px 0 var(--ads-color-border);
+	}
+
 	.ads-smart-table .ads-table-row[data-selected] {
 		background-color: var(--ads-color-surface-muted);
 		box-shadow: inset 3px 0 0 var(--ads-color-primary);

@@ -5,6 +5,7 @@
 - [x] 1.3 Recentes em memória (dedupe, teto `maxRecents`, par controlado `recentIds`/`onRecentIdsChange`, sem persistência automática)
 - [x] 1.4 Teclado combobox/listbox: foco na busca, `aria-activedescendant`, setas com ciclo pulando desabilitados, Home/End, PageUp/PageDown, Enter, Escape/backdrop com retorno de foco e hover sincronizado
 - [x] 1.5 Integração opt-in no `AdsAdminShell` (prop `commandPalette`, atalho Ctrl+K/Cmd+K desligável, `AdsAdminShell.CommandPalette`) e labels `commandPalette` via `AdsProvider`/prop local
+- [x] 1.7 Correções de revisão: seleção de item só com `href` em caminho único (callbacks uma vez), listbox montada no estado vazio, ids DOM sem colisão para pontuação e recentes controlados normalizados antes do teto
 - [x] 1.6 Testes de filtro, recentes, teclado, seleção (href/handlers/desabilitado), atalho opt-in, shell sem a prop, labels/provider, temas e axe
 
 ## 2. Demonstração, documentação e testes

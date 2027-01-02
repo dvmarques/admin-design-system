@@ -9,6 +9,11 @@ O sistema SHALL disponibilizar `AdsCommandPalette` em `@dvmarques/admin-ds-admin
 - **WHEN** a paleta está aberta, a pessoa filtra por parte do nome de uma rota e pressiona Enter no item ativo
 - **THEN** o `onSelect` correspondente é chamado, a paleta fecha e o foco retorna ao elemento que a abriu
 
+#### Scenario: Item só com href selecionado uma vez
+
+- **WHEN** a pessoa pressiona Enter ou clica num item com `href` e sem handlers
+- **THEN** a navegação pelo link nativo acontece e cada callback de seleção, recentes e fechamento é chamado exatamente uma vez
+
 #### Scenario: Item desabilitado
 
 - **WHEN** um item está desabilitado
@@ -26,11 +31,16 @@ A busca MUST filtrar os itens sem distinguir acentos nem caixa, casando todos os
 #### Scenario: Nenhum resultado
 
 - **WHEN** a busca não casa com nenhum item
-- **THEN** a paleta exibe o texto de estado vazio e Enter não seleciona nada
+- **THEN** a paleta exibe o texto de estado vazio fora da listbox, que segue montada e referenciada por `aria-controls` com `aria-expanded`, e Enter não seleciona nada
 
 ### Requirement: Recentes em memória
 
 Sem texto de busca, o sistema MUST exibir primeiro os itens selecionados recentemente (mais recente primeiro, sem duplicar, até `maxRecents`), seguidos dos grupos. Recentes MUST viver apenas em memória, sem persistência automática; `recentIds`/`onRecentIdsChange` MUST permitir ao consumidor controlar a lista. Recente sem item correspondente nos grupos MUST ser ignorado sem erro.
+
+#### Scenario: Recentes controlados com duplicatas
+
+- **WHEN** `recentIds` traz duplicatas, ids ausentes ou desabilitados
+- **THEN** a lista é normalizada antes do teto, sem opções repetidas e sem gastar vaga do `maxRecents`
 
 #### Scenario: Reabrir após selecionar
 

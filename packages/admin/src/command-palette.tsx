@@ -262,7 +262,12 @@ function PaletteContent({ hasHandlers, labels, onSelectItem, sections }: Palette
 	);
 	const enabled = flat.filter(({ item }) => !item.disabled);
 	const active = enabled.find(({ key }) => key === activeKey) ?? enabled[0] ?? null;
-	const optionId = (key: string) => `${listId}-option-${key.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
+	// Codificação injetiva: '-' vira '--' e qualquer outro caractere fora de [a-zA-Z0-9_]
+	// vira '-u<hex>-', então ids como 'rota/a' e 'rota-a' nunca colidem no DOM.
+	const optionId = (key: string) =>
+		`${listId}-option-${key.replace(/[^a-zA-Z0-9_]/g, (char) =>
+			char === '-' ? '--' : `-u${char.codePointAt(0)?.toString(16)}-`,
+		)}`;
 
 	const activeKeyForScroll = active?.key;
 	useEffect(() => {
@@ -340,74 +345,72 @@ function PaletteContent({ hasHandlers, labels, onSelectItem, sections }: Palette
 			<p aria-live="polite" className="ads-command-palette-visually-hidden">
 				{labels.results(flat.length)}
 			</p>
-			{flat.length === 0 ? (
-				<p className="ads-command-palette-empty">{labels.empty}</p>
-			) : (
-				<div
-					aria-label={labels.title}
-					className="ads-command-palette-list"
-					id={listId}
-					role="listbox"
-				>
-					{visibleSections.map((section) => {
-						const headingId = `${listId}-group-${section.key}`;
-						return (
-							<div
-								aria-labelledby={section.label ? headingId : undefined}
-								className="ads-command-palette-group"
-								key={section.key}
-								role={section.label ? 'group' : undefined}
-							>
-								{section.label ? (
-									<p className="ads-command-palette-group-label" id={headingId}>
-										{section.label}
-									</p>
-								) : null}
-								{section.items.map((item) => {
-									const key = `${section.key}:${item.id}`;
-									const isActive = active?.key === key;
-									const content = (
-										<>
-											{item.icon ? (
-												<span aria-hidden="true" className="ads-command-palette-item-icon">
-													{item.icon}
+			{/* A listbox fica montada mesmo vazia: aria-expanded/aria-controls sempre apontam para ela. */}
+			<div
+				aria-label={labels.title}
+				className="ads-command-palette-list"
+				id={listId}
+				role="listbox"
+			>
+				{visibleSections.map((section) => {
+					const headingId = `${listId}-group-${section.key}`;
+					return (
+						<div
+							aria-labelledby={section.label ? headingId : undefined}
+							className="ads-command-palette-group"
+							key={section.key}
+							role={section.label ? 'group' : undefined}
+						>
+							{section.label ? (
+								<p className="ads-command-palette-group-label" id={headingId}>
+									{section.label}
+								</p>
+							) : null}
+							{section.items.map((item) => {
+								const key = `${section.key}:${item.id}`;
+								const isActive = active?.key === key;
+								const content = (
+									<>
+										{item.icon ? (
+											<span aria-hidden="true" className="ads-command-palette-item-icon">
+												{item.icon}
+											</span>
+										) : null}
+										<span className="ads-command-palette-item-text">
+											<span className="ads-command-palette-item-label">{item.label}</span>
+											{item.description ? (
+												<span className="ads-command-palette-item-description">
+													{item.description}
 												</span>
 											) : null}
-											<span className="ads-command-palette-item-text">
-												<span className="ads-command-palette-item-label">{item.label}</span>
-												{item.description ? (
-													<span className="ads-command-palette-item-description">
-														{item.description}
-													</span>
-												) : null}
-											</span>
-											{item.href ? (
-												<span className="ads-command-palette-item-href">{item.href}</span>
-											) : null}
-										</>
-									);
-									return (
-										<PaletteOption
-											active={isActive}
-											anchorRefs={anchorRefs}
-											hasHandlers={hasHandlers(item)}
-											id={optionId(key)}
-											item={item}
-											key={key}
-											onActivate={() => setActiveKey(key)}
-											onSelect={() => onSelectItem(item, null)}
-											optionKey={key}
-											optionRefs={optionRefs}
-										>
-											{content}
-										</PaletteOption>
-									);
-								})}
-							</div>
-						);
-					})}
-				</div>
-			)}
+										</span>
+										{item.href ? (
+											<span className="ads-command-palette-item-href">{item.href}</span>
+										) : null}
+									</>
+								);
+								return (
+									<PaletteOption
+										active={isActive}
+										anchorRefs={anchorRefs}
+										hasHandlers={hasHandlers(item)}
+										id={optionId(key)}
+										item={item}
+										key={key}
+										onActivate={() => setActiveKey(key)}
+										onSelect={() => onSelectItem(item, null)}
+										optionKey={key}
+										optionRefs={optionRefs}
+									>
+										{content}
+									</PaletteOption>
+								);
+							})}
+						</div>
+					);
+				})}
+			</div>
+			{flat.length === 0 ? <p className="ads-command-palette-empty">{labels.empty}</p> : null}
 			<p aria-hidden="true" className="ads-command-palette-hint">
 				{labels.hint}
 			</p>
@@ -446,10 +449,12 @@ export function AdsCommandPalette({
 		const byId = new Map<string, AdsCommandPaletteItem>();
 		for (const group of groups) for (const item of group.items) byId.set(item.id, item);
 		for (const item of actions ?? []) byId.set(item.id, item);
-		const recentItems = recentIds
-			.slice(0, recentLimit)
+		// Normaliza a lista inteira antes do teto: duplicatas, ausentes e desabilitados
+		// (mesmo vindos de recentIds controlados) não ocupam vaga nem geram opções repetidas.
+		const recentItems = [...new Set(recentIds)]
 			.map((id) => byId.get(id))
-			.filter((item): item is AdsCommandPaletteItem => item != null && !item.disabled);
+			.filter((item): item is AdsCommandPaletteItem => item != null && !item.disabled)
+			.slice(0, recentLimit);
 		return [
 			...(recentItems.length > 0
 				? [{ key: 'recent', label: labels.recent, items: recentItems, recentOnly: true }]
@@ -469,7 +474,13 @@ export function AdsCommandPalette({
 
 	const selectItem = (item: AdsCommandPaletteItem, anchor: HTMLAnchorElement | null) => {
 		if (item.disabled) return;
-		const nextRecentIds = [item.id, ...recentIds.filter((id) => id !== item.id)].slice(
+		// Enter num item só com href: caminho único pelo clique nativo do link, cujo onClick
+		// volta para cá sem âncora e seleciona uma vez só (callbacks e navegação).
+		if (anchor && !hasHandlers(item)) {
+			anchor.click();
+			return;
+		}
+		const nextRecentIds = [item.id, ...new Set(recentIds.filter((id) => id !== item.id))].slice(
 			0,
 			recentLimit,
 		);
@@ -478,8 +489,6 @@ export function AdsCommandPalette({
 		item.onSelect?.();
 		onSelect?.(item);
 		onOpenChange(false);
-		// Enter num item só com href: dispara o link nativo (clique já navega pelo próprio clique).
-		if (anchor && !hasHandlers(item)) anchor.click();
 	};
 
 	return (

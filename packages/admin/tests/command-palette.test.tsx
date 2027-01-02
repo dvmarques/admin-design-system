@@ -83,6 +83,12 @@ describe('AdsCommandPalette', () => {
 		await user.clear(search);
 		await user.type(search, 'navegacao novo');
 		expect(screen.getByText('Nenhum resultado para a busca.')).toBeInTheDocument();
+		// Estado vazio: a listbox segue montada e o combobox aponta para ela.
+		const listbox = screen.getByRole('listbox', { name: 'Buscar comandos' });
+		expect(search).toHaveAttribute('aria-expanded', 'true');
+		expect(search).toHaveAttribute('aria-controls', listbox.id);
+		expect(search).not.toHaveAttribute('aria-activedescendant');
+		expect(screen.queryByRole('option')).not.toBeInTheDocument();
 		await user.keyboard('{Enter}');
 		expect(screen.getByRole('combobox', { name: 'Buscar comandos' })).toBeInTheDocument();
 	});
@@ -151,15 +157,61 @@ describe('AdsCommandPalette', () => {
 		);
 	});
 
-	it('item só com href navega pelo link nativo no clique e no Enter', async () => {
+	it('item só com href: Enter e clique selecionam exatamente uma vez cada', async () => {
 		const user = userEvent.setup();
-		render(<AdsCommandPalette groups={groups} onOpenChange={() => {}} open />);
+		const onOpenChange = vi.fn();
+		const onRecentIdsChange = vi.fn();
+		render(
+			<AdsCommandPalette
+				groups={groups}
+				onOpenChange={onOpenChange}
+				onRecentIdsChange={onRecentIdsChange}
+				open
+			/>,
+		);
 		const link = screen.getByRole('option', { name: /Clientes/ });
 		expect(link).toHaveAttribute('href', '/clientes');
 		const click = vi.fn((event: MouseEvent) => event.preventDefault());
 		link.addEventListener('click', click);
+		await waitFor(() =>
+			expect(screen.getByRole('combobox', { name: 'Buscar comandos' })).toHaveFocus(),
+		);
 		await user.keyboard('{Enter}');
-		expect(click).toHaveBeenCalled();
+		expect(click).toHaveBeenCalledTimes(1);
+		expect(onRecentIdsChange).toHaveBeenCalledTimes(1);
+		expect(onRecentIdsChange).toHaveBeenCalledWith(['clientes']);
+		expect(onOpenChange).toHaveBeenCalledTimes(1);
+		expect(onOpenChange).toHaveBeenCalledWith(false);
+		await user.click(link);
+		expect(click).toHaveBeenCalledTimes(2);
+		expect(onRecentIdsChange).toHaveBeenCalledTimes(2);
+		expect(onOpenChange).toHaveBeenCalledTimes(2);
+	});
+
+	it('ids com pontuação não colidem no DOM nem no aria-activedescendant', async () => {
+		const user = userEvent.setup();
+		render(
+			<AdsCommandPalette
+				groups={[
+					{
+						items: [
+							{ id: 'rota/a', label: 'Rota barra', href: '/rota-a' },
+							{ id: 'rota-a', label: 'Rota hífen', href: '/rota/a' },
+						],
+					},
+				]}
+				onOpenChange={() => {}}
+				open
+			/>,
+		);
+		const search = screen.getByRole('combobox', { name: 'Buscar comandos' });
+		const barra = screen.getByRole('option', { name: /Rota barra/ });
+		const hifen = screen.getByRole('option', { name: /Rota hífen/ });
+		expect(barra.id).not.toBe(hifen.id);
+		expect(search).toHaveAttribute('aria-activedescendant', barra.id);
+		await waitFor(() => expect(search).toHaveFocus());
+		await user.keyboard('{ArrowDown}');
+		expect(search).toHaveAttribute('aria-activedescendant', hifen.id);
 	});
 
 	it('recentes controlados: recentIds manda e onRecentIdsChange avisa', async () => {
@@ -181,6 +233,26 @@ describe('AdsCommandPalette', () => {
 		);
 		await user.keyboard('{ArrowDown}{Enter}');
 		expect(onRecentIdsChange).toHaveBeenCalledWith(['clientes', 'novo-cliente', 'inexistente']);
+	});
+
+	it('recentes controlados com duplicatas são normalizados antes do teto', () => {
+		render(
+			<AdsCommandPalette
+				groups={groups}
+				maxRecents={3}
+				onOpenChange={() => {}}
+				open
+				recentIds={['clientes', 'clientes', 'inexistente', 'relatorios', 'novo-cliente', 'config']}
+			/>,
+		);
+		const recent = screen.getByRole('group', { name: 'Recentes' });
+		const options = [...recent.querySelectorAll('[role="option"]')];
+		expect(options.map((option) => option.textContent)).toEqual([
+			expect.stringContaining('Clientes'),
+			expect.stringContaining('Novo cliente'),
+			expect.stringContaining('Configurações'),
+		]);
+		expect(new Set(options.map((option) => option.id)).size).toBe(options.length);
 	});
 
 	it('atalho só com opt-in e ignorado em campo de edição com a paleta fechada', async () => {
@@ -222,12 +294,14 @@ describe('AdsCommandPalette', () => {
 		expect(screen.getByRole('group', { name: 'Usados' })).toBeInTheDocument();
 	});
 
-	it('sem violações axe com a paleta aberta', async () => {
+	it('sem violações axe com a paleta aberta e no estado vazio', async () => {
+		const user = userEvent.setup();
 		render(<AdsCommandPalette actions={actions} groups={groups} onOpenChange={() => {}} open />);
-		const results = await axe.run(document.body, {
-			rules: { 'color-contrast': { enabled: false } },
-		});
-		expect(results.violations).toEqual([]);
+		const axeOptions = { rules: { 'color-contrast': { enabled: false } } };
+		expect((await axe.run(document.body, axeOptions)).violations).toEqual([]);
+		await user.type(screen.getByRole('combobox', { name: 'Buscar comandos' }), 'nada-aqui');
+		expect(screen.getByText('Nenhum resultado para a busca.')).toBeInTheDocument();
+		expect((await axe.run(document.body, axeOptions)).violations).toEqual([]);
 	});
 });
 

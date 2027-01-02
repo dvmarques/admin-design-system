@@ -8,6 +8,11 @@ import {
 	type AdsAdminShellSidebarToggleProps,
 } from './admin-shell-navigation.js';
 import { AdminShellBreadcrumb } from './admin-shell-breadcrumb.js';
+import {
+	AdsAdminShellCommandPalette,
+	AdsCommandPalette,
+	type AdsAdminShellCommandPaletteProps,
+} from './command-palette.js';
 import { AdsAdminShellStateProvider, type AdsAdminShellStateProps } from './admin-shell-state.js';
 import { classNames } from './class-names.js';
 import {
@@ -21,11 +26,19 @@ export interface AdsAdminShellProps
 	extends HTMLAttributes<HTMLDivElement>, Omit<AdsAdminShellStateProps, 'children'> {
 	/** Optional layout aligning Sidebar.header with the main header on desktop. */
 	layout?: 'standard' | 'sidebar-header';
+	/**
+	 * Paleta de comandos (Ctrl+K) integrada ao shell, alimentada pela navegação estruturada do
+	 * consumidor. Informar a prop é o opt-in: o shell gerencia abertura/recentes e registra o
+	 * atalho (desligável com `shortcut={false}` dentro da configuração). Sem a prop, nenhum
+	 * listener global é instalado.
+	 */
+	commandPalette?: AdsAdminShellCommandPaletteProps | undefined;
 }
 
 function AdsAdminShellRoot({
 	children,
 	className,
+	commandPalette,
 	layout = 'standard',
 	collapsed,
 	defaultCollapsed,
@@ -53,6 +66,7 @@ function AdsAdminShellRoot({
 				onMobileOpenChange={onMobileOpenChange}
 			>
 				{children}
+				{commandPalette ? <AdsAdminShellCommandPalette {...commandPalette} /> : null}
 			</AdsAdminShellStateProvider>
 		</div>
 	);
@@ -151,8 +165,10 @@ export const AdsAdminShell = Object.assign(AdsAdminShellRoot, {
 	NavigationSection: AdsAdminShellNavigationSection,
 	NavigationGroup: AdsAdminShellNavigationGroup,
 	NavigationItem: AdsAdminShellNavigationItem,
+	CommandPalette: AdsCommandPalette,
 });
 
+export type { AdsAdminShellCommandPaletteProps } from './command-palette.js';
 export type {
 	AdsAdminShellNavigationTriggerProps,
 	AdsAdminShellSidebarProps,

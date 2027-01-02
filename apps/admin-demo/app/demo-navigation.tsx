@@ -51,7 +51,11 @@ const componentGroups: NavigationGroup[] = Object.entries(categoryIcons).map(([l
 	items: catalogItems(catalogEntries.filter((entry) => entry.group === label)),
 }));
 const adminCategories = [
-	{ label: 'Layout e dashboard', icon: { initials: 'La' }, demos: ['AdminShell', 'Dashboard'] },
+	{
+		label: 'Layout e dashboard',
+		icon: { initials: 'La' },
+		demos: ['AdminShell', 'CommandPalette', 'Dashboard'],
+	},
 	{
 		label: 'Tabelas e filtros',
 		icon: { initials: 'Ta' },

@@ -98,6 +98,7 @@ import {
 	AdsFilterBar,
 	AdsSmartTable,
 	AdsBulkActionBar,
+	AdsCommandPalette,
 	AdsConfirmDialog,
 	AdsListFlow,
 	AdsStepForm,
@@ -1202,6 +1203,41 @@ export function ConfirmDialogDemo() {
 					<AdsInput />
 				</AdsField>
 			</AdsConfirmDialog>
+			<p role="status">{message}</p>
+		</>
+	);
+}
+
+export function CommandPaletteDemo() {
+	const [open, setOpen] = useState(false);
+	const [message, setMessage] = useState('');
+	return (
+		<>
+			{/* Sem `shortcut` aqui: o Ctrl+K da página já é da paleta do shell do demo. */}
+			<AdsButton onClick={() => setOpen(true)}>Abrir paleta</AdsButton>
+			<AdsCommandPalette
+				actions={[
+					{ id: 'exportar', label: 'Exportar CSV', description: 'Baixa a listagem atual' },
+					{ id: 'arquivar', label: 'Arquivar selecionados', disabled: true },
+				]}
+				groups={[
+					{
+						label: 'Navegação',
+						items: [
+							{ id: 'clientes', label: 'Clientes', href: '/clientes', keywords: ['cadastro'] },
+							{ id: 'configuracoes', label: 'Configurações', href: '/preferencias' },
+							{ id: 'relatorios', label: 'Relatórios', description: 'Exportações agendadas' },
+						],
+					},
+					{
+						label: 'Cadastros',
+						items: [{ id: 'novo-cliente', label: 'Novo cliente', href: '/clientes/novo' }],
+					},
+				]}
+				onOpenChange={setOpen}
+				onSelect={(item) => setMessage(`Selecionado: ${item.label}`)}
+				open={open}
+			/>
 			<p role="status">{message}</p>
 		</>
 	);
@@ -2893,6 +2929,7 @@ export const catalogDemos = {
 	Dialog: DialogDemo,
 	Drawer: DrawerDemo,
 	ConfirmDialog: ConfirmDialogDemo,
+	CommandPalette: CommandPaletteDemo,
 	Popover: PopoverDemo,
 	Tooltip: TooltipDemo,
 	Toast: ToastDemo,

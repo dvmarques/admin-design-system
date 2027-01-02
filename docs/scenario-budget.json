@@ -12,16 +12,16 @@
 		"bytes": 34750,
 		"gzipBytes": 12450,
 		"cssFiles": ["packages/tokens/dist/tokens.css", "packages/components/dist/styles.css"],
-		"cssBytes": 65500,
-		"cssGzipBytes": 11500
+		"cssBytes": 68050,
+		"cssGzipBytes": 12150
 	},
 	"masked-input-public": {
 		"entry": "scripts/scenarios/masked-input.mjs",
 		"bytes": 74100,
 		"gzipBytes": 20900,
 		"cssFiles": ["packages/tokens/dist/tokens.css", "packages/components/dist/styles.css"],
-		"cssBytes": 65500,
-		"cssGzipBytes": 11500
+		"cssBytes": 68050,
+		"cssGzipBytes": 12150
 	},
 	"highlighted-code-public": {
 		"entry": "scripts/scenarios/highlighted-code.mjs",
@@ -40,7 +40,7 @@
 			"packages/components/dist/styles.css",
 			"packages/admin/dist/styles.css"
 		],
-		"cssBytes": 114950,
-		"cssGzipBytes": 17850
+		"cssBytes": 118350,
+		"cssGzipBytes": 18400
 	}
 }

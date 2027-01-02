@@ -120,6 +120,10 @@ Todos os links abaixo abrem exemplos executáveis. As famílias compartilham com
 | `AdsCardHeader`             | Dados       | `/catalogo/card-header`              | `data-display.stories.tsx`                                          |
 | `AdsList`                   | Dados       | `/catalogo/list`                     | `admin-flows.stories.tsx`, `data-display.stories.tsx`               |
 | `AdsListItem`               | Dados       | `/catalogo/list-item`                | `data-display.stories.tsx`                                          |
+| `AdsDescriptionList`        | Dados       | `/catalogo/description-list`         | `detail.stories.tsx`                                                |
+| `AdsDescriptionItem`        | Dados       | `/catalogo/description-item`         | `detail.stories.tsx`                                                |
+| `AdsTimeline`               | Dados       | `/catalogo/timeline`                 | `detail.stories.tsx`                                                |
+| `AdsTimelineItem`           | Dados       | `/catalogo/timeline-item`            | `detail.stories.tsx`                                                |
 | `AdsAdminShell`             | Admin       | `/catalogo/admin-shell`              | `admin-shell.stories.tsx`                                           |
 | `AdsCommandPalette`         | Admin       | `/catalogo/command-palette`          | `command-palette.stories.tsx`                                       |
 | `AdsDashboardGrid`          | Admin       | `/catalogo/dashboard-grid`           | `dashboard.stories.tsx`                                             |

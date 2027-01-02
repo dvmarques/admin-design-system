@@ -2585,3 +2585,42 @@ Em React 19, use `<button type="reset">` (ou `AdsButton type="reset"`) e `form.r
 - Não há reset automático de estados de aplicação fora do formulário. Para reset cancelado, a aplicação também deve evitar alterações de estado no próprio handler.
 
 Exemplo integrado: [matriz de reset no Demo](https://dvmarques.github.io/admin-design-system/reset-form/) e story **Forms/Form controls → Native Reset**.
+
+## Página de detalhe: AdsDescriptionList e AdsTimeline
+
+Para ver um registro, componha `AdsDescriptionList`/`AdsDescriptionItem` (pares
+rótulo/valor com semântica `dl`/`dt`/`dd`, `columns` de 1 a 3 em telas largas,
+`fullWidth`, descrição auxiliar, ações por item e `emptyValue` para valor ausente) com
+`AdsTimeline`/`AdsTimelineItem` (atividade/auditoria como lista ordenada, com avatar do
+ator, badge, carimbo `timestamp` + `dateTime` semântico e ações por evento). Os dois
+aceitam `density` (`comfortable`/`compact`); sem a prop, herdam `data-density` de um
+ancestral. São Server Components: formatação de datas e textos são da aplicação, e não
+há labels novos no `AdsProvider`. Dê nome acessível às listas com `aria-label` ou
+`aria-labelledby`.
+
+```tsx
+import {
+	AdsBadge,
+	AdsDescriptionItem,
+	AdsDescriptionList,
+	AdsTimeline,
+	AdsTimelineItem,
+} from '@dvmarques/admin-ds-components';
+
+<AdsDescriptionList aria-label="Dados do cliente" columns={2}>
+	<AdsDescriptionItem label="Nome">Cliente Exemplo</AdsDescriptionItem>
+	<AdsDescriptionItem label="Status">
+		<AdsBadge variant="success">Ativo</AdsBadge>
+	</AdsDescriptionItem>
+	<AdsDescriptionItem label="Telefone" />
+</AdsDescriptionList>
+<AdsTimeline aria-label="Histórico do registro">
+	<AdsTimelineItem
+		actor={{ name: 'Maria Silva' }}
+		dateTime="2027-01-02T09:41:00-03:00"
+		timestamp="02/01/2027 às 09:41"
+		title="alterou o status"
+	/>
+	<AdsTimelineItem title="Registro criado" tone="primary" />
+</AdsTimeline>;
+```

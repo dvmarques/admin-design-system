@@ -2593,10 +2593,14 @@ rótulo/valor com semântica `dl`/`dt`/`dd`, `columns` de 1 a 3 em telas largas,
 `fullWidth`, descrição auxiliar, ações por item e `emptyValue` para valor ausente) com
 `AdsTimeline`/`AdsTimelineItem` (atividade/auditoria como lista ordenada, com avatar do
 ator, badge, carimbo `timestamp` + `dateTime` semântico e ações por evento). Os dois
-aceitam `density` (`comfortable`/`compact`); sem a prop, herdam `data-density` de um
-ancestral. São Server Components: formatação de datas e textos são da aplicação, e não
-há labels novos no `AdsProvider`. Dê nome acessível às listas com `aria-label` ou
-`aria-labelledby`.
+aceitam `density` (`comfortable`/`compact`); sem a prop, herdam `data-density` do
+ancestral mais próximo (um escopo `comfortable` dentro de um `compact` volta ao
+espaçamento confortável), e a prop local vence a herança. São Server Components:
+formatação de datas e textos são da aplicação, e não há labels novos no
+`AdsProvider`. Dê nome acessível às listas com `aria-label` ou `aria-labelledby`.
+O carimbo localizado (`timestamp`) só vira `time` semântico com `dateTime` (valor de
+máquina, por exemplo ISO 8601) informado junto; sem `dateTime`, é texto comum, para
+nunca gerar valor de máquina inválido.
 
 ```tsx
 import {

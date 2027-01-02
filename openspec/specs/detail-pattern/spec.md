@@ -25,14 +25,34 @@ O sistema SHALL disponibilizar `AdsDescriptionList` e `AdsDescriptionItem` em `@
 - **WHEN** a lista está dentro de um ancestral com `data-density="compact"` e sem prop `density`
 - **THEN** o espaçamento compacto é aplicado; a prop local, quando informada, vence a herança
 
+#### Scenario: Densidade do ancestral mais próximo
+
+- **WHEN** escopos `data-density` estão aninhados (por exemplo `comfortable` dentro de `compact`) e a lista não informa `density`
+- **THEN** vale a densidade do ancestral mais próximo, nos dois componentes; a prop local continua vencendo
+
+#### Scenario: Ações em espaço estreito
+
+- **WHEN** um item tem valor longo e várias ações numa coluna estreita
+- **THEN** valor e ações refluem sem overflow horizontal
+
 ### Requirement: Timeline de atividade e auditoria acessível
 
-O sistema SHALL disponibilizar `AdsTimeline` e `AdsTimelineItem` como lista ordenada (`ol`/`li`) de eventos. Cada evento MUST aceitar título, descrição, carimbo de tempo semântico (`time` com `dateTime`), ator com avatar, badge, ícone ou ponto com tom como marcador, e ações próprias. O marcador MUST ser decorativo para leitores de tela. A timeline MUST aceitar as mesmas densidades da description list e ser Server Component.
+O sistema SHALL disponibilizar `AdsTimeline` e `AdsTimelineItem` como lista ordenada (`ol`/`li`) de eventos. Cada evento MUST aceitar título, descrição, carimbo de tempo (`timestamp` localizado com `dateTime` vira `time` semântico; sem `dateTime`, é texto comum), ator com avatar, badge, ícone ou ponto com tom como marcador, e ações próprias. O marcador MUST ser decorativo para leitores de tela. A timeline MUST aceitar as mesmas densidades da description list e ser Server Component.
 
 #### Scenario: Histórico de auditoria
 
 - **WHEN** a pessoa percorre o histórico de um registro
 - **THEN** os eventos são anunciados como itens de lista ordenada, com ator, ação e data legíveis
+
+#### Scenario: Carimbo localizado sem valor de máquina
+
+- **WHEN** um evento informa `timestamp` localizado sem `dateTime`
+- **THEN** o carimbo é texto comum, sem elemento `time` com valor de máquina inválido; com `dateTime`, o `time` carrega o valor informado
+
+#### Scenario: Ponto com tom em cores forçadas
+
+- **WHEN** o sistema está em `forced-colors: active`
+- **THEN** o ponto de qualquer tom usa cor de sistema, sem depender da cor do tom
 
 #### Scenario: Evento do sistema sem ator
 

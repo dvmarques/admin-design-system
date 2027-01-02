@@ -1063,17 +1063,23 @@ a.ads-link:focus-visible {
 	}
 }
 
-/* Página de detalhe: description list e timeline (issue #464). Só tokens. */
-.ads-description-list {
+/* Página de detalhe: description list e timeline (issue #464). Só tokens.
+   A densidade viaja em custom properties herdadas: o ancestral com
+   data-density mais próximo vence, e a prop local (data-density no próprio
+   componente) sobrescreve a herança. */
+[data-density='compact'] {
+	--ads-description-gap: 0.5rem;
+	--ads-timeline-gap: 0.875rem;
+}
+[data-density='comfortable'] {
 	--ads-description-gap: 1rem;
+	--ads-timeline-gap: 1.5rem;
+}
+.ads-description-list {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 	column-gap: 2rem;
 	margin: 0;
-}
-.ads-description-list[data-density='compact'],
-[data-density='compact'] .ads-description-list:not([data-density]) {
-	--ads-description-gap: 0.5rem;
 }
 @media (min-width: 48rem) {
 	.ads-description-list[data-columns='2'] {
@@ -1087,7 +1093,7 @@ a.ads-link:focus-visible {
 	display: grid;
 	gap: 0.25rem;
 	align-content: start;
-	padding-block: var(--ads-description-gap);
+	padding-block: var(--ads-description-gap, 1rem);
 	min-width: 0;
 }
 .ads-description-item[data-full-width] {
@@ -1107,9 +1113,10 @@ a.ads-link:focus-visible {
 }
 .ads-description-value {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: flex-start;
 	justify-content: space-between;
-	gap: 1rem;
+	gap: 0.5rem 1rem;
 	margin: 0;
 	color: var(--ads-color-text);
 	overflow-wrap: anywhere;
@@ -1123,29 +1130,36 @@ a.ads-link:focus-visible {
 	flex-wrap: wrap;
 	gap: 0.5rem;
 }
+.ads-description-value-content {
+	min-width: 0;
+}
 .ads-description-actions {
-	flex-shrink: 0;
+	flex-shrink: 1;
+	min-width: 0;
+	max-width: 100%;
+}
+.ads-description-actions > *,
+.ads-timeline-actions > * {
+	min-width: 0;
+	max-width: 100%;
+	overflow-wrap: anywhere;
+	white-space: normal;
 }
 .ads-description-description {
 	margin: 0;
 }
 
 .ads-timeline {
-	--ads-timeline-gap: 1.5rem;
 	display: grid;
 	margin: 0;
 	padding: 0;
 	list-style: none;
 }
-.ads-timeline[data-density='compact'],
-[data-density='compact'] .ads-timeline:not([data-density]) {
-	--ads-timeline-gap: 0.875rem;
-}
 .ads-timeline-item {
 	position: relative;
 	display: flex;
 	gap: 0.75rem;
-	padding-bottom: var(--ads-timeline-gap);
+	padding-bottom: var(--ads-timeline-gap, 1.5rem);
 	min-width: 0;
 }
 .ads-timeline-item:last-child {
@@ -1224,14 +1238,16 @@ a.ads-link:focus-visible {
 	.ads-description-list[data-divided] .ads-description-item {
 		border-bottom-color: CanvasText;
 	}
-	.ads-timeline-item:not(:last-child)::before,
-	.ads-timeline-dot {
+	.ads-timeline-item:not(:last-child)::before {
 		background: CanvasText;
 	}
 	.ads-timeline-icon {
 		border-color: CanvasText;
 	}
-	.ads-timeline-dot {
+	/* Especificidade igual à dos tons, depois deles: a cor de sistema vence
+	   mesmo com forced-color-adjust: none. */
+	.ads-timeline-marker[data-tone] .ads-timeline-dot {
+		background: CanvasText;
 		forced-color-adjust: none;
 	}
 }

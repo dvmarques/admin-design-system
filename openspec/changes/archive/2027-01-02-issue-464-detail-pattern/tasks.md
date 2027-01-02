@@ -4,6 +4,7 @@
 - [x] 1.2 `AdsTimeline`/`AdsTimelineItem`: lista ordenada, marcador avatar/ícone/ponto com tom, `time dateTime`, badge, ações, densidades e exports com tipos
 - [x] 1.3 CSS só com tokens, incluindo `forced-colors`, sem dependência nova
 - [x] 1.4 Testes de semântica, densidades, valor vazio, ações, marcador, temas e axe
+- [x] 1.5 Correções de revisão: densidade do ancestral mais próximo, ponto com tom em forced-colors, ações sem overflow em espaço estreito e carimbo localizado sem `dateTime` como texto comum, com regressões unitárias e E2E
 
 ## 2. Demonstração, documentação e testes
 

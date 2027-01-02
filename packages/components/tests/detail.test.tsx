@@ -138,6 +138,26 @@ describe('AdsTimeline', () => {
 		expect(onView).toHaveBeenCalledOnce();
 	});
 
+	it('renders a localized timestamp as plain text without dateTime', () => {
+		const { container } = render(
+			<AdsTimeline aria-label="Atividade">
+				<AdsTimelineItem timestamp="02/01/2027 às 09:41" title="Registro atualizado" />
+				<AdsTimelineItem
+					dateTime="2027-01-01T15:00:00-03:00"
+					timestamp="01/01/2027 às 15:00"
+					title="Registro criado"
+				/>
+			</AdsTimeline>,
+		);
+		const localized = screen.getByText('02/01/2027 às 09:41');
+		expect(localized.tagName).toBe('SPAN');
+		expect(localized).not.toHaveAttribute('datetime');
+		const semantic = screen.getByText('01/01/2027 às 15:00');
+		expect(semantic.tagName).toBe('TIME');
+		expect(semantic).toHaveAttribute('datetime', '2027-01-01T15:00:00-03:00');
+		expect(container.querySelectorAll('time')).toHaveLength(1);
+	});
+
 	it('derives avatar initials and accepts an explicit fallback', () => {
 		render(
 			<AdsTimeline aria-label="Atividade">

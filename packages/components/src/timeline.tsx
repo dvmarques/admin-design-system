@@ -40,9 +40,16 @@ export interface AdsTimelineItemProps extends Omit<HTMLAttributes<HTMLLIElement>
 	title: ReactNode;
 	/** Detalhe do evento, por exemplo o motivo ou o valor anterior. */
 	children?: ReactNode | undefined;
-	/** Carimbo legível, por exemplo "02/01/2027 às 09:41". Formatação é do consumidor. */
+	/**
+	 * Carimbo legível, por exemplo "02/01/2027 às 09:41". Formatação é do consumidor.
+	 * Com `dateTime`, vira `time` semântico; sem `dateTime`, é texto comum — um
+	 * carimbo localizado nunca vira valor de máquina inválido.
+	 */
 	timestamp?: ReactNode | undefined;
-	/** Valor de máquina do carimbo (`dateTime` do `time`), por exemplo ISO 8601. */
+	/**
+	 * Valor de máquina do carimbo (`dateTime` do `time`), por exemplo ISO 8601.
+	 * Informe junto de `timestamp` localizado para o carimbo ser semântico.
+	 */
 	dateTime?: string | undefined;
 	/** Quem fez a ação; o marcador vira o avatar e o nome aparece no título. */
 	actor?: AdsTimelineActor | undefined;
@@ -102,9 +109,13 @@ export function AdsTimelineItem({
 					</span>
 					{badge}
 					{timestamp ? (
-						<time className="ads-timeline-timestamp" dateTime={dateTime}>
-							{timestamp}
-						</time>
+						dateTime ? (
+							<time className="ads-timeline-timestamp" dateTime={dateTime}>
+								{timestamp}
+							</time>
+						) : (
+							<span className="ads-timeline-timestamp">{timestamp}</span>
+						)
 					) : null}
 				</div>
 				{children ? <div className="ads-timeline-description">{children}</div> : null}

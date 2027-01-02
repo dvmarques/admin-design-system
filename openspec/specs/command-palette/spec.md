@@ -46,7 +46,7 @@ Sem texto de busca, o sistema MUST exibir primeiro os itens selecionados recente
 #### Scenario: Recentes controlados com duplicatas
 
 - **WHEN** `recentIds` traz duplicatas, ids ausentes ou desabilitados
-- **THEN** a lista é normalizada antes do teto, sem opções repetidas e sem gastar vaga do `maxRecents`
+- **THEN** a lista é normalizada antes do teto, sem opções repetidas e sem gastar vaga do `maxRecents`, e a lista emitida na seleção também é normalizada antes do teto, sem perder recentes válidos exibidos quando o consumidor aplica o callback
 
 #### Scenario: Reabrir após selecionar
 

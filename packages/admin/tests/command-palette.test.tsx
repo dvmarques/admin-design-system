@@ -232,7 +232,7 @@ describe('AdsCommandPalette', () => {
 			expect(screen.getByRole('combobox', { name: 'Buscar comandos' })).toHaveFocus(),
 		);
 		await user.keyboard('{ArrowDown}{Enter}');
-		expect(onRecentIdsChange).toHaveBeenCalledWith(['clientes', 'novo-cliente', 'inexistente']);
+		expect(onRecentIdsChange).toHaveBeenCalledWith(['clientes', 'novo-cliente']);
 	});
 
 	it('recentes controlados com duplicatas são normalizados antes do teto', () => {
@@ -253,6 +253,67 @@ describe('AdsCommandPalette', () => {
 			expect.stringContaining('Configurações'),
 		]);
 		expect(new Set(options.map((option) => option.id)).size).toBe(options.length);
+	});
+
+	it('seleção emite recentes normalizados: aplicar o callback não perde válidos exibidos', async () => {
+		const user = userEvent.setup();
+		const onRecentIdsChange = vi.fn();
+		function Controlled() {
+			const [open, setOpen] = useState(false);
+			const [recentIds, setRecentIds] = useState([
+				'clientes',
+				'clientes',
+				'inexistente',
+				'relatorios',
+				'novo-cliente',
+				'config',
+			]);
+			return (
+				<>
+					<button onClick={() => setOpen(true)} type="button">
+						Abrir busca
+					</button>
+					<AdsCommandPalette
+						groups={groups}
+						maxRecents={3}
+						onOpenChange={setOpen}
+						onRecentIdsChange={(next) => {
+							onRecentIdsChange(next);
+							setRecentIds(next);
+						}}
+						onSelect={() => {}}
+						open={open}
+						recentIds={recentIds}
+					/>
+				</>
+			);
+		}
+		render(<Controlled />);
+		await user.click(screen.getByRole('button', { name: 'Abrir busca' }));
+		const recentNames = () =>
+			[...screen.getByRole('group', { name: 'Recentes' }).querySelectorAll('[role="option"]')].map(
+				(option) => option.textContent,
+			);
+		expect(recentNames()).toEqual([
+			expect.stringContaining('Clientes'),
+			expect.stringContaining('Novo cliente'),
+			expect.stringContaining('Configurações'),
+		]);
+		await waitFor(() =>
+			expect(screen.getByRole('combobox', { name: 'Buscar comandos' })).toHaveFocus(),
+		);
+		await user.keyboard('{Enter}'); // seleciona Clientes, primeiro recente
+		expect(onRecentIdsChange).toHaveBeenCalledTimes(1);
+		expect(onRecentIdsChange).toHaveBeenCalledWith(['clientes', 'novo-cliente', 'config']);
+		await waitFor(() =>
+			expect(screen.queryByRole('combobox', { name: 'Buscar comandos' })).not.toBeInTheDocument(),
+		);
+		await user.click(screen.getByRole('button', { name: 'Abrir busca' }));
+		expect(recentNames()).toEqual([
+			expect.stringContaining('Clientes'),
+			expect.stringContaining('Novo cliente'),
+			expect.stringContaining('Configurações'),
+		]);
 	});
 
 	it('atalho só com opt-in e ignorado em campo de edição com a paleta fechada', async () => {

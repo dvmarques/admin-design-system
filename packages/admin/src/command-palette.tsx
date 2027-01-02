@@ -445,15 +445,29 @@ export function AdsCommandPalette({
 
 	useCommandPaletteShortcut(shortcut, open, onOpenChange);
 
-	const sections = useMemo<PaletteSection[]>(() => {
+	// Normaliza a lista inteira antes do teto: duplicatas, ausentes e desabilitados
+	// (mesmo vindos de recentIds controlados) não ocupam vaga nem geram opções repetidas.
+	// A mesma normalização vale para a lista emitida na seleção: aplicar o callback
+	// nunca derruba recentes válidos que a UI estava exibindo.
+	const itemsById = useMemo(() => {
 		const byId = new Map<string, AdsCommandPaletteItem>();
 		for (const group of groups) for (const item of group.items) byId.set(item.id, item);
 		for (const item of actions ?? []) byId.set(item.id, item);
-		// Normaliza a lista inteira antes do teto: duplicatas, ausentes e desabilitados
-		// (mesmo vindos de recentIds controlados) não ocupam vaga nem geram opções repetidas.
-		const recentItems = [...new Set(recentIds)]
-			.map((id) => byId.get(id))
-			.filter((item): item is AdsCommandPaletteItem => item != null && !item.disabled)
+		return byId;
+	}, [actions, groups]);
+	const validRecentIds = useMemo(
+		() =>
+			[...new Set(recentIds)].filter((id) => {
+				const item = itemsById.get(id);
+				return item != null && !item.disabled;
+			}),
+		[itemsById, recentIds],
+	);
+
+	const sections = useMemo<PaletteSection[]>(() => {
+		const recentItems = validRecentIds
+			.map((id) => itemsById.get(id))
+			.filter((item): item is AdsCommandPaletteItem => item != null)
 			.slice(0, recentLimit);
 		return [
 			...(recentItems.length > 0
@@ -468,7 +482,7 @@ export function AdsCommandPalette({
 				? [{ key: 'actions', label: labels.actions, items: actions }]
 				: []),
 		];
-	}, [actions, groups, labels.actions, labels.recent, recentIds, recentLimit]);
+	}, [actions, groups, itemsById, labels.actions, labels.recent, recentLimit, validRecentIds]);
 
 	const hasHandlers = (item: AdsCommandPaletteItem) => Boolean(item.onSelect ?? onSelect);
 
@@ -480,7 +494,7 @@ export function AdsCommandPalette({
 			anchor.click();
 			return;
 		}
-		const nextRecentIds = [item.id, ...new Set(recentIds.filter((id) => id !== item.id))].slice(
+		const nextRecentIds = [item.id, ...validRecentIds.filter((id) => id !== item.id)].slice(
 			0,
 			recentLimit,
 		);

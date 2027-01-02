@@ -279,3 +279,16 @@ test('back-merge permits only release files and validates all current workspaces
 	assert.match(developPolicy, /validateCoordinatedManifests\(manifests\)/);
 	assert.match(developPolicy, /assertClosedBlocksPreserved\(\{ allowAddedVersion: version \}\)/);
 });
+
+test('verify:types constrói os pacotes antes de attw/publint (checkout limpo, sem dist)', async () => {
+	const pkg = JSON.parse(await fs.readFile(new URL('../package.json', import.meta.url), 'utf8'));
+	const verifyTypes = pkg.scripts['verify:types'];
+	for (const name of ['tokens', 'components', 'highlighted-code', 'admin']) {
+		const build = `npm run build --workspace @dvmarques/admin-ds-${name}`;
+		assert.ok(verifyTypes.includes(build), `verify:types sem build de ${name}`);
+		assert.ok(
+			verifyTypes.indexOf(build) < verifyTypes.indexOf('attw '),
+			`build de ${name} deve vir antes do attw/publint`,
+		);
+	}
+});

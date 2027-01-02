@@ -1062,3 +1062,192 @@ a.ads-link:focus-visible {
 		forced-color-adjust: auto;
 	}
 }
+
+/* Página de detalhe: description list e timeline (issue #464). Só tokens.
+   A densidade viaja em custom properties herdadas: o ancestral com
+   data-density mais próximo vence, e a prop local (data-density no próprio
+   componente) sobrescreve a herança. */
+[data-density='compact'] {
+	--ads-description-gap: 0.5rem;
+	--ads-timeline-gap: 0.875rem;
+}
+[data-density='comfortable'] {
+	--ads-description-gap: 1rem;
+	--ads-timeline-gap: 1.5rem;
+}
+.ads-description-list {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	column-gap: 2rem;
+	margin: 0;
+}
+@media (min-width: 48rem) {
+	.ads-description-list[data-columns='2'] {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.ads-description-list[data-columns='3'] {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+.ads-description-item {
+	display: grid;
+	gap: 0.25rem;
+	align-content: start;
+	padding-block: var(--ads-description-gap, 1rem);
+	min-width: 0;
+}
+.ads-description-item[data-full-width] {
+	grid-column: 1 / -1;
+}
+.ads-description-list[data-divided] .ads-description-item {
+	border-bottom: 1px solid var(--ads-color-border);
+}
+.ads-description-term,
+.ads-description-description,
+.ads-timeline-timestamp {
+	color: var(--ads-color-text-muted);
+	font-size: var(--ads-typography-font-size-sm);
+}
+.ads-description-term {
+	font-weight: var(--ads-typography-font-weight-medium);
+}
+.ads-description-value {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 0.5rem 1rem;
+	margin: 0;
+	color: var(--ads-color-text);
+	overflow-wrap: anywhere;
+}
+.ads-description-empty {
+	color: var(--ads-color-text-muted);
+}
+.ads-description-actions,
+.ads-timeline-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+.ads-description-value-content {
+	min-width: 0;
+}
+.ads-description-actions {
+	flex-shrink: 1;
+	min-width: 0;
+	max-width: 100%;
+}
+.ads-description-actions > *,
+.ads-timeline-actions > * {
+	min-width: 0;
+	max-width: 100%;
+	overflow-wrap: anywhere;
+	white-space: normal;
+}
+.ads-description-description {
+	margin: 0;
+}
+
+.ads-timeline {
+	display: grid;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.ads-timeline-item {
+	position: relative;
+	display: flex;
+	gap: 0.75rem;
+	padding-bottom: var(--ads-timeline-gap, 1.5rem);
+	min-width: 0;
+}
+.ads-timeline-item:last-child {
+	padding-bottom: 0;
+}
+.ads-timeline-item:not(:last-child)::before {
+	content: '';
+	position: absolute;
+	top: 2.25rem;
+	bottom: 0.25rem;
+	left: 0.96875rem;
+	width: 1px;
+	background: var(--ads-color-border);
+}
+.ads-timeline-marker,
+.ads-timeline-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2rem;
+	height: 2rem;
+}
+.ads-timeline-marker {
+	flex-shrink: 0;
+}
+.ads-timeline-icon {
+	border: 1px solid var(--ads-color-border);
+	border-radius: var(--ads-radius-lg);
+	background: var(--ads-color-surface-raised);
+	color: var(--ads-color-text-muted);
+}
+.ads-timeline-dot {
+	width: 0.625rem;
+	height: 0.625rem;
+	border-radius: 999px;
+	background: var(--ads-color-text-muted);
+}
+.ads-timeline-marker[data-tone='primary'] .ads-timeline-dot {
+	background: var(--ads-color-primary);
+}
+.ads-timeline-marker[data-tone='success'] .ads-timeline-dot {
+	background: var(--ads-color-success);
+}
+.ads-timeline-marker[data-tone='warning'] .ads-timeline-dot {
+	background: var(--ads-color-warning);
+}
+.ads-timeline-marker[data-tone='danger'] .ads-timeline-dot {
+	background: var(--ads-color-danger);
+}
+.ads-timeline-content {
+	display: grid;
+	gap: 0.25rem;
+	align-content: start;
+	min-width: 0;
+	padding-top: 0.25rem;
+}
+.ads-timeline-heading {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+}
+.ads-timeline-title {
+	color: var(--ads-color-text);
+	overflow-wrap: anywhere;
+}
+.ads-timeline-actor {
+	font-weight: var(--ads-typography-font-weight-semibold);
+}
+.ads-timeline-description {
+	color: var(--ads-color-text-secondary);
+	overflow-wrap: anywhere;
+}
+
+@media (forced-colors: active) {
+	.ads-description-list[data-divided] .ads-description-item {
+		border-bottom-color: CanvasText;
+	}
+	.ads-timeline-item:not(:last-child)::before {
+		background: CanvasText;
+	}
+	.ads-timeline-icon {
+		border-color: CanvasText;
+	}
+	/* Especificidade igual à dos tons, depois deles: a cor de sistema vence
+	   mesmo com forced-color-adjust: none. */
+	.ads-timeline-marker[data-tone] .ads-timeline-dot {
+		background: CanvasText;
+		forced-color-adjust: none;
+	}
+}

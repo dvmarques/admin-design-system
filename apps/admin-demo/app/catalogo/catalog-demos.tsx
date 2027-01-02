@@ -23,6 +23,10 @@ import {
 	AdsSparkline,
 	AdsInput,
 	AdsNumberInput,
+	AdsDescriptionItem,
+	AdsDescriptionList,
+	AdsTimeline,
+	AdsTimelineItem,
 	AdsOTPInput,
 	AdsFileUpload,
 	AdsPasswordInput,
@@ -1240,6 +1244,59 @@ export function CommandPaletteDemo() {
 			/>
 			<p role="status">{message}</p>
 		</>
+	);
+}
+
+export function DetailDemo() {
+	const [message, setMessage] = useState('');
+	return (
+		<div style={{ display: 'grid', gap: '2rem' }}>
+			<AdsDescriptionList aria-label="Dados do cliente" columns={2}>
+				<AdsDescriptionItem label="Nome">Cliente Exemplo</AdsDescriptionItem>
+				<AdsDescriptionItem label="Status">
+					<AdsBadge variant="success">Ativo</AdsBadge>
+				</AdsDescriptionItem>
+				<AdsDescriptionItem
+					actions={
+						<AdsButton onClick={() => setMessage('Editar e-mail')} size="sm" variant="ghost">
+							Editar
+						</AdsButton>
+					}
+					description="Usado para notificações"
+					label="E-mail"
+				>
+					cliente@exemplo.com
+				</AdsDescriptionItem>
+				<AdsDescriptionItem label="Telefone" />
+				<AdsDescriptionItem fullWidth label="Observações">
+					Registro fictício para demonstrar a página de detalhe.
+				</AdsDescriptionItem>
+			</AdsDescriptionList>
+			<AdsTimeline aria-label="Histórico do registro">
+				<AdsTimelineItem
+					actor={{ name: 'Maria Silva' }}
+					badge={<AdsBadge variant="success">Aprovado</AdsBadge>}
+					dateTime="2027-01-02T09:41:00-03:00"
+					timestamp="02/01/2027 às 09:41"
+					title="alterou o status"
+				>
+					Motivo registrado na análise.
+				</AdsTimelineItem>
+				<AdsTimelineItem
+					actor={{ name: 'João Souza' }}
+					dateTime="2027-01-01T16:20:00-03:00"
+					timestamp="01/01/2027 às 16:20"
+					title="atualizou o e-mail"
+				/>
+				<AdsTimelineItem
+					dateTime="2027-01-01T15:00:00-03:00"
+					timestamp="01/01/2027 às 15:00"
+					title="Registro criado"
+					tone="primary"
+				/>
+			</AdsTimeline>
+			<p role="status">{message}</p>
+		</div>
 	);
 }
 
@@ -2930,6 +2987,7 @@ export const catalogDemos = {
 	Drawer: DrawerDemo,
 	ConfirmDialog: ConfirmDialogDemo,
 	CommandPalette: CommandPaletteDemo,
+	Detail: DetailDemo,
 	Popover: PopoverDemo,
 	Tooltip: TooltipDemo,
 	Toast: ToastDemo,

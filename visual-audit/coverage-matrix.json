@@ -549,6 +549,22 @@
 				"error": "Estado não exposto pelo próprio export nesta composição; não inferir da família composition"
 			}
 		},
+		"AdsDescriptionList": {
+			"profile": "composition",
+			"review": "Pendente"
+		},
+		"AdsDescriptionItem": {
+			"profile": "composition",
+			"review": "Pendente"
+		},
+		"AdsTimeline": {
+			"profile": "composition",
+			"review": "Pendente"
+		},
+		"AdsTimelineItem": {
+			"profile": "composition",
+			"review": "Pendente"
+		},
 		"AdsAdminShell": {
 			"profile": "shell",
 			"review": "Aprovado (Usuário desta conversa, 15/11/2026)"

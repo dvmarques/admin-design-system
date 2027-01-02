@@ -109,6 +109,10 @@ export type { AdsOverlayPlacement, AdsPopoverProps, AdsTooltipProps } from './ov
 export { AdsAlert } from './alert.js';
 export type { AdsAlertProps, AdsAlertVariant, AdsAlertAppearance } from './alert.js';
 export { AdsContextBanner, AdsPermissionNotice } from './context-banner.js';
+export { AdsDescriptionItem, AdsDescriptionList } from './description-list.js';
+export type { AdsDescriptionItemProps, AdsDescriptionListProps } from './description-list.js';
+export { AdsTimeline, AdsTimelineItem } from './timeline.js';
+export type { AdsTimelineActor, AdsTimelineItemProps, AdsTimelineProps } from './timeline.js';
 export type {
 	AdsContextBannerProps,
 	AdsContextBannerVariant,

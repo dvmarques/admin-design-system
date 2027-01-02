@@ -12,6 +12,7 @@ para distinguir mudanças públicas de manutenção interna.
 
 #### Added
 
+- Novos `AdsDescriptionList`/`AdsDescriptionItem` e `AdsTimeline`/`AdsTimelineItem`: padrão de página de detalhe com pares rótulo/valor semânticos (`dl`/`dt`/`dd`), densidades, ações por item e timeline de atividade/auditoria com avatar, badge e carimbo semântico. (#464)
 - Nova `AdsCommandPalette`: paleta Ctrl+K integrada ao `AdsAdminShell` (prop opt-in `commandPalette`), com busca de rotas/ações da navegação estruturada sem acentos, recentes em memória e teclado combobox/listbox acessível. (#463)
 
 ### [0.1.8] - 01-jan-2027

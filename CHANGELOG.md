@@ -8,7 +8,9 @@ por versão e pelas changes correspondentes do OpenSpec. Consulte a
 [política editorial](docs/release-process.md#política-editorial-do-changelog-issue-286)
 para distinguir mudanças públicas de manutenção interna.
 
-### [0.1.8] - Em andamento
+### [0.1.9] - Em andamento
+
+### [0.1.8] - 01-jan-2027
 
 #### Added
 
@@ -25,7 +27,9 @@ para distinguir mudanças públicas de manutenção interna.
 
 #### Security
 
-- Corrigida vulnerabilidade crítica do servidor de desenvolvimento do Vite (GHSA-p4f5-76q4-ffq7) com a atualização para 8.3.7 e, na sequência, 8.4.5; afeta apenas o ambiente de desenvolvimento, sem impacto nos pacotes publicados. (#442, #445)
+- Corrigida vulnerabilidade crítica do servidor de desenvolvimento do Vite (GHSA-p4f5-76q4-ffq7) com a atualização para 8.3.7 e, na sequência, 8.4.5; afeta apenas o ambiente de desenvolvimento, sem impacto nos pacotes publicados. (#445)
+
+<!-- release-changelog-approved sha256:5f380964a59b1d94accc21e8972937a1d6d2d278c7489f138440df83252f2c58 -->
 
 ### [0.1.7] - 14-dez-2026
 
